@@ -38,6 +38,12 @@ class ClockTest {
         org.junit.Assert.assertEquals("10 days  11 h  26 min", Clock.span(ChapterOne.LOST_DAYS, false))
     }
 
+    @org.junit.Test fun chapterTwoOpensWednesdayAndTheMonthEndsOnASaturday() {
+        val start = Clock.parse(ChapterTwo.chapter.startsAt).plusMinutes(ChapterTwo.OPENING_GAP)
+        org.junit.Assert.assertEquals("WED 24 MAR · 08:02", Clock.format(start, false, seconds = false))
+        org.junit.Assert.assertEquals("SAT", Clock.format(start.plusMinutes(10 + ChapterTwo.THE_MONTH), false).take(3))
+    }
+
     @org.junit.Test fun aLapseIsCountedAndTheBlackoutRemembersWhatItWiped() {
         val d = Director(ChapterOne.chapter)
         while (d.current !is Beat.Lapse) {

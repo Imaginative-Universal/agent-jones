@@ -28,6 +28,15 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet()) {
 
     val finished get() = queue.isEmpty()
 
+    /** The envelopes still to sort on the belt now showing, in order (the first is riding out). */
+    val belt = ArrayList<Envelope>()
+    private var beltOf: String? = null
+    private val introduced = HashSet<String>()
+    private var grumble = 0
+    /** Envelopes sorted, all chapter. */
+    var sorted = 0
+        private set
+
     /** The beat being played. Instant beats are applied on the way here and never seen by the app. */
     val current: Beat?
         get() {
@@ -39,6 +48,8 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet()) {
     fun done() {
         val b = current ?: return
         require(b !is Beat.Pick) { "a pick closes only with pick()" }
+        require(b !is Beat.Sort) { "the belt closes only with sort()" }
+        require(b !is Beat.Ask) { "a permission card closes only with ask()" }
         queue.removeFirst()
         if (b is Beat.Message) chat += ChatEntry(b.line, fromUser = true)
         if (b is Beat.Blackout) { forgotten = chat.size; chat.clear() }
@@ -61,13 +72,70 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet()) {
         return false
     }
 
-    /** Applies instant beats at the head of the queue. */
+    /**
+     * The player dropped [envelope] (the one riding out) into [tray]. Returns true if that was its tray: it is filed
+     * and its after-beats play; otherwise the next grumble plays and it stays on the belt.
+     */
+    fun sort(envelope: Envelope, tray: Tray): Boolean {
+        val b = current as? Beat.Sort ?: return false
+        if (belt.firstOrNull() != envelope) return false
+        version++
+        if (tray != envelope.tray || (tray == Tray.CALENDAR && Tool.CALENDAR !in tools)) {
+            if (b.grumbles.isNotEmpty()) queue.addFirst(b.grumbles[grumble++ % b.grumbles.size])
+            return false
+        }
+        belt.removeAt(0)
+        sorted++
+        spend(Beat.Sort.COST, b)
+        envelope.after.asReversed().forEach { queue.addFirst(it) }
+        return true
+    }
+
+    /** The envelope riding out fell off the end of the belt: it costs more and goes round to the back. */
+    fun missed(envelope: Envelope) {
+        val b = current as? Beat.Sort ?: return
+        if (belt.firstOrNull() != envelope) return
+        belt.removeAt(0); belt += envelope
+        version++
+        spend(Beat.Sort.MISS_COST, b)
+    }
+
+    private fun spend(cost: Float, b: Beat.Sort) {
+        used += cost
+        if (used >= 1f) {
+            used = 1f
+            // Out of plan: the session ends and the belt waits on the other side of it.
+            b.limit.asReversed().forEach { queue.addFirst(it) }
+        }
+    }
+
+    /** The player pressed "Ask the user" on the permission card showing. */
+    fun ask() {
+        val b = current as? Beat.Ask ?: return
+        queue.removeFirst()
+        queue.addFirst(Beat.Message(b.reply))
+        version++
+    }
+
+    /** Applies instant beats at the head of the queue, and loads or empties the belt. */
     private fun settle() {
         while (true) {
             when (val b = queue.firstOrNull()) {
                 is Beat.Show -> look = b.look
                 is Beat.Usage -> used = b.used
                 is Beat.Grant -> tools += b.tool
+                is Beat.Sort -> {
+                    if (beltOf != b.id) { beltOf = b.id; belt.clear(); belt += b.envelopes }
+                    val next = belt.firstOrNull()
+                    if (next == null) { beltOf = null } else {
+                        if (introduced.add(next.id) && next.before.isNotEmpty()) {
+                            next.before.asReversed().forEach { queue.addFirst(it) }
+                            version++
+                            continue
+                        }
+                        return
+                    }
+                }
                 else -> return
             }
             queue.removeFirst()

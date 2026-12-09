@@ -21,6 +21,7 @@ class Sfx(context: Context) {
         .build()
     private val tick: Int
     private val stopDead: Int
+    private val stampSound: Int
     private var lastTick = 0L
 
     init {
@@ -32,7 +33,14 @@ class Sfx(context: Context) {
             // Something heavy closing: a low knock with a short rattle.
             exp(-t * 9f) * 0.8f * sin(2 * PI.toFloat() * 58f * t) + exp(-t * 60f) * 0.25f * (rnd.nextFloat() * 2 - 1)
         }, 1)
+        stampSound = pool.load(wav(context, "stamp", 0.18f) { t, rnd ->
+            // A dull knock and a paper slap.
+            exp(-t * 40f) * 0.7f * sin(2 * PI.toFloat() * 130f * t) + exp(-t * 120f) * 0.5f * (rnd.nextFloat() * 2 - 1)
+        }, 1)
     }
+
+    /** A rubber stamp coming down on paper. */
+    fun stamp(volume: Float = 0.7f) { pool.play(stampSound, volume, volume, 2, 0, 1f) }
 
     /** A tick, no more than one every [minGapMs]; quieter and higher as they speed up. */
     fun tick(volume: Float = 0.5f, rate: Float = 1f, minGapMs: Long = 32) {

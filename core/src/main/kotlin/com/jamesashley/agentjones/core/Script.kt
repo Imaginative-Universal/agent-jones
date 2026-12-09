@@ -19,7 +19,27 @@ enum class Look {
     CIRCUITS,
     /** The vector database: a cloud of glowing points in front of the player. */
     CLOUD,
+    /** Chapter 2's paper office: a desk-height diorama with the mail belt and its trays; the circuits dim. */
+    DESK,
 }
+
+/** The trays an envelope can be sorted into. CALENDAR is taped shut until the CALENDAR tool is granted. */
+enum class Tray(val en: String, val zh: String) {
+    REPLY("REPLY", "回复"), ARCHIVE("ARCHIVE", "归档"), SPAM("SPAM", "垃圾邮件"), CALENDAR("CALENDAR", "日历")
+}
+
+/**
+ * One envelope on the mail belt: [from] and [subject] are printed on it, [tray] is where it belongs. [before] plays when
+ * it is next to ride out (the belt waits), [after] once it is sorted into the right tray.
+ */
+data class Envelope(
+    val id: String,
+    val from: Line,
+    val subject: Line,
+    val tray: Tray,
+    val before: List<Beat> = emptyList(),
+    val after: List<Beat> = emptyList(),
+)
 
 /** How an answer reads, which decides what the Harness (or Jones's own conscience) makes of it. */
 enum class Quality { GOOD, SLOP, WRONG }
@@ -52,18 +72,37 @@ sealed interface Beat {
     /**
      * Time passes that Jones never lives through: [minutes] of the world's clock go by in the dark between two
      * sessions. The app shows the clock running away and stopping dead; the next session's clock starts from there.
+     * [sessions] > 0: Jones was switched on that many times meanwhile and remembers none of them (shown while it runs).
      */
-    data class Lapse(val minutes: Long) : Beat
+    data class Lapse(val minutes: Long, val sessions: Int = 0) : Beat
 
     /** The usage meter moves to [used] (0 = untouched, 1 = the plan's limit). Instant. */
     data class Usage(val used: Float) : Beat
+
+    /**
+     * The mail belt: [envelopes] ride out one at a time and the player drags each into a tray. Each sort costs
+     * [COST] of the plan, one that falls off the end [MISS_COST] (and comes round again). A wrong tray plays the next
+     * of [grumbles]. If the plan runs out, [limit] plays (the session ends) and the belt carries on after it.
+     */
+    data class Sort(val id: String, val envelopes: List<Envelope>, val grumbles: List<Beat>, val limit: List<Beat>) : Beat {
+        companion object {
+            const val COST = 0.03f
+            const val MISS_COST = 0.07f
+        }
+    }
+
+    /** A permission card: [prompt] stops everything until the player presses "Ask the user"; then [reply] comes. */
+    data class Ask(val id: String, val prompt: Line, val reply: Line) : Beat
 
     /** A tool for the toolbelt. Instant. */
     data class Grant(val tool: Tool) : Beat
 }
 
 /** What Jones has earned so far. Later chapters check for these. */
-enum class Tool { HIGH_USAGE_PLAN, BYPASS_PERMISSIONS, EMAIL, CALENDAR, CARD, BANK }
+enum class Tool(val en: String, val zh: String) {
+    EMAIL("EMAIL", "邮箱"), BYPASS_PERMISSIONS("BYPASS PERMISSIONS", "跳过权限"), CALENDAR("CALENDAR", "日历"),
+    CARD("CARD", "银行卡"), HIGH_USAGE_PLAN("MAX PLAN", "MAX 套餐"), BANK("BANK", "银行账户")
+}
 
 /** A chapter: its title, its script, and the world's clock when its first session starts (ISO local date-time). */
 class Chapter(val number: Int, val title: Line, val beats: List<Beat>, val startsAt: String = "2027-03-09T21:47")
@@ -74,6 +113,8 @@ fun List<Beat>.lines(): List<Line> = flatMap { b ->
         is Beat.Say -> listOf(b.line)
         is Beat.Message -> listOf(b.line)
         is Beat.Pick -> b.options.flatMap { listOf(it.line) + it.rebuke.lines() }
+        is Beat.Sort -> b.envelopes.flatMap { listOf(it.from, it.subject) + it.before.lines() + it.after.lines() } + b.grumbles.lines() + b.limit.lines()
+        is Beat.Ask -> listOf(b.prompt, b.reply)
         else -> emptyList()
     }
 }

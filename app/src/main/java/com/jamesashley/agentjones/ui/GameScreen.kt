@@ -48,6 +48,10 @@ private const val CAPTION = "caption"
 private const val END = "end"
 private const val HUD = "hud"
 private const val LAPSE = "lapse"
+private const val ENVELOPE = "envelope"
+private const val TRAYS = "trays"
+private const val ASK = "ask"
+private const val TOOLS = "tools"
 private fun option(i: Int) = "option$i"
 
 /** Panel sizes in dp. At scale 1 a dp is a millimetre. */
@@ -56,7 +60,11 @@ private val CHAT_DP = 600 to 620
 private val CAPTION_DP = 1000 to 170
 private val OPTION_DP = 340 to 170
 private val HUD_DP = 340 to 120
-private val LAPSE_DP = 900 to 300
+private val LAPSE_DP = 900 to 380
+private val ENVELOPE_DP = 220 to 140
+private val TRAYS_DP = 960 to 80
+private val ASK_DP = 520 to 280
+private val TOOLS_DP = 260 to 300
 
 /**
  * The one Stage: the room (dome, circuits, cloud, answer orbs) and the panels (title, chat, caption, answer labels),
@@ -71,12 +79,15 @@ fun GameScreen() {
     val lengths = LocalPhysicalLengthConverter.current
     val metres = { px: Float -> lengths.dpToLength((px / density).dp, LengthUnit.Meters) }
     val room = remember { arrayOfNulls<Room>(1) }
+    val desk = remember { arrayOfNulls<com.jamesashley.agentjones.scene.Desk>(1) }
+    /** Dragging the envelope (not an answer orb). */
+    val draggingLetter = remember { booleanArrayOf(false) }
     val stageYaw = remember { floatArrayOf(0f) }
     val dragging = remember { intArrayOf(-1) }
     fun px(dp: Pair<Int, Int>) = IntSize((dp.first * density).toInt(), (dp.second * density).toInt())
 
     val walls = remember { Walls(context) }
-    DisposableEffect(Unit) { onDispose { Game.dropper = null; walls.stop(); Game.stop() } }
+    DisposableEffect(Unit) { onDispose { Game.dropper = null; Game.filer = null; walls.stop(); Game.stop() } }
 
     fun quit() {
         Log.i(Game.TAG, "quit")
@@ -90,6 +101,13 @@ fun GameScreen() {
         val c = cos(stageYaw[0]); val s = sin(stageYaw[0])
         val mx = metres(x); val my = -metres(y); val mz = metres(z)
         return Vector3(c * mx - s * mz, my, s * mx + c * mz)
+    }
+
+    fun file(tray: com.jamesashley.agentjones.core.Tray?) {
+        val d = desk[0] ?: return
+        val e = Game.envelope
+        if (tray == null || e == null) { d.refuse(); return }
+        if (Game.sort(e, tray)) d.file(tray) else d.refuse()
     }
 
     fun drop(i: Int) {
@@ -111,20 +129,24 @@ fun GameScreen() {
                 detectSpatialDragGesture(
                     context, targetedToEntity = TargetEntity.any(),
                     onDragStart = { _, v ->
+                        if (desk[0]?.isEnvelope(v.targetEntity) == true) { draggingLetter[0] = true; desk[0]?.dragStart(); return@detectSpatialDragGesture }
                         val i = room[0]?.orbOf(v.targetEntity) ?: -1
                         dragging[0] = i
                         if (i >= 0) room[0]?.dragStart(i)
                     },
                     onDragEnd = { _ ->
+                        if (draggingLetter[0]) { draggingLetter[0] = false; file(desk[0]?.dragEnd()); return@detectSpatialDragGesture }
                         val i = dragging[0]; dragging[0] = -1
                         if (i >= 0 && room[0]?.dragEnd(i) == true) drop(i)
                         // A drag of under 2 cm is a pinch: it picks too.
                     },
                     onDragCancel = { _ ->
+                        if (draggingLetter[0]) { draggingLetter[0] = false; desk[0]?.dragEnd(); desk[0]?.refuse(); return@detectSpatialDragGesture }
                         val i = dragging[0]; dragging[0] = -1
                         if (i >= 0) room[0]?.dragEnd(i)
                     },
                 ) { v ->
+                    if (draggingLetter[0]) { desk[0]?.dragBy(toRoot(v.dragAmount.x, v.dragAmount.y, v.dragAmount.z)); return@detectSpatialDragGesture }
                     val i = dragging[0]
                     if (i >= 0) room[0]?.dragBy(i, toRoot(v.dragAmount.x, v.dragAmount.y, v.dragAmount.z))
                 }
@@ -136,6 +158,10 @@ fun GameScreen() {
             AttachmentPanel(END, size = px(TITLE_DP)) { JonesTheme { if (Game.screen == Screen.END) EndPanel(::quit) } }
             AttachmentPanel(HUD, size = px(HUD_DP)) { JonesTheme { GlobeHud() } }
             AttachmentPanel(LAPSE, size = px(LAPSE_DP)) { JonesTheme { LapsePanel() } }
+            AttachmentPanel(ENVELOPE, size = px(ENVELOPE_DP)) { JonesTheme { EnvelopePanel() } }
+            AttachmentPanel(TRAYS, size = px(TRAYS_DP)) { JonesTheme { TrayStrip() } }
+            AttachmentPanel(ASK, size = px(ASK_DP)) { JonesTheme { AskCard() } }
+            AttachmentPanel(TOOLS, size = px(TOOLS_DP)) { JonesTheme { ToolsPanel() } }
             for (i in 0 until Layout.OPTIONS) AttachmentPanel(option(i), size = px(OPTION_DP)) { JonesTheme { OptionLabel(i) } }
         },
         initial = { content, attachments ->
@@ -156,11 +182,14 @@ fun GameScreen() {
                 }
                 val r = Room(root)
                 r.build()
-                val panels = (listOf(TITLE, CHAT, CAPTION, END, HUD, LAPSE) + (0 until Layout.OPTIONS).map(::option))
+                val panels = (listOf(TITLE, CHAT, CAPTION, END, HUD, LAPSE, ENVELOPE, TRAYS, ASK, TOOLS) + (0 until Layout.OPTIONS).map(::option))
                     .associateWith { attachments.entity(it) }
                 panels.values.filterNotNull().forEach { root.addChild(it.place(PARKED)) }
                 r.labels = (0 until Layout.OPTIONS).map { panels[option(it)] }
                 room[0] = r
+                val dk = com.jamesashley.agentjones.scene.Desk(root).apply { build(); label = panels[ENVELOPE]; trayLabels = panels[TRAYS] }
+                desk[0] = dk
+                Game.filer = { t -> dk.carryTo(t); file(t) }
                 Game.dropper = { i -> drop(i) }
                 Game.checkAutoplay(context, scope)
                 walls.start()
@@ -181,6 +210,13 @@ fun GameScreen() {
                     show(HUD, playing && Game.look == Look.CLOUD, Layout.hud())
                     show(CAPTION, playing && Game.caption != null, Layout.caption())
                     show(LAPSE, screen == Screen.PLAYING && Game.lapse != null, Layout.lapse())
+                    show(ASK, playing && Game.asking != null, Layout.ask())
+                    show(TOOLS, playing && Game.director?.tools?.isNotEmpty() == true, Layout.tools())
+                    val deskOn = playing && Game.look == Look.DESK
+                    val calendarOpen = Game.director?.tools?.contains(com.jamesashley.agentjones.core.Tool.CALENDAR) == true
+                    val bypassed = Game.director?.tools?.contains(com.jamesashley.agentjones.core.Tool.BYPASS_PERMISSIONS) == true
+                    val headEnvelope = Game.envelope
+                    if (dk.update(dt, deskOn, headEnvelope, Game.sorting, bypassed, calendarOpen) && headEnvelope != null) Game.missed(headEnvelope)
                     wallClock += dt; wallLog += dt
                     if (wallClock >= 1f) {
                         wallClock = 0f

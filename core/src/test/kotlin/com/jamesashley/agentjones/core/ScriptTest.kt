@@ -5,7 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScriptTest {
-    private val lines = Chapters.all.flatMap { it.beats.lines() + it.title }
+    // A line may be shared (the belt's grumbles serve both belts); the same line twice is fine, two lines one id is not.
+    private val lines = Chapters.all.flatMap { it.beats.lines() + it.title }.distinct()
 
     @Test fun lineIdsAreUnique() {
         val dupes = lines.groupBy { it.id }.filterValues { it.size > 1 }.keys

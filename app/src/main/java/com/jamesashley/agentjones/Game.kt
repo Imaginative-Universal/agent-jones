@@ -18,6 +18,8 @@ import com.jamesashley.agentjones.core.Look
 import com.jamesashley.agentjones.core.Option
 import com.jamesashley.agentjones.core.Pacing
 import com.jamesashley.agentjones.core.Speaker
+import com.jamesashley.agentjones.core.Envelope
+import com.jamesashley.agentjones.core.Tray
 import java.time.LocalDateTime
 import kotlin.math.exp
 import kotlin.math.sin
@@ -27,7 +29,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The lapse between two sessions as it is being shown: the clock running from [from] toward [to]. */
-data class LapseView(val from: LocalDateTime, val shown: LocalDateTime, val minutes: Long, val landed: Boolean)
+data class LapseView(val from: LocalDateTime, val shown: LocalDateTime, val minutes: Long, val landed: Boolean, val sessions: Int = 0, val sessionsTotal: Int = 0)
 
 /** Where the player is: the title, a chapter, or past the last chapter in this build. */
 enum class Screen { TITLE, PLAYING, END }
@@ -96,6 +98,12 @@ object Game {
     val chapter: Chapter? get() = Chapters.all.getOrNull(chapterIndex)
     val look: Look get() = director?.look ?: Look.DARK
     val pick: Beat.Pick? get() = director?.current as? Beat.Pick
+    /** The permission card showing, or null. */
+    val asking: Beat.Ask? get() = director?.current as? Beat.Ask
+    /** The belt runs: a sort is the beat playing. */
+    val sorting: Boolean get() = director?.current is Beat.Sort
+    /** The envelope at the head of the belt (shown while the desk is up, even while a line plays over it). */
+    val envelope: Envelope? get() = director?.belt?.firstOrNull()
 
     private var loop: Job? = null
 
@@ -137,6 +145,29 @@ object Game {
         Log.i(TAG, "pick: ${option.line.id} ${if (taken) "taken" else "rebuked"}")
         tick++
         return taken
+    }
+
+    /** The player dropped [envelope] into [tray]. Returns true if it was filed there. */
+    fun sort(envelope: Envelope, tray: Tray): Boolean {
+        val d = director ?: return false
+        val ok = d.sort(envelope, tray)
+        Log.i(TAG, "sort: ${envelope.id} -> $tray ${if (ok) "filed" else "refused"} (usage %.2f)".format(d.used))
+        if (ok) sfx.stamp()
+        tick++
+        return ok
+    }
+
+    /** The envelope riding out fell off the end of the belt. */
+    fun missed(envelope: Envelope) {
+        director?.missed(envelope)
+        Log.i(TAG, "sort: ${envelope.id} fell off the belt")
+        tick++
+    }
+
+    /** "Ask the user" on the permission card. */
+    fun askUser() {
+        director?.ask()
+        tick++
     }
 
     /** Wipes progress and the voice choice (not the language) and rebuilds the scene at the title. */
@@ -195,13 +226,21 @@ object Game {
                     is Beat.Lapse -> {
                         blackout = true
                         harnessHere = false
-                        showLapse(b.minutes)
+                        showLapse(b.minutes, b.sessions)
                         d.done()
                         blackout = false
                     }
                     is Beat.Pick -> {
                         delay(50) // waits for choose()
                         if (autoplay) autoPick(b)
+                    }
+                    is Beat.Sort -> {
+                        delay(50) // waits for sort()
+                        if (autoplay) autoSort()
+                    }
+                    is Beat.Ask -> {
+                        delay(50) // waits for askUser()
+                        if (autoplay) { autoWaited += 50; if (autoWaited > AUTO_WAIT_MS) { autoWaited = 0; askUser() } }
                     }
                     else -> d.done()
                 }
@@ -216,7 +255,7 @@ object Game {
      * then running away (each tick a click, faster and faster until they smear), then stopping dead on the new time
      * with the span lost under it. The next session's clock starts there.
      */
-    private suspend fun showLapse(minutes: Long) {
+    private suspend fun showLapse(minutes: Long, sessions: Int = 0) {
         val from = now().withNano(0)
         val to = from.plusMinutes(minutes)
         val total = minutes * 60.0
@@ -232,11 +271,11 @@ object Game {
                 lastSecond = s
                 sfx.tick(volume = (0.55f - 0.3f * u.toFloat()), rate = 0.9f + 0.6f * u.toFloat())
             }
-            lapse = LapseView(from, from.plusSeconds(s), minutes, landed = false)
+            lapse = LapseView(from, from.plusSeconds(s), minutes, landed = false, sessions = (sessions * s / total).toInt(), sessionsTotal = sessions)
             if (u >= 1.0) break
             delay(16)
         }
-        lapse = LapseView(from, to, minutes, landed = true)
+        lapse = LapseView(from, to, minutes, landed = true, sessions = sessions, sessionsTotal = sessions)
         sfx.thud()
         delay(LAPSE_HOLD_MS)
         lapse = null
@@ -261,6 +300,20 @@ object Game {
         val o = if (wrong != null && autoTried.add(p.id)) wrong else p.options.first { it.quality == p.wants }
         dropper?.invoke(p.options.indexOf(o)) ?: choose(o)
     }
+
+    private fun autoSort() {
+        autoWaited += 50
+        if (autoWaited < AUTO_WAIT_MS) return
+        autoWaited = 0
+        val e = envelope ?: return
+        // Once per belt a wrong tray first, to run a grumble.
+        val wrong = Tray.entries.first { it != e.tray && it != Tray.CALENDAR }
+        val t = if (autoTried.add("sort-" + (director?.current as? Beat.Sort)?.id)) wrong else e.tray
+        filer?.invoke(t) ?: sort(e, t)
+    }
+
+    /** Files the head envelope into a tray the way a hand would (the desk animates it); set by the scene. */
+    var filer: ((Tray) -> Unit)? = null
 
     /** Drops answer i the way a hand would (the scene animates it); set by the scene while it is up. */
     var dropper: ((Int) -> Unit)? = null

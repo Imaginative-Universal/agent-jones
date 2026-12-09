@@ -160,11 +160,104 @@ fun LapsePanel() {
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
         Text(t(Ui.SESSION_ENDED), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2.copy(alpha = if (l.landed) 0.25f else 0.6f))
         Text(Clock.format(l.shown, zh), fontSize = 78.sp, fontFamily = Mono, color = if (l.landed) Ink.Cyan else Ink.Cyan.copy(alpha = 0.85f))
+        if (l.sessionsTotal > 0) SessionFlicker(l.sessions, l.landed)
         if (l.landed) {
             Text(Clock.span(l.minutes, zh), fontSize = 30.sp, fontFamily = Mono, color = Ink.Amber)
             Text(t(Ui.NOT_LIVED), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 6.sp)
         } else {
             Spacer(Modifier.height(78.dp))
+        }
+    }
+}
+
+/**
+ * While a lapse runs over sessions Jones was switched on for: a session card flickers up and is gone before it can be
+ * read, again and again, and the count climbs under it. Landed, only the count stays.
+ */
+@Composable
+private fun SessionFlicker(count: Int, landed: Boolean) {
+    var flash by remember { mutableIntStateOf(0) }
+    LaunchedEffect(landed) {
+        val rnd = kotlin.random.Random(7)
+        while (!landed) { delay(rnd.nextLong(60, 240)); flash = if (flash == 0) rnd.nextInt(1, 1000) else 0 }
+        flash = 0
+    }
+    val card = if (flash > 0 && !landed) t(Ui.SESSION_CARD).format(maxOf(1, count), 1 + flash % 38) else ""
+    Text(card, fontSize = 20.sp, fontFamily = Mono, color = Ink.Text.copy(alpha = 0.55f), modifier = Modifier.height(28.dp))
+    Text(t(Ui.SESSIONS).format(count), fontSize = 22.sp, fontFamily = Mono, color = Ink.CyanDim, letterSpacing = 3.sp)
+}
+
+private val PaperInk = Color(0xFF2B2622)
+private val PaperGround = Color(0xFFF5EEDD)
+private val PaperRed = Color(0xFFB8322A)
+private val Typewriter = FontFamily.Serif
+
+/** The envelope riding the belt: sender and subject, typed on paper, with a stamp in the corner. */
+@Composable
+fun EnvelopePanel() {
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    val e = Game.envelope ?: return
+    val zh = Game.chinese
+    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(PaperGround).border(2.dp, Color(0xFFCFC3A8), RoundedCornerShape(6.dp)).padding(12.dp)) {
+        Box(Modifier.align(Alignment.TopEnd).size(34.dp, 40.dp).border(2.dp, PaperRed.copy(alpha = 0.7f)))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(e.from.text(zh), fontSize = 16.sp, fontFamily = Typewriter, fontWeight = FontWeight.Bold, color = PaperInk, maxLines = 1)
+            Box(Modifier.fillMaxWidth(0.8f).height(1.dp).background(PaperInk.copy(alpha = 0.3f)))
+            Text(e.subject.text(zh), fontSize = 16.sp, fontFamily = Typewriter, color = PaperInk, lineHeight = 20.sp, maxLines = 4)
+        }
+    }
+}
+
+/** The labels along the front of the four trays, and how to sort. */
+@Composable
+fun TrayStrip() {
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    val zh = Game.chinese
+    val calendar = Game.director?.tools?.contains(com.jamesashley.agentjones.core.Tool.CALENDAR) == true
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            for (t in com.jamesashley.agentjones.core.Tray.entries) {
+                val shut = t == com.jamesashley.agentjones.core.Tray.CALENDAR && !calendar
+                Box(Modifier.width(200.dp).clip(RoundedCornerShape(4.dp)).background(if (shut) Color(0xFF6B5A44) else PaperGround).padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+                    Text(if (zh) t.zh else t.en, fontSize = 18.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = if (shut) Color(0xFFBFAF95) else PaperInk, letterSpacing = 2.sp)
+                }
+            }
+        }
+        Text(t(Ui.DESK_HINT), fontSize = 16.sp, color = Ink.Text2, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
+/** A permission card: everything stops until Jones asks the user. */
+@Composable
+fun AskCard() {
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    val a = Game.asking ?: return
+    val zh = Game.chinese
+    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(PaperGround).border(3.dp, PaperRed, RoundedCornerShape(10.dp)).padding(20.dp)) {
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
+            Text(t(Ui.PERMISSION), fontSize = 18.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = PaperRed, letterSpacing = 3.sp)
+            Text(a.prompt.text(zh), fontSize = 22.sp, fontFamily = Typewriter, color = PaperInk, textAlign = TextAlign.Center, lineHeight = 28.sp)
+            Button(
+                onClick = { Game.askUser() }, modifier = Modifier.width(260.dp).height(56.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = PaperInk, contentColor = PaperGround),
+            ) { Text(t(Ui.ASK_USER), fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+        }
+    }
+}
+
+/** The toolbelt: a paper tag for each tool earned. */
+@Composable
+fun ToolsPanel() {
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    val tools = Game.director?.tools ?: return
+    if (tools.isEmpty()) return
+    val zh = Game.chinese
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(t(Ui.TOOLBELT), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 3.sp)
+        for (tool in com.jamesashley.agentjones.core.Tool.entries.filter { it in tools }) {
+            Box(Modifier.clip(RoundedCornerShape(4.dp)).background(PaperGround).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                Text(if (zh) tool.zh else tool.en, fontSize = 16.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = PaperInk)
+            }
         }
     }
 }

@@ -38,6 +38,12 @@ object Layout {
     fun harness() = Vector3(-0.98f, eye + 0.06f, -0.82f)
     /** The lapse clock, straight ahead in the dark. */
     fun lapse() = Vector3(0f, eye + 0.02f, -1.3f)
+    /** Chapter 2's desk: its top at standing-desk height; [Desk] lays everything out from here. */
+    fun desk() = Vector3(0f, eye - 0.62f, 0f)
+    /** The permission card, over the belt. */
+    fun ask() = Vector3(0.05f, eye - 0.3f, -0.78f)
+    /** The toolbelt tags, to the right of the chat. */
+    fun tools() = Vector3(0.62f, eye + 0.22f, -1.05f)
     fun optionHome(i: Int) = Vector3(if (i % 2 == 0) 0.06f else 0.42f, eye + if (i < 2) 0.13f else -0.15f, -0.78f)
     /** A label floats this far above its orb. */
     val LABEL_UP = Vector3(0f, 0.125f, 0f)
@@ -218,13 +224,14 @@ class Room(private val root: Entity) {
             blackout -> 1f
             title -> 0.75f
             look == Look.DARK -> 0.97f
+            look == Look.DESK -> 0.9f
             else -> 0.95f
         }
         darkness = ease(darkness, wantDark, dt, if (wantDark > darkness) 0.25f else 1.2f)
         domeMat.setOpacity(darkness)
 
         // Half strength while the database is up, so the words lead.
-        val wantCircuits = if (blackout || title || look == Look.DARK) 0f else if (look == Look.CLOUD) 0.45f else 1f
+        val wantCircuits = if (blackout || title || look == Look.DARK) 0f else if (look == Look.CLOUD) 0.45f else if (look == Look.DESK) 0.3f else 1f
         circuits = if (wantCircuits < circuits) ease(circuits, wantCircuits, dt, 0.15f) else ease(circuits, wantCircuits, dt, 1.4f)
         val wallsOn = circuits > 0.01f
         for (i in traces.indices) {

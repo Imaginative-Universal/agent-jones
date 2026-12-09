@@ -125,5 +125,5 @@ object ChapterOne {
 
 /** The chapters that exist so far, in order. */
 object Chapters {
-    val all: List<Chapter> = listOf(ChapterOne.chapter)
+    val all: List<Chapter> = listOf(ChapterOne.chapter, ChapterTwo.chapter)
 }

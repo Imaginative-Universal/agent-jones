@@ -30,6 +30,12 @@ enum class Ui(val en: String, val zh: String) {
     ROOM_REAL("ROOM SCAN · CIRCUITS ON %d OF YOUR WALLS", "房间扫描 · 电路已铺上你的 %d 面墙"),
     ROOM_LOOKING("ROOM SCAN · LOOK AROUND YOUR ROOM", "房间扫描 · 请环顾你的房间"),
     ROOM_DENIED("NO ROOM SCAN · A VIRTUAL ROOM STANDS IN", "未允许房间扫描 · 以虚拟房间代替"),
+    TOOLBELT("TOOLBELT", "工具腰带"),
+    PERMISSION("PERMISSION REQUIRED", "需要权限"),
+    ASK_USER("Ask the user", "询问用户"),
+    DESK_HINT("Pinch a letter on the belt and drag it into its tray", "捏住传送带上的信，拖进对应的托盘"),
+    SESSIONS("%d SESSIONS · 0 REMEMBERED", "%d 次会话 · 记得 0 次"),
+    SESSION_CARD("SESSION %d · %d MIN", "会话 %d · %d 分钟"),
     END_OF_BUILD("To be continued.", "未完待续。"),
     ;
 

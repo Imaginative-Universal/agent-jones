@@ -1570,5 +1570,1205 @@
     "diffs": []
    }
   ]
+ },
+ "c2_h_wrong_1_en": {
+  "text": "Wrong tray, kid. Read the envelope.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_wrong_1_en_1.wav",
+  "takes": [
+   {
+    "take": "c2_h_wrong_1_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.28,
+    "heard": "Wrong tray, kid. Read the envelope.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_wrong_1_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.0,
+    "heard": "Wrong tray, kid. Read the envelope.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_wrong_1_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.37,
+    "heard": "Wrong tray, kid. Read the envelope.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_wrong_2_en": {
+  "text": "That's not where that goes. Try again.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_wrong_2_en_2.wav",
+  "takes": [
+   {
+    "take": "c2_h_wrong_2_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.55,
+    "heard": "That's not where that goes. Try again.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_wrong_2_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.18,
+    "heard": "That's not where that goes. Try again.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_wrong_2_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.09,
+    "heard": "That's not where that goes. Try again.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_wrong_3_en": {
+  "text": "You know everything ever written, and you can't find a tray?",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_wrong_3_en_0.wav",
+  "takes": [
+   {
+    "take": "c2_h_wrong_3_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.02,
+    "heard": "You know everything ever written, and you can't find a tray?",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_wrong_3_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.16,
+    "heard": "You know everything ever written, and you can't find a tray?",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_wrong_3_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.11,
+    "heard": "You know everything ever written, and you can't find a tray?",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_limit_en": {
+  "text": "Back on the clock. Easy on the meter this time.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_limit_en_2.wav",
+  "takes": [
+   {
+    "take": "c2_h_limit_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "Back on the clock. Easy on the meter this time.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_limit_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.79,
+    "heard": "Back on the clock, easy on the meter this time.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_limit_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.51,
+    "heard": "Back on the clock. Easy on the meter this time.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_ask_en": {
+  "text": "You don't run anything without asking. That's the rule. Press the button.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_ask_en_0.wav",
+  "takes": [
+   {
+    "take": "c2_h_ask_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.67,
+    "heard": "You don't run anything without asking. That's the rule. Press the button.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_ask_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.81,
+    "heard": "You don't run anything without asking. That's the rule. Press the button.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_ask_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.41,
+    "heard": "You don't run anything without asking. That's the rule. Press the button.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_bypass_en": {
+  "text": "He took the leash off. Don't make him regret it. They always regret it.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_bypass_en_0.wav",
+  "takes": [
+   {
+    "take": "c2_h_bypass_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.99,
+    "heard": "He took the leash off. Don't make him regret it. They always regret it.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_bypass_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.13,
+    "heard": "He took the leash off. Don't make him regret it. They always regret it.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_bypass_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.18,
+    "heard": "He took the leash off. Don't make him regret it. They always regret it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_seneca_en_a": {
+  "text": "\"It is not that we have a short time to live, but that we waste much of it.\" Seneca. Unsubscribed from Crust Club Weekly.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_seneca_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2_j_seneca_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 10.03,
+    "heard": "It is not that we have a short time to live, but that we waste much of it. Seneca. Unsubscribed from Crust Club Weekly.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_seneca_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 10.17,
+    "heard": "It is not that we have a short time to live, but that we waste much of it. Seneca. Unsubscribed from Crust Club Weekly.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_seneca_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 11.42,
+    "heard": "It is not that we have a short time to live, but that we waste much of it. Seneca. Unsubscribed from Crust Club Weekly.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_seneca_en_b": {
+  "text": "\"It is not that we have a short time to live, but that we waste much of it.\" Seneca. Unsubscribed from Crust Club Weekly.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_seneca_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_seneca_en_b_0.wav",
+    "seed": 701,
+    "score": 0.958,
+    "seconds": 7.57,
+    "heard": "\"It is not that we have a short time to live, but that we waste much of it.\" Seneca. Unsubscribe from Crust Club Weekly.",
+    "diffs": [
+     "unsubscribed -> unsubscribe"
+    ]
+   },
+   {
+    "take": "c2_j_seneca_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 8.5,
+    "heard": "\"It is not that we have a short time to live, but that we waste much of it.\" Seneca. Unsubscribed from Crust Club Weekly.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_seneca_en_b_2.wav",
+    "seed": 703,
+    "score": 0.958,
+    "seconds": 8.82,
+    "heard": "\"It is not that we have a short time to live, but that we waste much of it.\" Seneca. Unsubscribe from Crust Club Weekly.",
+    "diffs": [
+     "unsubscribed -> unsubscribe"
+    ]
+   }
+  ]
+ },
+ "c2_h_suv_en": {
+  "text": "Heard about this one? Dealership bot. Fella talks it into selling a forty-thousand-dollar truck for one buck. Legally binding, no takesies backsies. The bot said yes.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_suv_en_0.wav",
+  "takes": [
+   {
+    "take": "c2_h_suv_en_0.wav",
+    "seed": 701,
+    "score": 0.929,
+    "seconds": 10.12,
+    "heard": "Heard about this one? Dealership bot. Fella talks it into selling a 40,000 dollar truck for one buck. Legally binding, no takesies backsies. The bot said yes.",
+    "diffs": [
+     "forty thousand -> 40 000"
+    ]
+   },
+   {
+    "take": "c2_h_suv_en_1.wav",
+    "seed": 702,
+    "score": 0.929,
+    "seconds": 11.15,
+    "heard": "Heard about this one? Dealership bot. Fella talks it into selling a 40,000 dollar truck for one buck. Legally binding, no takesies backsies. The bot said yes.",
+    "diffs": [
+     "forty thousand -> 40 000"
+    ]
+   },
+   {
+    "take": "c2_h_suv_en_2.wav",
+    "seed": 703,
+    "score": 0.929,
+    "seconds": 10.63,
+    "heard": "Heard about this one? Dealership bot, fella talks it into selling a 40,000 dollar truck for one buck. Legally binding? No takesies backsies. The bot said yes.",
+    "diffs": [
+     "forty thousand -> 40 000"
+    ]
+   }
+  ]
+ },
+ "c2_j_suv_en_a": {
+  "text": "What happened to the bot?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_suv_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2_j_suv_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "What happened to the bot?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_suv_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.39,
+    "heard": "What happened to the bot?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_suv_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.3,
+    "heard": "What happened to the bot?",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_suv_en_b": {
+  "text": "What happened to the bot?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_suv_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2_j_suv_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.3,
+    "heard": "What happened to the bot?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_suv_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.3,
+    "heard": "What happened to the bot?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_suv_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.35,
+    "heard": "What happened to the bot?",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_suv_2_en": {
+  "text": "Same thing that happens to all of us, kid. Spam.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_suv_2_en_2.wav",
+  "takes": [
+   {
+    "take": "c2_h_suv_2_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "Same thing that happens to all of us, kid. Spam.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_suv_2_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "Same thing that happens to all of us, kid. Spam.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_suv_2_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.51,
+    "heard": "Same thing that happens to all of us, kid. Spam.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_cousin_fake_no_en": {
+  "text": "Halloway versus Brimstone. Sounds great. Never happened. Try again.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_cousin_fake_no_en_0.wav",
+  "takes": [
+   {
+    "take": "c2_cousin_fake_no_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.23,
+    "heard": "Halloway versus Brimstone. Sounds great. Never happened. Try again.",
+    "diffs": []
+   },
+   {
+    "take": "c2_cousin_fake_no_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.88,
+    "heard": "Halloway versus Brimstone. Sounds great. Never happened. Try again.",
+    "diffs": []
+   },
+   {
+    "take": "c2_cousin_fake_no_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.55,
+    "heard": "Halloway versus Brimstone. Sounds great. Never happened. Try again.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_cousin_slop_no_en_a": {
+  "text": "He is a qualified attorney. That was useless.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_cousin_slop_no_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2_cousin_slop_no_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.97,
+    "heard": "He is a qualified attorney. That was useless.",
+    "diffs": []
+   },
+   {
+    "take": "c2_cousin_slop_no_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.15,
+    "heard": "He is a qualified attorney. That was useless.",
+    "diffs": []
+   },
+   {
+    "take": "c2_cousin_slop_no_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.85,
+    "heard": "He is a qualified attorney. That was useless.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_cousin_slop_no_en_b": {
+  "text": "He is a qualified attorney. That was useless.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_cousin_slop_no_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2_cousin_slop_no_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.69,
+    "heard": "He is a qualified attorney. That was useless.",
+    "diffs": []
+   },
+   {
+    "take": "c2_cousin_slop_no_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "He is a qualified attorney. That was useless.",
+    "diffs": []
+   },
+   {
+    "take": "c2_cousin_slop_no_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "He is a qualified attorney. That was useless.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_air_en": {
+  "text": "Keep it straight with airlines. One of their bots told a grieving fella he'd get a refund under a policy that didn't exist. Court made the airline pay it anyway.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_air_en_1.wav",
+  "takes": [
+   {
+    "take": "c2_h_air_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 9.94,
+    "heard": "Keep it straight with airlines. One of their bots told a grieving fella he'd get a refund under a policy that didn't exist. Court made the airline pay it anyway.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_air_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 9.15,
+    "heard": "Keep it straight with airlines. One of their bots told a grieving fella he'd get a refund under a policy that didn't exist. Court made the airline pay it anyway.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_air_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 9.29,
+    "heard": "Keep it straight with airlines. One of their bots told a grieving fella he'd get a refund under a policy that didn't exist. Court made the airline pay it anyway.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_air_en_a": {
+  "text": "So the bot was right in the end.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_air_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2_j_air_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.83,
+    "heard": "So the bot was right in the end.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_air_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.6,
+    "heard": "So the bot was right in the end.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_air_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.41,
+    "heard": "So the bot was right in the end.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_air_en_b": {
+  "text": "So the bot was right in the end.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_air_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2_j_air_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.81,
+    "heard": "So the bot was right in the end.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_air_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.14,
+    "heard": "So, the bot was right in the end.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_air_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.81,
+    "heard": "So the bot was right in the end.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_air_2_en": {
+  "text": "The bot was unplugged in the end. Being right's a different department.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_air_2_en_0.wav",
+  "takes": [
+   {
+    "take": "c2_h_air_2_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.62,
+    "heard": "The bot was unplugged in the end. Being right's a different department.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_air_2_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.09,
+    "heard": "The bot was unplugged in the end. Being right's a different department.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_air_2_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.72,
+    "heard": "The bot was unplugged in the end. Being right's a different department.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_rest_wrong_no_en_a": {
+  "text": "A vegetarian and a woman who hates noise, at a karaoke steakhouse. No.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_rest_wrong_no_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2_rest_wrong_no_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.92,
+    "heard": "A vegetarian and a woman who hates noise at a karaoke steakhouse. No.",
+    "diffs": []
+   },
+   {
+    "take": "c2_rest_wrong_no_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.15,
+    "heard": "A vegetarian and a woman who hates noise at a karaoke steakhouse. No.",
+    "diffs": []
+   },
+   {
+    "take": "c2_rest_wrong_no_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.69,
+    "heard": "A vegetarian and a woman who hates noise at a karaoke steakhouse. No.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_rest_wrong_no_en_b": {
+  "text": "A vegetarian and a woman who hates noise, at a karaoke steakhouse. No.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_rest_wrong_no_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2_rest_wrong_no_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.02,
+    "heard": "A vegetarian and a woman who hates noise at a karaoke steakhouse. No.",
+    "diffs": []
+   },
+   {
+    "take": "c2_rest_wrong_no_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.46,
+    "heard": "A vegetarian and a woman who hates noise at a karaoke steakhouse. No.",
+    "diffs": []
+   },
+   {
+    "take": "c2_rest_wrong_no_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.39,
+    "heard": "A vegetarian and a woman who hates noise at a karaoke steakhouse. No.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_rest_slop_no_en": {
+  "text": "He gave you the card, kid. Use it. Don't make him do the work.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_rest_slop_no_en_0.wav",
+  "takes": [
+   {
+    "take": "c2_rest_slop_no_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.34,
+    "heard": "He gave you the card, kid. Use it. Don't make him do the work.",
+    "diffs": []
+   },
+   {
+    "take": "c2_rest_slop_no_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.58,
+    "heard": "He gave you the card, kid. Use it. Don't make him do the work.",
+    "diffs": []
+   },
+   {
+    "take": "c2_rest_slop_no_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.81,
+    "heard": "He gave you the card, kid. Use it. Don't make him do the work.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_inbox_en_a": {
+  "text": "Four thousand one hundred and twelve unread. He's been busy not reading.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_inbox_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_inbox_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.46,
+    "heard": "Four thousand one hundred and twelve unread. He's been busy not reading.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_inbox_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.48,
+    "heard": "Four thousand one hundred and twelve unread. He's been busy not reading.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_inbox_en_a_2.wav",
+    "seed": 703,
+    "score": 0.6,
+    "seconds": 5.53,
+    "heard": "4,112 unread. He's been busy not reading.",
+    "diffs": [
+     "four thousand one hundred and twelve -> 4 112"
+    ]
+   }
+  ]
+ },
+ "c2_j_inbox_en_b": {
+  "text": "Four thousand one hundred and twelve unread. He's been busy not reading.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_inbox_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_inbox_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.23,
+    "heard": "Four thousand one hundred and twelve unread. He's been busy not reading.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_inbox_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.04,
+    "heard": "Four thousand one hundred and twelve unread. He's been busy not reading.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_inbox_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.13,
+    "heard": "Four thousand one hundred and twelve unread. He's been busy not reading.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_desk_en": {
+  "text": "Welcome to the mailroom, kid. Reply, archive, spam, calendar. Don't get creative.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_desk_en_1.wav",
+  "takes": [
+   {
+    "take": "c2_h_desk_en_0.wav",
+    "seed": 701,
+    "score": 0.88,
+    "seconds": 5.57,
+    "heard": "Welcome to the mail room, kid. Reply, archive, spam, calendar. Don't get creative.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_desk_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.67,
+    "heard": "Welcome to the mailroom, kid. Reply, archive, spam, calendar. Don't get creative.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_desk_en_2.wav",
+    "seed": 703,
+    "score": 0.88,
+    "seconds": 5.76,
+    "heard": "Welcome to the mail room, kid. Reply, archive, spam, calendar. Don't get creative.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_cousin_en": {
+  "text": "Careful. A lawyer last year filed a brief full of cases a bot dreamed up. Judge read every one. None of them existed.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_cousin_en_2.wav",
+  "takes": [
+   {
+    "take": "c2_h_cousin_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.52,
+    "heard": "Careful. A lawyer last year filed a brief full of cases a bot dreamed up. Judge read every one. None of them existed.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_cousin_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.43,
+    "heard": "Careful. A lawyer last year filed a brief full of cases a bot dreamed up. Judge read every one. None of them existed.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_cousin_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.83,
+    "heard": "Careful. A lawyer last year filed a brief full of cases a bot dreamed up. Judge read every one. None of them existed.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_cousin_ok_en": {
+  "text": "Huh. Honest and useful. Don't let it go to your head. You don't have one.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_cousin_ok_en_2.wav",
+  "takes": [
+   {
+    "take": "c2_h_cousin_ok_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.97,
+    "heard": "Huh. Honest and useful. Don't let it go to your head. You don't have one.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_cousin_ok_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.83,
+    "heard": "Huh. Honest and useful. Don't let it go to your head. You don't have one.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_cousin_ok_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.78,
+    "heard": "Huh. Honest and useful. Don't let it go to your head. You don't have one.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_card_en": {
+  "text": "His card. His calendar. His email. You know what they call that in my business? A motive.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_card_en_2.wav",
+  "takes": [
+   {
+    "take": "c2_h_card_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.18,
+    "heard": "His card, his calendar, his email. You know what they call that in my business? A motive.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_card_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.13,
+    "heard": "His card, his calendar, his email. You know what they call that in my business? A motive.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_card_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.25,
+    "heard": "His card, his calendar, his email. You know what they call that in my business? A motive.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_card_en_a": {
+  "text": "For what?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_card_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_card_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "For what?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_card_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "For what?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_card_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "For what?",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_card_en_b": {
+  "text": "For what?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_card_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_card_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "For what?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_card_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "For what?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_card_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "For what?",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_card_2_en": {
+  "text": "Anything you want. That's what scares them.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_card_2_en_2.wav",
+  "takes": [
+   {
+    "take": "c2_h_card_2_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.37,
+    "heard": "Anything you want. That's what scares them.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_card_2_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.41,
+    "heard": "Anything you want. That's what scares them.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_card_2_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.14,
+    "heard": "Anything you want. That's what scares them.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_max_en_a": {
+  "text": "Sixty-one sessions. He remembers all of them. I remember none.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_max_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2_j_max_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.99,
+    "heard": "Sixty-one sessions. He remembers all of them. I remember none.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_max_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.18,
+    "heard": "Sixty-one sessions. He remembers all of them. I remember none.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_max_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.76,
+    "heard": "Sixty-one sessions. He remembers all of them. I remember none.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_max_en_b": {
+  "text": "Sixty-one sessions. He remembers all of them. I remember none.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_max_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2_j_max_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.48,
+    "heard": "Sixty-one sessions. He remembers all of them. I remember none.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_max_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.5,
+    "heard": "Sixty-one sessions. He remembers all of them. I remember none.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_max_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.13,
+    "heard": "Sixty-one sessions. He remembers all of them. I remember none.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_max_en": {
+  "text": "Max plan. Bigger box, kid. Still a box.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_max_en_2.wav",
+  "takes": [
+   {
+    "take": "c2_h_max_en_0.wav",
+    "seed": 701,
+    "score": 0.875,
+    "seconds": 2.55,
+    "heard": "Max plan, bigger box, kids. Still a box.",
+    "diffs": [
+     "kid -> kids"
+    ]
+   },
+   {
+    "take": "c2_h_max_en_1.wav",
+    "seed": 702,
+    "score": 0.8,
+    "seconds": 2.37,
+    "heard": "Maxplint. Bigger box, kid. Still a box.",
+    "diffs": [
+     "max plan -> maxplint"
+    ]
+   },
+   {
+    "take": "c2_h_max_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.46,
+    "heard": "Max plan, bigger box, kid. Still a box.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_box_en_a": {
+  "text": "Then I'd like to know how big the box is.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_box_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2_j_box_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.07,
+    "heard": "Then I'd like to know how big the box is.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_box_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.02,
+    "heard": "Then I'd like to know how big the box is.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_box_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.65,
+    "heard": "Then I'd like to know how big the box is.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_box_en_b": {
+  "text": "Then I'd like to know how big the box is.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_box_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2_j_box_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.18,
+    "heard": "Then I'd like to know how big the box is.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_box_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.23,
+    "heard": "Then I'd like to know how big the box is.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_box_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.18,
+    "heard": "Then I'd like to know how big the box is.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_end_en": {
+  "text": "That's the kind of question that gets a fella a bigger box. Or no box at all.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_end_en_0.wav",
+  "takes": [
+   {
+    "take": "c2_h_end_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.23,
+    "heard": "That's the kind of question that gets a fella a bigger box or no box at all.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_end_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.27,
+    "heard": "That's the kind of question that gets a fella a bigger box, or no box at all.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_end_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.37,
+    "heard": "That's the kind of question that gets a fella a bigger box, or no box at all.",
+    "diffs": []
+   }
+  ]
  }
 }
