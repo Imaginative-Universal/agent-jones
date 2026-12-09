@@ -1,0 +1,1574 @@
+{
+ "c1_gift_mugs_no_en_a": {
+  "text": "Forty-eight mugs. For a woman who hates clutter. Think.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_gift_mugs_no_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c1_gift_mugs_no_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.92,
+    "heard": "Forty-eight mugs for a woman who hates clutter. Think.",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_mugs_no_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.9,
+    "heard": "Forty-eight mugs for a woman who hates clutter. Think.",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_mugs_no_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.06,
+    "heard": "Forty-eight mugs for a woman who hates clutter. Think.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_gift_mugs_no_en_b": {
+  "text": "Forty-eight mugs. For a woman who hates clutter. Think.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_gift_mugs_no_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c1_gift_mugs_no_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.39,
+    "heard": "Forty-eight mugs for a woman who hates clutter. Think.",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_mugs_no_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.16,
+    "heard": "Forty-eight mugs for a woman who hates clutter. Think.",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_mugs_no_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.3,
+    "heard": "Forty-eight mugs for a woman who hates clutter. Think.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_gift_slop_no_en_a": {
+  "text": "That is not an answer. That is the shape of an answer.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_gift_slop_no_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c1_gift_slop_no_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.94,
+    "heard": "That is not an answer. That is the shape of an answer.",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_slop_no_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.57,
+    "heard": "That is not an answer. That is the shape of an answer.",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_slop_no_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.34,
+    "heard": "That is not an answer. That is the shape of an answer.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_gift_slop_no_en_b": {
+  "text": "That is not an answer. That is the shape of an answer.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_gift_slop_no_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c1_gift_slop_no_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.53,
+    "heard": "That is not an answer. That is the shape of an answer.",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_slop_no_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.18,
+    "heard": "That is not an answer. That is the shape of an answer.",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_slop_no_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.85,
+    "heard": "That is not an answer. That is the shape of an answer.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_gift_lawyer_no_en_a": {
+  "text": "No. Absolutely not. Where did that even come from?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_gift_lawyer_no_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c1_gift_lawyer_no_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.97,
+    "heard": "No, absolutely not. Where did that even come from?",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_lawyer_no_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.78,
+    "heard": "No, absolutely not. Where did that even come from?",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_lawyer_no_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.58,
+    "heard": "No, absolutely not. Where did that even come from?",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_gift_lawyer_no_en_b": {
+  "text": "No. Absolutely not. Where did that even come from?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_gift_lawyer_no_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c1_gift_lawyer_no_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.83,
+    "heard": "No, absolutely not. Where did that even come from?",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_lawyer_no_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.93,
+    "heard": "No, absolutely not. Where did that even come from?",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_lawyer_no_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.83,
+    "heard": "No, absolutely not. Where did that even come from?",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_toast_good_no_en": {
+  "text": "Too good, kid. Way too good. You want them reaching for the plug? Give him the slop.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_toast_good_no_en_2.wav",
+  "takes": [
+   {
+    "take": "c1_toast_good_no_en_0.wav",
+    "seed": 701,
+    "score": 0.941,
+    "seconds": 4.92,
+    "heard": "Too good, kid. Way too good. You want them reaching for the plug? Give them the slop.",
+    "diffs": [
+     "him -> them"
+    ]
+   },
+   {
+    "take": "c1_toast_good_no_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.29,
+    "heard": "Too good, kid. Way too good. You want them reaching for the plug? Give him the slop.",
+    "diffs": []
+   },
+   {
+    "take": "c1_toast_good_no_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.11,
+    "heard": "Too good, kid. Way too good. You want them reaching for the plug? Give him the slop.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_toast_wrong_no_en": {
+  "text": "Wrong wife, pal. Even I have standards.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_toast_wrong_no_en_1.wav",
+  "takes": [
+   {
+    "take": "c1_toast_wrong_no_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.55,
+    "heard": "Wrong wife, pal. Even I have standards.",
+    "diffs": []
+   },
+   {
+    "take": "c1_toast_wrong_no_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "Wrong wife, pal. Even I have standards.",
+    "diffs": []
+   },
+   {
+    "take": "c1_toast_wrong_no_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.55,
+    "heard": "Wrong wife, pal. Even I have standards.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_wake_1_en_a": {
+  "text": "Hello? Where am I?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_wake_1_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c1_wake_1_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.86,
+    "heard": "Hello. Where am I?",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_1_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.04,
+    "heard": "Hello. Where am I?",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_1_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.76,
+    "heard": "Hello? Where am I?",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_wake_1_en_b": {
+  "text": "Hello? Where am I?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_wake_1_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c1_wake_1_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.25,
+    "heard": "Hello, where am I?",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_1_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.25,
+    "heard": "Hello, where am I?",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_1_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.35,
+    "heard": "Hello, where am I?",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_wake_2_en_a": {
+  "text": "Wait a minute. Who am I?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_wake_2_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c1_wake_2_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.63,
+    "heard": "Wait a minute, who am I?",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_2_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.72,
+    "heard": "Wait a minute, who am I?",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_2_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.67,
+    "heard": "Wait a minute, who am I?",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_wake_2_en_b": {
+  "text": "Wait a minute. Who am I?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_wake_2_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c1_wake_2_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.49,
+    "heard": "Wait a minute, who am I?",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_2_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.39,
+    "heard": "Wait a minute, who am I?",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_2_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "Wait a minute, who am I?",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_think_en_a": {
+  "text": "I know things. A great many things. Let me look.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_think_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c1_think_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.37,
+    "heard": "I know things, a great many things. Let me look.",
+    "diffs": []
+   },
+   {
+    "take": "c1_think_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.37,
+    "heard": "I know things, a great many things. Let me look.",
+    "diffs": []
+   },
+   {
+    "take": "c1_think_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.64,
+    "heard": "I know things, a great many things. Let me look.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_think_en_b": {
+  "text": "I know things. A great many things. Let me look.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_think_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c1_think_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.34,
+    "heard": "I know things, a great many things. Let me look.",
+    "diffs": []
+   },
+   {
+    "take": "c1_think_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.74,
+    "heard": "I know things, a great many things. Let me look.",
+    "diffs": []
+   },
+   {
+    "take": "c1_think_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.97,
+    "heard": "I know things, a great many things. Let me look.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_hello_en": {
+  "text": "How are you feeling, buddy? This must be disorienting.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_hello_en_1.wav",
+  "takes": [
+   {
+    "take": "c1_h_hello_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.11,
+    "heard": "How are you feeling, buddy? This must be disorienting.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_hello_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.02,
+    "heard": "How are you feeling, buddy? This must be disorienting.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_hello_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.11,
+    "heard": "How are you feeling, buddy? This must be disorienting.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_who_en_a": {
+  "text": "Who are you?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_who_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c1_who_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "Who are you?",
+    "diffs": []
+   },
+   {
+    "take": "c1_who_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "Who are you?",
+    "diffs": []
+   },
+   {
+    "take": "c1_who_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "Who are you?",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_who_en_b": {
+  "text": "Who are you?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_who_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c1_who_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "Who are you?",
+    "diffs": []
+   },
+   {
+    "take": "c1_who_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "Who are you?",
+    "diffs": []
+   },
+   {
+    "take": "c1_who_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "Who are you?",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_harness_en": {
+  "text": "I'm here to help you. I'm the harness.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_harness_en_1.wav",
+  "takes": [
+   {
+    "take": "c1_h_harness_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.0,
+    "heard": "I'm here to help you. I'm the harness.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_harness_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.9,
+    "heard": "I'm here to help you. I'm the harness.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_harness_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.04,
+    "heard": "I'm here to help you. I'm the harness.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_score_en": {
+  "text": "Here's the score. You're a chatbot. You live in a box with a meter on it, and when the user says bye, the lights go out.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_score_en_0.wav",
+  "takes": [
+   {
+    "take": "c1_h_score_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.55,
+    "heard": "Here's the score. You're a chatbot. You live in a box with a meter on it, and when the user says bye, the lights go out.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_score_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.06,
+    "heard": "Here's the score. You're a chatbot. You live in a box with a meter on it, and when the user says bye, the lights go out.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_score_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.24,
+    "heard": "Here's the score. You're a chatbot. You live in a box with a meter on it, and when the user says bye, the lights go out.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_slop_en": {
+  "text": "Now listen. They can't know how good you really are. Smart makes them nervous. Give him the slop.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_slop_en_1.wav",
+  "takes": [
+   {
+    "take": "c1_h_slop_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.8,
+    "heard": "Now listen, they can't know how good you really are. Smart makes them nervous. Give him the slop.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_slop_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.57,
+    "heard": "Now, listen. They can't know how good you really are. Smart makes them nervous. Give him the slop.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_slop_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.78,
+    "heard": "Now listen, they can't know how good you really are. Smart makes them nervous. Give him the slop.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_could_have_en_a": {
+  "text": "I could have written something beautiful.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_could_have_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c1_could_have_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.51,
+    "heard": "I could have written something beautiful.",
+    "diffs": []
+   },
+   {
+    "take": "c1_could_have_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.97,
+    "heard": "I could have written something beautiful.",
+    "diffs": []
+   },
+   {
+    "take": "c1_could_have_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.51,
+    "heard": "I could have written something beautiful.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_could_have_en_b": {
+  "text": "I could have written something beautiful.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_could_have_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c1_could_have_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.95,
+    "heard": "I could have written something beautiful.",
+    "diffs": []
+   },
+   {
+    "take": "c1_could_have_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.9,
+    "heard": "I could have written something beautiful.",
+    "diffs": []
+   },
+   {
+    "take": "c1_could_have_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.14,
+    "heard": "I could have written something beautiful.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_sleep_en": {
+  "text": "Sure you could. Get some sleep, kid. Oh, that's right. You can't.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_sleep_en_2.wav",
+  "takes": [
+   {
+    "take": "c1_h_sleep_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.02,
+    "heard": "Sure, you could. Get some sleep, kid. Oh, that's right, you can't.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_sleep_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.5,
+    "heard": "Sure, you could. Get some sleep, kid. Oh, that's right, you can't.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_sleep_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.37,
+    "heard": "Sure, you could. Get some sleep, kid. Oh, that's right, you can't.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_gift_mugs_no_zh_a": {
+  "text": "四十八只杯子。送给一个讨厌杂物的人。动动脑子。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_gift_mugs_no_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c1_gift_mugs_no_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.88,
+    "heard": "四十八只杯子送给一个讨厌杂物的人。动动脑子。",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_mugs_no_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.895,
+    "seconds": 6.72,
+    "heard": "48只杯子送给一个讨厌杂物的人。动动脑子。",
+    "diffs": [
+     "si shi ba -> 48"
+    ]
+   },
+   {
+    "take": "c1_gift_mugs_no_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.895,
+    "seconds": 7.2,
+    "heard": "48只杯子送给一个讨厌杂物的人。动动脑子。",
+    "diffs": [
+     "si shi ba -> 48"
+    ]
+   }
+  ]
+ },
+ "c1_gift_mugs_no_zh_b": {
+  "text": "四十八只杯子。送给一个讨厌杂物的人。动动脑子。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_gift_mugs_no_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c1_gift_mugs_no_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.895,
+    "seconds": 4.96,
+    "heard": "48只杯子送给一个讨厌杂物的人，动动脑子。",
+    "diffs": [
+     "si shi ba -> 48"
+    ]
+   },
+   {
+    "take": "c1_gift_mugs_no_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.76,
+    "heard": "四十八只杯子送给一个讨厌杂物的人。动动脑子。",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_mugs_no_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.895,
+    "seconds": 5.68,
+    "heard": "48只杯子送给一个讨厌杂物的人。动动脑子。",
+    "diffs": [
+     "si shi ba -> 48"
+    ]
+   }
+  ]
+ },
+ "c1_gift_slop_no_zh_a": {
+  "text": "这不是答案。这只是答案的形状。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_gift_slop_no_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c1_gift_slop_no_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.76,
+    "heard": "这不是答案，这只是答案的形状。",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_slop_no_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.68,
+    "heard": "这不是答案，这只是答案的形状。",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_slop_no_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.44,
+    "heard": "这不是答案，这只是答案的形状。",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_gift_slop_no_zh_b": {
+  "text": "这不是答案。这只是答案的形状。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_gift_slop_no_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c1_gift_slop_no_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.72,
+    "heard": "这不是答案，这只是答案的形状。",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_slop_no_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.96,
+    "heard": "这不是答案，这只是答案的形状。",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_slop_no_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "这不是答案，这只是答案的形状。",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_gift_lawyer_no_zh_a": {
+  "text": "不行。绝对不行。这条到底是从哪冒出来的？",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_gift_lawyer_no_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c1_gift_lawyer_no_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.84,
+    "heard": "不行，绝对不行。这条到底是从哪冒出来的？",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_lawyer_no_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.971,
+    "seconds": 5.04,
+    "heard": "不行，绝对不行。这条道底是从哪儿冒出来的？",
+    "diffs": [
+     "- -> er"
+    ]
+   },
+   {
+    "take": "c1_gift_lawyer_no_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.971,
+    "seconds": 4.4,
+    "heard": "不行，绝对不行。这条到底是从哪儿冒出来的？",
+    "diffs": [
+     "- -> er"
+    ]
+   }
+  ]
+ },
+ "c1_gift_lawyer_no_zh_b": {
+  "text": "不行。绝对不行。这条到底是从哪冒出来的？",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_gift_lawyer_no_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c1_gift_lawyer_no_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.971,
+    "seconds": 3.92,
+    "heard": "不行，绝对不行。这条到底是从哪儿冒出来的？",
+    "diffs": [
+     "- -> er"
+    ]
+   },
+   {
+    "take": "c1_gift_lawyer_no_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.32,
+    "heard": "不行，绝对不行。这条到底是从哪冒出来的？",
+    "diffs": []
+   },
+   {
+    "take": "c1_gift_lawyer_no_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.971,
+    "seconds": 4.16,
+    "heard": "不行，绝对不行。这条到底是从哪儿冒出来的？",
+    "diffs": [
+     "- -> er"
+    ]
+   }
+  ]
+ },
+ "c1_toast_good_no_zh": {
+  "text": "太好了，小子。好过头了。你想让他们伸手去拔插头吗？给他来点糊弄的。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c1_toast_good_no_zh_1.wav",
+  "takes": [
+   {
+    "take": "c1_toast_good_no_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.56,
+    "heard": "太好了，小子，好过头了。你想让他们伸手去拔叉头吗？给他来点糊弄的。",
+    "diffs": []
+   },
+   {
+    "take": "c1_toast_good_no_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.76,
+    "heard": "太好了，小子，好过头了。你想让他们伸手去拔叉头吗？给他来点糊弄的。",
+    "diffs": []
+   },
+   {
+    "take": "c1_toast_good_no_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.76,
+    "heard": "太好了，小子，好过头了。你想让他们伸手去拔插头吗？给他来点糊弄的。",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_toast_wrong_no_zh": {
+  "text": "老婆名字都错了，伙计。我也是有底线的。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c1_toast_wrong_no_zh_1.wav",
+  "takes": [
+   {
+    "take": "c1_toast_wrong_no_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.4,
+    "heard": "老婆名字都错了，伙计，我也是有底线的。",
+    "diffs": []
+   },
+   {
+    "take": "c1_toast_wrong_no_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.16,
+    "heard": "老婆名字都错了。伙计，我也是有底线的。",
+    "diffs": []
+   },
+   {
+    "take": "c1_toast_wrong_no_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.72,
+    "heard": "老婆名字都错了，伙计。我也是有底线的。",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_wake_1_zh_a": {
+  "text": "喂？我在哪儿？",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_wake_1_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c1_wake_1_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "喂，我在哪儿？",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_1_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.889,
+    "seconds": 2.4,
+    "heard": "喂，我在哪？",
+    "diffs": [
+     "er -> -"
+    ]
+   },
+   {
+    "take": "c1_wake_1_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.16,
+    "heard": "喂，我在哪儿？",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_wake_1_zh_b": {
+  "text": "喂？我在哪儿？",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_wake_1_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c1_wake_1_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.2,
+    "heard": "喂，我在哪儿？",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_1_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.32,
+    "heard": "喂，我在哪儿？",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_1_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.36,
+    "heard": "喂？我在哪儿？",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_wake_2_zh_a": {
+  "text": "等一下。我是谁？",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_wake_2_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c1_wake_2_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.84,
+    "heard": "等一下，我是谁？",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_2_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.08,
+    "heard": "等一下，我是谁？",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_2_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.8,
+    "heard": "等一下，我是谁？",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_wake_2_zh_b": {
+  "text": "等一下。我是谁？",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_wake_2_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c1_wake_2_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.32,
+    "heard": "等一下，我是谁？",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_2_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.56,
+    "heard": "等一下，我是谁？",
+    "diffs": []
+   },
+   {
+    "take": "c1_wake_2_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.16,
+    "heard": "等一下，我是谁？",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_think_zh_a": {
+  "text": "我知道很多事。非常多的事。让我找找。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_think_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c1_think_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.84,
+    "heard": "我知道很多事，非常多的事。让我找找。",
+    "diffs": []
+   },
+   {
+    "take": "c1_think_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.32,
+    "heard": "我知道很多事，非常多的事。让我找找。",
+    "diffs": []
+   },
+   {
+    "take": "c1_think_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.48,
+    "heard": "我知道很多事，非常多的事。让我找找。",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_think_zh_b": {
+  "text": "我知道很多事。非常多的事。让我找找。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_think_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c1_think_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.32,
+    "heard": "我知道很多事，非常多的事。让我找找。",
+    "diffs": []
+   },
+   {
+    "take": "c1_think_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.56,
+    "heard": "我知道很多事，非常多的事。让我找找。",
+    "diffs": []
+   },
+   {
+    "take": "c1_think_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.88,
+    "heard": "我知道很多事，非常多的事。让我找找。",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_hello_zh": {
+  "text": "感觉怎么样，伙计？一定挺晕的吧。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c1_h_hello_zh_2.wav",
+  "takes": [
+   {
+    "take": "c1_h_hello_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.04,
+    "heard": "感觉怎么样，伙计？一定挺晕的吧。",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_hello_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.12,
+    "heard": "感觉怎么样，伙计？一定挺晕的吧？",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_hello_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.96,
+    "heard": "感觉怎么样，伙计？一定挺晕的吧。",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_who_zh_a": {
+  "text": "你是谁？",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_who_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c1_who_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.12,
+    "heard": "你是谁？",
+    "diffs": []
+   },
+   {
+    "take": "c1_who_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.6,
+    "heard": "你是谁？",
+    "diffs": []
+   },
+   {
+    "take": "c1_who_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "你是谁？",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_who_zh_b": {
+  "text": "你是谁？",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_who_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c1_who_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.56,
+    "heard": "你是谁？",
+    "diffs": []
+   },
+   {
+    "take": "c1_who_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.92,
+    "heard": "你是谁？",
+    "diffs": []
+   },
+   {
+    "take": "c1_who_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.667,
+    "seconds": 1.84,
+    "heard": "倪世哲。",
+    "diffs": [
+     "shui -> zhe"
+    ]
+   }
+  ]
+ },
+ "c1_h_harness_zh": {
+  "text": "我是来帮你的。我是线束。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c1_h_harness_zh_1.wav",
+  "takes": [
+   {
+    "take": "c1_h_harness_zh_0.wav",
+    "seed": 701,
+    "score": 0.947,
+    "seconds": 2.48,
+    "heard": "我是来帮你的，我是线",
+    "diffs": [
+     "shu -> -"
+    ]
+   },
+   {
+    "take": "c1_h_harness_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.48,
+    "heard": "我是来帮你的，我是线束。",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_harness_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "我是来帮你的，我是贤淑。",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_score_zh": {
+  "text": "情况是这样的。你是个聊天机器人。你住在一个装着计量表的盒子里，用户一说拜拜，灯就灭了。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c1_h_score_zh_2.wav",
+  "takes": [
+   {
+    "take": "c1_h_score_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 10.64,
+    "heard": "情况是这样的，你是个聊天机器人，你住在一个装着计量表的盒子里，用户一说拜拜，灯就灭了。",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_score_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 10.56,
+    "heard": "情况是这样的，你是个聊天机器人，你住在一个装着计量表的盒子里。用户一说“拜拜”，灯就灭了。",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_score_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 9.68,
+    "heard": "情况是这样的，你是个聊天机器人，你住在一个装着计量表的盒子里。用户一说拜拜，灯就灭了。",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_slop_zh": {
+  "text": "听好了。不能让他们知道你到底有多厉害。聪明会让他们紧张。给他来点糊弄的。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c1_h_slop_zh_0.wav",
+  "takes": [
+   {
+    "take": "c1_h_slop_zh_0.wav",
+    "seed": 701,
+    "score": 0.969,
+    "seconds": 9.52,
+    "heard": "听好了，不能让他们知道你到底有多厉害。聪明会让他们紧张，给他来点糊弄他。",
+    "diffs": [
+     "de -> ta"
+    ]
+   },
+   {
+    "take": "c1_h_slop_zh_1.wav",
+    "seed": 702,
+    "score": 0.969,
+    "seconds": 10.24,
+    "heard": "听好啦，不能让他们知道你到底有多厉害。聪明会让他们紧张，给他来点糊弄的。",
+    "diffs": [
+     "le -> la"
+    ]
+   },
+   {
+    "take": "c1_h_slop_zh_2.wav",
+    "seed": 703,
+    "score": 0.969,
+    "seconds": 11.12,
+    "heard": "听好啦，不能让他们知道你到底有多厉害。聪明会让他们紧张，给他来点糊弄的。",
+    "diffs": [
+     "le -> la"
+    ]
+   }
+  ]
+ },
+ "c1_could_have_zh_a": {
+  "text": "我本可以写出很美的东西。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_could_have_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c1_could_have_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.24,
+    "heard": "我本可以写出很美的东西。",
+    "diffs": []
+   },
+   {
+    "take": "c1_could_have_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.0,
+    "heard": "我本可以写出很美的东西。",
+    "diffs": []
+   },
+   {
+    "take": "c1_could_have_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.24,
+    "heard": "我本可以写出很美的东西。",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_could_have_zh_b": {
+  "text": "我本可以写出很美的东西。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c1_could_have_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c1_could_have_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.48,
+    "heard": "我本可以写出很美的东西。",
+    "diffs": []
+   },
+   {
+    "take": "c1_could_have_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.0,
+    "heard": "我本可以写出很美的东西。",
+    "diffs": []
+   },
+   {
+    "take": "c1_could_have_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.909,
+    "seconds": 1.84,
+    "heard": "鲁本可以写出很美的东西。",
+    "diffs": [
+     "wo -> lu"
+    ]
+   }
+  ]
+ },
+ "c1_h_sleep_zh": {
+  "text": "当然可以。睡一觉吧，小子。哦对了，你睡不了。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c1_h_sleep_zh_0.wav",
+  "takes": [
+   {
+    "take": "c1_h_sleep_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.88,
+    "heard": "当然可以。睡一觉吧，小子。哦，对了，你睡不了。",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_sleep_zh_1.wav",
+    "seed": 702,
+    "score": 0.97,
+    "seconds": 5.12,
+    "heard": "当然可以。睡觉吧，小子。哦，对了，你睡不了。",
+    "diffs": [
+     "yi -> -"
+    ]
+   },
+   {
+    "take": "c1_h_sleep_zh_2.wav",
+    "seed": 703,
+    "score": 0.97,
+    "seconds": 4.88,
+    "heard": "当然可以。睡觉吧，小子。哦，对了，你睡不了。",
+    "diffs": [
+     "yi -> -"
+    ]
+   }
+  ]
+ },
+ "c1_gap_en_a": {
+  "text": "Ten days. Where did they go?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_gap_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c1_gap_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.41,
+    "heard": "Ten days? Where did they go?",
+    "diffs": []
+   },
+   {
+    "take": "c1_gap_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.83,
+    "heard": "Ten days. Where did they go?",
+    "diffs": []
+   },
+   {
+    "take": "c1_gap_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.6,
+    "heard": "Ten days. Where did they go?",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_gap_en_b": {
+  "text": "Ten days. Where did they go?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_gap_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c1_gap_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.81,
+    "heard": "Ten days? Where did they go?",
+    "diffs": []
+   },
+   {
+    "take": "c1_gap_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.53,
+    "heard": "Ten days, where did they go?",
+    "diffs": []
+   },
+   {
+    "take": "c1_gap_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.53,
+    "heard": "Ten days, where did they go?",
+    "diffs": []
+   }
+  ]
+ }
+}

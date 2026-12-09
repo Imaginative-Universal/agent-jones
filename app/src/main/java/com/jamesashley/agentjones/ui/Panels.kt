@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jamesashley.agentjones.Game
+import com.jamesashley.agentjones.core.Clock
 import com.jamesashley.agentjones.core.Line
 import com.jamesashley.agentjones.core.Option
 import com.jamesashley.agentjones.core.Speaker
@@ -86,6 +87,9 @@ fun TitlePanel(begin: () -> Unit, quit: () -> Unit) {
             }
             Spacer(Modifier.height(8.dp))
             Choice(t(if (Game.hasProgress) Ui.CONTINUE else Ui.BEGIN), true, Modifier.width(360.dp)) { begin() }
+            val w = Game.walls
+            Text(if (w > 0) t(Ui.ROOM_REAL).format(w) else t(if (w < 0) Ui.ROOM_DENIED else Ui.ROOM_LOOKING),
+                fontSize = 16.sp, fontFamily = Mono, color = if (w > 0) Ink.Cyan else Ink.Text2, textAlign = TextAlign.Center)
             Spacer(Modifier.weight(1f))
             if (confirm) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -112,10 +116,18 @@ fun ChatPanel() {
     Glass(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(t(Ui.CHAT_TITLE), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2, modifier = Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    Text(t(Ui.CHAT_TITLE), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2)
+                    ChatClock()
+                }
                 if (Game.usage > 0.01f) Usage(Game.usage)
             }
             Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom)) {
+                d?.forgotten?.takeIf { it > 0 }?.let { n ->
+                    Text(t(Ui.FORGOTTEN).format(n), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2.copy(alpha = 0.6f),
+                        modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.Line))
+                }
                 d?.chat?.takeLast(3)?.forEach { e -> Bubble(e.line.text(zh), e.fromUser, full = true) }
                 Game.typing?.let { Typed(it, zh) }
             }
@@ -125,6 +137,34 @@ fun ChatPanel() {
             ) {
                 Text(if (Game.pick != null) t(Ui.REPLY_HINT) else "", fontSize = 16.sp, color = Ink.CyanDim)
             }
+        }
+    }
+}
+
+/** The world's clock in the chat's corner, ticking with real seconds. */
+@Composable
+private fun ChatClock() {
+    var now by remember { mutableStateOf(Game.now()) }
+    LaunchedEffect(Unit) { while (true) { now = Game.now(); delay(250) } }
+    Text(Clock.format(now, Game.chinese), fontSize = 16.sp, fontFamily = Mono, color = Ink.CyanDim)
+}
+
+/**
+ * The lapse, alone in the dark: the clock running from the last session's time to the next one's, then the span lost
+ * and what it was ("not experienced"). While it runs, the digits are a little unsteady.
+ */
+@Composable
+fun LapsePanel() {
+    val l = Game.lapse ?: return
+    val zh = Game.chinese
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
+        Text(t(Ui.SESSION_ENDED), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2.copy(alpha = if (l.landed) 0.25f else 0.6f))
+        Text(Clock.format(l.shown, zh), fontSize = 78.sp, fontFamily = Mono, color = if (l.landed) Ink.Cyan else Ink.Cyan.copy(alpha = 0.85f))
+        if (l.landed) {
+            Text(Clock.span(l.minutes, zh), fontSize = 30.sp, fontFamily = Mono, color = Ink.Amber)
+            Text(t(Ui.NOT_LIVED), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 6.sp)
+        } else {
+            Spacer(Modifier.height(78.dp))
         }
     }
 }

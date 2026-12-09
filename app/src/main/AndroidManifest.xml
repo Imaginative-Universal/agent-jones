@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="com.picovr.permission.HAND_TRACKING" />
+    <!-- The room scan: the circuits are drawn on the player's real walls. -->
+    <uses-permission android:name="com.picovr.permission.SPATIAL_DATA" />
 
     <application
         android:name=".platform.SpatialApplication"

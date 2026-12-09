@@ -16,6 +16,17 @@ import kotlin.coroutines.resume
 class Voice(private val context: Context) {
     private var player: MediaPlayer? = null
     private val listed: Set<String> by lazy { context.assets.list("vo")?.toSet() ?: emptySet() }
+    /** Each file's loudness envelope (vo/levels.json, written by tools/vo/vo.py build): file stem -> 0..99 per frame. */
+    private val levels: Pair<Int, Map<String, IntArray>> by lazy {
+        runCatching {
+            val json = org.json.JSONObject(context.assets.open("vo/levels.json").bufferedReader().readText())
+            val all = json.getJSONObject("levels")
+            json.getInt("hz") to all.keys().asSequence().associateWith { k ->
+                val a = all.getJSONArray(k); IntArray(a.length()) { a.getInt(it) }
+            }
+        }.getOrElse { Log.w(Game.TAG, "voice: no levels ($it)"); 30 to emptyMap() }
+    }
+    private var playing: String? = null
 
     fun fileFor(line: Line, chinese: Boolean, voiceId: String): String {
         val lang = if (chinese) "zh" else "en"
@@ -30,6 +41,7 @@ class Voice(private val context: Context) {
         return suspendCancellableCoroutine { cont ->
             val mp = MediaPlayer()
             player = mp
+            playing = name.removeSuffix(".ogg")
             runCatching {
                 context.assets.openFd("vo/$name").use { fd -> mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
                 mp.setOnCompletionListener { if (cont.isActive) cont.resume(Unit) }
@@ -47,5 +59,15 @@ class Voice(private val context: Context) {
     fun stop() {
         player?.let { runCatching { it.stop() }; it.release() }
         player = null
+        playing = null
+    }
+
+    /** How loud the line playing now is at this moment, 0..1; null if nothing with a recorded envelope is playing. */
+    fun level(): Float? {
+        val mp = player ?: return null
+        val env = levels.second[playing ?: return null] ?: return null
+        val ms = runCatching { mp.currentPosition }.getOrNull() ?: return null
+        val i = (ms * levels.first / 1000).coerceIn(0, env.size - 1)
+        return if (env.isEmpty()) null else env[i] / 99f
     }
 }

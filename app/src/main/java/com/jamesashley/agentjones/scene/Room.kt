@@ -3,6 +3,7 @@ package com.jamesashley.agentjones.scene
 import android.util.Log
 import com.jamesashley.agentjones.Game
 import com.jamesashley.agentjones.core.Look
+import com.jamesashley.agentjones.platform.WallSpan
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.HoverEffectComponent
@@ -33,6 +34,10 @@ object Layout {
     fun cloud() = Vector3(0.24f, eye, -0.98f)
     /** The database's counter, under the globe. */
     fun hud() = Vector3(0.24f, eye - 0.335f, -0.95f)
+    /** The Harness hangs to the left of the chat, a little nearer the player. */
+    fun harness() = Vector3(-0.98f, eye + 0.06f, -0.82f)
+    /** The lapse clock, straight ahead in the dark. */
+    fun lapse() = Vector3(0f, eye + 0.02f, -1.3f)
     fun optionHome(i: Int) = Vector3(if (i % 2 == 0) 0.06f else 0.42f, eye + if (i < 2) 0.13f else -0.15f, -0.78f)
     /** A label floats this far above its orb. */
     val LABEL_UP = Vector3(0f, 0.125f, 0f)
@@ -55,8 +60,9 @@ private val RED = Color4(1f, 0.3f, 0.3f, 1f)
  * The room Jones wakes in: the dark dome, circuits on four virtual walls around the player, the vector database's
  * globe ([Globe]), the answers that come out of it and the slot they are dropped into. All under [root].
  *
- * The walls are virtual for now (a square room 3.8 m across): drawing on the real walls found by the room scan comes
- * next, with these as the fallback when the scan finds nothing or is not allowed.
+ * The circuits start on four virtual walls (a square room 3.8 m across); once the room scan finds the real walls
+ * ([com.jamesashley.agentjones.platform.Walls]) [prepareWalls] and [applyWalls] redraw them there. The virtual room stays when the scan finds
+ * nothing or is not allowed.
  */
 class Room(private val root: Entity) {
     private lateinit var dome: Entity
@@ -64,7 +70,12 @@ class Room(private val root: Entity) {
     private val traces = ArrayList<Entity>()
     private val lit = ArrayList<Entity>()
     private lateinit var litMat: UnlitMaterial
+    private lateinit var traceMat: UnlitMaterial
+    /** The walls drawn now are the scanned ones. */
+    var realWalls = false
+        private set
     private lateinit var globe: Globe
+    private val harness = Harness(root)
     private lateinit var sky: WordSky
     private val words = WordAtlas()
     private lateinit var slot: Entity
@@ -97,20 +108,14 @@ class Room(private val root: Entity) {
         dome.components.set(SortAsUIElementComponent(-1000f))
         root.addChild(dome)
 
-        val traceMat = glow(CYAN, 0.22f)
+        traceMat = glow(CYAN, 0.22f)
         litMat = glow(CYAN_HOT, 0f)
-        val rnd = Random(7)
-        for (wall in 0 until 4) {
-            val (dim, hot) = circuitWall(wall, rnd)
-            traces += meshEntity("traces$wall", traceMat) { dim(this) }.place(PARKED)
-            lit += meshEntity("lit$wall", litMat) { hot(this) }.place(PARKED)
-        }
-        // Drawn after the dome and before everything else, so the panels are never crossed by a trace.
-        (traces + lit).forEach { it.components.set(SortAsUIElementComponent(-500f)); root.addChild(it) }
+        kotlinx.coroutines.runBlocking { applyWalls(prepareWalls(emptyList())) }
 
         words.want(Game.chinese)
         sky = WordSky(root, words).also { it.build() }
         globe = Globe(root, words).also { it.build() }
+        harness.build()
 
         slotMat = glow(CYAN, 0.5f)
         slot = meshEntity("slot", slotMat) {
@@ -134,6 +139,49 @@ class Room(private val root: Entity) {
             orbs += Orb(e, m, i)
         }
         Log.i(Game.TAG, "room built")
+    }
+
+    private fun virtualWall(wall: Int): WallSpan {
+        val angle = -wall * (Math.PI / 2).toFloat()
+        val n = Vector3(sin(angle), 0f, -cos(angle)) * -1f
+        val base = Vector3(sin(angle) * -Layout.ROOM_HALF, 0f, -cos(angle) * Layout.ROOM_HALF)
+        return WallSpan(base, UP.cross(n).normalized(), n, 2 * Layout.ROOM_HALF, Layout.ROOM_TALL)
+    }
+
+    /** Circuit meshes for a set of walls, filled in (off the main thread) but not yet made into entities. */
+    class WallMeshes(val dim: List<MeshBuilder>, val hot: List<MeshBuilder>, val real: Boolean)
+
+    /** Lays out the circuits for [spans] (the virtual room if empty). Pure: safe on a background thread. */
+    fun prepareWalls(spans: List<WallSpan>): WallMeshes {
+        val use = spans.ifEmpty { (0 until 4).map(::virtualWall) }
+        val rnd = Random(7)
+        val dim = ArrayList<MeshBuilder>(); val hot = ArrayList<MeshBuilder>()
+        for ((i, span) in use.withIndex()) {
+            val (d, h) = circuitWall(span, i, rnd, use)
+            dim += MeshBuilder().apply(d); hot += MeshBuilder().apply(h)
+        }
+        return WallMeshes(dim, hot, spans.isNotEmpty())
+    }
+
+    /**
+     * Swaps the drawn circuits for [m]. Main thread; [pause] runs between walls, so a frame loop can let one wall's
+     * meshes be made per frame instead of stalling for all of them (13 walls took 450 ms on the emulator).
+     */
+    suspend fun applyWalls(m: WallMeshes, pause: suspend () -> Unit = {}) {
+        val newTraces = ArrayList<Entity>(); val newLit = ArrayList<Entity>()
+        for (i in m.dim.indices) {
+            if (m.dim[i].isEmpty) continue
+            newTraces += meshEntity("traces$i", traceMat, m.dim[i]).place(PARKED)
+            val hot = m.hot[i].takeUnless { it.isEmpty } ?: MeshBuilder().apply { square(PARKED, 0.001f, Vector3(1f, 0f, 0f), UP) }
+            newLit += meshEntity("lit$i", litMat, hot).place(PARKED)
+            pause()
+        }
+        (traces + lit).forEach { runCatching { it.removeFromParent() } }
+        traces.clear(); lit.clear(); traces += newTraces; lit += newLit
+        // Drawn after the dome and before everything else, so the panels are never crossed by a trace.
+        (traces + lit).forEach { it.components.set(SortAsUIElementComponent(-500f)); root.addChild(it) }
+        realWalls = m.real
+        Log.i(Game.TAG, "room: circuits on ${traces.size} ${if (m.real) "scanned" else "virtual"} walls")
     }
 
     /** The answer orb [entity] is, if it is one. */
@@ -161,10 +209,11 @@ class Room(private val root: Entity) {
 
     /**
      * One frame. [title] the title is up; [blackout] a session has ended; [options] how many answers the open pick has
-     * (0 when none is open).
+     * (0 when none is open); [harnessHere] the Harness figure is up, [harnessLevel] how loud it is speaking (0..1).
      */
-    fun update(dt: Float, look: Look, title: Boolean, blackout: Boolean, options: Int) {
+    fun update(dt: Float, look: Look, title: Boolean, blackout: Boolean, options: Int, harnessHere: Boolean, harnessLevel: Float) {
         time += dt
+        harness.update(dt, harnessHere && !title && !blackout, harnessLevel)
         val wantDark = when {
             blackout -> 1f
             title -> 0.75f
@@ -178,7 +227,7 @@ class Room(private val root: Entity) {
         val wantCircuits = if (blackout || title || look == Look.DARK) 0f else if (look == Look.CLOUD) 0.45f else 1f
         circuits = if (wantCircuits < circuits) ease(circuits, wantCircuits, dt, 0.15f) else ease(circuits, wantCircuits, dt, 1.4f)
         val wallsOn = circuits > 0.01f
-        for (i in 0 until 4) {
+        for (i in traces.indices) {
             val at = if (wallsOn) Vector3(0f, 0f, 0f) else PARKED
             traces[i].move(at); lit[i].move(at)
             traces[i].fade(circuits * flicker(i))
@@ -220,6 +269,20 @@ class Room(private val root: Entity) {
         }
     }
 
+    /** True if wall [w] stands between [eye] and [p] (a point on some other wall). */
+    private fun hides(w: WallSpan, eye: Vector3, p: Vector3): Boolean {
+        val d = p - eye
+        val n = w.normal
+        val den = d.x * n.x + d.y * n.y + d.z * n.z
+        if (kotlin.math.abs(den) < 1e-5f) return false
+        val o = w.base - eye
+        val t = (o.x * n.x + o.y * n.y + o.z * n.z) / den
+        if (t <= 0.02f || t >= 0.97f) return false
+        val h = eye + d * t - w.base
+        val u = h.x * w.along.x + h.z * w.along.z
+        return kotlin.math.abs(u) <= w.width / 2 && h.y >= 0f && h.y <= w.height
+    }
+
     private fun flicker(wall: Int): Float {
         // Now and then a wall stutters, like a bad contact.
         val t = time * 0.9f + wall * 2.3f
@@ -234,23 +297,30 @@ class Room(private val root: Entity) {
     private fun smooth(t: Float) = t * t * (3 - 2 * t)
 
     /**
-     * The traces for wall [wall] (0 ahead, then clockwise), as two builders: the dim board and the lit signals.
-     * Random walks on a 5 cm grid, turning at right angles or 45 degrees, each ending in a pad.
+     * The traces for [span] (the [wall]th), as two builders: the dim board and the lit signals. Random walks on a 5 cm
+     * grid, turning at right angles or 45 degrees, each ending in a pad; as many walks as the wall's area calls for,
+     * and a faint frame round its edge, so a scanned wall reads as the real one.
      */
-    private fun circuitWall(wall: Int, rnd: Random): Pair<(MeshBuilder) -> Unit, (MeshBuilder) -> Unit> {
-        val angle = -wall * (Math.PI / 2).toFloat()
-        // The wall's centre, its along-the-wall direction and its normal (pointing in, at the player).
-        val n = Vector3(-sin(angle), 0f, cos(angle)) * -1f
-        val centre = Vector3(sin(angle) * -Layout.ROOM_HALF, 0f, -cos(angle) * Layout.ROOM_HALF)
-        val along = UP.cross(n).normalized()
+    private fun circuitWall(span: WallSpan, wall: Int, rnd: Random, all: List<WallSpan>): Pair<(MeshBuilder) -> Unit, (MeshBuilder) -> Unit> {
+        val n = span.normal
+        val along = span.along
         val g = 0.05f
-        val cols = (2 * Layout.ROOM_HALF / g).toInt() - 2
-        val rows = (Layout.ROOM_TALL / g).toInt() - 2
-        fun at(c: Int, r: Int) = centre + along * ((c - cols / 2) * g) + UP * (0.1f + r * g) + n * 0.01f
+        val cols = ((span.width / g).toInt() - 2).coerceAtLeast(4)
+        val rows = ((span.height / g).toInt() - 3).coerceAtLeast(4)
+        fun at(c: Int, r: Int) = span.base + along * ((c - cols / 2) * g) + UP * (0.1f + r * g) + n * 0.01f
+        val walks = (70f * span.width * span.height / (2 * Layout.ROOM_HALF * Layout.ROOM_TALL)).toInt().coerceIn(12, 140)
         val used = HashSet<Int>()
+        // Cells another wall hides from the eye are taken up front, so no trace runs through them: with the dome dark
+        // and the traces drawn over it, a wall in the next room would otherwise shine through this one.
+        val eyeAt = Vector3(0f, Layout.eye, 0f)
+        val others = all.filter { it !== span }
+        fun seen(p: Vector3) = others.none { hides(it, eyeAt, p) }
+        var hidden = 0
+        if (others.isNotEmpty()) for (c in 0 until cols) for (r in 0 until rows) if (!seen(at(c, r))) { used.add(c * 1000 + r); hidden++ }
+        if (hidden == cols * rows) return Pair({ _ -> }, { _ -> })
         val paths = ArrayList<List<Pair<Int, Int>>>()
         val dirs = listOf(0 to 1, 1 to 0, -1 to 0, 1 to 1, -1 to 1, 0 to -1)
-        repeat(70) {
+        repeat(walks) {
             var c = rnd.nextInt(cols); var r = rnd.nextInt(rows)
             if (!used.add(c * 1000 + r)) return@repeat
             val path = arrayListOf(c to r)
@@ -275,7 +345,20 @@ class Room(private val root: Entity) {
                 b.square(at(p.last().first, p.last().second), 0.03f, along, UP)
             }
         }
+        fun frame(b: MeshBuilder) {
+            val hw = span.width / 2; val o = n * 0.008f
+            val a = span.base - along * hw + o; val bb = span.base + along * hw + o
+            val top = UP * span.height
+            // In 10 cm pieces, each drawn only where it can be seen.
+            for ((p, q) in listOf(a to bb, a + top to bb + top, a to a + top, bb to bb + top)) {
+                val k = ((q - p).len() / 0.1f).toInt().coerceAtLeast(1)
+                for (j in 0 until k) {
+                    val u = p + (q - p) * (j.toFloat() / k); val v = p + (q - p) * ((j + 1f) / k)
+                    if (seen(lerp(u, v, 0.5f))) b.strip(u, v, 0.004f, n)
+                }
+            }
+        }
         val hot = paths.filterIndexed { i, _ -> i % 4 == wall % 4 }
-        return Pair({ b -> draw(b, paths, 0.007f) }, { b -> draw(b, hot, 0.009f) })
+        return Pair({ b -> draw(b, paths, 0.007f); frame(b) }, { b -> draw(b, hot, 0.009f) })
     }
 }

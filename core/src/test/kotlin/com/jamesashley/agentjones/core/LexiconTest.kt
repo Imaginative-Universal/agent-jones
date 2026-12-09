@@ -27,3 +27,25 @@ class LexiconTest {
         assertEquals(Lexicon.LAW[1], Lexicon.all[Lexicon.index(5, 1)])
     }
 }
+
+class ClockTest {
+    @org.junit.Test fun chapterOneStartsOnATuesdayAndLosesTenDays() {
+        val start = Clock.parse(ChapterOne.chapter.startsAt)
+        org.junit.Assert.assertEquals("TUE 9 MAR · 21:47", Clock.format(start, false, seconds = false))
+        org.junit.Assert.assertEquals("3月9日 周二 · 21:47", Clock.format(start, true, seconds = false))
+        val back = start.plusMinutes(ChapterOne.LOST_DAYS)
+        org.junit.Assert.assertEquals("SAT 20 MAR · 09:13", Clock.format(back, false, seconds = false))
+        org.junit.Assert.assertEquals("10 days  11 h  26 min", Clock.span(ChapterOne.LOST_DAYS, false))
+    }
+
+    @org.junit.Test fun aLapseIsCountedAndTheBlackoutRemembersWhatItWiped() {
+        val d = Director(ChapterOne.chapter)
+        while (d.current !is Beat.Lapse) {
+            val b = d.current!!
+            if (b is Beat.Pick) d.pick(b.options.first { it.quality == b.wants }) else d.done()
+        }
+        org.junit.Assert.assertEquals(3, d.forgotten)
+        d.done()
+        org.junit.Assert.assertEquals(ChapterOne.LOST_DAYS, d.lost)
+    }
+}

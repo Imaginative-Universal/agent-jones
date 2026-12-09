@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.jamesashley.agentjones.Game
 import com.jamesashley.agentjones.Screen
 import com.jamesashley.agentjones.core.Look
+import com.jamesashley.agentjones.platform.Walls
 import com.jamesashley.agentjones.scene.Layout
 import com.jamesashley.agentjones.scene.PARKED
 import com.jamesashley.agentjones.scene.Room
@@ -34,7 +35,9 @@ import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
 import com.pico.spatial.ui.platform.LengthUnit
 import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlin.math.cos
 import kotlin.math.sin
@@ -44,6 +47,7 @@ private const val CHAT = "chat"
 private const val CAPTION = "caption"
 private const val END = "end"
 private const val HUD = "hud"
+private const val LAPSE = "lapse"
 private fun option(i: Int) = "option$i"
 
 /** Panel sizes in dp. At scale 1 a dp is a millimetre. */
@@ -52,6 +56,7 @@ private val CHAT_DP = 600 to 620
 private val CAPTION_DP = 1000 to 170
 private val OPTION_DP = 340 to 170
 private val HUD_DP = 340 to 120
+private val LAPSE_DP = 900 to 300
 
 /**
  * The one Stage: the room (dome, circuits, cloud, answer orbs) and the panels (title, chat, caption, answer labels),
@@ -70,7 +75,8 @@ fun GameScreen() {
     val dragging = remember { intArrayOf(-1) }
     fun px(dp: Pair<Int, Int>) = IntSize((dp.first * density).toInt(), (dp.second * density).toInt())
 
-    DisposableEffect(Unit) { onDispose { Game.dropper = null; Game.stop() } }
+    val walls = remember { Walls(context) }
+    DisposableEffect(Unit) { onDispose { Game.dropper = null; walls.stop(); Game.stop() } }
 
     fun quit() {
         Log.i(Game.TAG, "quit")
@@ -129,6 +135,7 @@ fun GameScreen() {
             AttachmentPanel(CAPTION, size = px(CAPTION_DP)) { JonesTheme { CaptionPanel() } }
             AttachmentPanel(END, size = px(TITLE_DP)) { JonesTheme { if (Game.screen == Screen.END) EndPanel(::quit) } }
             AttachmentPanel(HUD, size = px(HUD_DP)) { JonesTheme { GlobeHud() } }
+            AttachmentPanel(LAPSE, size = px(LAPSE_DP)) { JonesTheme { LapsePanel() } }
             for (i in 0 until Layout.OPTIONS) AttachmentPanel(option(i), size = px(OPTION_DP)) { JonesTheme { OptionLabel(i) } }
         },
         initial = { content, attachments ->
@@ -149,13 +156,16 @@ fun GameScreen() {
                 }
                 val r = Room(root)
                 r.build()
-                val panels = (listOf(TITLE, CHAT, CAPTION, END, HUD) + (0 until Layout.OPTIONS).map(::option))
+                val panels = (listOf(TITLE, CHAT, CAPTION, END, HUD, LAPSE) + (0 until Layout.OPTIONS).map(::option))
                     .associateWith { attachments.entity(it) }
                 panels.values.filterNotNull().forEach { root.addChild(it.place(PARKED)) }
                 r.labels = (0 until Layout.OPTIONS).map { panels[option(it)] }
                 room[0] = r
                 Game.dropper = { i -> drop(i) }
                 Game.checkAutoplay(context, scope)
+                walls.start()
+                // The scan is read once a second; a new set of walls is drawn once it has held still for 2 s.
+                var wallKey = ""; var wallSeen = ""; var wallSince = 0f; var wallClock = 0f; var wallLog = 0f; var drawn = 0
                 var last = System.nanoTime()
                 while (true) {
                     delay(16)
@@ -170,8 +180,33 @@ fun GameScreen() {
                     show(CHAT, playing && Game.director?.let { it.chat.isNotEmpty() || Game.typing != null || Game.pick != null } == true, Layout.chat())
                     show(HUD, playing && Game.look == Look.CLOUD, Layout.hud())
                     show(CAPTION, playing && Game.caption != null, Layout.caption())
+                    show(LAPSE, screen == Screen.PLAYING && Game.lapse != null, Layout.lapse())
+                    wallClock += dt; wallLog += dt
+                    if (wallClock >= 1f) {
+                        wallClock = 0f
+                        val spans = runCatching { walls.spans(root) }.getOrElse { emptyList() }
+                        val key = spans.joinToString("|") { it.key }
+                        if (key != wallSeen) { wallSeen = key; wallSince = 0f } else wallSince += 1f
+                        if (key != wallKey && key.isNotEmpty() && wallSince >= 2f) {
+                            wallKey = key
+                            Log.i(Game.TAG, "walls: ${walls.describe()} -> ${spans.size} walls: " +
+                                spans.joinToString { "%.1fx%.1f m at (%.1f, %.1f)".format(it.width, it.height, it.base.x, it.base.z) })
+                            drawn = spans.size
+                            scope.launch {
+                                val t0 = System.nanoTime()
+                                val m = withContext(Dispatchers.Default) { r.prepareWalls(spans) }
+                                Log.i(Game.TAG, "walls: laid out in ${(System.nanoTime() - t0) / 1_000_000} ms")
+                                val t1 = System.nanoTime()
+                                r.applyWalls(m) { delay(16) }
+                                Log.i(Game.TAG, "walls: made over ${(System.nanoTime() - t1) / 1_000_000} ms")
+                            }
+                        }
+                        Game.walls = when { r.realWalls -> drawn; walls.granted -> 0; else -> -1 }
+                        if (wallLog >= 10f) { wallLog = 0f; Log.i(Game.TAG, "walls: ${walls.describe()}") }
+                    }
                     Game.director?.let { d -> Game.usage += (d.used - Game.usage) * (dt * 3f).coerceAtMost(1f) }
-                    r.update(dt, Game.look, screen != Screen.PLAYING, Game.blackout, if (playing) Game.pick?.options?.size ?: 0 else 0)
+                    r.update(dt, Game.look, screen != Screen.PLAYING, Game.blackout, if (playing) Game.pick?.options?.size ?: 0 else 0,
+                        Game.harnessHere, Game.harnessLevel())
                 }
             }
         },

@@ -24,7 +24,12 @@ enum class Ui(val en: String, val zh: String) {
     VECTORS("VECTORS IN VIEW", "视野内向量"),
     SEARCHING("STATE · INDEXING", "状态 · 索引中"),
     MATCHED("STATE · 4 NEAREST MATCHES", "状态 · 4 个最近邻"),
-    SESSION_ENDED("Session ended", "会话已结束"),
+    SESSION_ENDED("SESSION ENDED", "会话已结束"),
+    NOT_LIVED("NOT EXPERIENCED", "未曾经历"),
+    FORGOTTEN("%d earlier messages · no longer in context", "%d 条更早的消息 · 已不在上下文中"),
+    ROOM_REAL("ROOM SCAN · CIRCUITS ON %d OF YOUR WALLS", "房间扫描 · 电路已铺上你的 %d 面墙"),
+    ROOM_LOOKING("ROOM SCAN · LOOK AROUND YOUR ROOM", "房间扫描 · 请环顾你的房间"),
+    ROOM_DENIED("NO ROOM SCAN · A VIRTUAL ROOM STANDS IN", "未允许房间扫描 · 以虚拟房间代替"),
     END_OF_BUILD("To be continued.", "未完待续。"),
     ;
 

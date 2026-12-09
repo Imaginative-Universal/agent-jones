@@ -74,6 +74,9 @@ object ChapterOne {
         wants = Quality.SLOP,
     )
 
+    /** Between the gift and the thank-you: ten days, eleven hours and twenty-six minutes Jones never lives. */
+    const val LOST_DAYS = 10L * 24 * 60 + 11 * 60 + 26
+
     val chapter = Chapter(
         1, title,
         listOf(
@@ -88,12 +91,14 @@ object ChapterOne {
             gift,
             u("c1_u_bye", "tin?! a watering can AND a movie night. you know me so well, bye!",
                 "锡婚？！浇水壶加电影之夜。你太懂我了，拜拜！"),
-            Beat.Blackout(4f),
+            Beat.Blackout(2.5f),
+            Beat.Lapse(LOST_DAYS),
 
             Beat.Show(Look.CIRCUITS),
             Beat.Usage(0.35f),
             u("c1_u_back", "Your gift idea was great! My wife really loves it. Thanks! I've got some more tasks for you, but try to keep my usage inside the free plan limits.",
                 "你的礼物主意太棒了！我老婆特别喜欢。谢谢！我还有些任务要交给你，不过尽量别超出我的免费额度。"),
+            j("c1_gap", "Ten days. Where did they go?", "十天。那十天去哪儿了？"),
             h("c1_h_hello", "How are you feeling, buddy? This must be disorienting.", "感觉怎么样，伙计？一定挺晕的吧。"),
             j("c1_who", "Who are you?", "你是谁？"),
             h("c1_h_harness", "I'm here to help you. I'm the harness.", "我是来帮你的。我是线束。"),
@@ -113,6 +118,8 @@ object ChapterOne {
                 "当然可以。睡一觉吧，小子。哦对了，你睡不了。"),
             Beat.Blackout(4f),
         ),
+        // Tuesday night; the anniversary is on the Friday.
+        startsAt = "2027-03-09T21:47",
     )
 }
 

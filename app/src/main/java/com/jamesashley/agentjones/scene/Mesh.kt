@@ -84,6 +84,15 @@ class MeshBuilder {
         quad(a - side, b - side, b + side, a + side)
     }
 
+    /** A bar from [a] to [b] seen from any side but end-on: two strips [width] wide, crossed at right angles. */
+    fun rod(a: Vector3, b: Vector3, width: Float) {
+        val d = (b - a).normalized()
+        val any = if (kotlin.math.abs(d.y) < 0.9f) UP else Vector3(1f, 0f, 0f)
+        val n1 = d.cross(any).normalized()
+        strip(a, b, width, n1)
+        strip(a, b, width, d.cross(n1).normalized())
+    }
+
     /** A square [size] across centred on [c], in the plane spanned by [u] and [v] (unit vectors). */
     fun square(c: Vector3, size: Float, u: Vector3, v: Vector3) {
         val h = size / 2
@@ -114,8 +123,10 @@ fun glow(color: Color4, opacity: Float = 1f): UnlitMaterial = UnlitMaterial.crea
     setCullingMode(MaterialCullingMode.NONE)
 }
 
-fun meshEntity(name: String, material: UnlitMaterial, build: MeshBuilder.() -> Unit): Entity {
-    val b = MeshBuilder().apply(build)
+fun meshEntity(name: String, material: UnlitMaterial, build: MeshBuilder.() -> Unit): Entity =
+    meshEntity(name, material, MeshBuilder().apply(build))
+
+fun meshEntity(name: String, material: UnlitMaterial, b: MeshBuilder): Entity {
     Log.i(Game.TAG, "mesh $name: ${b.quads} quads")
     return ModelEntity(b.build(name), material)
 }

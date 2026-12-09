@@ -1,0 +1,20 @@
+{
+ "jones_a": {
+  "en": {"voice_name": "Joel - Inspiring American Male Narrator (shared library)", "voice_id": "Xju4Klbc1r0SkckSAl5Q", "model": "eleven_multilingual_v2",
+         "settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0.15, "use_speaker_boost": true, "speed": 1.0}},
+  "zh": {"voice_name": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)", "voice_id": "MI36FIkp9wRP7cpWKPTl", "model": "eleven_v3",
+         "settings": {"stability": 0.5, "similarity_boost": 0.75, "use_speaker_boost": true}}
+ },
+ "jones_b": {
+  "en": {"voice_name": "Alexandra - Conversational and Natural (shared library)", "voice_id": "kdmDKE6EkgrWrrykO9Qt", "model": "eleven_multilingual_v2",
+         "settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0.15, "use_speaker_boost": true, "speed": 1.0}},
+  "zh": {"voice_name": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)", "voice_id": "bhJUNIXWQQ94l8eI2VUf", "model": "eleven_v3",
+         "settings": {"stability": 0.5, "similarity_boost": 0.75, "use_speaker_boost": true}}
+ },
+ "harness": {
+  "en": {"voice_name": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)", "voice_id": "bRlp5mUWs01wX4H4oW4X", "model": "eleven_multilingual_v2",
+         "settings": {"stability": 0.45, "similarity_boost": 0.75, "style": 0.3, "use_speaker_boost": true, "speed": 1.0}},
+  "zh": {"voice_name": "Martin Li - Raspy, Serious and Deep (shared library)", "voice_id": "WuLq5z7nEcrhppO0ZQJw", "model": "eleven_v3",
+         "settings": {"stability": 0.5, "similarity_boost": 0.75, "use_speaker_boost": true}}
+ }
+}

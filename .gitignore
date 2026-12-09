@@ -76,3 +76,5 @@ shots/
 # ElevenLabs raw takes and the local API key
 media/vo_raw/
 .env.local
+tools/vo/takes/
+__pycache__/

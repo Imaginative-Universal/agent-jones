@@ -16,6 +16,12 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet()) {
     val tools: MutableSet<Tool> = tools.toMutableSet()
     /** The chat as it stands this session: user messages and the replies Jones sent. Wiped by a blackout. */
     val chat = ArrayList<ChatEntry>()
+    /** How many chat entries the last blackout wiped: the chat says they are no longer in context. */
+    var forgotten = 0
+        private set
+    /** Minutes of the world's clock lost to lapses so far this chapter. */
+    var lost = 0L
+        private set
     /** Bumped whenever anything above changes, so the app knows to redraw. */
     var version = 0
         private set
@@ -35,7 +41,8 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet()) {
         require(b !is Beat.Pick) { "a pick closes only with pick()" }
         queue.removeFirst()
         if (b is Beat.Message) chat += ChatEntry(b.line, fromUser = true)
-        if (b is Beat.Blackout) chat.clear()
+        if (b is Beat.Blackout) { forgotten = chat.size; chat.clear() }
+        if (b is Beat.Lapse) lost += b.minutes
         version++
     }
 

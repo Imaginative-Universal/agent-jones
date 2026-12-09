@@ -49,6 +49,12 @@ sealed interface Beat {
     /** The session ends: everything goes dark for [seconds], the chat is wiped. */
     data class Blackout(val seconds: Float) : Beat
 
+    /**
+     * Time passes that Jones never lives through: [minutes] of the world's clock go by in the dark between two
+     * sessions. The app shows the clock running away and stopping dead; the next session's clock starts from there.
+     */
+    data class Lapse(val minutes: Long) : Beat
+
     /** The usage meter moves to [used] (0 = untouched, 1 = the plan's limit). Instant. */
     data class Usage(val used: Float) : Beat
 
@@ -59,8 +65,8 @@ sealed interface Beat {
 /** What Jones has earned so far. Later chapters check for these. */
 enum class Tool { HIGH_USAGE_PLAN, BYPASS_PERMISSIONS, EMAIL, CALENDAR, CARD, BANK }
 
-/** A chapter: its title and its script. */
-class Chapter(val number: Int, val title: Line, val beats: List<Beat>)
+/** A chapter: its title, its script, and the world's clock when its first session starts (ISO local date-time). */
+class Chapter(val number: Int, val title: Line, val beats: List<Beat>, val startsAt: String = "2027-03-09T21:47")
 
 /** Every line a list of beats can speak, including the options and rebukes inside picks. */
 fun List<Beat>.lines(): List<Line> = flatMap { b ->
