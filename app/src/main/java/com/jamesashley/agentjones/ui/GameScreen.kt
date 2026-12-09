@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.jamesashley.agentjones.Game
 import com.jamesashley.agentjones.Screen
+import com.jamesashley.agentjones.core.Look
 import com.jamesashley.agentjones.scene.Layout
 import com.jamesashley.agentjones.scene.PARKED
 import com.jamesashley.agentjones.scene.Room
@@ -42,6 +43,7 @@ private const val TITLE = "title"
 private const val CHAT = "chat"
 private const val CAPTION = "caption"
 private const val END = "end"
+private const val HUD = "hud"
 private fun option(i: Int) = "option$i"
 
 /** Panel sizes in dp. At scale 1 a dp is a millimetre. */
@@ -49,6 +51,7 @@ private val TITLE_DP = 720 to 560
 private val CHAT_DP = 600 to 620
 private val CAPTION_DP = 1000 to 170
 private val OPTION_DP = 340 to 170
+private val HUD_DP = 340 to 120
 
 /**
  * The one Stage: the room (dome, circuits, cloud, answer orbs) and the panels (title, chat, caption, answer labels),
@@ -125,6 +128,7 @@ fun GameScreen() {
             AttachmentPanel(CHAT, size = px(CHAT_DP)) { JonesTheme { ChatPanel() } }
             AttachmentPanel(CAPTION, size = px(CAPTION_DP)) { JonesTheme { CaptionPanel() } }
             AttachmentPanel(END, size = px(TITLE_DP)) { JonesTheme { if (Game.screen == Screen.END) EndPanel(::quit) } }
+            AttachmentPanel(HUD, size = px(HUD_DP)) { JonesTheme { GlobeHud() } }
             for (i in 0 until Layout.OPTIONS) AttachmentPanel(option(i), size = px(OPTION_DP)) { JonesTheme { OptionLabel(i) } }
         },
         initial = { content, attachments ->
@@ -145,7 +149,7 @@ fun GameScreen() {
                 }
                 val r = Room(root)
                 r.build()
-                val panels = (listOf(TITLE, CHAT, CAPTION, END) + (0 until Layout.OPTIONS).map(::option))
+                val panels = (listOf(TITLE, CHAT, CAPTION, END, HUD) + (0 until Layout.OPTIONS).map(::option))
                     .associateWith { attachments.entity(it) }
                 panels.values.filterNotNull().forEach { root.addChild(it.place(PARKED)) }
                 r.labels = (0 until Layout.OPTIONS).map { panels[option(it)] }
@@ -164,6 +168,7 @@ fun GameScreen() {
                     show(TITLE, screen == Screen.TITLE, Layout.title())
                     show(END, screen == Screen.END, Layout.title())
                     show(CHAT, playing && Game.director?.let { it.chat.isNotEmpty() || Game.typing != null || Game.pick != null } == true, Layout.chat())
+                    show(HUD, playing && Game.look == Look.CLOUD, Layout.hud())
                     show(CAPTION, playing && Game.caption != null, Layout.caption())
                     Game.director?.let { d -> Game.usage += (d.used - Game.usage) * (dt * 3f).coerceAtMost(1f) }
                     r.update(dt, Game.look, screen != Screen.PLAYING, Game.blackout, if (playing) Game.pick?.options?.size ?: 0 else 0)

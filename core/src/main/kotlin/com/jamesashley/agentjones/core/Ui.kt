@@ -21,6 +21,9 @@ enum class Ui(val en: String, val zh: String) {
     CHAT_TITLE("New chat", "新对话"),
     REPLY_HINT("Drag an answer here, or pinch one", "把答案拖到这里，或直接捏取"),
     USAGE("Free plan usage", "免费额度用量"),
+    VECTORS("VECTORS IN VIEW", "视野内向量"),
+    SEARCHING("STATE · INDEXING", "状态 · 索引中"),
+    MATCHED("STATE · 4 NEAREST MATCHES", "状态 · 4 个最近邻"),
     SESSION_ENDED("Session ended", "会话已结束"),
     END_OF_BUILD("To be continued.", "未完待续。"),
     ;

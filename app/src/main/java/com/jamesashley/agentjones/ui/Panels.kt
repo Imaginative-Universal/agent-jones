@@ -189,6 +189,23 @@ fun OptionLabel(index: Int) {
     }
 }
 
+/** The database's readout under the globe: how many vectors are in view, ticking up, and what it is doing. */
+@Composable
+fun GlobeHud() {
+    var count by remember { mutableStateOf(1_048_576L) }
+    val searching = Game.pick == null
+    LaunchedEffect(searching) {
+        val rnd = kotlin.random.Random(System.nanoTime())
+        while (true) { delay(70); count += if (searching) rnd.nextLong(400, 4200) else rnd.nextLong(5, 60) }
+    }
+    Column(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center) {
+        Text(t(Ui.VECTORS), fontSize = 16.sp, fontFamily = Mono, color = Ink.CyanDim)
+        Text("%,d".format(java.util.Locale.US, count), fontSize = 34.sp, fontFamily = Mono, color = Ink.Cyan)
+        Box(Modifier.fillMaxWidth(0.55f).height(1.dp).background(Ink.CyanDim))
+        Text(t(if (searching) Ui.SEARCHING else Ui.MATCHED), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2)
+    }
+}
+
 /** Past the last chapter in this build. */
 @Composable
 fun EndPanel(quit: () -> Unit) {

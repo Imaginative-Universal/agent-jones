@@ -47,8 +47,8 @@ class MeshBuilder {
     val isEmpty get() = indices.isEmpty()
     val quads get() = indices.size / 6
 
-    private fun vertex(p: Vector3, n: Vector3): Int {
-        positions += p; normals += n; uvs += Vector2(0f, 0f)
+    private fun vertex(p: Vector3, n: Vector3, uv: Vector2 = Vector2(0f, 0f)): Int {
+        positions += p; normals += n; uvs += uv
         min = Vector3(minOf(min.x, p.x), minOf(min.y, p.y), minOf(min.z, p.z))
         max = Vector3(maxOf(max.x, p.x), maxOf(max.y, p.y), maxOf(max.z, p.z))
         return positions.size - 1
@@ -58,6 +58,20 @@ class MeshBuilder {
     fun quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3) {
         val n = (b - a).cross(c - a).normalized()
         val i = vertex(a, n); vertex(b, n); vertex(c, n); vertex(d, n)
+        indices += i; indices += i + 1; indices += i + 2
+        indices += i; indices += i + 2; indices += i + 3
+    }
+
+    /**
+     * A label: a [w] x [h] quad centred on [c], its text running along [u] and upright along [v] (unit vectors), showing
+     * the atlas rectangle [uv] (u0, v0 at the bottom left, u1, v1 at the top right).
+     */
+    fun label(c: Vector3, u: Vector3, v: Vector3, w: Float, h: Float, uv: FloatArray) {
+        val a = c - u * (w / 2) - v * (h / 2); val b = c + u * (w / 2) - v * (h / 2)
+        val cc = c + u * (w / 2) + v * (h / 2); val d = c - u * (w / 2) + v * (h / 2)
+        val n = u.cross(v).normalized()
+        val i = vertex(a, n, Vector2(uv[0], uv[1])); vertex(b, n, Vector2(uv[2], uv[1]))
+        vertex(cc, n, Vector2(uv[2], uv[3])); vertex(d, n, Vector2(uv[0], uv[3]))
         indices += i; indices += i + 1; indices += i + 2
         indices += i; indices += i + 2; indices += i + 3
     }
