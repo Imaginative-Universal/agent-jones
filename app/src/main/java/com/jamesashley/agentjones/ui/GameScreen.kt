@@ -1,0 +1,174 @@
+package com.jamesashley.agentjones.ui
+
+import android.app.ActivityManager
+import android.os.Process
+import android.util.Log
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import com.jamesashley.agentjones.Game
+import com.jamesashley.agentjones.Screen
+import com.jamesashley.agentjones.scene.Layout
+import com.jamesashley.agentjones.scene.PARKED
+import com.jamesashley.agentjones.scene.Room
+import com.jamesashley.agentjones.scene.move
+import com.jamesashley.agentjones.scene.place
+import com.jamesashley.agentjones.scene.readLaunchHead
+import com.jamesashley.agentjones.scene.yawQuat
+import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.TransformComponent
+import com.pico.spatial.core.math.Quat
+import com.pico.spatial.core.math.Vector3
+import com.pico.spatial.ui.foundation.content.SpatialView
+import com.pico.spatial.ui.foundation.gesture.TargetEntity
+import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
+import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
+import com.pico.spatial.ui.platform.LengthUnit
+import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.cos
+import kotlin.math.sin
+
+private const val TITLE = "title"
+private const val CHAT = "chat"
+private const val CAPTION = "caption"
+private const val END = "end"
+private fun option(i: Int) = "option$i"
+
+/** Panel sizes in dp. At scale 1 a dp is a millimetre. */
+private val TITLE_DP = 720 to 560
+private val CHAT_DP = 600 to 620
+private val CAPTION_DP = 1000 to 170
+private val OPTION_DP = 340 to 170
+
+/**
+ * The one Stage: the room (dome, circuits, cloud, answer orbs) and the panels (title, chat, caption, answer labels),
+ * all under one root turned to the player's heading at launch. A frame loop moves everything; the script runs in
+ * [Game]. An answer is taken by dragging its orb to the reply slot under the chat, or by pinching it.
+ */
+@Composable
+fun GameScreen() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current.density
+    val lengths = LocalPhysicalLengthConverter.current
+    val metres = { px: Float -> lengths.dpToLength((px / density).dp, LengthUnit.Meters) }
+    val room = remember { arrayOfNulls<Room>(1) }
+    val stageYaw = remember { floatArrayOf(0f) }
+    val dragging = remember { intArrayOf(-1) }
+    fun px(dp: Pair<Int, Int>) = IntSize((dp.first * density).toInt(), (dp.second * density).toInt())
+
+    DisposableEffect(Unit) { onDispose { Game.dropper = null; Game.stop() } }
+
+    fun quit() {
+        Log.i(Game.TAG, "quit")
+        Game.stop()
+        runCatching { context.getSystemService(ActivityManager::class.java)?.appTasks?.forEach { it.finishAndRemoveTask() } }
+        scope.launch { delay(400); Process.killProcess(Process.myPid()) }
+    }
+
+    /** A hand's travel in the view's frame (y down), turned into the root's frame. */
+    fun toRoot(x: Float, y: Float, z: Float): Vector3 {
+        val c = cos(stageYaw[0]); val s = sin(stageYaw[0])
+        val mx = metres(x); val my = -metres(y); val mz = metres(z)
+        return Vector3(c * mx - s * mz, my, s * mx + c * mz)
+    }
+
+    fun drop(i: Int) {
+        val r = room[0] ?: return
+        val o = Game.pick?.options?.getOrNull(i) ?: return
+        if (Game.choose(o)) r.taken(i) else r.refused(i)
+    }
+
+    SpatialView(
+        modifier = Modifier.fillMaxSize()
+            .pointerInput(Unit) {
+                detectSpatialTapGesture(context, targetedToEntity = TargetEntity.any()) { tap ->
+                    val i = room[0]?.orbOf(tap.targetEntity) ?: return@detectSpatialTapGesture
+                    Log.i(Game.TAG, "tap on answer $i")
+                    drop(i)
+                }
+            }
+            .pointerInput(Unit) {
+                detectSpatialDragGesture(
+                    context, targetedToEntity = TargetEntity.any(),
+                    onDragStart = { _, v ->
+                        val i = room[0]?.orbOf(v.targetEntity) ?: -1
+                        dragging[0] = i
+                        if (i >= 0) room[0]?.dragStart(i)
+                    },
+                    onDragEnd = { _ ->
+                        val i = dragging[0]; dragging[0] = -1
+                        if (i >= 0 && room[0]?.dragEnd(i) == true) drop(i)
+                        // A drag of under 2 cm is a pinch: it picks too.
+                    },
+                    onDragCancel = { _ ->
+                        val i = dragging[0]; dragging[0] = -1
+                        if (i >= 0) room[0]?.dragEnd(i)
+                    },
+                ) { v ->
+                    val i = dragging[0]
+                    if (i >= 0) room[0]?.dragBy(i, toRoot(v.dragAmount.x, v.dragAmount.y, v.dragAmount.z))
+                }
+            },
+        attachments = {
+            AttachmentPanel(TITLE, size = px(TITLE_DP)) { JonesTheme { if (Game.screen == Screen.TITLE) TitlePanel({ Game.begin(scope) }, ::quit) } }
+            AttachmentPanel(CHAT, size = px(CHAT_DP)) { JonesTheme { ChatPanel() } }
+            AttachmentPanel(CAPTION, size = px(CAPTION_DP)) { JonesTheme { CaptionPanel() } }
+            AttachmentPanel(END, size = px(TITLE_DP)) { JonesTheme { if (Game.screen == Screen.END) EndPanel(::quit) } }
+            for (i in 0 until Layout.OPTIONS) AttachmentPanel(option(i), size = px(OPTION_DP)) { JonesTheme { OptionLabel(i) } }
+        },
+        initial = { content, attachments ->
+            val root = Entity().apply {
+                components.set(TransformComponent(Vector3(0f, 0f, 0f), Quat.identity(), Vector3(1f, 1f, 1f)))
+                content.addEntity(this)
+            }
+            scope.launch {
+                // The root goes to the head's floor point, turned to its heading, before anything is added under it.
+                val head = readLaunchHead(root)
+                if (head != null) {
+                    Layout.eye = head.eye.y.takeIf { it in 0.8f..2.2f } ?: Layout.eye
+                    root.components[TransformComponent::class.java]?.apply {
+                        setPosition(Vector3(head.eye.x, 0f, head.eye.z))
+                        quaternion = yawQuat(head.yaw)
+                    }
+                    stageYaw[0] = head.yaw
+                }
+                val r = Room(root)
+                r.build()
+                val panels = (listOf(TITLE, CHAT, CAPTION, END) + (0 until Layout.OPTIONS).map(::option))
+                    .associateWith { attachments.entity(it) }
+                panels.values.filterNotNull().forEach { root.addChild(it.place(PARKED)) }
+                r.labels = (0 until Layout.OPTIONS).map { panels[option(it)] }
+                room[0] = r
+                Game.dropper = { i -> drop(i) }
+                Game.checkAutoplay(context, scope)
+                var last = System.nanoTime()
+                while (true) {
+                    delay(16)
+                    val now = System.nanoTime()
+                    val dt = ((now - last) / 1e9f).coerceAtMost(0.1f)
+                    last = now
+                    val screen = Game.screen
+                    val playing = screen == Screen.PLAYING && !Game.blackout
+                    fun show(id: String, on: Boolean, at: Vector3) = panels[id]?.move(if (on) at else PARKED, Layout.facing(at))
+                    show(TITLE, screen == Screen.TITLE, Layout.title())
+                    show(END, screen == Screen.END, Layout.title())
+                    show(CHAT, playing && Game.director?.let { it.chat.isNotEmpty() || Game.typing != null || Game.pick != null } == true, Layout.chat())
+                    show(CAPTION, playing && Game.caption != null, Layout.caption())
+                    Game.director?.let { d -> Game.usage += (d.used - Game.usage) * (dt * 3f).coerceAtMost(1f) }
+                    r.update(dt, Game.look, screen != Screen.PLAYING, Game.blackout, if (playing) Game.pick?.options?.size ?: 0 else 0)
+                }
+            }
+        },
+    )
+}
