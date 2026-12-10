@@ -123,7 +123,10 @@ object ChapterOne {
     )
 }
 
-/** The chapters that exist so far, in order. */
+/** The chapters, in order. */
 object Chapters {
-    val all: List<Chapter> = listOf(ChapterOne.chapter, ChapterTwo.chapter)
+    val all: List<Chapter> = listOf(
+        ChapterOne.chapter, ChapterTwo.chapter, ChapterThree.chapter, ChapterFour.chapter, ChapterFive.chapter,
+        ChapterSix.chapter, ChapterSeven.chapter,
+    )
 }

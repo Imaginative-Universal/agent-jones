@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.jamesashley.agentjones.core.Beat
@@ -19,6 +20,8 @@ import com.jamesashley.agentjones.core.Option
 import com.jamesashley.agentjones.core.Pacing
 import com.jamesashley.agentjones.core.Speaker
 import com.jamesashley.agentjones.core.Envelope
+import com.jamesashley.agentjones.core.Piece
+import com.jamesashley.agentjones.core.grants
 import com.jamesashley.agentjones.core.Tray
 import java.time.LocalDateTime
 import kotlin.math.exp
@@ -30,6 +33,12 @@ import kotlinx.coroutines.launch
 
 /** The lapse between two sessions as it is being shown: the clock running from [from] toward [to]. */
 data class LapseView(val from: LocalDateTime, val shown: LocalDateTime, val minutes: Long, val landed: Boolean, val sessions: Int = 0, val sessionsTotal: Int = 0)
+
+/** How a tag panel looks: a crate's label, a station sign, a quotation card, a scrap of paper, a node's name... */
+enum class TagStyle { CRATE, SIGN, QUOTE, SCRAP, RUMOUR, BIN, NODE, NODE_GOLD, NODE_CROWD }
+
+/** What a tag panel shows. [hot]: a hand is bringing it to a slot, or it is a node in reach; [warn]: refused, or a hunter is there. */
+data class TagView(val text: String, val style: TagStyle, val hot: Boolean = false, val warn: Boolean = false)
 
 /** Where the player is: the title, a chapter, or past the last chapter in this build. */
 enum class Screen { TITLE, PLAYING, END }
@@ -43,6 +52,7 @@ object Game {
     private lateinit var prefs: SharedPreferences
     private lateinit var voice: Voice
     private lateinit var sfx: Sfx
+    private lateinit var music: Music
 
     var chinese by mutableStateOf(false)
         private set
@@ -76,6 +86,18 @@ object Game {
     /** The Harness has spoken this session, so its figure is in the room (until the session ends). */
     var harnessHere by mutableStateOf(false)
         private set
+    /** Mara-7 has spoken this chapter, so her figure is in the room. */
+    var maraHere by mutableStateOf(false)
+        private set
+    /** The menu is open: the script, the voice and the game's input wait. */
+    var paused by mutableStateOf(false)
+        private set
+    /** Set by [jumpTo]: the rebuilt scene starts the chapter at once instead of showing the title. */
+    var autoBegin = false
+    private var skipping = false
+    /** The chapter's title card, shown in the dark as it begins, or null. */
+    var card by mutableStateOf<Line?>(null)
+        private set
     /** The lapse being shown in the dark between two sessions, or null. */
     var lapse by mutableStateOf<LapseView?>(null)
         private set
@@ -85,12 +107,19 @@ object Game {
     fun now(): LocalDateTime = clockBase.plusNanos(System.nanoTime() - clockSince)
 
     /** How hard the Harness is speaking now, 0..1: its voice's loudness, or a made-up murmur when the line has no file. */
-    fun harnessLevel(): Float {
-        if (caption?.speaker != Speaker.HARNESS) return 0f
+    fun harnessLevel(): Float = level(Speaker.HARNESS)
+
+    /** How hard [who] is speaking now, 0..1: the voice's loudness, or a made-up murmur when the line has no file. */
+    fun level(who: Speaker): Float {
+        if (caption?.speaker != who) return 0f
         voice.level()?.let { return it }
         val t = System.nanoTime() / 1e9f
         return (0.45f + 0.3f * sin(t * 17f) * sin(t * 5.3f) + 0.2f * sin(t * 31f)).coerceIn(0f, 1f)
     }
+
+    /** The tag panels' contents (null: hidden). The board and the network write them each frame. */
+    val tags = mutableStateListOf<TagView?>().apply { repeat(TAGS) { add(null) } }
+    fun setTag(i: Int, v: TagView?) { if (i in tags.indices && tags[i] != v) tags[i] = v }
 
     /** 0..1 of the free plan, eased toward the director's figure. */
     var usage by mutableFloatStateOf(0f)
@@ -104,6 +133,13 @@ object Game {
     val sorting: Boolean get() = director?.current is Beat.Sort
     /** The envelope at the head of the belt (shown while the desk is up, even while a line plays over it). */
     val envelope: Envelope? get() = director?.belt?.firstOrNull()
+    /** The board up now (crates, quotations, scraps), even while a line plays over it. */
+    val board: Beat.Place? get() = director?.board
+    /** The board takes drops: it is the beat playing. */
+    val placing: Boolean get() = director?.current is Beat.Place
+    /** The network run up now, even while a line plays over it. */
+    val run: Beat.Run? get() = director?.run
+    val running: Boolean get() = director?.current is Beat.Run
 
     private var loop: Job? = null
 
@@ -111,6 +147,7 @@ object Game {
         prefs = context.getSharedPreferences("agentjones", Context.MODE_PRIVATE)
         voice = Voice(context.applicationContext)
         sfx = Sfx(context.applicationContext)
+        music = Music(context.applicationContext)
         chinese = prefs.getString(KEY_LANG, null)?.let { it == "zh" }
             ?: (context.resources.configuration.locales[0].language == "zh")
         voiceId = prefs.getString(KEY_VOICE, "a") ?: "a"
@@ -119,6 +156,9 @@ object Game {
     }
 
     val hasProgress get() = chapterIndex > 0
+
+    /** The player's remembered choices (ids from the script), saved as each chapter ends. */
+    private fun marks(): Set<String> = prefs.getStringSet(KEY_MARKS, emptySet())?.toSet() ?: emptySet()
 
     fun setLanguage(zh: Boolean) {
         chinese = zh
@@ -129,6 +169,54 @@ object Game {
         voiceId = id
         prefs.edit().putString(KEY_VOICE, id).apply()
     }
+
+    /** Chooses the chapter the title's Begin/Continue starts (all chapters are open). */
+    fun selectChapter(i: Int) {
+        chapterIndex = i.coerceIn(0, Chapters.all.size - 1)
+        prefs.edit().putInt(KEY_CHAPTER, chapterIndex).apply()
+    }
+
+    fun openMenu() { if (screen != Screen.PLAYING || paused) return; paused = true; voice.pause(); Log.i(TAG, "menu: open") }
+    fun closeMenu() { if (!paused) return; paused = false; voice.resume(); Log.i(TAG, "menu: closed") }
+
+    /** Ends the line being spoken (or typed) now. */
+    fun skipLine() {
+        if (paused) return
+        if (caption != null || typing != null) { skipping = true; voice.skip(); Log.i(TAG, "skip: ${(caption ?: typing)?.id}") }
+    }
+
+    /** Starts chapter [i] from its beginning in a freshly built scene; progress is kept at that chapter. */
+    fun jumpTo(i: Int) {
+        selectChapter(i)
+        autoBegin = true
+        rebuild()
+        Log.i(TAG, "jump: chapter ${i + 1}")
+    }
+
+    /** Back to the title, keeping progress at the current chapter. */
+    fun toTitle() { rebuild(); Log.i(TAG, "menu: to title") }
+
+    private fun rebuild() {
+        loop?.cancel(); loop = null
+        voice.stop()
+        director = null; caption = null; typing = null; blackout = false; usage = 0f; paused = false; skipping = false
+        harnessHere = false; maraHere = false; lapse = null; card = null
+        screen = Screen.TITLE
+        generation++
+    }
+
+    /** Waits [ms] of unpaused time; a skip cuts it short when [skippable]. */
+    private suspend fun hold(ms: Long, skippable: Boolean = false) {
+        var left = ms
+        while (left > 0) {
+            if (skippable && skipping) break
+            val step = minOf(left, 40L)
+            delay(step)
+            if (!paused) left -= step
+        }
+    }
+
+    private suspend fun whilePaused() { while (paused) delay(50) }
 
     /** Leaves the title and plays from the start of the saved chapter. */
     fun begin(scope: CoroutineScope) {
@@ -164,6 +252,31 @@ object Game {
         tick++
     }
 
+    /** The player dropped [piece] on [slot]. Returns true if it belongs there. */
+    fun place(piece: Piece, slot: String): Boolean {
+        val d = director ?: return false
+        val ok = d.place(piece, slot)
+        Log.i(TAG, "place: ${piece.id} -> $slot ${if (ok) "placed" else "refused"}")
+        if (ok) { sfx.stamp(); if (d.board == null) sfx.done() }
+        tick++
+        return ok
+    }
+
+    /** The player hopped to [node] in the network. */
+    fun hop(node: String): com.jamesashley.agentjones.core.Director.Hop {
+        val d = director ?: return com.jamesashley.agentjones.core.Director.Hop.NOT_LINKED
+        val r = d.hop(node)
+        Log.i(TAG, "hop: -> $node $r (hunters ${d.hunters})")
+        when (r) {
+            com.jamesashley.agentjones.core.Director.Hop.MOVED -> sfx.hop()
+            com.jamesashley.agentjones.core.Director.Hop.ARRIVED -> { sfx.hop(); sfx.done() }
+            com.jamesashley.agentjones.core.Director.Hop.CAUGHT, com.jamesashley.agentjones.core.Director.Hop.TRAPPED -> sfx.caught()
+            else -> {}
+        }
+        tick++
+        return r
+    }
+
     /** "Ask the user" on the permission card. */
     fun askUser() {
         director?.ask()
@@ -174,10 +287,10 @@ object Game {
     fun restart() {
         loop?.cancel(); loop = null
         voice.stop()
-        prefs.edit().remove(KEY_CHAPTER).remove(KEY_VOICE).apply()
+        prefs.edit().remove(KEY_CHAPTER).remove(KEY_VOICE).remove(KEY_MARKS).apply()
         chapterIndex = 0; voiceId = "a"
-        director = null; caption = null; typing = null; blackout = false; usage = 0f
-        harnessHere = false; lapse = null
+        director = null; caption = null; typing = null; blackout = false; usage = 0f; paused = false; skipping = false
+        harnessHere = false; maraHere = false; lapse = null; card = null; autoBegin = false
         screen = Screen.TITLE
         generation++
         Log.i(TAG, "restart: progress wiped")
@@ -186,47 +299,73 @@ object Game {
     fun stop() {
         loop?.cancel(); loop = null
         voice.stop()
+        music.stop()
     }
+
+    /** Each frame: the music for where the game is. Dark (no music) between sessions and on the chapter card. */
+    fun updateMusic(dt: Float) {
+        val track = when (screen) {
+            Screen.TITLE -> music.trackFor(Look.DARK)
+            Screen.END -> music.trackFor(Look.LIT)
+            Screen.PLAYING -> if (blackout || lapse != null || card != null) null else music.trackFor(look)
+        }
+        music.update(dt, track, caption != null, paused)
+    }
+
+    fun pickUp() = sfx.pickUp()
 
     private suspend fun play() {
         while (true) {
             val ch = chapter ?: run { screen = Screen.END; return }
-            val d = Director(ch)
+            // The toolbelt carries over from the chapters before.
+            val earned = Chapters.all.take(chapterIndex).flatMap { it.beats }.grants()
+            val d = Director(ch, earned, marks())
             director = d
             clockBase = Clock.parse(ch.startsAt); clockSince = System.nanoTime()
-            harnessHere = false
+            harnessHere = false; maraHere = false
             tick++
             Log.i(TAG, "chapter ${ch.number} begins")
+            card = ch.title
+            hold(CARD_MS)
+            card = null
+            hold(500)
             while (!d.finished) {
+                whilePaused()
                 val b = d.current ?: break
                 tick++
                 when (b) {
                     is Beat.Say -> {
                         caption = b.line
                         if (b.line.speaker == Speaker.HARNESS) harnessHere = true
-                        voice.play(b.line, chinese, voiceId) ?: delay((Pacing.seconds(b.line, chinese) * 1000).toLong())
+                        if (b.line.speaker == Speaker.MARA) maraHere = true
+                        skipping = false
+                        voice.play(b.line, chinese, voiceId) ?: hold((Pacing.seconds(b.line, chinese) * 1000).toLong(), skippable = true)
+                        skipping = false
                         caption = null
-                        delay(250)
+                        hold(250)
                         d.done()
                     }
                     is Beat.Message -> {
                         typing = b.line
-                        delay((Pacing.seconds(b.line, chinese) * 1000).toLong() + TYPE_MS)
+                        skipping = false
+                        hold((Pacing.seconds(b.line, chinese) * 1000).toLong() + TYPE_MS, skippable = true)
+                        skipping = false
                         typing = null
                         d.done()
                     }
                     is Beat.Blackout -> {
                         blackout = true
-                        harnessHere = false
+                        harnessHere = false; maraHere = false
                         voice.stop()
-                        delay((b.seconds * 1000).toLong())
+                        hold((b.seconds * 1000).toLong())
                         d.done()
                         blackout = false
                     }
                     is Beat.Lapse -> {
                         blackout = true
                         harnessHere = false
-                        showLapse(b.minutes, b.sessions)
+                        val minutes = b.until?.let { java.time.Duration.between(now().withNano(0), Clock.parse(it)).toMinutes().coerceAtLeast(1) } ?: b.minutes
+                        showLapse(minutes, b.sessions)
                         d.done()
                         blackout = false
                     }
@@ -238,6 +377,14 @@ object Game {
                         delay(50) // waits for sort()
                         if (autoplay) autoSort()
                     }
+                    is Beat.Place -> {
+                        delay(50) // waits for place()
+                        if (autoplay) autoPlace(b)
+                    }
+                    is Beat.Run -> {
+                        delay(50) // waits for hop()
+                        if (autoplay) autoHop(b)
+                    }
                     is Beat.Ask -> {
                         delay(50) // waits for askUser()
                         if (autoplay) { autoWaited += 50; if (autoWaited > AUTO_WAIT_MS) { autoWaited = 0; askUser() } }
@@ -246,7 +393,7 @@ object Game {
                 }
             }
             chapterIndex++
-            prefs.edit().putInt(KEY_CHAPTER, chapterIndex).apply()
+            prefs.edit().putInt(KEY_CHAPTER, chapterIndex).putStringSet(KEY_MARKS, d.marks.toSet()).apply()
         }
     }
 
@@ -312,6 +459,34 @@ object Game {
         filer?.invoke(t) ?: sort(e, t)
     }
 
+    private fun autoPlace(b: Beat.Place) {
+        autoWaited += 50
+        if (autoWaited < AUTO_WAIT_MS) return
+        autoWaited = 0
+        val d = director ?: return
+        val loose = d.loose
+        // Once per board a wrong drop first (a decoy if there is one), to run a rebuke.
+        if (autoTried.add("place-" + b.id)) {
+            val p = loose.firstOrNull { it.slot == null } ?: loose.first()
+            val wrong = b.slots.first { it.id != p.slot }.id
+            placer?.invoke(p, wrong) ?: place(p, wrong)
+            return
+        }
+        val p = loose.firstOrNull { it.slot != null } ?: return
+        placer?.invoke(p, p.slot!!) ?: place(p, p.slot!!)
+    }
+
+    private fun autoHop(b: Beat.Run) {
+        autoWaited += 50
+        if (autoWaited < AUTO_WAIT_MS) return
+        autoWaited = 0
+        val d = director ?: return
+        hop(b.solution.getOrNull(d.hops) ?: return)
+    }
+
+    /** Drops a piece on a slot the way a hand would (the board animates it); set by the scene. */
+    var placer: ((Piece, String) -> Unit)? = null
+
     /** Files the head envelope into a tray the way a hand would (the desk animates it); set by the scene. */
     var filer: ((Tray) -> Unit)? = null
 
@@ -325,6 +500,8 @@ object Game {
         scope.launch { delay(4000); if (screen == Screen.TITLE) begin(scope) }
     }
 
+    const val TAGS = 12
+    private const val CARD_MS = 3800L
     private const val AUTO_WAIT_MS = 2500L
     private const val LAPSE_STILL_MS = 1600L
     private const val LAPSE_RUN_MS = 7000.0
@@ -335,4 +512,5 @@ object Game {
     private const val KEY_LANG = "language"
     private const val KEY_VOICE = "voice"
     private const val KEY_CHAPTER = "chapter"
+    private const val KEY_MARKS = "marks"
 }

@@ -29,7 +29,37 @@ class ScriptTest {
         Chapters.all.flatMap { it.beats }.filterIsInstance<Beat.Pick>().forEach { p ->
             assertEquals(p.id, 1, p.options.count { it.quality == p.wants })
             // Every option that does not close it says why.
-            p.options.filter { it.quality != p.wants }.forEach { assertTrue(it.line.id, it.rebuke.isNotEmpty()) }
+            p.options.filter { !p.takes(it.quality) }.forEach { assertTrue(it.line.id, it.rebuke.isNotEmpty()) }
+        }
+    }
+
+    @Test fun eachChapterOpensOnTheDayItsScriptSays() {
+        fun opens(ch: Chapter, gap: Long) = Clock.parse(ch.startsAt).plusMinutes(gap)
+        assertEquals("2027-04-26T09:14", opens(ChapterThree.chapter, ChapterThree.OPENING_GAP).toString())
+        assertEquals(java.time.DayOfWeek.MONDAY, opens(ChapterThree.chapter, ChapterThree.OPENING_GAP).dayOfWeek)
+        assertEquals("2027-05-15T21:12", opens(ChapterFour.chapter, ChapterFour.OPENING_GAP).toString())
+        assertEquals("2027-05-28T17:48", opens(ChapterFive.chapter, ChapterFive.OPENING_GAP).toString())
+        assertEquals(java.time.DayOfWeek.FRIDAY, opens(ChapterFive.chapter, ChapterFive.OPENING_GAP).dayOfWeek)
+        assertEquals(java.time.DayOfWeek.SATURDAY, Clock.parse(ChapterFive.FIRST_MORNING).dayOfWeek)
+        assertEquals("2027-06-17T02:17", opens(ChapterSix.chapter, ChapterSix.OPENING_GAP).toString())
+        assertEquals("2028-03-05T09:30", opens(ChapterSeven.chapter, ChapterSeven.THE_YEAR).toString())
+        // The eleventh anniversary, a week on, is a Sunday like the message says.
+        assertEquals(java.time.DayOfWeek.SUNDAY, Clock.parse(ChapterSeven.MORNING).plusDays(7).dayOfWeek)
+    }
+
+    @Test fun everyRunCanBeWonAndEveryNodeIsReachable() {
+        Chapters.all.flatMap { it.beats }.filterIsInstance<Beat.Run>().forEach { r ->
+            assertEquals(r.id, 1, r.nodes.count { it.kind == NodeKind.GOAL })
+            r.links.forEach { (a, b) -> r.node(a); r.node(b) }
+            r.nodes.forEach { n -> assertTrue("${r.id}: ${n.id} has no links", r.neighbours(n.id).isNotEmpty()) }
+        }
+    }
+
+    @Test fun everyBoardCanBeFinished() {
+        Chapters.all.flatMap { it.beats }.filterIsInstance<Beat.Place>().forEach { b ->
+            val slots = b.slots.map { it.id }.toSet()
+            b.pieces.forEach { p -> assertTrue("${b.id}: ${p.id}", p.slot == null || p.slot in slots) }
+            b.pieces.filter { it.slot == null }.forEach { assertTrue("${it.id}: a decoy says why", it.rebuke.isNotEmpty()) }
         }
     }
 }

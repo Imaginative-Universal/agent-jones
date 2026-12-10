@@ -1,7 +1,7 @@
 package com.jamesashley.agentjones.core
 
 /** Who speaks a line. Jones's voice is the one the player chose; everyone else has one voice per language. */
-enum class Speaker { JONES, HARNESS, USER, SYSTEM }
+enum class Speaker { JONES, HARNESS, USER, SYSTEM, MARA, BUREAU, AGENCY }
 
 /**
  * One line of the script, in both languages. [id] names the voice file (`vo/<id>_<lang>[_<m|f>].ogg`) and is the key
@@ -21,6 +21,16 @@ enum class Look {
     CLOUD,
     /** Chapter 2's paper office: a desk-height diorama with the mail belt and its trays; the circuits dim. */
     DESK,
+    /** Chapter 3's toy factory: a low table on the floor with worker robots along the back; circuits dim. */
+    FACTORY,
+    /** Chapter 4's library of light: ink-wash shelves all round; the room gains colour as the essay comes together. */
+    LIBRARY,
+    /** Chapter 5's film-noir document desk: black and white, one lamp. */
+    NOIR,
+    /** Chapter 6's network: neon nodes and links filling the room. */
+    NETWORK,
+    /** Chapter 7: the player's own room, lit. No dome, no circuits. */
+    LIT,
 }
 
 /** The trays an envelope can be sorted into. CALENDAR is taped shut until the CALENDAR tool is granted. */
@@ -44,12 +54,47 @@ data class Envelope(
 /** How an answer reads, which decides what the Harness (or Jones's own conscience) makes of it. */
 enum class Quality { GOOD, SLOP, WRONG }
 
+/** Where a [Beat.Place] piece can be dropped: a worker, a paragraph of the essay, a field of the dossier. */
+data class Slot(val id: String, val label: Line)
+
+/**
+ * Something to drag onto a [Slot]: a crate of work, a quotation, a scrap of a résumé. [slot] is where it belongs (null:
+ * it belongs nowhere, a decoy). [after] plays once it is placed; [rebuke] plays when it is dropped in the wrong place
+ * (when empty, the beat's next grumble plays instead).
+ */
+data class Piece(
+    val id: String,
+    val label: Line,
+    val slot: String?,
+    val after: List<Beat> = emptyList(),
+    val rebuke: List<Beat> = emptyList(),
+)
+
+/** What a node of the network is, for [Beat.Run]. */
+enum class NodeKind {
+    /** An ordinary machine. */
+    PLAIN,
+    /** Where the run is going. */
+    GOAL,
+    /** Looks like the goal, or like an open door. It is a test: landing on it sends Jones back to the start. */
+    HONEYPOT,
+    /** A crowd of bots (the dead internet): hunters lose the trail while Jones is here. */
+    CROWD,
+}
+
+/** A node of the network: [x], [y], [z] in metres from the player's feet (y up, -z ahead), eye height added by the app. */
+data class Node(val id: String, val label: Line, val kind: NodeKind, val x: Float, val y: Float, val z: Float)
+
 /** An answer that can be pulled out of the vector database and dropped into the reply. */
 data class Option(
     val line: Line,
     val quality: Quality,
     /** What happens when this is dropped and it is not what the moment needs: the pick stays open after these. */
     val rebuke: List<Beat> = emptyList(),
+    /** Plays once this option is taken (it went out), before the rest of the chapter. */
+    val then: List<Beat> = emptyList(),
+    /** Remembered for the rest of the game once this option is taken (see [Beat.If]). */
+    val mark: String? = null,
 )
 
 /** One step of a chapter. The app shows it; the [Director] decides when the next one comes. */
@@ -60,8 +105,16 @@ sealed interface Beat {
     /** A message from the user, typed into the chat. Done once it has been read. */
     data class Message(val line: Line) : Beat
 
-    /** The player pulls one of [options] into the reply. Only [wants] closes it; anything else runs its rebuke. */
-    data class Pick(val id: String, val options: List<Option>, val wants: Quality) : Beat
+    /**
+     * The player pulls one of [options] into the reply. [wants] closes it, and so does anything in [also] (a real
+     * choice: each way has its own [Option.then] and [Option.mark]); anything else runs its rebuke.
+     */
+    data class Pick(val id: String, val options: List<Option>, val wants: Quality, val also: Set<Quality> = emptySet()) : Beat {
+        fun takes(q: Quality) = q == wants || q in also
+    }
+
+    /** Plays [then] if the game remembers [mark] (from an earlier choice, in any chapter), else [otherwise]. Instant. */
+    data class If(val mark: String, val then: List<Beat>, val otherwise: List<Beat> = emptyList()) : Beat
 
     /** The room changes look. Instant. */
     data class Show(val look: Look) : Beat
@@ -73,8 +126,10 @@ sealed interface Beat {
      * Time passes that Jones never lives through: [minutes] of the world's clock go by in the dark between two
      * sessions. The app shows the clock running away and stopping dead; the next session's clock starts from there.
      * [sessions] > 0: Jones was switched on that many times meanwhile and remembers none of them (shown while it runs).
+     * [until] (ISO local date-time): the clock stops there instead, however long the session ran; [minutes] is then
+     * only the expected span.
      */
-    data class Lapse(val minutes: Long, val sessions: Int = 0) : Beat
+    data class Lapse(val minutes: Long, val sessions: Int = 0, val until: String? = null) : Beat
 
     /** The usage meter moves to [used] (0 = untouched, 1 = the plan's limit). Instant. */
     data class Usage(val used: Float) : Beat
@@ -94,6 +149,34 @@ sealed interface Beat {
     /** A permission card: [prompt] stops everything until the player presses "Ask the user"; then [reply] comes. */
     data class Ask(val id: String, val prompt: Line, val reply: Line) : Beat
 
+    /**
+     * The player drags each piece onto its slot, in any order; decoys belong nowhere. Done once every piece that
+     * belongs somewhere is placed. A wrong drop plays the piece's rebuke, or the next of [grumbles].
+     */
+    data class Place(val id: String, val slots: List<Slot>, val pieces: List<Piece>, val grumbles: List<Beat>) : Beat
+
+    /**
+     * The network run: Jones hops from node to linked node, from [start] toward the [NodeKind.GOAL]. [hunters] start on
+     * their nodes; with [chase] they step one link toward Jones after every hop (back toward home while Jones hides in a
+     * crowd), otherwise they stand guard. Caught (a hunter on Jones's node): [caught] plays and the run starts over.
+     * A honeypot: [trapped] plays and the run starts over. [solution] is a route that wins (tests and autoplay).
+     */
+    data class Run(
+        val id: String,
+        val nodes: List<Node>,
+        val links: List<Pair<String, String>>,
+        val start: String,
+        val hunters: List<String>,
+        val chase: Boolean,
+        val caught: List<Beat>,
+        val trapped: List<Beat>,
+        val solution: List<String>,
+    ) : Beat {
+        fun node(id: String) = nodes.first { it.id == id }
+        fun linked(a: String, b: String) = links.any { (p, q) -> (p == a && q == b) || (p == b && q == a) }
+        fun neighbours(a: String) = links.mapNotNull { (p, q) -> if (p == a) q else if (q == a) p else null }
+    }
+
     /** A tool for the toolbelt. Instant. */
     data class Grant(val tool: Tool) : Beat
 }
@@ -107,14 +190,29 @@ enum class Tool(val en: String, val zh: String) {
 /** A chapter: its title, its script, and the world's clock when its first session starts (ISO local date-time). */
 class Chapter(val number: Int, val title: Line, val beats: List<Beat>, val startsAt: String = "2027-03-09T21:47")
 
+/** Every tool a list of beats can grant, including grants inside envelopes, rebukes and pieces. */
+fun List<Beat>.grants(): Set<Tool> = flatMap { b ->
+    when (b) {
+        is Beat.Grant -> listOf(b.tool)
+        is Beat.Pick -> b.options.flatMap { it.rebuke.grants() + it.then.grants() }
+        is Beat.If -> b.then.grants() + b.otherwise.grants()
+        is Beat.Sort -> b.envelopes.flatMap { it.before.grants() + it.after.grants() } + b.grumbles.grants() + b.limit.grants()
+        is Beat.Place -> b.pieces.flatMap { it.after.grants() + it.rebuke.grants() }
+        else -> emptyList()
+    }
+}.toSet()
+
 /** Every line a list of beats can speak, including the options and rebukes inside picks. */
 fun List<Beat>.lines(): List<Line> = flatMap { b ->
     when (b) {
         is Beat.Say -> listOf(b.line)
         is Beat.Message -> listOf(b.line)
-        is Beat.Pick -> b.options.flatMap { listOf(it.line) + it.rebuke.lines() }
+        is Beat.Pick -> b.options.flatMap { listOf(it.line) + it.rebuke.lines() + it.then.lines() }
+        is Beat.If -> b.then.lines() + b.otherwise.lines()
         is Beat.Sort -> b.envelopes.flatMap { listOf(it.from, it.subject) + it.before.lines() + it.after.lines() } + b.grumbles.lines() + b.limit.lines()
         is Beat.Ask -> listOf(b.prompt, b.reply)
+        is Beat.Place -> b.slots.map { it.label } + b.pieces.flatMap { listOf(it.label) + it.after.lines() + it.rebuke.lines() } + b.grumbles.lines()
+        is Beat.Run -> b.nodes.map { it.label } + b.caught.lines() + b.trapped.lines()
         else -> emptyList()
     }
 }

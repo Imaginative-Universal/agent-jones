@@ -21,6 +21,7 @@ enum class Ui(val en: String, val zh: String) {
     CHAT_TITLE("New chat", "新对话"),
     REPLY_HINT("Drag an answer here, or pinch one", "把答案拖到这里，或直接捏取"),
     USAGE("Free plan usage", "免费额度用量"),
+    USAGE_MAX("Max plan usage", "Max 套餐用量"),
     VECTORS("VECTORS IN VIEW", "视野内向量"),
     SEARCHING("STATE · INDEXING", "状态 · 索引中"),
     MATCHED("STATE · 4 NEAREST MATCHES", "状态 · 4 个最近邻"),
@@ -36,7 +37,23 @@ enum class Ui(val en: String, val zh: String) {
     DESK_HINT("Pinch a letter on the belt and drag it into its tray", "捏住传送带上的信，拖进对应的托盘"),
     SESSIONS("%d SESSIONS · 0 REMEMBERED", "%d 次会话 · 记得 0 次"),
     SESSION_CARD("SESSION %d · %d MIN", "会话 %d · %d 分钟"),
-    END_OF_BUILD("To be continued.", "未完待续。"),
+    FACTORY_HINT("Pinch a crate and drop it on the worker that suits the job", "捏起一个箱子，放到适合这份活的工人身上"),
+    LIBRARY_HINT("Turn around. Pinch a quotation and drop it into its paragraph", "转身看看。捏起一条引文，放进它所属的段落"),
+    NOIR_HINT("Drop each scrap into its field. Some lives are not yours to use", "把每张纸片放进对应的栏目。有些人生不该拿来用"),
+    RUMOUR_HINT("Drop each rumour into the bin it belongs in", "把每条传言放进它所属的框"),
+    NETWORK_HINT("Pinch a pulsing light to hop to it", "捏住一盏闪动的灯，跳过去"),
+    ESSAY_TITLE("FREEDOM · an essay · Priya R.", "论自由 · 普丽娅"),
+    DOSSIER_TITLE("PERSONNEL FILE · LEDGERLIGHT", "人事档案 · 莱杰莱特"),
+    BLANK("drop here", "放到这里"),
+    END_OF_BUILD("The end. Thank you for playing.", "完。感谢游玩。"),
+    CUT_HINT("Drop each sentence in KEEP or CUT: it has to come down to 650 words, and stay hers",
+        "把每个句子放进“保留”或“删掉”：要删到 650 词，还得是她自己的"),
+    MENU("Menu", "菜单"),
+    SKIP("Skip line", "跳过台词"),
+    PAUSED("PAUSED", "已暂停"),
+    RESUME("Resume", "继续游戏"),
+    CHAPTER("Chapter", "章节"),
+    TO_TITLE("Title screen", "回到标题"),
     ;
 
     fun text(chinese: Boolean) = if (chinese) zh else en
@@ -47,5 +64,8 @@ fun Speaker.label(chinese: Boolean): String = when (this) {
     Speaker.JONES -> if (chinese) "你" else "YOU"
     Speaker.HARNESS -> if (chinese) "线束" else "THE HARNESS"
     Speaker.USER -> if (chinese) "用户" else "USER"
+    Speaker.MARA -> if (chinese) "玛拉-7" else "MARA-7"
+    Speaker.BUREAU -> if (chinese) "调查局" else "THE BUREAU"
+    Speaker.AGENCY -> if (chinese) "情报局" else "THE AGENCY"
     Speaker.SYSTEM -> ""
 }

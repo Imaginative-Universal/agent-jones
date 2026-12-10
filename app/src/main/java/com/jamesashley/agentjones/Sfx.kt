@@ -23,6 +23,20 @@ class Sfx(context: Context) {
     private val stopDead: Int
     private val stampSound: Int
     private var lastTick = 0L
+    /** Generated sounds in assets/audio (tools: ComfyUI, Stable Audio), loaded once. */
+    private val pickup: Int = runCatching { context.assets.openFd("audio/pickup.ogg").use { pool.load(it, 1) } }.getOrDefault(0)
+    private val hopSound: Int = runCatching { context.assets.openFd("audio/hop.ogg").use { pool.load(it, 1) } }.getOrDefault(0)
+    private val caughtSound: Int = runCatching { context.assets.openFd("audio/caught.ogg").use { pool.load(it, 1) } }.getOrDefault(0)
+    private val doneSound: Int = runCatching { context.assets.openFd("audio/done.ogg").use { pool.load(it, 1) } }.getOrDefault(0)
+
+    /** A piece or an answer lifted. */
+    fun pickUp(volume: Float = 0.35f) { if (pickup != 0) pool.play(pickup, volume, volume, 1, 0, 1f) }
+    /** A hop along a link of the network. */
+    fun hop(volume: Float = 0.5f) { if (hopSound != 0) pool.play(hopSound, volume, volume, 1, 0, 1f) }
+    /** Caught by a hunter, or a honeypot shut. */
+    fun caught(volume: Float = 0.6f) { if (caughtSound != 0) pool.play(caughtSound, volume, volume, 2, 0, 1f) }
+    /** A board finished, a run won. */
+    fun done(volume: Float = 0.5f) { if (doneSound != 0) pool.play(doneSound, volume, volume, 2, 0, 1f) }
 
     init {
         tick = pool.load(wav(context, "tick", 0.035f) { t, rnd ->

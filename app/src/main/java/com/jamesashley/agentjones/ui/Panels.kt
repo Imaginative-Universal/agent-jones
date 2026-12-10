@@ -71,7 +71,7 @@ private fun Choice(label: String, on: Boolean, modifier: Modifier = Modifier, ac
 fun TitlePanel(begin: () -> Unit, quit: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
     Glass(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(36.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.fillMaxSize().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(t(Ui.TITLE), fontSize = 54.sp, fontWeight = FontWeight.Bold, fontFamily = Mono, color = Ink.Cyan)
             Text(t(Ui.TAGLINE), fontSize = 20.sp, color = Ink.Text2, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
@@ -85,7 +85,8 @@ fun TitlePanel(begin: () -> Unit, quit: () -> Unit) {
                 Choice(t(Ui.VOICE_A), Game.voiceId == "a", Modifier.width(170.dp)) { Game.setVoice("a") }
                 Choice(t(Ui.VOICE_B), Game.voiceId == "b", Modifier.width(170.dp)) { Game.setVoice("b") }
             }
-            Spacer(Modifier.height(8.dp))
+            ChapterRow(Game.chapterIndex) { Game.selectChapter(it) }
+            Spacer(Modifier.height(4.dp))
             Choice(t(if (Game.hasProgress) Ui.CONTINUE else Ui.BEGIN), true, Modifier.width(360.dp)) { begin() }
             val w = Game.walls
             Text(if (w > 0) t(Ui.ROOM_REAL).format(w) else t(if (w < 0) Ui.ROOM_DENIED else Ui.ROOM_LOOKING),
@@ -159,7 +160,7 @@ fun LapsePanel() {
     val zh = Game.chinese
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
         Text(t(Ui.SESSION_ENDED), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2.copy(alpha = if (l.landed) 0.25f else 0.6f))
-        Text(Clock.format(l.shown, zh), fontSize = 78.sp, fontFamily = Mono, color = if (l.landed) Ink.Cyan else Ink.Cyan.copy(alpha = 0.85f))
+        Text(Clock.format(l.shown, zh), fontSize = 64.sp, fontFamily = Mono, color = if (l.landed) Ink.Cyan else Ink.Cyan.copy(alpha = 0.85f))
         if (l.sessionsTotal > 0) SessionFlicker(l.sessions, l.landed)
         if (l.landed) {
             Text(Clock.span(l.minutes, zh), fontSize = 30.sp, fontFamily = Mono, color = Ink.Amber)
@@ -265,7 +266,8 @@ fun ToolsPanel() {
 @Composable
 private fun Usage(used: Float) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(t(Ui.USAGE), fontSize = 16.sp, color = Ink.Text2)
+        val max = Game.director?.tools?.contains(com.jamesashley.agentjones.core.Tool.HIGH_USAGE_PLAN) == true
+        Text(t(if (max) Ui.USAGE_MAX else Ui.USAGE), fontSize = 16.sp, color = Ink.Text2)
         Box(Modifier.size(120.dp, 12.dp).clip(RoundedCornerShape(6.dp)).background(Ink.Raised)) {
             Box(Modifier.fillMaxSize(used.coerceIn(0f, 1f)).background(if (used > 0.75f) Ink.Amber else Ink.Cyan))
         }
@@ -293,12 +295,36 @@ private fun Typed(line: Line, zh: Boolean) {
     Bubble(text, fromUser = true, full = false, shown = shown)
 }
 
+/** The hint for the board or network up now, shown in the caption's place when nobody is speaking. */
+fun hint(): Ui? = when {
+    Game.placing && Game.board?.id == "c4_cut" -> Ui.CUT_HINT
+    Game.placing -> when (Game.look) {
+        com.jamesashley.agentjones.core.Look.FACTORY -> Ui.FACTORY_HINT
+        com.jamesashley.agentjones.core.Look.LIBRARY -> Ui.LIBRARY_HINT
+        com.jamesashley.agentjones.core.Look.NOIR -> Ui.NOIR_HINT
+        else -> Ui.RUMOUR_HINT
+    }
+    Game.running -> Ui.NETWORK_HINT
+    else -> null
+}
+
+private val MaraViolet = Color(0xFFE38BFF)
+
 /** What is being said: the speaker's name and the line. */
 @Composable
 fun CaptionPanel() {
-    val line = Game.caption ?: return
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     val zh = Game.chinese
-    val color = when (line.speaker) { Speaker.HARNESS -> Ink.Amber; Speaker.JONES -> Ink.Cyan; else -> Ink.Text }
+    val line = Game.caption ?: run {
+        val h = hint() ?: return
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(t(h), fontSize = 20.sp, color = Ink.Text2, textAlign = TextAlign.Center,
+                modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xA0000000)).padding(horizontal = 18.dp, vertical = 8.dp))
+        }
+        return
+    }
+    val color = when (line.speaker) { Speaker.HARNESS -> Ink.Amber; Speaker.JONES -> Ink.Cyan; Speaker.MARA -> MaraViolet
+        Speaker.BUREAU -> Color(0xFFFF7A5C); Speaker.AGENCY -> Color(0xFFA9C8E8); else -> Ink.Text }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
             Modifier.clip(RoundedCornerShape(18.dp)).background(Color(0xD0000000)).padding(horizontal = 24.dp, vertical = 12.dp),
@@ -348,6 +374,170 @@ fun EndPanel(quit: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Choice(t(Ui.RESTART), false, Modifier.width(170.dp)) { Game.restart() }
                 Choice(t(Ui.QUIT), false, Modifier.width(170.dp)) { quit() }
+            }
+        }
+    }
+}
+
+
+/** A tag: a crate's label, a station's sign, a quotation card, a scrap, a rumour, a bin, a node's name. */
+@Composable
+fun TagPanel(index: Int) {
+    val v = Game.tags.getOrNull(index) ?: return
+    val s = v.style
+    val ground = when (s) {
+        com.jamesashley.agentjones.TagStyle.CRATE -> Color(0xFFE9D9B8)
+        com.jamesashley.agentjones.TagStyle.SIGN -> Color(0xFF23272B)
+        com.jamesashley.agentjones.TagStyle.QUOTE -> Color(0xFFF3EBDD)
+        com.jamesashley.agentjones.TagStyle.SCRAP -> Color(0xFFE6E6E2)
+        com.jamesashley.agentjones.TagStyle.RUMOUR -> Color(0xE0140A1C)
+        else -> Color(0xB0000000)
+    }
+    val ink = when (s) {
+        com.jamesashley.agentjones.TagStyle.CRATE, com.jamesashley.agentjones.TagStyle.QUOTE -> PaperInk
+        com.jamesashley.agentjones.TagStyle.SCRAP -> Color(0xFF1A1A1A)
+        com.jamesashley.agentjones.TagStyle.SIGN -> Color(0xFFF2F2F2)
+        com.jamesashley.agentjones.TagStyle.NODE_GOLD -> Color(0xFFFFD27A)
+        com.jamesashley.agentjones.TagStyle.NODE_CROWD -> Color(0xFFC8CCD2)
+        com.jamesashley.agentjones.TagStyle.BIN -> Color(0xFFFF8FE6)
+        else -> Color(0xFFE7B8FF)
+    }
+    val border = when {
+        v.warn -> PaperRed
+        v.hot -> Ink.Cyan
+        s == com.jamesashley.agentjones.TagStyle.RUMOUR -> Color(0xFFB04BE0)
+        else -> Color.Transparent
+    }
+    val maxW = when (s) {
+        com.jamesashley.agentjones.TagStyle.QUOTE -> 320.dp
+        com.jamesashley.agentjones.TagStyle.RUMOUR -> 270.dp
+        com.jamesashley.agentjones.TagStyle.SIGN -> 230.dp
+        com.jamesashley.agentjones.TagStyle.SCRAP -> 165.dp
+        com.jamesashley.agentjones.TagStyle.CRATE -> 200.dp
+        else -> 220.dp
+    }
+    val font = when (s) {
+        com.jamesashley.agentjones.TagStyle.QUOTE -> Typewriter
+        com.jamesashley.agentjones.TagStyle.SCRAP -> FontFamily.Monospace
+        else -> Mono
+    }
+    val size = when (s) { com.jamesashley.agentjones.TagStyle.QUOTE -> 16.sp; com.jamesashley.agentjones.TagStyle.NODE, com.jamesashley.agentjones.TagStyle.NODE_GOLD, com.jamesashley.agentjones.TagStyle.NODE_CROWD -> 15.sp; else -> 16.sp }
+    val weight = if (s == com.jamesashley.agentjones.TagStyle.SIGN || s == com.jamesashley.agentjones.TagStyle.BIN) FontWeight.Bold else bodyWeight
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(Modifier.widthIn(max = maxW).clip(RoundedCornerShape(6.dp)).background(ground).border(3.dp, border, RoundedCornerShape(6.dp)).padding(horizontal = 10.dp, vertical = 6.dp)) {
+            Text(v.text, fontSize = size, fontFamily = font, fontWeight = weight, color = ink, lineHeight = 20.sp, textAlign = TextAlign.Center, maxLines = 6)
+        }
+    }
+}
+
+/** The document on the board: the essay (chapter 4) or the dossier (chapter 5), its rows the board's slots. */
+@Composable
+fun DocPanel() {
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    val b = Game.board ?: return
+    val d = Game.director ?: return
+    val zh = Game.chinese
+    val noir = Game.look == com.jamesashley.agentjones.core.Look.NOIR
+    val ground = if (noir) Color(0xFFDCDCD8) else Color(0xFFF6EFE2)
+    val ink = if (noir) Color(0xFF151515) else PaperInk
+    // Header and rows match the drop zones in Board: 120 dp header, 100 dp rows.
+    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(ground).border(2.dp, ink.copy(alpha = 0.4f), RoundedCornerShape(6.dp))) {
+        Box(Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 22.dp), contentAlignment = Alignment.CenterStart) {
+            Text(t(if (noir) Ui.DOSSIER_TITLE else Ui.ESSAY_TITLE), fontSize = 24.sp, fontFamily = if (noir) Mono else Typewriter, fontWeight = FontWeight.Bold, color = ink, letterSpacing = 2.sp)
+        }
+        for (slot in b.slots) {
+            val piece = b.pieces.firstOrNull { it.slot == slot.id && it.id in d.placed }
+            Row(Modifier.fillMaxWidth().height(100.dp).padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(slot.label.text(zh), fontSize = 16.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = ink.copy(alpha = 0.75f), modifier = Modifier.width(180.dp), lineHeight = 19.sp)
+                Box(Modifier.weight(1f).fillMaxSize().padding(vertical = 8.dp).border(1.dp, ink.copy(alpha = if (piece == null) 0.35f else 0f), RoundedCornerShape(4.dp)).padding(6.dp), contentAlignment = Alignment.CenterStart) {
+                    if (piece != null) Text(piece.label.text(zh), fontSize = 14.sp, fontFamily = if (noir) Mono else Typewriter, color = ink, lineHeight = 17.sp, maxLines = 4)
+                    else Text(t(Ui.BLANK), fontSize = 14.sp, color = ink.copy(alpha = 0.35f))
+                }
+            }
+        }
+    }
+}
+
+
+/** The chapter's title, alone in the dark as it begins. */
+@Composable
+fun ChapterCard() {
+    val line = Game.card ?: return
+    val text = line.text(Game.chinese)
+    val parts = text.split(Regex("[:：]\\s*"), limit = 2)
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
+        if (parts.size == 2) {
+            Text(parts[0].uppercase(), fontSize = 22.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 8.sp)
+            Text(parts[1], fontSize = 58.sp, fontFamily = Mono, color = Ink.Cyan)
+        } else Text(text, fontSize = 52.sp, fontFamily = Mono, color = Ink.Cyan)
+    }
+}
+
+
+/** Chapters 1–7 as a row of small buttons; [current] is lit. */
+@Composable
+private fun ChapterRow(current: Int, choose: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(t(Ui.CHAPTER), fontSize = 20.sp, modifier = Modifier.width(150.dp))
+        for (i in com.jamesashley.agentjones.core.Chapters.all.indices) {
+            Choice("${i + 1}", i == current, Modifier.width(52.dp)) { choose(i) }
+        }
+    }
+}
+
+/** The two small buttons that stay within reach while playing: Menu, and Skip line. */
+@Composable
+fun MenuButton() {
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    if (Game.paused) return
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+        Button(
+            onClick = { Game.openMenu() }, modifier = Modifier.width(150.dp).height(56.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xC0061418), contentColor = Ink.Cyan),
+        ) { Text("≡  " + t(Ui.MENU), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+        val canSkip = Game.caption != null || Game.typing != null
+        Button(
+            onClick = { Game.skipLine() }, modifier = Modifier.width(170.dp).height(56.dp), enabled = canSkip,
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xC0061418), contentColor = Ink.Text2),
+        ) { Text(t(Ui.SKIP) + "  ›", fontSize = 18.sp) }
+    }
+}
+
+/** The pause menu: resume, language, voice, any chapter, the title, restart, quit. */
+@Composable
+fun MenuPanel(quit: () -> Unit) {
+    if (!Game.paused) return
+    var confirm by remember { mutableStateOf(false) }
+    Glass(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(t(Ui.PAUSED), fontSize = 22.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 8.sp)
+            Game.chapter?.let { Text(it.title.text(Game.chinese), fontSize = 30.sp, fontFamily = Mono, color = Ink.Cyan) }
+            Choice(t(Ui.RESUME), true, Modifier.width(360.dp)) { Game.closeMenu() }
+            Spacer(Modifier.height(2.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(t(Ui.LANGUAGE), fontSize = 20.sp, modifier = Modifier.width(150.dp))
+                Choice("English", !Game.chinese, Modifier.width(170.dp)) { Game.setLanguage(false) }
+                Choice("简体中文", Game.chinese, Modifier.width(170.dp)) { Game.setLanguage(true) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(t(Ui.VOICE), fontSize = 20.sp, modifier = Modifier.width(150.dp))
+                Choice(t(Ui.VOICE_A), Game.voiceId == "a", Modifier.width(170.dp)) { Game.setVoice("a") }
+                Choice(t(Ui.VOICE_B), Game.voiceId == "b", Modifier.width(170.dp)) { Game.setVoice("b") }
+            }
+            ChapterRow(Game.chapterIndex) { Game.jumpTo(it) }
+            Spacer(Modifier.weight(1f))
+            if (confirm) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(t(Ui.RESTART_SURE), fontSize = 18.sp, color = Ink.Amber)
+                    Choice(t(Ui.YES), false, Modifier.width(110.dp)) { confirm = false; Game.restart() }
+                    Choice(t(Ui.NO), false, Modifier.width(110.dp)) { confirm = false }
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Choice(t(Ui.TO_TITLE), false, Modifier.width(190.dp)) { Game.toTitle() }
+                    Choice(t(Ui.RESTART), false, Modifier.width(170.dp)) { confirm = true }
+                    Choice(t(Ui.QUIT), false, Modifier.width(150.dp)) { quit() }
+                }
             }
         }
     }

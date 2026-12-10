@@ -1,6 +1,6 @@
 """Agent Jones voice-over (ElevenLabs), from the script in :core.
 
-Voiced lines are the spoken beats of each chapter: `j("id", "en", "zh")` (Jones) and `h(...)` (the Harness) in
+Voiced lines are the spoken beats of each chapter: `j("id", "en", "zh")` (Jones), `h(...)` (the Harness) and `m(...)` (Mara-7) in
 core/.../ChapterOne.kt etc. User messages are typed, not voiced, and answers dropped into the reply are read on screen.
 Jones has two voices (a, b) chosen by the player; the Harness has one. Each line is recorded TAKES times, every take is
 transcribed back (scribe_v1) and the closest, then shortest, is kept. Build trims the ends, levels to -16 LUFS and
@@ -36,7 +36,7 @@ TAKES = HERE / "takes"
 RATE = 24000
 TAKES_PER_LINE = 3
 TARGET_LUFS = -16.0
-CALL = re.compile(r'\b([jh])\(\s*"(\w+)",\s*"((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)"\)', re.S)
+CALL = re.compile(r'\b([jhmba])\(\s*"(\w+)",\s*"((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)"\)', re.S)
 
 
 def lines():
@@ -46,7 +46,7 @@ def lines():
         src = kt.read_text(encoding="utf-8")
         src = re.sub(r'"\s*\+\s*\n\s*"', "", src)  # joined string literals
         for who, lid, en, zh in CALL.findall(src):
-            out.append((lid, "jones" if who == "j" else "harness", en.replace('\\"', '"'), zh.replace('\\"', '"')))
+            out.append((lid, {"j": "jones", "h": "harness", "m": "mara", "b": "bureau", "a": "agency"}[who], en.replace('\\"', '"'), zh.replace('\\"', '"')))
     return out
 
 
@@ -60,7 +60,7 @@ def jobs(lang_filter=None):
                 for v in "ab":
                     yield f"{lid}_{lang}_{v}", f"jones_{v}", lang, text
             else:
-                yield f"{lid}_{lang}", "harness", lang, text
+                yield f"{lid}_{lang}", who, lang, text
 
 
 # ------------------------------------------------------------------ checking a take
@@ -129,7 +129,7 @@ def cmd_record(a):
         lid = stem.rsplit("_", 2 if who.startswith("jones") else 1)[0]
         if only and lid not in only and stem not in only:
             continue
-        if stem in man and not a.redo:
+        if stem in man and man[stem].get("text") == text and not a.redo:
             continue
         c = cast[who][lang]
         rows = []
@@ -153,6 +153,15 @@ def cmd_record(a):
 
 def cmd_build(_a):
     man = load(MANIFEST, {})
+    # Lines cut from the script: drop them from the manifest and the app.
+    live = {stem for stem, *_ in jobs()}
+    gone = [stem for stem in man if stem not in live]
+    for stem in gone:
+        del man[stem]
+        (ASSETS / f"{stem}.ogg").unlink(missing_ok=True)
+    if gone:
+        print("pruned", len(gone), gone)
+        save(MANIFEST, man)
     ASSETS.mkdir(parents=True, exist_ok=True)
     trim = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse,"
             "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse")

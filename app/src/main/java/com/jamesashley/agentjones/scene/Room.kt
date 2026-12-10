@@ -36,12 +36,16 @@ object Layout {
     fun hud() = Vector3(0.24f, eye - 0.335f, -0.95f)
     /** The Harness hangs to the left of the chat, a little nearer the player. */
     fun harness() = Vector3(-0.98f, eye + 0.06f, -0.82f)
+    /** Mara-7 hangs low on the right, clear of the network's nodes. */
+    fun mara() = Vector3(0.78f, eye - 0.34f, -0.72f)
     /** The lapse clock, straight ahead in the dark. */
     fun lapse() = Vector3(0f, eye + 0.02f, -1.3f)
     /** Chapter 2's desk: its top at standing-desk height; [Desk] lays everything out from here. */
     fun desk() = Vector3(0f, eye - 0.62f, 0f)
     /** The permission card, over the belt. */
     fun ask() = Vector3(0.05f, eye - 0.3f, -0.78f)
+    /** The document panel of chapters 4 and 5 (the essay, the dossier): ahead, right of the chat. */
+    fun doc() = Vector3(0.16f, eye - 0.1f, -0.92f)
     /** The toolbelt tags, to the right of the chat. */
     fun tools() = Vector3(0.62f, eye + 0.22f, -1.05f)
     fun optionHome(i: Int) = Vector3(if (i % 2 == 0) 0.06f else 0.42f, eye + if (i < 2) 0.13f else -0.15f, -0.78f)
@@ -61,6 +65,8 @@ object Layout {
 private val CYAN = Color4(0.25f, 0.95f, 1f, 1f)
 private val CYAN_HOT = Color4(0.75f, 1f, 1f, 1f)
 private val RED = Color4(1f, 0.3f, 0.3f, 1f)
+private val MAGENTA = Color4(0.9f, 0.25f, 1f, 1f)
+private val MAGENTA_HOT = Color4(1f, 0.75f, 1f, 1f)
 
 /**
  * The room Jones wakes in: the dark dome, circuits on four virtual walls around the player, the vector database's
@@ -82,6 +88,7 @@ class Room(private val root: Entity) {
         private set
     private lateinit var globe: Globe
     private val harness = Harness(root)
+    private val mara = Mara(root)
     private lateinit var sky: WordSky
     private val words = WordAtlas()
     private lateinit var slot: Entity
@@ -91,6 +98,7 @@ class Room(private val root: Entity) {
     var labels: List<Entity?> = emptyList()
 
     private var darkness = 0f
+    private var tinted: Look? = null
     private var circuits = 0f
     private var time = 0f
 
@@ -122,6 +130,7 @@ class Room(private val root: Entity) {
         sky = WordSky(root, words).also { it.build() }
         globe = Globe(root, words).also { it.build() }
         harness.build()
+        mara.build()
 
         slotMat = glow(CYAN, 0.5f)
         slot = meshEntity("slot", slotMat) {
@@ -217,21 +226,44 @@ class Room(private val root: Entity) {
      * One frame. [title] the title is up; [blackout] a session has ended; [options] how many answers the open pick has
      * (0 when none is open); [harnessHere] the Harness figure is up, [harnessLevel] how loud it is speaking (0..1).
      */
-    fun update(dt: Float, look: Look, title: Boolean, blackout: Boolean, options: Int, harnessHere: Boolean, harnessLevel: Float) {
+    fun update(dt: Float, look: Look, title: Boolean, blackout: Boolean, options: Int, harnessHere: Boolean, harnessLevel: Float,
+               maraHere: Boolean = false, maraLevel: Float = 0f) {
         time += dt
         harness.update(dt, harnessHere && !title && !blackout, harnessLevel)
+        mara.update(dt, maraHere && !title && !blackout, maraLevel)
         val wantDark = when {
             blackout -> 1f
             title -> 0.75f
             look == Look.DARK -> 0.97f
-            look == Look.DESK -> 0.9f
+            look == Look.DESK || look == Look.FACTORY || look == Look.LIBRARY -> 0.9f
+            look == Look.NOIR -> 0.93f
+            look == Look.LIT -> 0f
             else -> 0.95f
+        }
+        if (look != tinted) {
+            tinted = look
+            domeMat.setBaseColor(when (look) {
+                Look.LIBRARY -> Color4(0.035f, 0.03f, 0.028f, 1f)
+                Look.NOIR -> Color4(0.012f, 0.012f, 0.012f, 1f)
+                Look.NETWORK -> Color4(0.006f, 0f, 0.014f, 1f)
+                else -> Color4(0.0f, 0.004f, 0.012f, 1f)
+            })
+            val neon = look == Look.NETWORK
+            traceMat.setBaseColor(if (neon) MAGENTA else CYAN)
+            litMat.setBaseColor(if (neon) MAGENTA_HOT else CYAN_HOT)
         }
         darkness = ease(darkness, wantDark, dt, if (wantDark > darkness) 0.25f else 1.2f)
         domeMat.setOpacity(darkness)
 
         // Half strength while the database is up, so the words lead.
-        val wantCircuits = if (blackout || title || look == Look.DARK) 0f else if (look == Look.CLOUD) 0.45f else if (look == Look.DESK) 0.3f else 1f
+        val wantCircuits = when {
+            blackout || title -> 0f
+            look == Look.DARK || look == Look.LIBRARY || look == Look.NOIR || look == Look.LIT -> 0f
+            look == Look.CLOUD -> 0.45f
+            look == Look.DESK || look == Look.FACTORY -> 0.3f
+            look == Look.NETWORK -> 0.5f
+            else -> 1f
+        }
         circuits = if (wantCircuits < circuits) ease(circuits, wantCircuits, dt, 0.15f) else ease(circuits, wantCircuits, dt, 1.4f)
         val wallsOn = circuits > 0.01f
         for (i in traces.indices) {

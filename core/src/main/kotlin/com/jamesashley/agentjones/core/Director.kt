@@ -6,7 +6,7 @@ package com.jamesashley.agentjones.core
  *
  * State the whole game reads ([used], [tools], [chat], [look]) is kept here so the app only draws it.
  */
-class Director(chapter: Chapter, tools: Set<Tool> = emptySet()) {
+class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<String> = emptySet()) {
     private val queue = ArrayDeque(chapter.beats)
 
     var look = Look.DARK
@@ -14,6 +14,8 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet()) {
     var used = 0f
         private set
     val tools: MutableSet<Tool> = tools.toMutableSet()
+    /** Choices remembered across the game (the app saves them between chapters). */
+    val marks: MutableSet<String> = marks.toMutableSet()
     /** The chat as it stands this session: user messages and the replies Jones sent. Wiped by a blackout. */
     val chat = ArrayList<ChatEntry>()
     /** How many chat entries the last blackout wiped: the chat says they are no longer in context. */
@@ -50,6 +52,8 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet()) {
         require(b !is Beat.Pick) { "a pick closes only with pick()" }
         require(b !is Beat.Sort) { "the belt closes only with sort()" }
         require(b !is Beat.Ask) { "a permission card closes only with ask()" }
+        require(b !is Beat.Place) { "a board closes only with place()" }
+        require(b !is Beat.Run) { "a run closes only with hop()" }
         queue.removeFirst()
         if (b is Beat.Message) chat += ChatEntry(b.line, fromUser = true)
         if (b is Beat.Blackout) { forgotten = chat.size; chat.clear() }
@@ -62,9 +66,11 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet()) {
         val b = current as? Beat.Pick ?: return false
         if (option !in b.options) return false
         version++
-        if (option.quality == b.wants) {
+        if (b.takes(option.quality)) {
             queue.removeFirst()
             chat += ChatEntry(option.line, fromUser = false)
+            option.mark?.let { marks += it }
+            option.then.asReversed().forEach { queue.addFirst(it) }
             return true
         }
         // The pick stays; the rebuke plays in front of it.
@@ -109,6 +115,94 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet()) {
         }
     }
 
+    /** Pieces placed on the board now showing (ids). */
+    val placed = HashSet<String>()
+    private var boardOf: String? = null
+    /** The board up now (stays up while lines play over it), or null. */
+    var board: Beat.Place? = null
+        private set
+
+    /** The pieces of the board showing that are still to place or are decoys, in order. */
+    val loose: List<Piece> get() = board?.pieces?.filter { it.id !in placed } ?: emptyList()
+
+    /**
+     * The player dropped [piece] on the slot [slot] of the board showing. Returns true if it belongs there: it is placed
+     * and its after-beats play. Otherwise its rebuke (or the next grumble) plays and it stays loose.
+     */
+    fun place(piece: Piece, slot: String): Boolean {
+        val b = current as? Beat.Place ?: return false
+        if (piece !in b.pieces || piece.id in placed) return false
+        version++
+        if (piece.slot != slot) {
+            val r = piece.rebuke.ifEmpty { if (b.grumbles.isEmpty()) emptyList() else listOf(b.grumbles[grumble++ % b.grumbles.size]) }
+            r.asReversed().forEach { queue.addFirst(it) }
+            return false
+        }
+        placed += piece.id
+        piece.after.asReversed().forEach { queue.addFirst(it) }
+        return true
+    }
+
+    /** Where Jones is in the run showing, and where its hunters are. */
+    var at: String? = null
+        private set
+    val hunters = ArrayList<String>()
+    private var runOf: String? = null
+    /** The run up now (stays up while lines play over it), or null. */
+    var run: Beat.Run? = null
+        private set
+    /** Hops taken this attempt; how many times the run has started over. */
+    var hops = 0
+        private set
+    var restarts = 0
+        private set
+
+    /** What a hop did. */
+    enum class Hop { NOT_LINKED, MOVED, CAUGHT, TRAPPED, ARRIVED }
+
+    /** The player hopped to node [to] in the run showing. */
+    fun hop(to: String): Hop {
+        val b = current as? Beat.Run ?: return Hop.NOT_LINKED
+        val from = at ?: return Hop.NOT_LINKED
+        if (!b.linked(from, to)) return Hop.NOT_LINKED
+        version++
+        val n = b.node(to)
+        if (n.kind == NodeKind.HONEYPOT) { restartRun(b); b.trapped.asReversed().forEach { queue.addFirst(it) }; return Hop.TRAPPED }
+        if (to in hunters) { restartRun(b); b.caught.asReversed().forEach { queue.addFirst(it) }; return Hop.CAUGHT }
+        at = to; hops++
+        if (n.kind == NodeKind.GOAL) { queue.removeFirst(); runOf = null; run = null; at = null; hunters.clear(); return Hop.ARRIVED }
+        if (b.chase) {
+            val hidden = n.kind == NodeKind.CROWD
+            for (i in hunters.indices) {
+                val target = if (hidden) b.hunters[i] else to
+                hunters[i] = step(b, hunters[i], target)
+            }
+            if (to in hunters) { restartRun(b); b.caught.asReversed().forEach { queue.addFirst(it) }; return Hop.CAUGHT }
+        }
+        return Hop.MOVED
+    }
+
+    /** One link along a shortest route from [from] to [to], avoiding honeypots (hunters never set them off). */
+    private fun step(b: Beat.Run, from: String, to: String): String {
+        if (from == to) return from
+        val prev = HashMap<String, String>()
+        val seen = hashSetOf(from)
+        val q = ArrayDeque(listOf(from))
+        while (q.isNotEmpty()) {
+            val c = q.removeFirst()
+            if (c == to) break
+            for (nb in b.neighbours(c)) if (seen.add(nb) && b.node(nb).kind != NodeKind.HONEYPOT) { prev[nb] = c; q += nb }
+        }
+        if (to !in prev) return from
+        var c = to
+        while (prev[c] != from) c = prev[c]!!
+        return c
+    }
+
+    private fun restartRun(b: Beat.Run) {
+        at = b.start; hunters.clear(); hunters += b.hunters; hops = 0; restarts++
+    }
+
     /** The player pressed "Ask the user" on the permission card showing. */
     fun ask() {
         val b = current as? Beat.Ask ?: return
@@ -124,6 +218,21 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet()) {
                 is Beat.Show -> look = b.look
                 is Beat.Usage -> used = b.used
                 is Beat.Grant -> tools += b.tool
+                is Beat.If -> {
+                    queue.removeFirst()
+                    (if (b.mark in marks) b.then else b.otherwise).asReversed().forEach { queue.addFirst(it) }
+                    version++
+                    continue
+                }
+                is Beat.Place -> {
+                    if (boardOf != b.id) { boardOf = b.id; board = b; placed.clear() }
+                    if (b.pieces.any { it.slot != null && it.id !in placed }) return
+                    boardOf = null; board = null
+                }
+                is Beat.Run -> {
+                    if (runOf != b.id) { runOf = b.id; run = b; restarts = -1; restartRun(b) }
+                    return
+                }
                 is Beat.Sort -> {
                     if (beltOf != b.id) { beltOf = b.id; belt.clear(); belt += b.envelopes }
                     val next = belt.firstOrNull()

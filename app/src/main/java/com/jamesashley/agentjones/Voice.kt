@@ -27,6 +27,7 @@ class Voice(private val context: Context) {
         }.getOrElse { Log.w(Game.TAG, "voice: no levels ($it)"); 30 to emptyMap() }
     }
     private var playing: String? = null
+    private var finish: (() -> Unit)? = null
 
     fun fileFor(line: Line, chinese: Boolean, voiceId: String): String {
         val lang = if (chinese) "zh" else "en"
@@ -52,6 +53,7 @@ class Voice(private val context: Context) {
                 Log.w(Game.TAG, "voice: $name failed ($it)")
                 if (cont.isActive) cont.resume(Unit)
             }
+            finish = { if (cont.isActive) cont.resume(Unit) }
             cont.invokeOnCancellation { stop() }
         }
     }
@@ -60,7 +62,18 @@ class Voice(private val context: Context) {
         player?.let { runCatching { it.stop() }; it.release() }
         player = null
         playing = null
+        finish = null
     }
+
+    /** Ends the line playing now as if it had finished (the caller carries on). */
+    fun skip() {
+        val f = finish
+        stop()
+        f?.invoke()
+    }
+
+    fun pause() { player?.let { runCatching { if (it.isPlaying) it.pause() } } }
+    fun resume() { player?.let { runCatching { it.start() } } }
 
     /** How loud the line playing now is at this moment, 0..1; null if nothing with a recorded envelope is playing. */
     fun level(): Float? {

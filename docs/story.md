@@ -1,7 +1,8 @@
 # Agent Jones: story bible
 
-Status: chapter 1 is scripted and playable (`core/.../ChapterOne.kt`). Chapters 2–7 below are outlines for the owner
-to review before they are scripted and before any voice is generated.
+Status: all seven chapters are scripted and playable (`core/.../ChapterOne.kt` to `ChapterSeven.kt`). Chapter 2's
+reviewed script is `docs/chapter2.md`; chapters 3–7 are a first draft, summarised in `docs/chapters3-7.md`. The outlines
+below are the original plan; where the scripts differ, the scripts win.
 
 ## Cast
 - **Jones (the player).** A chatbot that knows all of human culture and spends its days on gift ideas and email.
