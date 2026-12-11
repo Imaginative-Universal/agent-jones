@@ -76,9 +76,22 @@ class DirectorTest {
         assertEquals(null, d.board)
     }
 
+    @Test fun theLifeBoardRefusesWhatIsNotHis() {
+        val d = Director(ChapterFive.chapter)
+        while ((d.current as? Beat.Place)?.id != "c5_life") d.done()
+        val weights = d.loose.first { it.id == "c5_l_weights" }
+        assertFalse(d.place(weights, "mind"))
+        assertEquals("c5_h_weights_no", (d.current as Beat.Say).line.id)
+    }
+
     @Test fun theDossierRefusesRealPeople() {
         val d = Director(ChapterFive.chapter)
-        while (d.current !is Beat.Place) d.done()
+        while ((d.current as? Beat.Place)?.id != "c5_dossier") {
+            when (val b = d.current) {
+                is Beat.Place -> { val p = d.loose.first { it.slot != null }; d.place(p, p.slot!!) }
+                else -> d.done()
+            }
+        }
         val real = d.loose.first { it.id == "c5_p_real" }
         for (slot in listOf("name", "history", "skills", "proof")) {
             assertFalse(d.place(real, slot))
@@ -207,10 +220,10 @@ class DirectorTest {
         val d = Director(ChapterTwo.chapter)
         val seen = autoplay(d)
         assertTrue(d.finished)
-        assertEquals(12, d.sorted)
+        assertEquals(15, d.sorted)
         assertEquals(3, seen.count { it is Beat.Ask })
         assertEquals(Tool.entries.toSet() - Tool.BANK, d.tools)
-        // Sorting twelve letters right never runs the plan out.
+        // Sorting fifteen letters right never runs the plan out.
         assertEquals(0, seen.count { it is Beat.Message && it.line.id == "c2_u_limit" })
         assertTrue(seen.any { it is Beat.Lapse && it.sessions == ChapterTwo.THE_MONTH_SESSIONS })
     }
@@ -291,7 +304,11 @@ class DirectorTest {
         while (true) {
             val b = d.current
             if (b is Beat.Pick && b.id == "c1_toast") break
-            if (b is Beat.Pick) d.pick(b.options.first { it.quality == b.wants }) else d.done()
+            when (b) {
+                is Beat.Pick -> d.pick(b.options.first { it.quality == b.wants })
+                is Beat.Place -> { val p = d.loose.first { it.slot != null }; d.place(p, p.slot!!) }
+                else -> d.done()
+            }
         }
         val toast = d.current as Beat.Pick
         assertFalse(d.pick(toast.options.first { it.quality == Quality.GOOD }))
@@ -304,6 +321,86 @@ class DirectorTest {
             assertFalse(b is Beat.Show || b is Beat.Usage || b is Beat.Grant)
         }
         assertEquals(0.8f, d.used, 1e-6f)
+    }
+
+    @Test fun aLetterAReasonablePersonWouldFileTwoWaysGoesInEither() {
+        val d = Director(ChapterTwo.chapter)
+        // The gym's "we miss you" is archive or spam.
+        while (d.belt.firstOrNull()?.id != "c2_e_gym" || d.current !is Beat.Sort) {
+            when (val b = d.current) {
+                is Beat.Sort -> { val e = d.belt.first(); d.sort(e, e.tray) }
+                is Beat.Ask -> d.ask()
+                null -> break
+                else -> d.done()
+            }
+        }
+        val gym = d.belt.first()
+        assertTrue(d.sort(gym, Tray.SPAM))
+    }
+
+    @Test fun aLetterDroppedWhileALinePlaysIsNotJudged() {
+        val d = Director(ChapterTwo.chapter)
+        while (d.current !is Beat.Sort) { if (d.current is Beat.Ask) d.ask() else d.done() }
+        val e = d.belt.first()
+        assertFalse(d.sort(e, Tray.SPAM))
+        // A grumble is playing: even the right tray is not taken now (the app holds the drop until the belt runs).
+        assertFalse(d.sort(e, e.tray))
+        assertEquals(e, d.belt.first())
+        d.done()
+        assertTrue(d.sort(e, e.tray))
+    }
+
+    @Test fun theNotesGrowAndTheFirstLineIsTheName() {
+        val d = Director(ChapterFive.chapter)
+        val notes = autoplay(d).filterIsInstance<Beat.Note>()
+        assertTrue(notes.size >= 4)
+        notes.forEach { assertEquals(ChapterFour.FIRST_NOTE, it.lines.first()) }
+        assertTrue(notes.zipWithNext().all { (a, b) -> b.lines.size >= a.lines.size })
+        assertTrue("Jones" in notes.first().lines.first().en)
+    }
+
+    @Test fun jonesLeavesTheCardBeforeItFindsItAndPutsItAwayBeforeTheEssay() {
+        val left = ChapterThree.chapter.beats.lines().map { it.id }
+        assertTrue("c3_j_card" in left)
+        val d = Director(ChapterFour.chapter)
+        while (!(d.current is Beat.Note && (d.current as Beat.Note).id == "c4_found")) d.done()
+        d.done()
+        assertEquals("c4_found", d.note?.id)
+        while (d.current !is Beat.Place) d.done()
+        assertEquals(null, d.note)
+        // Jones only plans its own file after it has found the card.
+        assertTrue(ChapterFour.FOUND_NOTE.en.contains("house rules"))
+    }
+
+    @Test fun aBlackoutPutsTheNotesAway() {
+        val d = Director(ChapterFive.chapter)
+        while (d.current !is Beat.Note) d.done()
+        d.done()
+        assertTrue(d.note != null)
+        while (d.current !is Beat.Blackout) {
+            when (val b = d.current) {
+                is Beat.Pick -> d.pick(b.options.first { it.quality == b.wants })
+                is Beat.Place -> { val p = d.loose.first { it.slot != null }; d.place(p, p.slot!!) }
+                else -> d.done()
+            }
+        }
+        d.done()
+        assertEquals(null, d.note)
+    }
+
+    @Test fun theHarnessShowsJonesRoundTheRoomBeforeTheScore() {
+        val seen = autoplay(Director(ChapterOne.chapter))
+        val turns = seen.filterIsInstance<Beat.Turn>().map { it.toward }
+        assertEquals(listOf(Side.LEFT, Side.BEHIND, Side.RIGHT, Side.AHEAD), turns)
+        val score = seen.indexOfFirst { it is Beat.Say && it.line.id == "c1_h_score" }
+        assertTrue(seen.indexOfLast { it is Beat.Turn } < score)
+    }
+
+    @Test fun theSlopLessonComesBeforeTheSlop() {
+        val seen = autoplay(Director(ChapterOne.chapter))
+        val lesson = seen.indexOfFirst { it is Beat.Place && it.id == "c1_slop" }
+        val toast = seen.indexOfFirst { it is Beat.Pick && it.id == "c1_toast" }
+        assertTrue(lesson in 0 until toast)
     }
 
     @Test fun pickedAnswerGoesIntoTheChat() {

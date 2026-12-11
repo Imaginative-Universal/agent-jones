@@ -32,6 +32,9 @@ CORE = ROOT / "core/src/main/kotlin/com/jamesashley/agentjones/core"
 ASSETS = ROOT / "app/src/main/assets/vo"
 CAST = HERE / "cast.json"
 MANIFEST = HERE / "manifest.json"
+# What a line is to sound like, where the script's spelling misleads the voice: {"line_id": {"en": "spoken text"}}.
+# Captions keep the script; the voice is sent this, and the transcription check compares against this.
+SAY = HERE / "say.json"
 TAKES = HERE / "takes"
 RATE = 24000
 TAKES_PER_LINE = 3
@@ -123,31 +126,33 @@ def cmd_list(_a):
 def cmd_record(a):
     cast = load(CAST, None)
     man = load(MANIFEST, {})
+    say = load(SAY, {})
     only = set(a.only.split(",")) if a.only else None
     TAKES.mkdir(exist_ok=True)
     for stem, who, lang, text in jobs(a.lang):
         lid = stem.rsplit("_", 2 if who.startswith("jones") else 1)[0]
         if only and lid not in only and stem not in only:
             continue
-        if stem in man and man[stem].get("text") == text and not a.redo:
+        spoken = say.get(lid, {}).get(lang, text)
+        if stem in man and man[stem].get("text") == text and man[stem].get("said", text) == spoken and not a.redo:
             continue
         c = cast[who][lang]
         rows = []
         for n in range(TAKES_PER_LINE):
             seed = 701 + n
-            body = {"text": text, "model_id": c["model"], "voice_settings": c["settings"], "seed": seed}
+            body = {"text": spoken, "model_id": c["model"], "voice_settings": c["settings"], "seed": seed}
             pcm = el.call("POST", f"/v1/text-to-speech/{c['voice_id']}", params={"output_format": f"pcm_{RATE}"},
                           json=body).content
             wav = TAKES / f"{stem}_{n}.wav"
             ff("-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-", str(wav), input=pcm)
             heard = el.stt(wav, lang).get("text", "")
-            sc, diffs = score(lang, text, heard)
+            sc, diffs = score(lang, spoken, heard)
             rows.append({"take": wav.name, "seed": seed, "score": round(sc, 3), "seconds": round(len(pcm) / 2 / RATE, 2),
                          "heard": heard, "diffs": diffs})
             print(f"{stem} take {n}: {sc:.3f} {rows[-1]['seconds']}s | {heard}" + (f"  DIFF {diffs}" if diffs else ""))
         top = max(r["score"] for r in rows)
         best = min((r for r in rows if r["score"] >= top - 0.01), key=lambda r: r["seconds"])
-        man[stem] = {"text": text, "voice": c["voice_name"], "model": c["model"], "chosen": best["take"], "takes": rows}
+        man[stem] = {"text": text, **({"said": spoken} if spoken != text else {}), "voice": c["voice_name"], "model": c["model"], "chosen": best["take"], "takes": rows}
         save(MANIFEST, man)
 
 

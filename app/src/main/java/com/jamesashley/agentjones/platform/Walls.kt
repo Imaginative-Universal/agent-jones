@@ -122,6 +122,29 @@ class Walls(private val context: Context) {
         return out
     }
 
+    /**
+     * The top of a real table near the player, in [frame] (height above the floor, and its centre): a horizontal
+     * plane labelled table, 0.5 to 1.15 m up, its centre within 1.6 m. The nearest wins; null if there is none.
+     */
+    fun table(frame: Entity): Vector3? = tables(frame)
+        .filter { it.y in 0.5f..1.15f && Vector3(it.x, 0f, it.z).len() < 1.6f }
+        .minByOrNull { Vector3(it.x, 0f, it.z).len() }
+
+    /** Every table top's centre in [frame], height above the floor (for the log). */
+    fun tables(frame: Entity): List<Vector3> {
+        val all = anchors.values.toList()
+        val floor = all.filter { it.planeOrientation == PlaneOrientation.HORIZONTAL_UPWARD && it.semantics == SemanticLabelType.FLOOR }
+            .map { world(frame, it, Vector3(0f, 0f, 0f)).y }.filter { kotlin.math.abs(it) < 1.2f }.minByOrNull { kotlin.math.abs(it) } ?: 0f
+        return all.filter { it.semantics == SemanticLabelType.TABLE && it.planeOrientation != PlaneOrientation.VERTICAL }
+            .mapNotNull { a -> runCatching { world(frame, a, Vector3(0f, 0f, 0f)) - Vector3(0f, floor, 0f) }.getOrNull() }
+    }
+
+    /** The floor plane's height in [frame] (the Stage's y = 0 is not always the floor), or null when none is found. */
+    fun floor(frame: Entity): Float? = anchors.values.toList()
+        .filter { it.planeOrientation == PlaneOrientation.HORIZONTAL_UPWARD && it.semantics == SemanticLabelType.FLOOR }
+        .mapNotNull { runCatching { world(frame, it, Vector3(0f, 0f, 0f)).y }.getOrNull() }.filter { kotlin.math.abs(it) < 1.2f }
+        .minByOrNull { kotlin.math.abs(it) }
+
     fun describe(): String =
         "${anchors.size} planes (${anchors.values.groupBy { "${it.planeOrientation}/${it.semantics}" }.mapValues { it.value.size }})"
 }

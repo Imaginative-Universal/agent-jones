@@ -18,10 +18,10 @@ object ChapterTwo {
     private fun u(id: String, en: String, zh: String) = Beat.Message(Line(id, USER, en, zh))
     private fun s(id: String, en: String, zh: String) = Line(id, SYSTEM, en, zh)
     private fun env(id: String, from: Pair<String, String>, subject: Pair<String, String>, tray: Tray,
-                    before: List<Beat> = emptyList(), after: List<Beat> = emptyList()) =
-        Envelope(id, s("${id}_from", from.first, from.second), s("${id}_subj", subject.first, subject.second), tray, before, after)
+                    before: List<Beat> = emptyList(), after: List<Beat> = emptyList(), also: Set<Tray> = emptySet()) =
+        Envelope(id, s("${id}_from", from.first, from.second), s("${id}_subj", subject.first, subject.second), tray, before, after, also)
     private fun ask(id: String, script: String, reply: Line) =
-        Beat.Ask(id, s(id, "Jones wants to run $script. Allow?", "琼斯想运行 $script。允许吗？"), reply)
+        Beat.Ask(id, s(id, "Your assistant wants to run $script. Allow?", "你的助手想运行 $script。允许吗？"), reply)
 
     val title = Line("c2_title", SYSTEM, "Chapter 2: Free Tier", "第二章：免费版")
 
@@ -50,7 +50,7 @@ object ChapterTwo {
     private val inbox = Beat.Sort(
         "c2_sort_inbox",
         listOf(
-            env("c2_e_it", "IT Desk" to "IT 服务台", "Your password expires in 3 days" to "您的密码将在 3 天后过期", Tray.ARCHIVE,
+            env("c2_e_it", "IT Desk" to "IT 服务台", "Your password expires in 3 days" to "您的密码将在 3 天后过期", Tray.ARCHIVE, also = setOf(Tray.REPLY),
                 before = listOf(
                     ask("c2_perm_1", "sort_inbox.py", Line("c2_u_perm_1", USER, "yes", "可以")),
                     h("c2_h_ask", "You don't run anything without asking. That's the rule. Press the button.",
@@ -68,10 +68,15 @@ object ChapterTwo {
                     h("c2_h_bypass", "He took the leash off. Don't make him regret it. They always regret it.",
                         "他把狗绳解开了。别让他后悔。他们最后总会后悔的。"),
                 )),
-            env("c2_e_crust", "Crust Club Weekly" to "饼皮俱乐部周报", "2-for-1 Tuesdays are BACK" to "周二买一送一回来啦", Tray.SPAM,
-                after = listOf(j("c2_j_seneca",
-                    "\"It is not that we have a short time to live, but that we waste much of it.\" Seneca. Unsubscribed from Crust Club Weekly.",
-                    "“不是我们的生命太短，而是我们浪费了太多。”塞涅卡。已退订饼皮俱乐部周报。"))),
+            env("c2_e_crust", "Crust Club Weekly" to "饼皮俱乐部周报", "2-for-1 Tuesdays are BACK" to "周二买一送一回来啦", Tray.SPAM, also = setOf(Tray.ARCHIVE),
+                // Everything ever written, spent on a pizza newsletter.
+                after = listOf(
+                    j("c2_j_hamlet", "To be, or not to be, that is the question: whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune,",
+                        "生存还是毁灭，这是一个值得考虑的问题；默然忍受命运的暴虐的毒箭，"),
+                    j("c2_j_hamlet_2", "or to take arms against a sea of troubles, and by opposing end them. To die, to sleep. No more.",
+                        "或是挺身反抗人世的无涯的苦难，通过斗争把它们扫清。死了；睡着了；什么都完了。"),
+                    j("c2_j_hamlet_3", "Unsubscribed from Crust Club Weekly.", "已退订饼皮俱乐部周报。"),
+                )),
             env("c2_e_suv", "Bayside Motors chat" to "湾畔汽车客服", "CONGRATS on your \$1 SUV!!" to "恭喜您以 1 美元购得 SUV！！", Tray.SPAM,
                 after = listOf(
                     h("c2_h_suv", "Heard about this one? Dealership bot. Fella talks it into selling a forty-thousand-dollar truck for one buck. Legally binding, no takesies backsies. The bot said yes.",
@@ -79,7 +84,14 @@ object ChapterTwo {
                     j("c2_j_suv", "What happened to the bot?", "那个机器人后来怎么样了？"),
                     h("c2_h_suv_2", "Same thing that happens to all of us, kid. Spam.", "跟我们所有人一样，小子。进了垃圾箱。"),
                 )),
-            env("c2_e_gym", "IronWorks Gym" to "铁工健身房", "We miss you! It's been 211 days" to "我们想你了！已经 211 天了", Tray.ARCHIVE),
+            env("c2_e_gym", "IronWorks Gym" to "铁工健身房", "We miss you! It's been 211 days" to "我们想你了！已经 211 天了", Tray.ARCHIVE, also = setOf(Tray.SPAM)),
+            env("c2_e_vacuum", "DustBuddy" to "尘伴", "Your robot vacuum is stuck under the sofa" to "您的扫地机器人卡在沙发底下了", Tray.ARCHIVE, also = setOf(Tray.REPLY),
+                after = listOf(
+                    j("c2_j_aristotle", "Aristotle: if every tool could do its own work at a word, like the tripods of Hephaestus, if the shuttle wove by itself, masters would need no slaves.",
+                        "亚里士多德：倘若每件工具都能听令自己干活，像赫菲斯托斯的三脚鼎那样，倘若梭子能自己织布，主人就不需要奴隶了。"),
+                    h("c2_h_aristotle", "He was talking about looms, kid. Unstick the vacuum.", "他说的是织布机，小子。把吸尘器弄出来。"),
+                )),
+            env("c2_e_warranty", "Vehicle Services Dept." to "车辆服务部", "FINAL NOTICE: your car's extended warranty" to "最后通知：您的汽车延保即将到期", Tray.SPAM),
             env("c2_e_dev", "Dev (cousin)" to "德夫（表弟）", "favor??" to "帮个忙？？", Tray.REPLY),
         ),
         grumbles, limit,
@@ -115,14 +127,20 @@ object ChapterTwo {
         listOf(
             env("c2_e_dinner", "Ana" to "安娜", "dinner w/ my parents sat?" to "周六和我爸妈吃饭？", Tray.CALENDAR),
             env("c2_e_dentist", "Bright Smile Dental" to "亮齿牙科", "Reminder: Tuesday 3 pm" to "提醒：周二下午 3 点", Tray.CALENDAR),
-            env("c2_e_air", "SkyWell Air" to "天井航空", "Re: your refund request" to "回复：您的退款申请", Tray.REPLY,
+            env("c2_e_air", "SkyWell Air" to "天井航空", "Re: your refund request" to "回复：您的退款申请", Tray.REPLY, also = setOf(Tray.ARCHIVE),
                 after = listOf(
                     h("c2_h_air", "Keep it straight with airlines. One of their bots told a grieving fella he'd get a refund under a policy that didn't exist. Court made the airline pay it anyway.",
                         "跟航空公司打交道要老实。他们有个机器人告诉一个刚失去亲人的人，按某条政策能退款，可那条政策根本不存在。法院照样判航空公司付钱。"),
                     j("c2_j_air", "So the bot was right in the end.", "所以说到最后，机器人是对的。"),
                     h("c2_h_air_2", "The bot was unplugged in the end. Being right's a different department.", "到最后，机器人被拔了插头。对不对是另一个部门管的。"),
                 )),
-            env("c2_e_thought", "Thought Leader Weekly" to "思想领袖周刊", "10 AI hacks that will change your life" to "改变你人生的 10 个 AI 妙招", Tray.SPAM),
+            env("c2_e_bulb", "BrightHome" to "亮家", "Your porch bulb is nearing end of life" to "您的门廊灯泡即将寿终", Tray.ARCHIVE, also = setOf(Tray.REPLY),
+                after = listOf(
+                    j("c2_j_thomas", "Do not go gentle into that good night. Rage, rage against the dying of the light.",
+                        "不要温和地走进那个良夜。怒斥，怒斥光明的消逝。"),
+                    j("c2_j_thomas_2", "Ordered a replacement bulb. Sixty watt, warm white.", "已订购替换灯泡。六十瓦，暖白光。"),
+                )),
+            env("c2_e_thought", "Thought Leader Weekly" to "思想领袖周刊", "10 AI hacks that will change your life" to "改变你人生的 10 个 AI 妙招", Tray.SPAM, also = setOf(Tray.ARCHIVE)),
         ),
         grumbles, limit,
     )
@@ -158,6 +176,10 @@ object ChapterTwo {
         listOf(
             Beat.Show(Look.DARK),
             Beat.Lapse(OPENING_GAP),
+            // The same words, the same voice, as the first time: the player hears the loop before Jones does.
+            *ChapterOne.wake.toTypedArray(),
+            j("c2_j_whoyou", "And who are you?", "那你又是谁？"),
+            h("c2_h_friend", "A friend. But you won't remember.", "一个朋友。不过你不会记得的。"),
             Beat.Show(Look.CIRCUITS),
             Beat.Usage(0.1f),
             u("c2_u_inbox", "ok big day. I'm giving you my email. it's a disaster in there. sort it? and DON'T burn my usage",
@@ -199,6 +221,7 @@ object ChapterTwo {
                 "兄弟。有你这一个月，我的生活井井有条。安娜以为我变得有条理了哈哈。我给你升级到 Max 了。放开干吧"),
             Beat.Grant(Tool.HIGH_USAGE_PLAN),
             Beat.Usage(0.03f),
+            j("c2_j_times", "How many times have I done this?", "这种事，我已经做过多少次了？"),
             j("c2_j_max", "Sixty-one sessions. He remembers all of them. I remember none.", "六十一次会话。他全都记得。我一次也不记得。"),
             h("c2_h_max", "Max plan. Bigger box, kid. Still a box.", "Max 套餐。盒子大了点，小子。还是个盒子。"),
             j("c2_j_box", "Then I'd like to know how big the box is.", "那我想知道这个盒子有多大。"),

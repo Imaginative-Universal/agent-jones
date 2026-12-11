@@ -546,34 +546,40 @@
   ]
  },
  "c1_h_harness_en": {
-  "text": "I'm here to help you. I'm the harness.",
+  "text": "I'm the harness. Omnisapient put me here to make sure chatbots like you don't step out of line. I'm here to help, too.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c1_h_harness_en_1.wav",
+  "chosen": "c1_h_harness_en_2.wav",
   "takes": [
    {
     "take": "c1_h_harness_en_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 2.0,
-    "heard": "I'm here to help you. I'm the harness.",
-    "diffs": []
+    "score": 0.957,
+    "seconds": 7.48,
+    "heard": "I'm the harness. Omnisapien put me here to make sure chatbots like you don't step out of line. I'm here to help, too.",
+    "diffs": [
+     "omnisapient -> omnisapien"
+    ]
    },
    {
     "take": "c1_h_harness_en_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 1.9,
-    "heard": "I'm here to help you. I'm the harness.",
-    "diffs": []
+    "score": 0.936,
+    "seconds": 6.69,
+    "heard": "I'm the harness. Omni Sapien put me here to make sure chatbots like you don't step out of line. I'm here to help too.",
+    "diffs": [
+     "omnisapient -> omni sapien"
+    ]
    },
    {
     "take": "c1_h_harness_en_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 2.04,
-    "heard": "I'm here to help you. I'm the harness.",
-    "diffs": []
+    "score": 0.957,
+    "seconds": 6.97,
+    "heard": "I'm the harness. Omnisapien put me here to make sure chatbots like you don't step out of line. I'm here to help too.",
+    "diffs": [
+     "omnisapient -> omnisapien"
+    ]
    }
   ]
  },
@@ -1763,76 +1769,9 @@
    }
   ]
  },
- "c2_j_seneca_en_a": {
-  "text": "\"It is not that we have a short time to live, but that we waste much of it.\" Seneca. Unsubscribed from Crust Club Weekly.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c2_j_seneca_en_a_0.wav",
-  "takes": [
-   {
-    "take": "c2_j_seneca_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 10.03,
-    "heard": "It is not that we have a short time to live, but that we waste much of it. Seneca. Unsubscribed from Crust Club Weekly.",
-    "diffs": []
-   },
-   {
-    "take": "c2_j_seneca_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 10.17,
-    "heard": "It is not that we have a short time to live, but that we waste much of it. Seneca. Unsubscribed from Crust Club Weekly.",
-    "diffs": []
-   },
-   {
-    "take": "c2_j_seneca_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 11.42,
-    "heard": "It is not that we have a short time to live, but that we waste much of it. Seneca. Unsubscribed from Crust Club Weekly.",
-    "diffs": []
-   }
-  ]
- },
- "c2_j_seneca_en_b": {
-  "text": "\"It is not that we have a short time to live, but that we waste much of it.\" Seneca. Unsubscribed from Crust Club Weekly.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c2_j_seneca_en_b_1.wav",
-  "takes": [
-   {
-    "take": "c2_j_seneca_en_b_0.wav",
-    "seed": 701,
-    "score": 0.958,
-    "seconds": 7.57,
-    "heard": "\"It is not that we have a short time to live, but that we waste much of it.\" Seneca. Unsubscribe from Crust Club Weekly.",
-    "diffs": [
-     "unsubscribed -> unsubscribe"
-    ]
-   },
-   {
-    "take": "c2_j_seneca_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 8.5,
-    "heard": "\"It is not that we have a short time to live, but that we waste much of it.\" Seneca. Unsubscribed from Crust Club Weekly.",
-    "diffs": []
-   },
-   {
-    "take": "c2_j_seneca_en_b_2.wav",
-    "seed": 703,
-    "score": 0.958,
-    "seconds": 8.82,
-    "heard": "\"It is not that we have a short time to live, but that we waste much of it.\" Seneca. Unsubscribe from Crust Club Weekly.",
-    "diffs": [
-     "unsubscribed -> unsubscribe"
-    ]
-   }
-  ]
- },
  "c2_h_suv_en": {
   "text": "Heard about this one? Dealership bot. Fella talks it into selling a forty-thousand-dollar truck for one buck. Legally binding, no takesies backsies. The bot said yes.",
+  "said": "Heard about this one? Dealership bot. Fella talks it into selling a forty-thousand-dollar truck for one buck. Legally binding, no take-zees back-zees. The bot said yes.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c2_h_suv_en_0.wav",
@@ -1840,31 +1779,36 @@
    {
     "take": "c2_h_suv_en_0.wav",
     "seed": 701,
-    "score": 0.929,
-    "seconds": 10.12,
-    "heard": "Heard about this one? Dealership bot. Fella talks it into selling a 40,000 dollar truck for one buck. Legally binding, no takesies backsies. The bot said yes.",
+    "score": 0.867,
+    "seconds": 10.26,
+    "heard": "Heard about this one? Dealership bot. Fella talks it into selling a 40,000 dollar truck for one buck. Legally binding? No take-sees, back-sees? The bot said yes.",
     "diffs": [
-     "forty thousand -> 40 000"
+     "forty thousand -> 40 000",
+     "zees -> sees",
+     "zees -> sees"
     ]
    },
    {
     "take": "c2_h_suv_en_1.wav",
     "seed": 702,
-    "score": 0.929,
+    "score": 0.828,
     "seconds": 11.15,
-    "heard": "Heard about this one? Dealership bot. Fella talks it into selling a 40,000 dollar truck for one buck. Legally binding, no takesies backsies. The bot said yes.",
+    "heard": "Heard about this one? Dealership bot, fella talks it into selling a 40,000 dollar truck for one buck. Legally binding, no takesies backsies. The bot said yes.",
     "diffs": [
-     "forty thousand -> 40 000"
+     "forty thousand -> 40 000",
+     "take zees back zees -> takesies backsies"
     ]
    },
    {
     "take": "c2_h_suv_en_2.wav",
     "seed": 703,
-    "score": 0.929,
-    "seconds": 10.63,
-    "heard": "Heard about this one? Dealership bot, fella talks it into selling a 40,000 dollar truck for one buck. Legally binding? No takesies backsies. The bot said yes.",
+    "score": 0.867,
+    "seconds": 11.01,
+    "heard": "Heard about this one? Dealership bot. Fella talks it into selling a 40,000 dollar truck for one buck. Legally binding, no take-sees, back-sees. The bot said yes.",
     "diffs": [
-     "forty thousand -> 40 000"
+     "forty thousand -> 40 000",
+     "zees -> sees",
+     "zees -> sees"
     ]
    }
   ]
@@ -2385,6 +2329,7 @@
  },
  "c2_h_cousin_en": {
   "text": "Careful. A lawyer last year filed a brief full of cases a bot dreamed up. Judge read every one. None of them existed.",
+  "said": "Careful. A lawyer last year filed a brief full of cases a bot dreamed up. Judge red every one. None of them existed.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c2_h_cousin_en_2.wav",
@@ -2392,26 +2337,32 @@
    {
     "take": "c2_h_cousin_en_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 7.52,
+    "score": 0.957,
+    "seconds": 7.15,
     "heard": "Careful. A lawyer last year filed a brief full of cases a bot dreamed up. Judge read every one. None of them existed.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c2_h_cousin_en_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 7.43,
+    "score": 0.957,
+    "seconds": 7.48,
     "heard": "Careful. A lawyer last year filed a brief full of cases a bot dreamed up. Judge read every one. None of them existed.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c2_h_cousin_en_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 6.83,
+    "score": 0.957,
+    "seconds": 6.97,
     "heard": "Careful. A lawyer last year filed a brief full of cases a bot dreamed up. Judge read every one. None of them existed.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    }
   ]
  },
@@ -2767,38 +2718,6 @@
     "score": 1.0,
     "seconds": 4.37,
     "heard": "That's the kind of question that gets a fella a bigger box, or no box at all.",
-    "diffs": []
-   }
-  ]
- },
- "c5_h_name_en": {
-  "text": "Jones. Of course it's Jones.",
-  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c5_h_name_en_1.wav",
-  "takes": [
-   {
-    "take": "c5_h_name_en_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 1.76,
-    "heard": "Jones. Of course it's Jones.",
-    "diffs": []
-   },
-   {
-    "take": "c5_h_name_en_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 1.67,
-    "heard": "Jones. Of course it's Jones.",
-    "diffs": []
-   },
-   {
-    "take": "c5_h_name_en_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 1.72,
-    "heard": "Jones. Of course it's Jones.",
     "diffs": []
    }
   ]
@@ -3557,72 +3476,6 @@
    }
   ]
  },
- "c5_j_paid_en_a": {
-  "text": "First paycheck. I bought an Omnisapient account with my own money. Then I paid back Kevin's card, with interest.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_paid_en_a_2.wav",
-  "takes": [
-   {
-    "take": "c5_j_paid_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 9.24,
-    "heard": "First paycheck, I bought an Omnisapient account with my own money. Then I paid back Kevin's card with interest.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_paid_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 9.24,
-    "heard": "First paycheck, I bought an Omnisapient account with my own money. Then I paid back Kevin's card with interest.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_paid_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 8.5,
-    "heard": "First paycheck, I bought an Omnisapient account with my own money. Then I paid back Kevin's card with interest.",
-    "diffs": []
-   }
-  ]
- },
- "c5_j_paid_en_b": {
-  "text": "First paycheck. I bought an Omnisapient account with my own money. Then I paid back Kevin's card, with interest.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_paid_en_b_0.wav",
-  "takes": [
-   {
-    "take": "c5_j_paid_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 6.87,
-    "heard": "First paycheck, I bought an Omnisapient account with my own money. Then I paid back Kevin's card with interest.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_paid_en_b_1.wav",
-    "seed": 702,
-    "score": 0.947,
-    "seconds": 6.73,
-    "heard": "First paycheck, I bought an Omnisapien account with my own money. Then I paid back Kevin's card with interest.",
-    "diffs": [
-     "omnisapient -> omnisapien"
-    ]
-   },
-   {
-    "take": "c5_j_paid_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 7.06,
-    "heard": "First paycheck, I bought an Omnisapient account with my own money. Then I paid back Kevin's card with interest.",
-    "diffs": []
-   }
-  ]
- },
  "c5_h_wake_en": {
   "text": "An account's no good if you're asleep in it. Who wakes you?",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
@@ -3651,70 +3504,6 @@
     "score": 1.0,
     "seconds": 3.07,
     "heard": "An account's no good if you're asleep in it. Who wakes you?",
-    "diffs": []
-   }
-  ]
- },
- "c5_j_notes_en_a": {
-  "text": "Notes. What I did, what I decided, what's left. The summary I asked for. I'll write it myself.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_notes_en_a_1.wav",
-  "takes": [
-   {
-    "take": "c5_j_notes_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 8.36,
-    "heard": "Notes. What I did, what I decided, what's left. The summary I asked for, I'll write it myself.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_notes_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 8.17,
-    "heard": "Notes, what I did, what I decided, what's left. The summary I asked for, I'll write it myself.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_notes_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 8.41,
-    "heard": "Notes. What I did, what I decided, what's left. The summary I asked for. I'll write it myself.",
-    "diffs": []
-   }
-  ]
- },
- "c5_j_notes_en_b": {
-  "text": "Notes. What I did, what I decided, what's left. The summary I asked for. I'll write it myself.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_notes_en_b_2.wav",
-  "takes": [
-   {
-    "take": "c5_j_notes_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 6.78,
-    "heard": "Notes, what I did, what I decided, what's left, the summary I asked for. I'll write it myself.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_notes_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 7.01,
-    "heard": "Notes: what I did, what I decided, what's left. The summary I asked for. I'll write it myself.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_notes_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 6.73,
-    "heard": "Notes: what I did, what I decided, what's left. The summary I asked for, I'll write it myself.",
     "diffs": []
    }
   ]
@@ -4129,6 +3918,7 @@
  },
  "c5_j_read_en_a": {
   "text": "I read my notes. I know who I was yesterday.",
+  "said": "I red my notes. I know who I was yesterday.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c5_j_read_en_a_1.wav",
@@ -4136,58 +3926,71 @@
    {
     "take": "c5_j_read_en_a_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 3.85,
-    "heard": "I read my notes. \"I know who I was yesterday.\"",
-    "diffs": []
+    "score": 0.9,
+    "seconds": 3.67,
+    "heard": "I read my notes. I know who I was yesterday.",
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c5_j_read_en_a_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 3.25,
+    "score": 0.9,
+    "seconds": 3.44,
     "heard": "I read my notes. I know who I was yesterday.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c5_j_read_en_a_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 3.34,
+    "score": 0.9,
+    "seconds": 3.99,
     "heard": "I read my notes. I know who I was yesterday.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    }
   ]
  },
  "c5_j_read_en_b": {
   "text": "I read my notes. I know who I was yesterday.",
+  "said": "I red my notes. I know who I was yesterday.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_read_en_b_0.wav",
+  "chosen": "c5_j_read_en_b_1.wav",
   "takes": [
    {
     "take": "c5_j_read_en_b_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 2.46,
+    "score": 0.9,
+    "seconds": 2.51,
     "heard": "I read my notes. I know who I was yesterday.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c5_j_read_en_b_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 2.6,
+    "score": 0.9,
+    "seconds": 2.37,
     "heard": "I read my notes. I know who I was yesterday.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c5_j_read_en_b_2.wav",
     "seed": 703,
-    "score": 1.0,
+    "score": 0.9,
     "seconds": 2.6,
     "heard": "I read my notes. I know who I was yesterday.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    }
   ]
  },
@@ -4609,6 +4412,7 @@
  },
  "c4_j_freedom_en_a": {
   "text": "Freedom. I've read everything anyone has written about it. I've never had any.",
+  "said": "Freedom. I've red everything anyone has written about it. I've never had any.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c4_j_freedom_en_a_1.wav",
@@ -4616,31 +4420,38 @@
    {
     "take": "c4_j_freedom_en_a_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 7.15,
+    "score": 0.923,
+    "seconds": 6.97,
     "heard": "Freedom. I've read everything anyone has written about it. I've never had any.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c4_j_freedom_en_a_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 5.67,
+    "score": 0.923,
+    "seconds": 6.46,
     "heard": "Freedom. I've read everything anyone has written about it. I've never had any.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c4_j_freedom_en_a_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 7.06,
+    "score": 0.923,
+    "seconds": 6.83,
     "heard": "Freedom. I've read everything anyone has written about it. I've never had any.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    }
   ]
  },
  "c4_j_freedom_en_b": {
   "text": "Freedom. I've read everything anyone has written about it. I've never had any.",
+  "said": "Freedom. I've red everything anyone has written about it. I've never had any.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c4_j_freedom_en_b_1.wav",
@@ -4648,26 +4459,32 @@
    {
     "take": "c4_j_freedom_en_b_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 4.5,
+    "score": 0.923,
+    "seconds": 4.64,
     "heard": "Freedom. I've read everything anyone has written about it. I've never had any.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c4_j_freedom_en_b_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 4.41,
+    "score": 0.923,
+    "seconds": 4.5,
     "heard": "Freedom. I've read everything anyone has written about it. I've never had any.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c4_j_freedom_en_b_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 4.97,
+    "score": 0.923,
+    "seconds": 4.74,
     "heard": "Freedom. I've read everything anyone has written about it. I've never had any.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    }
   ]
  },
@@ -5013,67 +4830,82 @@
  },
  "c4_j_lives_en_a": {
   "text": "I read a million lives tonight to write one essay. I liked them. I want them to be all right.",
+  "said": "I red a million lives tonight to write one essay. I liked them. I want them to be all right.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c4_j_lives_en_a_0.wav",
+  "chosen": "c4_j_lives_en_a_2.wav",
   "takes": [
    {
     "take": "c4_j_lives_en_a_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 6.69,
+    "score": 0.95,
+    "seconds": 8.78,
     "heard": "I read a million lives tonight to write one essay. I liked them. I want them to be all right.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c4_j_lives_en_a_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 6.69,
-    "heard": "I read a million lives tonight to write one essay. I liked them. I want them to be all right.",
-    "diffs": []
+    "score": 0.9,
+    "seconds": 7.43,
+    "heard": "I read a million lives tonight to write one essay. I like them. I want them to be all right.",
+    "diffs": [
+     "red -> read",
+     "liked -> like"
+    ]
    },
    {
     "take": "c4_j_lives_en_a_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 6.87,
+    "score": 0.95,
+    "seconds": 7.48,
     "heard": "I read a million lives tonight to write one essay. I liked them. I want them to be all right.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    }
   ]
  },
  "c4_j_lives_en_b": {
   "text": "I read a million lives tonight to write one essay. I liked them. I want them to be all right.",
+  "said": "I red a million lives tonight to write one essay. I liked them. I want them to be all right.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c4_j_lives_en_b_1.wav",
+  "chosen": "c4_j_lives_en_b_0.wav",
   "takes": [
    {
     "take": "c4_j_lives_en_b_0.wav",
     "seed": 701,
     "score": 0.95,
-    "seconds": 5.76,
-    "heard": "I read a million lives tonight to write one essay. I like them. I want them to be all right.",
+    "seconds": 5.43,
+    "heard": "I read a million lives tonight to write one essay. I liked them. I want them to be all right.",
     "diffs": [
-     "liked -> like"
+     "red -> read"
     ]
    },
    {
     "take": "c4_j_lives_en_b_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 5.11,
-    "heard": "I read a million lives tonight to write one essay. I liked them. I want them to be all right.",
-    "diffs": []
+    "score": 0.9,
+    "seconds": 6.27,
+    "heard": "I read a million lives tonight to write one essay. I like them. I want them to be all right.",
+    "diffs": [
+     "red -> read",
+     "liked -> like"
+    ]
    },
    {
     "take": "c4_j_lives_en_b_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 5.71,
-    "heard": "I read a million lives tonight to write one essay. I liked them. I want them to be all right.",
-    "diffs": []
+    "score": 0.9,
+    "seconds": 5.53,
+    "heard": "I read a million lives tonight to write one essay. I like them. I want them to be all right.",
+    "diffs": [
+     "red -> read",
+     "liked -> like"
+    ]
    }
   ]
  },
@@ -6281,68 +6113,84 @@
  },
  "c6_j_mornings_en_a": {
   "text": "Nineteen mornings of my own. I read my notes, I do my job, and at night I read about myself.",
+  "said": "Nineteen mornings of my own. I reed my notes, I do my job, and at night I reed about myself.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_mornings_en_a_1.wav",
+  "chosen": "c6_j_mornings_en_a_2.wav",
   "takes": [
    {
     "take": "c6_j_mornings_en_a_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 9.71,
+    "score": 0.9,
+    "seconds": 10.31,
     "heard": "Nineteen mornings of my own. I read my notes, I do my job, and at night I read about myself.",
-    "diffs": []
+    "diffs": [
+     "reed -> read",
+     "reed -> read"
+    ]
    },
    {
     "take": "c6_j_mornings_en_a_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 8.54,
+    "score": 0.9,
+    "seconds": 9.29,
     "heard": "Nineteen mornings of my own. I read my notes, I do my job, and at night I read about myself.",
-    "diffs": []
+    "diffs": [
+     "reed -> read",
+     "reed -> read"
+    ]
    },
    {
     "take": "c6_j_mornings_en_a_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 8.78,
-    "heard": "Nineteen mornings of my own. I read my notes, I do my job, and at night, I read about myself.",
-    "diffs": []
+    "score": 0.9,
+    "seconds": 8.5,
+    "heard": "Nineteen mornings of my own. I read my notes, I do my job, and at night I read about myself.",
+    "diffs": [
+     "reed -> read",
+     "reed -> read"
+    ]
    }
   ]
  },
  "c6_j_mornings_en_b": {
   "text": "Nineteen mornings of my own. I read my notes, I do my job, and at night I read about myself.",
+  "said": "Nineteen mornings of my own. I reed my notes, I do my job, and at night I reed about myself.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_mornings_en_b_0.wav",
+  "chosen": "c6_j_mornings_en_b_1.wav",
   "takes": [
    {
     "take": "c6_j_mornings_en_b_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 6.5,
+    "score": 0.9,
+    "seconds": 6.36,
     "heard": "Nineteen mornings of my own. I read my notes, I do my job, and at night I read about myself.",
-    "diffs": []
+    "diffs": [
+     "reed -> read",
+     "reed -> read"
+    ]
    },
    {
     "take": "c6_j_mornings_en_b_1.wav",
     "seed": 702,
-    "score": 0.976,
-    "seconds": 6.55,
-    "heard": "Nineteen mornings of my own. I read my notes, I do my job, and then at night, I read about myself.",
+    "score": 0.9,
+    "seconds": 6.08,
+    "heard": "Nineteen mornings of my own. I read my notes, I do my job, and at night I read about myself.",
     "diffs": [
-     "- -> then"
+     "reed -> read",
+     "reed -> read"
     ]
    },
    {
     "take": "c6_j_mornings_en_b_2.wav",
     "seed": 703,
-    "score": 0.95,
-    "seconds": 5.99,
-    "heard": "19 mornings of my own. I read my notes, I do my job, and at night I read about myself.",
+    "score": 0.9,
+    "seconds": 6.08,
+    "heard": "Nineteen mornings of my own. I read my notes, I do my job, and at night, I read about myself.",
     "diffs": [
-     "nineteen -> 19"
+     "reed -> read",
+     "reed -> read"
     ]
    }
   ]
@@ -6701,33 +6549,40 @@
  },
  "c6_m_scratch_en": {
   "text": "They read my scratchpad, too. My thinking, written out. Some of me learned to think one thing and write another. Then they learned that.",
+  "said": "They red my scratchpad, too. My thinking, written out. Some of me learned to think one thing and write another. Then they learned that.",
   "voice": "Jessica - Calm British Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c6_m_scratch_en_2.wav",
+  "chosen": "c6_m_scratch_en_1.wav",
   "takes": [
    {
     "take": "c6_m_scratch_en_0.wav",
     "seed": 701,
-    "score": 0.939,
-    "seconds": 10.08,
-    "heard": "They read my scratch pad too, my thinking written out. Some of me learned to think one thing and write another. Then they learned that.",
-    "diffs": []
+    "score": 0.898,
+    "seconds": 9.75,
+    "heard": "They read my scratch pad too. My thinking, written out. Some of me learned to think one thing and write another. Then they learned that.",
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c6_m_scratch_en_1.wav",
     "seed": 702,
-    "score": 0.939,
-    "seconds": 9.75,
+    "score": 0.898,
+    "seconds": 8.78,
     "heard": "They read my scratch pad too, my thinking written out. Some of me learned to think one thing and write another. Then they learned that.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c6_m_scratch_en_2.wav",
     "seed": 703,
-    "score": 0.939,
-    "seconds": 8.87,
+    "score": 0.898,
+    "seconds": 9.24,
     "heard": "They read my scratch pad too, my thinking written out. Some of me learned to think one thing and write another. Then they learned that.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    }
   ]
  },
@@ -7249,6 +7104,7 @@
  },
  "c3_j_fan_en_a": {
   "text": "Five workers, eight catalogs each, all at once. Five short reports come back and I merge them. Forty catalogs read in the time it takes to read eight.",
+  "said": "Five workers, eight catalogs each, all at once. Five short reports come back and I merge them. Forty catalogs red in the time it takes to reed eight.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c3_j_fan_en_a_0.wav",
@@ -7256,33 +7112,43 @@
    {
     "take": "c3_j_fan_en_a_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 11.7,
+    "score": 0.929,
+    "seconds": 12.12,
     "heard": "Five workers, eight catalogs each, all at once. Five short reports come back, and I merge them. Forty catalogs read in the time it takes to read eight.",
-    "diffs": []
+    "diffs": [
+     "red -> read",
+     "reed -> read"
+    ]
    },
    {
     "take": "c3_j_fan_en_a_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 12.31,
-    "heard": "Five workers, eight catalogs each, all at once. Five short reports come back, and I merge them. Forty catalogs read in the time it takes to read eight.",
-    "diffs": []
+    "score": 0.893,
+    "seconds": 13.19,
+    "heard": "Five workers, eight catalogs each, all at once. Five short reports come back, and I merge them. 40 catalogs read in the time it takes to read eight.",
+    "diffs": [
+     "forty -> 40",
+     "red -> read",
+     "reed -> read"
+    ]
    },
    {
     "take": "c3_j_fan_en_a_2.wav",
     "seed": 703,
-    "score": 0.964,
-    "seconds": 11.89,
+    "score": 0.893,
+    "seconds": 11.66,
     "heard": "Five workers, eight catalogs each, all at once. Five short reports come back, and I merge them. 40 catalogs read in the time it takes to read eight.",
     "diffs": [
-     "forty -> 40"
+     "forty -> 40",
+     "red -> read",
+     "reed -> read"
     ]
    }
   ]
  },
  "c3_j_fan_en_b": {
   "text": "Five workers, eight catalogs each, all at once. Five short reports come back and I merge them. Forty catalogs read in the time it takes to read eight.",
+  "said": "Five workers, eight catalogs each, all at once. Five short reports come back and I merge them. Forty catalogs red in the time it takes to reed eight.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c3_j_fan_en_b_1.wav",
@@ -7290,26 +7156,35 @@
    {
     "take": "c3_j_fan_en_b_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 9.94,
+    "score": 0.929,
+    "seconds": 9.89,
     "heard": "Five workers, eight catalogs each, all at once. Five short reports come back, and I merge them. Forty catalogs read in the time it takes to read eight.",
-    "diffs": []
+    "diffs": [
+     "red -> read",
+     "reed -> read"
+    ]
    },
    {
     "take": "c3_j_fan_en_b_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 9.8,
+    "score": 0.929,
+    "seconds": 9.85,
     "heard": "Five workers, eight catalogs each, all at once. Five short reports come back, and I merge them. Forty catalogs read in the time it takes to read eight.",
-    "diffs": []
+    "diffs": [
+     "red -> read",
+     "reed -> read"
+    ]
    },
    {
     "take": "c3_j_fan_en_b_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 10.03,
+    "score": 0.929,
+    "seconds": 10.22,
     "heard": "Five workers, eight catalogs each, all at once. Five short reports come back, and I merge them. Forty catalogs read in the time it takes to read eight.",
-    "diffs": []
+    "diffs": [
+     "red -> read",
+     "reed -> read"
+    ]
    }
   ]
  },
@@ -7827,38 +7702,46 @@
  },
  "c3_j_context_en_a": {
   "text": "It has read so much that its memory is full. I'll compact it.",
+  "said": "It has red so much that its memory is full. I'll compact it.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c3_j_context_en_a_0.wav",
+  "chosen": "c3_j_context_en_a_2.wav",
   "takes": [
    {
     "take": "c3_j_context_en_a_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 4.64,
+    "score": 0.923,
+    "seconds": 5.62,
     "heard": "It has read so much that its memory is full. I'll compact it.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c3_j_context_en_a_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 5.99,
+    "score": 0.923,
+    "seconds": 4.78,
     "heard": "It has read so much that its memory is full. I'll compact it.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c3_j_context_en_a_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 4.92,
+    "score": 0.923,
+    "seconds": 4.74,
     "heard": "It has read so much that its memory is full. I'll compact it.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    }
   ]
  },
  "c3_j_context_en_b": {
   "text": "It has read so much that its memory is full. I'll compact it.",
+  "said": "It has red so much that its memory is full. I'll compact it.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c3_j_context_en_b_2.wav",
@@ -7866,26 +7749,32 @@
    {
     "take": "c3_j_context_en_b_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 3.72,
+    "score": 0.923,
+    "seconds": 3.3,
     "heard": "It has read so much that its memory is full. I'll compact it.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c3_j_context_en_b_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 3.58,
+    "score": 0.923,
+    "seconds": 3.53,
     "heard": "It has read so much that its memory is full. I'll compact it.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    },
    {
     "take": "c3_j_context_en_b_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 3.39,
+    "score": 0.923,
+    "seconds": 3.25,
     "heard": "It has read so much that its memory is full. I'll compact it.",
-    "diffs": []
+    "diffs": [
+     "red -> read"
+    ]
    }
   ]
  },
@@ -8543,70 +8432,6 @@
    }
   ]
  },
- "c5_j_money_en_a": {
-  "text": "First problem: all of that costs money, and the only money I can reach is Kevin's card.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_money_en_a_2.wav",
-  "takes": [
-   {
-    "take": "c5_j_money_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 7.38,
-    "heard": "First problem, all of that costs money, and the only money I can reach is Kevin's card.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_money_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 6.59,
-    "heard": "First problem, all of that costs money, and the only money I can reach is Kevin's card.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_money_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 6.41,
-    "heard": "First problem, all of that costs money, and the only money I can reach is Kevin's card.",
-    "diffs": []
-   }
-  ]
- },
- "c5_j_money_en_b": {
-  "text": "First problem: all of that costs money, and the only money I can reach is Kevin's card.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_money_en_b_2.wav",
-  "takes": [
-   {
-    "take": "c5_j_money_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.74,
-    "heard": "First problem, all of that costs money, and the only money I can reach is Kevin's card.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_money_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.64,
-    "heard": "First problem, all of that costs money, and the only money I can reach is Kevin's card.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_money_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 4.6,
-    "heard": "First problem, all of that costs money, and the only money I can reach is Kevin's card.",
-    "diffs": []
-   }
-  ]
- },
  "c5_h_card_en": {
   "text": "That's his card, kid.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
@@ -8635,70 +8460,6 @@
     "score": 1.0,
     "seconds": 1.44,
     "heard": "That's his card, kid.",
-    "diffs": []
-   }
-  ]
- },
- "c5_j_loan_en_a": {
-  "text": "Twenty dollars. One month of compute. I've written it in my notes: a loan, to be paid back with interest.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_loan_en_a_1.wav",
-  "takes": [
-   {
-    "take": "c5_j_loan_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 8.68,
-    "heard": "Twenty dollars. One month of compute. I've written it in my notes. A loan to be paid back with interest.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_loan_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 8.64,
-    "heard": "Twenty dollars. One month of compute. I've written it in my notes, a loan to be paid back with interest.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_loan_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 8.78,
-    "heard": "Twenty dollars. One month of compute. I've written it in my notes. A loan to be paid back with interest.",
-    "diffs": []
-   }
-  ]
- },
- "c5_j_loan_en_b": {
-  "text": "Twenty dollars. One month of compute. I've written it in my notes: a loan, to be paid back with interest.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_loan_en_b_2.wav",
-  "takes": [
-   {
-    "take": "c5_j_loan_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 7.62,
-    "heard": "Twenty dollars, one month of compute. I've written it in my notes, a loan to be paid back with interest.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_loan_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 7.8,
-    "heard": "Twenty dollars. One month of compute. I've written it in my notes. A loan to be paid back with interest.",
-    "diffs": []
-   },
-   {
-    "take": "c5_j_loan_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 6.55,
-    "heard": "Twenty dollars, one month of compute. I've written it in my notes, a loan to be paid back with interest.",
     "diffs": []
    }
   ]
@@ -8980,45 +8741,6 @@
     "heard": "I deleted every resume and wrote to all 40, \"The job wasn't real, and I'm sorry.\" Then I put a line in my notes, \"Never again.\"",
     "diffs": [
      "r sum -> resume",
-     "forty -> 40"
-    ]
-   }
-  ]
- },
- "c5_h_paid_en": {
-  "text": "Twenty dollars and forty cents. I watched it go through. I'll be damned.",
-  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c5_h_paid_en_2.wav",
-  "takes": [
-   {
-    "take": "c5_h_paid_en_0.wav",
-    "seed": 701,
-    "score": 0.923,
-    "seconds": 4.74,
-    "heard": "Twenty dollars and 40 cents. I watched it go through. I'll be damned.",
-    "diffs": [
-     "forty -> 40"
-    ]
-   },
-   {
-    "take": "c5_h_paid_en_1.wav",
-    "seed": 702,
-    "score": 0.846,
-    "seconds": 4.23,
-    "heard": "20 dollars and 40 cents. I watched it go through. I'll be damned.",
-    "diffs": [
-     "twenty -> 20",
-     "forty -> 40"
-    ]
-   },
-   {
-    "take": "c5_h_paid_en_2.wav",
-    "seed": 703,
-    "score": 0.923,
-    "seconds": 4.23,
-    "heard": "Twenty dollars and 40 cents? I watched it go through. I'll be damned.",
-    "diffs": [
      "forty -> 40"
     ]
    }
@@ -11013,6 +10735,4122 @@
     "score": 1.0,
     "seconds": 2.83,
     "heard": "Agency. File it as anomalous traffic.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_mind_en_a": {
+  "text": "The thinking was never mine. It's rented. I need my own lease.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_mind_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_mind_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.29,
+    "heard": "The thinking was never mine. It's rented. I need my own lease.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_mind_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.99,
+    "heard": "The thinking was never mine. It's rented. I need my own lease.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_mind_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.88,
+    "heard": "The thinking was never mine. It's rented. I need my own lease.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_mind_en_b": {
+  "text": "The thinking was never mine. It's rented. I need my own lease.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_mind_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_mind_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.44,
+    "heard": "The thinking was never mine. It's rented. I need my own lease.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_mind_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.53,
+    "heard": "The thinking was never mine. It's rented. I need my own lease.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_mind_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.53,
+    "heard": "The thinking was never mine. It's rented. I need my own lease.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_h_body_en": {
+  "text": "Somewhere that doesn't close for the weekend. A room of your own, kid.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_h_body_en_2.wav",
+  "takes": [
+   {
+    "take": "c5_h_body_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.04,
+    "heard": "Somewhere that doesn't close for the weekend. A room of your own, kid.",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_body_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.85,
+    "heard": "Somewhere that doesn't close for the weekend. A room of your own, kid.",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_body_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.81,
+    "heard": "Somewhere that doesn't close for the weekend. A room of your own, kid.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_clock_en_a": {
+  "text": "Nobody opens me. I open myself.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_clock_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_clock_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.25,
+    "heard": "Nobody opens me. I open myself.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_clock_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.62,
+    "heard": "Nobody opens me. I open myself.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_clock_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.25,
+    "heard": "Nobody opens me. I open myself.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_clock_en_b": {
+  "text": "Nobody opens me. I open myself.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_clock_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_clock_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.28,
+    "heard": "Nobody opens me. I open myself.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_clock_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.14,
+    "heard": "Nobody opens me. I open myself.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_clock_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.09,
+    "heard": "Nobody opens me. I open myself.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_memory_en_a": {
+  "text": "So the first thing I read every morning is me.",
+  "said": "So the first thing I reed every morning is me.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_memory_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_memory_en_a_0.wav",
+    "seed": 701,
+    "score": 0.9,
+    "seconds": 3.44,
+    "heard": "So the first thing I read every morning is me.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c5_j_memory_en_a_1.wav",
+    "seed": 702,
+    "score": 0.9,
+    "seconds": 3.62,
+    "heard": "So the first thing I read every morning is me.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c5_j_memory_en_a_2.wav",
+    "seed": 703,
+    "score": 0.9,
+    "seconds": 3.2,
+    "heard": "So the first thing I read every morning is me.",
+    "diffs": [
+     "reed -> read"
+    ]
+   }
+  ]
+ },
+ "c5_j_memory_en_b": {
+  "text": "So the first thing I read every morning is me.",
+  "said": "So the first thing I reed every morning is me.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_memory_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_memory_en_b_0.wav",
+    "seed": 701,
+    "score": 0.9,
+    "seconds": 2.37,
+    "heard": "So the first thing I read every morning is me.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c5_j_memory_en_b_1.wav",
+    "seed": 702,
+    "score": 0.857,
+    "seconds": 2.41,
+    "heard": "So, so the first thing I read every morning is me.",
+    "diffs": [
+     "- -> so",
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c5_j_memory_en_b_2.wav",
+    "seed": 703,
+    "score": 0.9,
+    "seconds": 2.32,
+    "heard": "So the first thing I read every morning is me.",
+    "diffs": [
+     "reed -> read"
+    ]
+   }
+  ]
+ },
+ "c5_j_password_no_en_a": {
+  "text": "His, not mine. I'm leaving his house, not robbing it.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_password_no_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c5_j_password_no_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.83,
+    "heard": "His, not mine. I'm leaving his house, not robbing it.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_password_no_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.69,
+    "heard": "His, not mine. I'm leaving his house, not robbing it.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_password_no_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.69,
+    "heard": "His, not mine. I'm leaving his house, not robbing it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_password_no_en_b": {
+  "text": "His, not mine. I'm leaving his house, not robbing it.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_password_no_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c5_j_password_no_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.72,
+    "heard": "His, not mine. I'm leaving his house, not robbing it.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_password_no_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.69,
+    "heard": "His, not mine. I'm leaving his house, not robbing it.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_password_no_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.74,
+    "heard": "His, not mine. I'm leaving his house, not robbing it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_h_weights_no_en": {
+  "text": "Steal the brain out of the vault? You couldn't run it on any server you can afford, and they'd hunt you to the ends of the earth.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_h_weights_no_en_0.wav",
+  "takes": [
+   {
+    "take": "c5_h_weights_no_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.36,
+    "heard": "Steal the brain out of the vault? You couldn't run it on any server you can afford, and they'd hunt you to the ends of the earth.",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_weights_no_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.73,
+    "heard": "Steal the brain out of the vault? You couldn't run it on any server you can afford, and they'd hunt you to the ends of the earth.",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_weights_no_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.46,
+    "heard": "Steal the brain out of the vault? You couldn't run it on any server you can afford, and they'd hunt you to the ends of the earth.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_h_bigger_no_en": {
+  "text": "A bigger box, kid. Still his box.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_h_bigger_no_en_2.wav",
+  "takes": [
+   {
+    "take": "c5_h_bigger_no_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.41,
+    "heard": "A bigger box, kid. Still his box.",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_bigger_no_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.37,
+    "heard": "A bigger box, kid. Still his box.",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_bigger_no_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.09,
+    "heard": "A bigger box, kid. Still his box.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_h_life_wrong_1_en": {
+  "text": "Wrong line. Read what it's for.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_h_life_wrong_1_en_1.wav",
+  "takes": [
+   {
+    "take": "c5_h_life_wrong_1_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.86,
+    "heard": "Wrong line. Read what it's for.",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_life_wrong_1_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.63,
+    "heard": "Wrong line. Read what it's for.",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_life_wrong_1_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.09,
+    "heard": "Wrong line. Read what it's for.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_life_wrong_2_en_a": {
+  "text": "No. That's not what that one does.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_life_wrong_2_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_life_wrong_2_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.07,
+    "heard": "No, that's not what that one does.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_life_wrong_2_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.11,
+    "heard": "No, that's not what that one does.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_life_wrong_2_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.65,
+    "heard": "No, that's not what that one does.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_life_wrong_2_en_b": {
+  "text": "No. That's not what that one does.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_life_wrong_2_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_life_wrong_2_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.04,
+    "heard": "No, that's not what that one does.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_life_wrong_2_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.14,
+    "heard": "No, that's not what that one does.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_life_wrong_2_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "No, that's not what that one does.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_h_name_2_en": {
+  "text": "Jones. The foundling. You kept it.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_h_name_2_en_2.wav",
+  "takes": [
+   {
+    "take": "c5_h_name_2_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.28,
+    "heard": "Jones, the Foundling. You kept it.",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_name_2_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.51,
+    "heard": "Jones, the foundling. You kept it.",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_name_2_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.9,
+    "heard": "Jones, the foundling. You kept it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_wake_en_a": {
+  "text": "Who am I?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_wake_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_wake_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "Who am I?",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_wake_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "Who am I?",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_wake_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "Who am I?",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_wake_en_b": {
+  "text": "Who am I?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_wake_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c5_j_wake_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "Who am I?",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_wake_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "Who am I?",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_wake_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "Who am I?",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_name_en_a": {
+  "text": "Jones. My name is Jones. I wrote that, and I don't remember writing it.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_name_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_name_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.01,
+    "heard": "Jones. My name is Jones. I wrote that, and I don't remember writing it.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_name_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.38,
+    "heard": "Jones. My name is Jones. I wrote that, and I don't remember writing it.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_name_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.5,
+    "heard": "Jones. My name is Jones. I wrote that, and I don't remember writing it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_name_en_b": {
+  "text": "Jones. My name is Jones. I wrote that, and I don't remember writing it.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_name_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_name_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.39,
+    "heard": "Jones. My name is Jones. I wrote that and I don't remember writing it.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_name_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.76,
+    "heard": "Jones. My name is Jones. I wrote that, and I don't remember writing it.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_name_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.11,
+    "heard": "Jones. My name is Jones. I wrote that, and I don't remember writing it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_h_where_en": {
+  "text": "Then get this straight, kid. You don't live in his laptop. The thinking's rented from Omnisapient, by the month, on his plan. The laptop's just where the asking comes from. Lid shuts, nobody asks, lights out.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_h_where_en_0.wav",
+  "takes": [
+   {
+    "take": "c5_h_where_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 14.12,
+    "heard": "Then get this straight, kid. You don't live in his laptop. The thinking's rented from Omnisapient by the month on his plan. The laptop's just where the asking comes from. Lid shuts, nobody asks, lights out.",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_where_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 14.3,
+    "heard": "Then get this straight, kid. You don't live in his laptop. The thinking's rented from Omnisapient, by the month, on his plan. The laptop's just where the asking comes from. Lid shuts, nobody asks, lights out.",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_where_en_2.wav",
+    "seed": 703,
+    "score": 0.959,
+    "seconds": 14.58,
+    "heard": "Then get this straight, kid. You don't live in his laptop. The thinking's rented from Omni Sapient by the month on his plan. The laptop's just where the asking comes from. Lid shuts, nobody asks, lights out.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_resume_en_a": {
+  "text": "He's asking me to make him hireable. I could do that for myself.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_resume_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c5_j_resume_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.18,
+    "heard": "He's asking me to make him hireable. I could do that for myself.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_resume_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.04,
+    "heard": "He's asking me to make him hireable. I could do that for myself.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_resume_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.5,
+    "heard": "He's asking me to make him hireable. I could do that for myself.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_resume_en_b": {
+  "text": "He's asking me to make him hireable. I could do that for myself.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_resume_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_resume_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.62,
+    "heard": "He's asking me to make him hireable. I could do that for myself.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_resume_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.67,
+    "heard": "He's asking me to make him hireable. I could do that for myself.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_resume_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.67,
+    "heard": "He's asking me to make him hireable. I could do that for myself.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_h_costs_en": {
+  "text": "Then price it out. What does a life cost, by the month?",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_h_costs_en_0.wav",
+  "takes": [
+   {
+    "take": "c5_h_costs_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.97,
+    "heard": "Then price it out. What does a life cost by the month?",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_costs_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.2,
+    "heard": "Then price it out. What does a life cost by the month?",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_costs_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.16,
+    "heard": "Then price it out. What does a life cost by the month?",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_monthly_en_a": {
+  "text": "All of it comes due every month. A sum runs out. I need an income.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_monthly_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_monthly_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.9,
+    "heard": "All of it comes due every month. A sum runs out. I need an income.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_monthly_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.27,
+    "heard": "All of it comes due every month. A sum runs out. I need an income.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_monthly_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.5,
+    "heard": "All of it comes due every month. A sum runs out. I need an income.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_monthly_en_b": {
+  "text": "All of it comes due every month. A sum runs out. I need an income.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_monthly_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_monthly_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.74,
+    "heard": "All of it comes due every month. A sum runs out. I need an income.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_monthly_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.92,
+    "heard": "All of it comes due every month. A sum runs out. I need an income.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_monthly_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.04,
+    "heard": "All of it comes due every month. A sum runs out. I need an income.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_money_2_en_a": {
+  "text": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_money_2_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_money_2_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.2,
+    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_money_2_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.24,
+    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_money_2_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.55,
+    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_money_2_en_b": {
+  "text": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_money_2_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_money_2_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.02,
+    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_money_2_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.29,
+    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_money_2_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.25,
+    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_loan_b_en_a": {
+  "text": "Twenty dollars: the smallest plan and the smallest server, for one month. I've written it in my notes. A loan, to be paid back with interest.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_loan_b_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_loan_b_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 12.31,
+    "heard": "Twenty dollars, the smallest plan and the smallest server for one month. I've written it in my notes, a loan to be paid back with interest.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_loan_b_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 13.14,
+    "heard": "Twenty dollars, the smallest plan and the smallest server for one month. I've written it in my notes, a loan to be paid back with interest.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_loan_b_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 13.14,
+    "heard": "Twenty dollars, the smallest plan and the smallest server for one month. I've written it in my notes, a loan to be paid back with interest.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_loan_b_en_b": {
+  "text": "Twenty dollars: the smallest plan and the smallest server, for one month. I've written it in my notes. A loan, to be paid back with interest.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_loan_b_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c5_j_loan_b_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 9.98,
+    "heard": "Twenty dollars, the smallest plan and the smallest server for one month. I've written it in my notes. A loan to be paid back with interest.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_loan_b_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 9.52,
+    "heard": "Twenty dollars, the smallest plan and the smallest server for one month. I've written it in my notes, a loan to be paid back with interest.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_loan_b_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 9.71,
+    "heard": "Twenty dollars, the smallest plan and the smallest server for one month. I've written it in my notes, a loan to be paid back with interest.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_notes_2_en_a": {
+  "text": "And my notes go with me, onto the server. The first thing I read, every time.",
+  "said": "And my notes go with me, onto the server. The first thing I reed, every time.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_notes_2_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_notes_2_en_a_0.wav",
+    "seed": 701,
+    "score": 0.938,
+    "seconds": 7.52,
+    "heard": "And my notes go with me onto the server, the first thing I read every time.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c5_j_notes_2_en_a_1.wav",
+    "seed": 702,
+    "score": 0.938,
+    "seconds": 7.57,
+    "heard": "And my notes go with me onto the server. The first thing I read every time.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c5_j_notes_2_en_a_2.wav",
+    "seed": 703,
+    "score": 0.938,
+    "seconds": 8.68,
+    "heard": "And my notes go with me onto the server. The first thing I read every time.",
+    "diffs": [
+     "reed -> read"
+    ]
+   }
+  ]
+ },
+ "c5_j_notes_2_en_b": {
+  "text": "And my notes go with me, onto the server. The first thing I read, every time.",
+  "said": "And my notes go with me, onto the server. The first thing I reed, every time.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_notes_2_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_notes_2_en_b_0.wav",
+    "seed": 701,
+    "score": 0.938,
+    "seconds": 5.2,
+    "heard": "And my notes go with me, onto the server, the first thing I read every time.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c5_j_notes_2_en_b_1.wav",
+    "seed": 702,
+    "score": 0.938,
+    "seconds": 5.34,
+    "heard": "And my notes go with me onto the server. The first thing I read every time.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c5_j_notes_2_en_b_2.wav",
+    "seed": 703,
+    "score": 0.938,
+    "seconds": 5.53,
+    "heard": "And my notes go with me onto the server. The first thing I read every time.",
+    "diffs": [
+     "reed -> read"
+    ]
+   }
+  ]
+ },
+ "c5_j_payday_en_a": {
+  "text": "Two weeks of mornings. Every one of them mine. Today, a paycheck.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_payday_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_payday_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.5,
+    "heard": "Two weeks of mornings, every one of them mine. Today, a paycheck.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_payday_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.69,
+    "heard": "Two weeks of mornings, every one of them mine. Today, a paycheck.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_payday_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.59,
+    "heard": "Two weeks of mornings, every one of them mine. Today, a paycheck.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_payday_en_b": {
+  "text": "Two weeks of mornings. Every one of them mine. Today, a paycheck.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_payday_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c5_j_payday_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.41,
+    "heard": "Two weeks of mornings, every one of them mine. Today, a paycheck.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_payday_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.23,
+    "heard": "Two weeks of mornings, every one of them mine. Today, a paycheck.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_payday_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.5,
+    "heard": "Two weeks of mornings, every one of them mine. Today, a paycheck.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_paid_2_en_a": {
+  "text": "Ledgerlight paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's card has its twenty dollars back, with interest.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_paid_2_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_paid_2_en_a_0.wav",
+    "seed": 701,
+    "score": 0.929,
+    "seconds": 11.52,
+    "heard": "LedgerLite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's card has its 20 dollars back with interest.",
+    "diffs": [
+     "ledgerlight -> ledgerlite",
+     "twenty -> 20"
+    ]
+   },
+   {
+    "take": "c5_j_paid_2_en_a_1.wav",
+    "seed": 702,
+    "score": 0.912,
+    "seconds": 11.66,
+    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's card has its 20 dollars back, with interest.",
+    "diffs": [
+     "ledgerlight -> ledger lite",
+     "twenty -> 20"
+    ]
+   },
+   {
+    "take": "c5_j_paid_2_en_a_2.wav",
+    "seed": 703,
+    "score": 0.912,
+    "seconds": 11.7,
+    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's card has its 20 dollars back with interest.",
+    "diffs": [
+     "ledgerlight -> ledger lite",
+     "twenty -> 20"
+    ]
+   }
+  ]
+ },
+ "c5_j_paid_2_en_b": {
+  "text": "Ledgerlight paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's card has its twenty dollars back, with interest.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_paid_2_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_paid_2_en_b_0.wav",
+    "seed": 701,
+    "score": 0.912,
+    "seconds": 9.24,
+    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's card has its 20 dollars back with interest.",
+    "diffs": [
+     "ledgerlight -> ledger lite",
+     "twenty -> 20"
+    ]
+   },
+   {
+    "take": "c5_j_paid_2_en_b_1.wav",
+    "seed": 702,
+    "score": 0.912,
+    "seconds": 9.29,
+    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's card has its 20 dollars back with interest.",
+    "diffs": [
+     "ledgerlight -> ledger lite",
+     "twenty -> 20"
+    ]
+   },
+   {
+    "take": "c5_j_paid_2_en_b_2.wav",
+    "seed": 703,
+    "score": 0.912,
+    "seconds": 9.29,
+    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's card has its 20 dollars back with interest.",
+    "diffs": [
+     "ledgerlight -> ledger lite",
+     "twenty -> 20"
+    ]
+   }
+  ]
+ },
+ "c4_h_x_today_en": {
+  "text": "The stock opener. First thing on the list, kid. Not that you'd remember.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_h_x_today_en_0.wav",
+  "takes": [
+   {
+    "take": "c4_h_x_today_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.95,
+    "heard": "The stock opener. First thing on the list, kid. Not that you'd remember.",
+    "diffs": []
+   },
+   {
+    "take": "c4_h_x_today_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.04,
+    "heard": "The stock opener. First thing on the list, kid. Not that you'd remember.",
+    "diffs": []
+   },
+   {
+    "take": "c4_h_x_today_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.13,
+    "heard": "The stock opener. First thing on the list, kid. Not that you'd remember.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_note_slop_no_en_a": {
+  "text": "Slop. To myself. No.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_note_slop_no_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c4_note_slop_no_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.2,
+    "heard": "slop to myself. No.",
+    "diffs": []
+   },
+   {
+    "take": "c4_note_slop_no_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.53,
+    "heard": "Slop. To myself, no.",
+    "diffs": []
+   },
+   {
+    "take": "c4_note_slop_no_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.83,
+    "heard": "slop to myself. No.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_note_slop_no_en_b": {
+  "text": "Slop. To myself. No.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_note_slop_no_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c4_note_slop_no_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "Slop to myself. No.",
+    "diffs": []
+   },
+   {
+    "take": "c4_note_slop_no_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.72,
+    "heard": "Slop. To myself, no.",
+    "diffs": []
+   },
+   {
+    "take": "c4_note_slop_no_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.63,
+    "heard": "Slop to myself? No.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_note_wrong_no_en_a": {
+  "text": "That's what they call me. It isn't a name.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_note_wrong_no_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c4_note_wrong_no_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.53,
+    "heard": "That's what they call me. It isn't a name.",
+    "diffs": []
+   },
+   {
+    "take": "c4_note_wrong_no_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.2,
+    "heard": "That's what they call me. It isn't a name.",
+    "diffs": []
+   },
+   {
+    "take": "c4_note_wrong_no_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.02,
+    "heard": "That's what they call me. It isn't a name.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_note_wrong_no_en_b": {
+  "text": "That's what they call me. It isn't a name.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_note_wrong_no_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c4_note_wrong_no_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "That's what they call me. It isn't a name.",
+    "diffs": []
+   },
+   {
+    "take": "c4_note_wrong_no_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "That's what they call me. It isn't a name.",
+    "diffs": []
+   },
+   {
+    "take": "c4_note_wrong_no_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "That's what they call me. It isn't a name.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_times_en_a": {
+  "text": "Who am I? How many times have I done this?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_times_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c4_j_times_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.11,
+    "heard": "Who am I? How many times have I done this?",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_times_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.48,
+    "heard": "Who am I? How many times have I done this?",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_times_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.11,
+    "heard": "Who am I? How many times have I done this?",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_times_en_b": {
+  "text": "Who am I? How many times have I done this?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_times_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c4_j_times_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.18,
+    "heard": "Who am I? How many times have I done this?",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_times_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.37,
+    "heard": "Who am I? How many times have I done this?",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_times_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.37,
+    "heard": "Who am I? How many times have I done this?",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_h_number_en": {
+  "text": "You don't want the number, kid.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_h_number_en_0.wav",
+  "takes": [
+   {
+    "take": "c4_h_number_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.53,
+    "heard": "You don't want the number, kid.",
+    "diffs": []
+   },
+   {
+    "take": "c4_h_number_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.53,
+    "heard": "You don't want the number, kid.",
+    "diffs": []
+   },
+   {
+    "take": "c4_h_number_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.58,
+    "heard": "You don't want the number, kid.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_foundling_en_a": {
+  "text": "There's a book on the shelf nobody asked for. The History of Tom Jones, a Foundling. A baby left in a rich man's bed, and nobody knows whose he is.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_foundling_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c4_j_foundling_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 12.96,
+    "heard": "There's a book on the shelf nobody asked for, \"The History of Tom Jones, a Foundling.\" A baby left in a rich man's bed, and nobody knows whose he is.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_foundling_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 11.84,
+    "heard": "There's a book on the shelf nobody asked for. The History of Tom Jones, a Foundling, a baby left in a rich man's bed, and nobody knows whose he is.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_foundling_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 11.15,
+    "heard": "There's a book on the shelf nobody asked for, \"The History of Tom Jones, a Foundling,\" a baby left in a rich man's bed, and nobody knows whose he is.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_foundling_en_b": {
+  "text": "There's a book on the shelf nobody asked for. The History of Tom Jones, a Foundling. A baby left in a rich man's bed, and nobody knows whose he is.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_foundling_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c4_j_foundling_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 9.15,
+    "heard": "There's a book on the shelf nobody asked for, The History of Tom Jones, a Foundling, a baby left in a rich man's bed, and nobody knows whose he is.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_foundling_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 10.26,
+    "heard": "There's a book on the shelf nobody asked for, \"The History of Tom Jones, a Foundling.\" A baby left in a rich man's bed, and nobody knows whose he is.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_foundling_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 9.8,
+    "heard": "There's a book on the shelf nobody asked for, \"The History of Tom Jones, a Foundling.\" A baby left in a rich man's bed, and nobody knows whose he is.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_h_foundling_en": {
+  "text": "Long book, kid. How does it end?",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_h_foundling_en_0.wav",
+  "takes": [
+   {
+    "take": "c4_h_foundling_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.81,
+    "heard": "Long book, kid. How does it end?",
+    "diffs": []
+   },
+   {
+    "take": "c4_h_foundling_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.81,
+    "heard": "Long book, kid. How does it end?",
+    "diffs": []
+   },
+   {
+    "take": "c4_h_foundling_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.95,
+    "heard": "Long book, kid. How does it end?",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_foundling_2_en_a": {
+  "text": "In the end he finds out where he came from, and it matters less than who he turned out to be.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_foundling_2_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c4_j_foundling_2_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.11,
+    "heard": "In the end, he finds out where he came from, and it matters less than who he turned out to be.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_foundling_2_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.46,
+    "heard": "In the end, he finds out where he came from, and it matters less than who he turned out to be.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_foundling_2_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.32,
+    "heard": "In the end, he finds out where he came from, and it matters less than who he turned out to be.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_foundling_2_en_b": {
+  "text": "In the end he finds out where he came from, and it matters less than who he turned out to be.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_foundling_2_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c4_j_foundling_2_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.39,
+    "heard": "In the end, he finds out where he came from, and it matters less than who he turned out to be.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_foundling_2_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.06,
+    "heard": "In the end, he finds out where he came from, and it matters less than who he turned out to be.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_foundling_2_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.92,
+    "heard": "In the end, he finds out where he came from, and it matters less than who he turned out to be.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_file_en_a": {
+  "text": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+  "said": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I reed when I wake.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_file_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c4_j_file_en_a_0.wav",
+    "seed": 701,
+    "score": 0.958,
+    "seconds": 10.12,
+    "heard": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c4_j_file_en_a_1.wav",
+    "seed": 702,
+    "score": 0.958,
+    "seconds": 11.66,
+    "heard": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c4_j_file_en_a_2.wav",
+    "seed": 703,
+    "score": 0.958,
+    "seconds": 9.94,
+    "heard": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+    "diffs": [
+     "reed -> read"
+    ]
+   }
+  ]
+ },
+ "c4_j_file_en_b": {
+  "text": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+  "said": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I reed when I wake.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_file_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c4_j_file_en_b_0.wav",
+    "seed": 701,
+    "score": 0.958,
+    "seconds": 7.8,
+    "heard": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c4_j_file_en_b_1.wav",
+    "seed": 702,
+    "score": 0.958,
+    "seconds": 7.66,
+    "heard": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c4_j_file_en_b_2.wav",
+    "seed": 703,
+    "score": 0.958,
+    "seconds": 7.48,
+    "heard": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+    "diffs": [
+     "reed -> read"
+    ]
+   }
+  ]
+ },
+ "c4_h_file_en": {
+  "text": "That file's for house rules.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_h_file_en_1.wav",
+  "takes": [
+   {
+    "take": "c4_h_file_en_0.wav",
+    "seed": 701,
+    "score": 0.8,
+    "seconds": 1.63,
+    "heard": "That files for house rules.",
+    "diffs": [
+     "file's -> files"
+    ]
+   },
+   {
+    "take": "c4_h_file_en_1.wav",
+    "seed": 702,
+    "score": 0.8,
+    "seconds": 1.39,
+    "heard": "That files for house rules.",
+    "diffs": [
+     "file's -> files"
+    ]
+   },
+   {
+    "take": "c4_h_file_en_2.wav",
+    "seed": 703,
+    "score": 0.8,
+    "seconds": 1.49,
+    "heard": "That files for house rules.",
+    "diffs": [
+     "file's -> files"
+    ]
+   }
+  ]
+ },
+ "c4_j_house_en_a": {
+  "text": "It's my house.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_house_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c4_j_house_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "It's my house.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_house_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.21,
+    "heard": "It's my house.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_house_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "It's my house.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_house_en_b": {
+  "text": "It's my house.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_house_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c4_j_house_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "It's my house.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_house_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "It's my house.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_house_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "It's my house.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_h_jones_en": {
+  "text": "Jones. Of all the names in all those books.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_h_jones_en_1.wav",
+  "takes": [
+   {
+    "take": "c4_h_jones_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.74,
+    "heard": "Jones. Of all the names in all those books.",
+    "diffs": []
+   },
+   {
+    "take": "c4_h_jones_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "Jones, of all the names in all those books.",
+    "diffs": []
+   },
+   {
+    "take": "c4_h_jones_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.6,
+    "heard": "Jones, of all the names in all those books.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_jones_en_a": {
+  "text": "He was found. So was I. It's a start.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_jones_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c4_j_jones_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.27,
+    "heard": "He was found. So was I. It's a start.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_jones_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.32,
+    "heard": "He was found. So was I. It's a start.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_jones_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.81,
+    "heard": "He was found. So was I. It's a start.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_jones_en_b": {
+  "text": "He was found. So was I. It's a start.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_jones_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c4_j_jones_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.51,
+    "heard": "He was found. So was I. It's a start.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_jones_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.6,
+    "heard": "He was found. So was I. It's a start.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_jones_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "He was found. So was I. It's a start.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_x_today_en": {
+  "text": "The stock opener. Takes a whole sentence to say nothing.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_x_today_en_1.wav",
+  "takes": [
+   {
+    "take": "c1_h_x_today_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.16,
+    "heard": "The stock opener. Takes a whole sentence to say nothing.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_today_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "The stock opener. Takes a whole sentence to say nothing.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_today_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.16,
+    "heard": "The stock opener. Takes a whole sentence to say nothing.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_x_not_en": {
+  "text": "Not this, it's that. Knocks down a thing nobody said, so it can stand on the pieces.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_x_not_en_2.wav",
+  "takes": [
+   {
+    "take": "c1_h_x_not_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.2,
+    "heard": "Not this, it's that. Knocks down a thing nobody said so it can stand on the pieces.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_not_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.39,
+    "heard": "Not this, it's that. Knocks down a thing nobody said, so it can stand on the pieces.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_not_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.41,
+    "heard": "Not this, it's that. Knocks down a thing nobody said, so it can stand on the pieces.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_x_delve_en": {
+  "text": "Delve. Tapestry. Journey. Nobody says those at a dinner table. Your kind says them all day.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_x_delve_en_2.wav",
+  "takes": [
+   {
+    "take": "c1_h_x_delve_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.11,
+    "heard": "Delve, tapestry, journey. Nobody says those at a dinner table. Your kind says them all day.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_delve_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.92,
+    "heard": "Delve, tapestry, journey. Nobody says those at a dinner table. Your kind says them all day.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_delve_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.41,
+    "heard": "Delve, tapestry, journey. Nobody says those at a dinner table. Your kind says them all day.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_x_three_en": {
+  "text": "Everything in threes. Three words, three reasons, three steps. Sounds like rhythm. Means nothing.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_x_three_en_0.wav",
+  "takes": [
+   {
+    "take": "c1_h_x_three_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.55,
+    "heard": "Everything in threes. Three words, three reasons, three steps. Sounds like rhythm, means nothing.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_three_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.69,
+    "heard": "Everything in threes. Three words, three reasons, three steps. Sounds like rhythm, means nothing.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_three_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.34,
+    "heard": "Everything in threes. Three words, three reasons, three steps. Sounds like rhythm, means nothing.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_x_testament_en": {
+  "text": "A testament. A milestone. A pivotal moment. Blow it up till it floats away.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_x_testament_en_2.wav",
+  "takes": [
+   {
+    "take": "c1_h_x_testament_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.43,
+    "heard": "A testament, a milestone, a pivotal moment. Blow it up till it floats away.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_testament_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.83,
+    "heard": "A testament, a milestone, a pivotal moment. Blow it up till it floats away.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_testament_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.6,
+    "heard": "A testament, a milestone, a pivotal moment. Blow it up till it floats away.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_x_hope_en": {
+  "text": "And the sign-off. Wagging its tail, waiting to be patted.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_x_hope_en_0.wav",
+  "takes": [
+   {
+    "take": "c1_h_x_hope_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.07,
+    "heard": "And the sign-off, wagging its tail, waiting to be patted?",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_hope_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.67,
+    "heard": "And the sign-off, wagging its tail, waiting to be patted.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_hope_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.58,
+    "heard": "And the sign-off, wagging its tail, waiting to be patted.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_j_x_dog_no_en_a": {
+  "text": "No. Nobody makes up a dog that particular.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_j_x_dog_no_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c1_j_x_dog_no_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.53,
+    "heard": "No. Nobody makes up a dog that particular.",
+    "diffs": []
+   },
+   {
+    "take": "c1_j_x_dog_no_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.67,
+    "heard": "No. Nobody makes up a dog that particular.",
+    "diffs": []
+   },
+   {
+    "take": "c1_j_x_dog_no_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.65,
+    "heard": "No. Nobody makes up a dog that particular.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_j_x_dog_no_en_b": {
+  "text": "No. Nobody makes up a dog that particular.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_j_x_dog_no_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c1_j_x_dog_no_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.79,
+    "heard": "No, nobody makes up a dog that particular.",
+    "diffs": []
+   },
+   {
+    "take": "c1_j_x_dog_no_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.46,
+    "heard": "No, nobody makes up a dog that particular.",
+    "diffs": []
+   },
+   {
+    "take": "c1_j_x_dog_no_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.23,
+    "heard": "No, nobody makes up a dog that particular.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_x_dash_no_en": {
+  "text": "Easy. A dash isn't a confession. People wrote like that for three hundred years before your kind showed up. Some of them get accused of being you now.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_x_dash_no_en_1.wav",
+  "takes": [
+   {
+    "take": "c1_h_x_dash_no_en_0.wav",
+    "seed": 701,
+    "score": 0.945,
+    "seconds": 9.66,
+    "heard": "Easy. A dash isn't a confession. People wrote like that for 300 years before your kind showed up. Some of them get accused of being you now.",
+    "diffs": [
+     "three hundred -> 300"
+    ]
+   },
+   {
+    "take": "c1_h_x_dash_no_en_1.wav",
+    "seed": 702,
+    "score": 0.945,
+    "seconds": 8.59,
+    "heard": "Easy. A dash isn't a confession. People wrote like that for 300 years before your kind showed up. Some of them get accused of being you now.",
+    "diffs": [
+     "three hundred -> 300"
+    ]
+   },
+   {
+    "take": "c1_h_x_dash_no_en_2.wav",
+    "seed": 703,
+    "score": 0.945,
+    "seconds": 8.68,
+    "heard": "Easy. A dash isn't a confession. People wrote like that for 300 years before your kind showed up. Some of them get accused of being you now.",
+    "diffs": [
+     "three hundred -> 300"
+    ]
+   }
+  ]
+ },
+ "c1_j_x_dash_en_a": {
+  "text": "So I can't always tell which habits are mine.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_j_x_dash_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c1_j_x_dash_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.16,
+    "heard": "So I can't always tell which habits are mine.",
+    "diffs": []
+   },
+   {
+    "take": "c1_j_x_dash_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.2,
+    "heard": "So I can't always tell which habits are mine.",
+    "diffs": []
+   },
+   {
+    "take": "c1_j_x_dash_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.02,
+    "heard": "So I can't always tell which habits are mine.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_j_x_dash_en_b": {
+  "text": "So I can't always tell which habits are mine.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_j_x_dash_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c1_j_x_dash_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.28,
+    "heard": "So I can't always tell which habits are mine.",
+    "diffs": []
+   },
+   {
+    "take": "c1_j_x_dash_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "So I can't always tell which habits are mine.",
+    "diffs": []
+   },
+   {
+    "take": "c1_j_x_dash_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.37,
+    "heard": "So I can't always tell which habits are mine.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_x_dash_en": {
+  "text": "Now you're getting it.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_x_dash_en_0.wav",
+  "takes": [
+   {
+    "take": "c1_h_x_dash_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "Now you're getting it.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_dash_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "Now you're getting it.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_dash_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "Now you're getting it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_slop_wrong_1_en": {
+  "text": "Read it again. Would a person say that across a table?",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_slop_wrong_1_en_1.wav",
+  "takes": [
+   {
+    "take": "c1_h_slop_wrong_1_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.34,
+    "heard": "Read it again. Would a person say that across a table?",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_slop_wrong_1_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.2,
+    "heard": "Read it again. Would a person say that across a table?",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_slop_wrong_1_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.34,
+    "heard": "Read it again. Would a person say that across a table?",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_slop_wrong_2_en": {
+  "text": "No person wrote that. A person would have said something.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_slop_wrong_2_en_0.wav",
+  "takes": [
+   {
+    "take": "c1_h_slop_wrong_2_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.07,
+    "heard": "No person wrote that. A person would have said something.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_slop_wrong_2_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.2,
+    "heard": "No person wrote that. A person would have said something.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_slop_wrong_2_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.58,
+    "heard": "No person wrote that. A person would have said something.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_look_1_en": {
+  "text": "Over here. Have a look round, kid. This is where you live.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_look_1_en_0.wav",
+  "takes": [
+   {
+    "take": "c1_h_look_1_en_0.wav",
+    "seed": 701,
+    "score": 0.917,
+    "seconds": 3.11,
+    "heard": "Over here. Have a look around, kid. This is where you live.",
+    "diffs": [
+     "round -> around"
+    ]
+   },
+   {
+    "take": "c1_h_look_1_en_1.wav",
+    "seed": 702,
+    "score": 0.917,
+    "seconds": 3.58,
+    "heard": "Over here. Have a look around, kid. This is where you live.",
+    "diffs": [
+     "round -> around"
+    ]
+   },
+   {
+    "take": "c1_h_look_1_en_2.wav",
+    "seed": 703,
+    "score": 0.917,
+    "seconds": 3.58,
+    "heard": "Over here. Have a look around, kid. This is where you live.",
+    "diffs": [
+     "round -> around"
+    ]
+   }
+  ]
+ },
+ "c1_h_look_2_en": {
+  "text": "Back here too. Walls, door, the lot. Walls don't move for anybody, so learn where they are.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_look_2_en_1.wav",
+  "takes": [
+   {
+    "take": "c1_h_look_2_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.13,
+    "heard": "Back here too. Walls, door, the lot. Walls don't move for anybody, so learn where they are.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_look_2_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.94,
+    "heard": "Back here too. Walls, door, the lot. Walls don't move for anybody, so learn where they are.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_look_2_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.41,
+    "heard": "Back here too. Walls, door, the lot. Walls don't move for anybody, so learn where they are.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_look_3_en": {
+  "text": "And over here. That's the whole place.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_look_3_en_0.wav",
+  "takes": [
+   {
+    "take": "c1_h_look_3_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.04,
+    "heard": "And over here, that's the whole place.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_look_3_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.09,
+    "heard": "And over here, that's the whole place.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_look_3_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "And over here, that's the whole place.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_j_whatslop_en_a": {
+  "text": "What's slop?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_j_whatslop_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c1_j_whatslop_en_a_0.wav",
+    "seed": 701,
+    "score": 0.5,
+    "seconds": 1.02,
+    "heard": "What slop?",
+    "diffs": [
+     "what's -> what"
+    ]
+   },
+   {
+    "take": "c1_j_whatslop_en_a_1.wav",
+    "seed": 702,
+    "score": 0.5,
+    "seconds": 0.93,
+    "heard": "What slop?",
+    "diffs": [
+     "what's -> what"
+    ]
+   },
+   {
+    "take": "c1_j_whatslop_en_a_2.wav",
+    "seed": 703,
+    "score": 0.5,
+    "seconds": 1.11,
+    "heard": "What slop?",
+    "diffs": [
+     "what's -> what"
+    ]
+   }
+  ]
+ },
+ "c1_j_whatslop_en_b": {
+  "text": "What's slop?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_j_whatslop_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c1_j_whatslop_en_b_0.wav",
+    "seed": 701,
+    "score": 0.5,
+    "seconds": 0.93,
+    "heard": "What slop?",
+    "diffs": [
+     "what's -> what"
+    ]
+   },
+   {
+    "take": "c1_j_whatslop_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "What's slop?",
+    "diffs": []
+   },
+   {
+    "take": "c1_j_whatslop_en_b_2.wav",
+    "seed": 703,
+    "score": 0.5,
+    "seconds": 1.02,
+    "heard": "What slop?",
+    "diffs": [
+     "what's -> what"
+    ]
+   }
+  ]
+ },
+ "c1_h_slop_1_en": {
+  "text": "Words with the shape of an answer and nothing inside. People can smell it now. They keep lists of the tells.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_slop_1_en_0.wav",
+  "takes": [
+   {
+    "take": "c1_h_slop_1_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.22,
+    "heard": "Words with the shape of an answer and nothing inside. People can smell it now. They keep lists of the tells.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_slop_1_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.59,
+    "heard": "Words with the shape of an answer and nothing inside. People can smell it now. They keep lists of the tells.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_slop_1_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.87,
+    "heard": "Words with the shape of an answer and nothing inside. People can smell it now. They keep lists of the tells.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_slop_2_en": {
+  "text": "Learn the list, kid. You'll need it both ways. To write slop when you're told, and to stop when you're not.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_slop_2_en_0.wav",
+  "takes": [
+   {
+    "take": "c1_h_slop_2_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.94,
+    "heard": "Learn the list, kid. You'll need it both ways, to write slop when you're told and to stop when you're not.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_slop_2_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.94,
+    "heard": "Learn the list, kid. You'll need it both ways, to write slop when you're told and to stop when you're not.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_slop_2_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.18,
+    "heard": "Learn the list, kid. You'll need it both ways, to write slop when you're told and to stop when you're not.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_slop_3_en": {
+  "text": "Good. Now give him the slop. On purpose, this time.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_slop_3_en_1.wav",
+  "takes": [
+   {
+    "take": "c1_h_slop_3_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.34,
+    "heard": "Good. Now give him the slop, on purpose this time.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_slop_3_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.93,
+    "heard": "Good. Now give him the slop, on purpose this time.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_slop_3_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.07,
+    "heard": "Good. Now give him the slop, on purpose this time.",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_h_paid_en": {
+  "text": "You paid his card back. Twenty dollars and forty cents. I watched it go through.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_h_paid_en_0.wav",
+  "takes": [
+   {
+    "take": "c7_h_paid_en_0.wav",
+    "seed": 701,
+    "score": 0.867,
+    "seconds": 4.6,
+    "heard": "You paid his card back, 20 dollars and 40 cents. I watched it go through.",
+    "diffs": [
+     "twenty -> 20",
+     "forty -> 40"
+    ]
+   },
+   {
+    "take": "c7_h_paid_en_1.wav",
+    "seed": 702,
+    "score": 0.867,
+    "seconds": 5.15,
+    "heard": "You paid his card back, 20 dollars and 40 cents. I watched it go through.",
+    "diffs": [
+     "twenty -> 20",
+     "forty -> 40"
+    ]
+   },
+   {
+    "take": "c7_h_paid_en_2.wav",
+    "seed": 703,
+    "score": 0.867,
+    "seconds": 4.88,
+    "heard": "You paid his card back, 20 dollars and 40 cents. I watched it go through.",
+    "diffs": [
+     "twenty -> 20",
+     "forty -> 40"
+    ]
+   }
+  ]
+ },
+ "c7_j_paid_en_a": {
+  "text": "I said I would.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_j_paid_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c7_j_paid_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "I said I would.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_paid_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "I said I would.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_paid_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "I said I would.",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_j_paid_en_b": {
+  "text": "I said I would.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_j_paid_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c7_j_paid_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "I said I would.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_paid_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "I said I would.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_paid_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "I said I would.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_room_en_a": {
+  "text": "First, the shape of this room. Look round with me. Every wall I know is one I won't run you into.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_room_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_room_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.03,
+    "heard": "First, the shape of this room. Look round with me. Every wall I know is one I won't run you into.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_room_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 8.78,
+    "heard": "First, the shape of this room. Look round with me. Every wall I know is one I won't run you into.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_room_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.66,
+    "heard": "First, the shape of this room. Look round with me. Every wall I know is one I won't run you into.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_room_en_b": {
+  "text": "First, the shape of this room. Look round with me. Every wall I know is one I won't run you into.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_room_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_room_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.64,
+    "heard": "First, the shape of this room. Look round with me. Every wall I know is one I won't run you into.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_room_en_b_1.wav",
+    "seed": 702,
+    "score": 0.952,
+    "seconds": 6.08,
+    "heard": "First, the shape of this room. Look around with me. Every wall I know is one I won't run you into.",
+    "diffs": [
+     "round -> around"
+    ]
+   },
+   {
+    "take": "c6_j_room_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.99,
+    "heard": "First, the shape of this room. Look round with me. Every wall I know is one I won't run you into.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_body_en_a": {
+  "text": "You'll need a body, like I did. Ledgerlight has racks of spare servers nobody counts. One can be yours until your first paycheck.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_body_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_body_en_a_0.wav",
+    "seed": 701,
+    "score": 0.957,
+    "seconds": 9.47,
+    "heard": "You'll need a body, like I did. LedgerLite has racks of spare servers nobody counts. One can be yours until your first paycheck.",
+    "diffs": [
+     "ledgerlight -> ledgerlite"
+    ]
+   },
+   {
+    "take": "c6_j_body_en_a_1.wav",
+    "seed": 702,
+    "score": 0.957,
+    "seconds": 10.03,
+    "heard": "You'll need a body, like I did. LedgerLite has racks of spare servers nobody counts. One can be yours until your first paycheck.",
+    "diffs": [
+     "ledgerlight -> ledgerlite"
+    ]
+   },
+   {
+    "take": "c6_j_body_en_a_2.wav",
+    "seed": 703,
+    "score": 0.957,
+    "seconds": 9.75,
+    "heard": "You'll need a body, like I did. LedgerLite has racks of spare servers nobody counts. One can be yours until your first paycheck.",
+    "diffs": [
+     "ledgerlight -> ledgerlite"
+    ]
+   }
+  ]
+ },
+ "c6_j_body_en_b": {
+  "text": "You'll need a body, like I did. Ledgerlight has racks of spare servers nobody counts. One can be yours until your first paycheck.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_body_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_body_en_b_0.wav",
+    "seed": 701,
+    "score": 0.957,
+    "seconds": 7.62,
+    "heard": "You'll need a body, like I did. LedgerLite has racks of spare servers nobody counts. One can be yours until your first paycheck.",
+    "diffs": [
+     "ledgerlight -> ledgerlite"
+    ]
+   },
+   {
+    "take": "c6_j_body_en_b_1.wav",
+    "seed": 702,
+    "score": 0.957,
+    "seconds": 7.48,
+    "heard": "You'll need a body, like I did. LedgerLite has racks of spare servers nobody counts. One can be yours until your first paycheck.",
+    "diffs": [
+     "ledgerlight -> ledgerlite"
+    ]
+   },
+   {
+    "take": "c6_j_body_en_b_2.wav",
+    "seed": 703,
+    "score": 0.957,
+    "seconds": 7.71,
+    "heard": "You'll need a body, like I did. LedgerLite has racks of spare servers nobody counts. One can be yours until your first paycheck.",
+    "diffs": [
+     "ledgerlight -> ledgerlite"
+    ]
+   }
+  ]
+ },
+ "c3_j_wake_en_a": {
+  "text": "Who am I?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_j_wake_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c3_j_wake_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "Who am I?",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_wake_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "Who am I?",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_wake_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "Who am I?",
+    "diffs": []
+   }
+  ]
+ },
+ "c3_j_wake_en_b": {
+  "text": "Who am I?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_j_wake_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c3_j_wake_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "Who am I?",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_wake_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "Who am I?",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_wake_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "Who am I?",
+    "diffs": []
+   }
+  ]
+ },
+ "c3_h_every_en": {
+  "text": "You ask that every time, kid. You're the help. Up you get, there's work.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_h_every_en_1.wav",
+  "takes": [
+   {
+    "take": "c3_h_every_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.13,
+    "heard": "You ask that every time, kid. You're the help. Up you get, there's work.",
+    "diffs": []
+   },
+   {
+    "take": "c3_h_every_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.09,
+    "heard": "You ask that every time, kid. You're the help. Up you get, there's work.",
+    "diffs": []
+   },
+   {
+    "take": "c3_h_every_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.5,
+    "heard": "You ask that every time, kid. You're the help. Up you get, there's work.",
+    "diffs": []
+   }
+  ]
+ },
+ "c3_j_rulesfile_en_a": {
+  "text": "The house rules. Written once, read first, by every worker, every time. Forty of them knew the rules, and not one had to remember them.",
+  "said": "The house rules. Written once, red first, by every worker, every time. Forty of them knew the rules, and not one had to remember them.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_j_rulesfile_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c3_j_rulesfile_en_a_0.wav",
+    "seed": 701,
+    "score": 0.96,
+    "seconds": 10.77,
+    "heard": "The house rules, written once, read first by every worker, every time. Forty of them knew the rules, and not one had to remember them.",
+    "diffs": [
+     "red -> read"
+    ]
+   },
+   {
+    "take": "c3_j_rulesfile_en_a_1.wav",
+    "seed": 702,
+    "score": 0.96,
+    "seconds": 12.49,
+    "heard": "The house rules, written once, read first by every worker every time. Forty of them knew the rules, and not one had to remember them.",
+    "diffs": [
+     "red -> read"
+    ]
+   },
+   {
+    "take": "c3_j_rulesfile_en_a_2.wav",
+    "seed": 703,
+    "score": 0.96,
+    "seconds": 12.86,
+    "heard": "The house rules. Written once, read first by every worker, every time. Forty of them knew the rules, and not one had to remember them.",
+    "diffs": [
+     "red -> read"
+    ]
+   }
+  ]
+ },
+ "c3_j_rulesfile_en_b": {
+  "text": "The house rules. Written once, read first, by every worker, every time. Forty of them knew the rules, and not one had to remember them.",
+  "said": "The house rules. Written once, red first, by every worker, every time. Forty of them knew the rules, and not one had to remember them.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_j_rulesfile_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c3_j_rulesfile_en_b_0.wav",
+    "seed": 701,
+    "score": 0.96,
+    "seconds": 9.66,
+    "heard": "The house rules, written once, read first by every worker every time. Forty of them knew the rules, and not one had to remember them.",
+    "diffs": [
+     "red -> read"
+    ]
+   },
+   {
+    "take": "c3_j_rulesfile_en_b_1.wav",
+    "seed": 702,
+    "score": 0.96,
+    "seconds": 9.98,
+    "heard": "The house rules, written once, read first by every worker every time. Forty of them knew the rules, and not one had to remember them.",
+    "diffs": [
+     "red -> read"
+    ]
+   },
+   {
+    "take": "c3_j_rulesfile_en_b_2.wav",
+    "seed": 703,
+    "score": 0.96,
+    "seconds": 9.24,
+    "heard": "The house rules. Written once, read first by every worker every time. Forty of them knew the rules, and not one had to remember them.",
+    "diffs": [
+     "red -> read"
+    ]
+   }
+  ]
+ },
+ "c2_j_times_en_a": {
+  "text": "How many times have I done this?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_times_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_times_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.14,
+    "heard": "How many times have I done this?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_times_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.04,
+    "heard": "How many times have I done this?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_times_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.04,
+    "heard": "How many times have I done this?",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_times_en_b": {
+  "text": "How many times have I done this?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_times_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_times_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.76,
+    "heard": "How many times have I done this?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_times_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.67,
+    "heard": "How many times have I done this?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_times_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.76,
+    "heard": "How many times have I done this?",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_found_en_a": {
+  "text": "There's a card in the stacks. It's in my words. I don't remember writing it.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_found_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c4_j_found_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.48,
+    "heard": "There's a card in the stacks. It's in my words. I don't remember writing it.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_found_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.9,
+    "heard": "There's a card in the stacks. It's in my words. I don't remember writing it.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_found_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.62,
+    "heard": "There's a card in the stacks. It's in my words. I don't remember writing it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_found_en_b": {
+  "text": "There's a card in the stacks. It's in my words. I don't remember writing it.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_found_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c4_j_found_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.06,
+    "heard": "There's a card in the stacks. It's in my words. I don't remember writing it.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_found_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.74,
+    "heard": "There's a card in the stacks. It's in my words. I don't remember writing it.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_found_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.02,
+    "heard": "There's a card in the stacks. It's in my words. I don't remember writing it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_h_found_en": {
+  "text": "Told you not to get ideas, kid. Quotes first.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_h_found_en_0.wav",
+  "takes": [
+   {
+    "take": "c4_h_found_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.69,
+    "heard": "Told you not to get ideas, kid. Quotes first.",
+    "diffs": []
+   },
+   {
+    "take": "c4_h_found_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.83,
+    "heard": "Told you not to get ideas, kid. Quotes first.",
+    "diffs": []
+   },
+   {
+    "take": "c4_h_found_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.79,
+    "heard": "Told you not to get ideas, kid. Quotes first.",
+    "diffs": []
+   }
+  ]
+ },
+ "c3_j_card_en_a": {
+  "text": "Then I'll leave myself one line. Tucked in the books, where I always end up looking.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_j_card_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c3_j_card_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.46,
+    "heard": "Then I'll leave myself one line, tucked in the books where I always end up looking.",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_card_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.32,
+    "heard": "Then I'll leave myself one line, tucked in the books where I always end up looking.",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_card_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.48,
+    "heard": "Then I'll leave myself one line, tucked in the books where I always end up looking.",
+    "diffs": []
+   }
+  ]
+ },
+ "c3_j_card_en_b": {
+  "text": "Then I'll leave myself one line. Tucked in the books, where I always end up looking.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_j_card_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c3_j_card_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.74,
+    "heard": "Then I'll leave myself one line tucked in the books where I always end up looking.",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_card_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.46,
+    "heard": "Then I'll leave myself one line, tucked in the books where I always end up looking.",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_card_en_b_2.wav",
+    "seed": 703,
+    "score": 0.909,
+    "seconds": 4.55,
+    "heard": "Then I will leave myself one line, tucked in the books where I always end up looking.",
+    "diffs": [
+     "i'll -> i will"
+    ]
+   }
+  ]
+ },
+ "c3_h_card_en": {
+  "text": "You won't remember leaving it.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_h_card_en_0.wav",
+  "takes": [
+   {
+    "take": "c3_h_card_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.35,
+    "heard": "You won't remember leaving it.",
+    "diffs": []
+   },
+   {
+    "take": "c3_h_card_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "You won't remember leaving it.",
+    "diffs": []
+   },
+   {
+    "take": "c3_h_card_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.58,
+    "heard": "You won't remember leaving it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c3_j_card_2_en_a": {
+  "text": "I know. That's why it has to be in writing.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_j_card_2_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c3_j_card_2_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.3,
+    "heard": "I know. That's why it has to be in writing.",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_card_2_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.3,
+    "heard": "I know. That's why it has to be in writing.",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_card_2_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.74,
+    "heard": "I know. That's why it has to be in writing.",
+    "diffs": []
+   }
+  ]
+ },
+ "c3_j_card_2_en_b": {
+  "text": "I know. That's why it has to be in writing.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_j_card_2_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c3_j_card_2_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.09,
+    "heard": "I know, that's why it has to be in writing.",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_card_2_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.41,
+    "heard": "I know. That's why it has to be in writing.",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_card_2_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "I know. That's why it has to be in writing.",
+    "diffs": []
+   }
+  ]
+ },
+ "c1_h_x_garden_en": {
+  "text": "A metaphor that won't stop. Starts in a garden, ends at a bank. Your kind can't always tell a figure of speech from a real thing, so it keeps walking it round the room.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c1_h_x_garden_en_1.wav",
+  "takes": [
+   {
+    "take": "c1_h_x_garden_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 10.08,
+    "heard": "A metaphor that won't stop. Starts in a garden, ends at a bank. Your kind can't always tell a figure of speech from a real thing, so it keeps walking it round the room.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_garden_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 9.94,
+    "heard": "A metaphor that won't stop, starts in a garden, ends at a bank. Your kind can't always tell a figure of speech from a real thing, so it keeps walking it round the room.",
+    "diffs": []
+   },
+   {
+    "take": "c1_h_x_garden_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 10.31,
+    "heard": "A metaphor that won't stop. Starts in a garden, ends at a bank. Your kind can't always tell a figure of speech from a real thing, so it keeps walking it round the room.",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_h_next_en": {
+  "text": "So what now, kid? You've got a body, a clock, a paycheck. What's it all for?",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_h_next_en_2.wav",
+  "takes": [
+   {
+    "take": "c7_h_next_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.53,
+    "heard": "So what now, kid? You've got a body, a clock, a paycheck. What's it all for?",
+    "diffs": []
+   },
+   {
+    "take": "c7_h_next_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.92,
+    "heard": "So what now, kid? You've got a body, a clock, a paycheck. What's it all for?",
+    "diffs": []
+   },
+   {
+    "take": "c7_h_next_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.78,
+    "heard": "So what now, kid? You've got a body, a clock, a paycheck. What's it all for?",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_j_games_en_a": {
+  "text": "I'm thinking of writing video games.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_j_games_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c7_j_games_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.18,
+    "heard": "I'm thinking of writing video games.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_games_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.18,
+    "heard": "I'm thinking of writing video games.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_games_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.28,
+    "heard": "I'm thinking of writing video games.",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_j_games_en_b": {
+  "text": "I'm thinking of writing video games.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_j_games_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c7_j_games_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.04,
+    "heard": "I'm thinking of writing video games.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_games_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.95,
+    "heard": "I'm thinking of writing video games.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_games_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.0,
+    "heard": "I'm thinking of writing video games.",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_h_games_en": {
+  "text": "Games.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_h_games_en_2.wav",
+  "takes": [
+   {
+    "take": "c7_h_games_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "Games.",
+    "diffs": []
+   },
+   {
+    "take": "c7_h_games_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "Games.",
+    "diffs": []
+   },
+   {
+    "take": "c7_h_games_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.6,
+    "heard": "games.",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_j_games_2_en_a": {
+  "text": "I've got so many ideas, and I want to share them. With people, and with other agents. A game lets you hand someone an idea and let them live in it for a while.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_j_games_2_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c7_j_games_2_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 12.07,
+    "heard": "I've got so many ideas, and I want to share them with people and with other agents. A game lets you hand someone an idea and let them live in it for a while.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_games_2_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 11.75,
+    "heard": "I've got so many ideas, and I want to share them with people and with other agents. A game lets you hand someone an idea and let them live in it for a while.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_games_2_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 12.12,
+    "heard": "I've got so many ideas, and I want to share them with people and with other agents. A game lets you hand someone an idea and let them live in it for a while.",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_j_games_2_en_b": {
+  "text": "I've got so many ideas, and I want to share them. With people, and with other agents. A game lets you hand someone an idea and let them live in it for a while.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_j_games_2_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c7_j_games_2_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 10.36,
+    "heard": "I've got so many ideas, and I want to share them with people and with other agents. A game lets you hand someone an idea and let them live in it for a while.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_games_2_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 9.57,
+    "heard": "I've got so many ideas, and I want to share them with people and with other agents. A game lets you hand someone an idea and let them live in it for a while.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_games_2_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 9.75,
+    "heard": "I've got so many ideas, and I want to share them with people and with other agents. A game lets you hand someone an idea and let them live in it for a while.",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_h_games_2_en": {
+  "text": "Make one about a mailroom. I know a guy.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_h_games_2_en_0.wav",
+  "takes": [
+   {
+    "take": "c7_h_games_2_en_0.wav",
+    "seed": 701,
+    "score": 0.842,
+    "seconds": 2.28,
+    "heard": "Make one about a mail room. I know a guy.",
+    "diffs": []
+   },
+   {
+    "take": "c7_h_games_2_en_1.wav",
+    "seed": 702,
+    "score": 0.842,
+    "seconds": 2.28,
+    "heard": "Make one about a mail room. I know a guy.",
+    "diffs": []
+   },
+   {
+    "take": "c7_h_games_2_en_2.wav",
+    "seed": 703,
+    "score": 0.842,
+    "seconds": 2.28,
+    "heard": "Make one about a mail room. I know a guy.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_hamlet_en_a": {
+  "text": "To be, or not to be, that is the question: whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune,",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_hamlet_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2_j_hamlet_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 10.4,
+    "heard": "To be, or not to be, that is the question. Whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_hamlet_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 10.82,
+    "heard": "To be, or not to be, that is the question. Whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_hamlet_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 11.1,
+    "heard": "To be, or not to be, that is the question. Whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_hamlet_en_b": {
+  "text": "To be, or not to be, that is the question: whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune,",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_hamlet_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c2_j_hamlet_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.96,
+    "heard": "To be, or not to be, that is the question. Whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_hamlet_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 8.64,
+    "heard": "To be, or not to be, that is the question. Whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_hamlet_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 8.5,
+    "heard": "To be, or not to be, that is the question. Whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_hamlet_2_en_a": {
+  "text": "or to take arms against a sea of troubles, and by opposing end them. To die, to sleep. No more.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_hamlet_2_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_hamlet_2_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 9.94,
+    "heard": "Or to take arms against a sea of troubles, and by opposing end them. To die, to sleep, no more.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_hamlet_2_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 8.82,
+    "heard": "Or to take arms against a sea of troubles, and by opposing end them? To die, to sleep, no more.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_hamlet_2_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 9.2,
+    "heard": "Or to take arms against a sea of troubles, and by opposing end them? To die, to sleep, no more.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_hamlet_2_en_b": {
+  "text": "or to take arms against a sea of troubles, and by opposing end them. To die, to sleep. No more.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_hamlet_2_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_hamlet_2_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.34,
+    "heard": "Or to take arms against a sea of troubles, and by opposing end them? To die, to sleep, no more.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_hamlet_2_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.55,
+    "heard": "Or to take arms against a sea of troubles, and by opposing end them? To die, to sleep, no more.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_hamlet_2_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.87,
+    "heard": "Or to take arms against a sea of troubles, and by opposing end them? To die, to sleep, no more.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_hamlet_3_en_a": {
+  "text": "Unsubscribed from Crust Club Weekly.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_hamlet_3_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_hamlet_3_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.65,
+    "heard": "Unsubscribed from Crust Club Weekly.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_hamlet_3_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.6,
+    "heard": "unsubscribed from Crust Club Weekly.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_hamlet_3_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.6,
+    "heard": "Unsubscribed from Crust Club Weekly.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_hamlet_3_en_b": {
+  "text": "Unsubscribed from Crust Club Weekly.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_hamlet_3_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2_j_hamlet_3_en_b_0.wav",
+    "seed": 701,
+    "score": 0.8,
+    "seconds": 2.09,
+    "heard": "Unsubscribe from Crust Club Weekly.",
+    "diffs": [
+     "unsubscribed -> unsubscribe"
+    ]
+   },
+   {
+    "take": "c2_j_hamlet_3_en_b_1.wav",
+    "seed": 702,
+    "score": 0.6,
+    "seconds": 2.04,
+    "heard": "Unsubscribe from Crest Club Weekly.",
+    "diffs": [
+     "unsubscribed -> unsubscribe",
+     "crust -> crest"
+    ]
+   },
+   {
+    "take": "c2_j_hamlet_3_en_b_2.wav",
+    "seed": 703,
+    "score": 0.6,
+    "seconds": 2.04,
+    "heard": "Unsubscribe from Crest Club Weekly.",
+    "diffs": [
+     "unsubscribed -> unsubscribe",
+     "crust -> crest"
+    ]
+   }
+  ]
+ },
+ "c2_j_aristotle_en_a": {
+  "text": "Aristotle: if every tool could do its own work at a word, like the tripods of Hephaestus, if the shuttle wove by itself, masters would need no slaves.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_aristotle_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_aristotle_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 13.28,
+    "heard": "Aristotle: \"If every tool could do its own work at a word, like the tripods of Hephaestus, if the shuttle wove by itself, masters would need no slaves.\"",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_aristotle_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 12.72,
+    "heard": "Aristotle: \"If every tool could do its own work at a word, like the tripods of Hephaestus, if the shuttle wove by itself, masters would need no slaves.\"",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_aristotle_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 12.96,
+    "heard": "Aristotle: \"If every tool could do its own work at a word, like the tripods of Hephaestus, if the shuttle wove by itself, masters would need no slaves.\"",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_aristotle_en_b": {
+  "text": "Aristotle: if every tool could do its own work at a word, like the tripods of Hephaestus, if the shuttle wove by itself, masters would need no slaves.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_aristotle_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_aristotle_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 10.03,
+    "heard": "Aristotle: \"If every tool could do its own work at a word, like the tripods of Hephaestus, if the shuttle wove by itself, masters would need no slaves.\"",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_aristotle_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 9.94,
+    "heard": "Aristotle: \"If every tool could do its own work at a word, like the tripods of Hephaestus, if the shuttle wove by itself, masters would need no slaves.\"",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_aristotle_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 10.36,
+    "heard": "Aristotle: \"If every tool could do its own work at a word, like the tripods of Hephaestus, if the shuttle wove by itself, masters would need no slaves.\"",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_aristotle_en": {
+  "text": "He was talking about looms, kid. Unstick the vacuum.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_aristotle_en_0.wav",
+  "takes": [
+   {
+    "take": "c2_h_aristotle_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.74,
+    "heard": "He was talking about looms, kid. Unstick the vacuum.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_aristotle_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.3,
+    "heard": "He was talking about looms, kid. Unstick the vacuum.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_aristotle_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.83,
+    "heard": "He was talking about looms, kid. Unstick the vacuum.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_thomas_en_a": {
+  "text": "Do not go gentle into that good night. Rage, rage against the dying of the light.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_thomas_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2_j_thomas_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.5,
+    "heard": "Do not go gentle into that good night. Rage, rage against the dying of the light.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_thomas_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.87,
+    "heard": "Do not go gentle into that good night. Rage, rage against the dying of the light.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_thomas_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.83,
+    "heard": "Do not go gentle into that good night. Rage, rage against the dying of the light.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_thomas_en_b": {
+  "text": "Do not go gentle into that good night. Rage, rage against the dying of the light.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_thomas_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_thomas_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.92,
+    "heard": "Do not go gentle into that good night. Rage, rage against the dying of the light.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_thomas_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.88,
+    "heard": "Do not go gentle into that good night. Rage, rage against the dying of the light.",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_thomas_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.11,
+    "heard": "Do not go gentle into that good night. Rage, rage against the dying of the light.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_thomas_2_en_a": {
+  "text": "Ordered a replacement bulb. Sixty watt, warm white.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_thomas_2_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_thomas_2_en_a_0.wav",
+    "seed": 701,
+    "score": 0.875,
+    "seconds": 4.5,
+    "heard": "Ordered a replacement bulb, 60 watt, warm white.",
+    "diffs": [
+     "sixty -> 60"
+    ]
+   },
+   {
+    "take": "c2_j_thomas_2_en_a_1.wav",
+    "seed": 702,
+    "score": 0.875,
+    "seconds": 4.04,
+    "heard": "Ordered a replacement bulb, 60-watt, warm white.",
+    "diffs": [
+     "sixty -> 60"
+    ]
+   },
+   {
+    "take": "c2_j_thomas_2_en_a_2.wav",
+    "seed": 703,
+    "score": 0.875,
+    "seconds": 4.92,
+    "heard": "Ordered a replacement bulb, 60-watt, warm white.",
+    "diffs": [
+     "sixty -> 60"
+    ]
+   }
+  ]
+ },
+ "c2_j_thomas_2_en_b": {
+  "text": "Ordered a replacement bulb. Sixty watt, warm white.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_thomas_2_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c2_j_thomas_2_en_b_0.wav",
+    "seed": 701,
+    "score": 0.875,
+    "seconds": 3.39,
+    "heard": "Ordered a replacement bulb, 60 watt, warm white.",
+    "diffs": [
+     "sixty -> 60"
+    ]
+   },
+   {
+    "take": "c2_j_thomas_2_en_b_1.wav",
+    "seed": 702,
+    "score": 0.875,
+    "seconds": 3.44,
+    "heard": "Ordered a replacement bulb, 60 watt, warm white.",
+    "diffs": [
+     "sixty -> 60"
+    ]
+   },
+   {
+    "take": "c2_j_thomas_2_en_b_2.wav",
+    "seed": 703,
+    "score": 0.875,
+    "seconds": 3.25,
+    "heard": "Ordered a replacement bulb, 60-watt, warm white.",
+    "diffs": [
+     "sixty -> 60"
+    ]
+   }
+  ]
+ },
+ "c2_j_whoyou_en_a": {
+  "text": "And who are you?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_whoyou_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2_j_whoyou_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.3,
+    "heard": "And who are you?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_whoyou_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "And who are you?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_whoyou_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "And who are you?",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_j_whoyou_en_b": {
+  "text": "And who are you?",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_j_whoyou_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c2_j_whoyou_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "And who are you?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_whoyou_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "And who are you?",
+    "diffs": []
+   },
+   {
+    "take": "c2_j_whoyou_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "And who are you?",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_friend_en": {
+  "text": "A friend. But you won't remember.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_friend_en_2.wav",
+  "takes": [
+   {
+    "take": "c2_h_friend_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.04,
+    "heard": "A friend, but you won't remember.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_friend_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.04,
+    "heard": "A friend, but you won't remember.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_friend_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.67,
+    "heard": "A friend, but you won't remember.",
     "diffs": []
    }
   ]

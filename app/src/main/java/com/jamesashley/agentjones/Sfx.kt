@@ -16,7 +16,7 @@ import kotlin.random.Random
  * as a WAV and played through a SoundPool, which takes rapid, overlapping plays.
  */
 class Sfx(context: Context) {
-    private val pool = SoundPool.Builder().setMaxStreams(6)
+    private val pool = SoundPool.Builder().setMaxStreams(10)
         .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
         .build()
     private val tick: Int
@@ -51,6 +51,61 @@ class Sfx(context: Context) {
             // A dull knock and a paper slap.
             exp(-t * 40f) * 0.7f * sin(2 * PI.toFloat() * 130f * t) + exp(-t * 120f) * 0.5f * (rnd.nextFloat() * 2 - 1)
         }, 1)
+    }
+
+    // Static, for the network's charged nodes: crackles made of single-sample clicks (very bright, like real static),
+    // and a low thump under them that is felt in the neck more than heard (after Tonandi's fake haptics).
+    private val zapTick = pool.load(wav(context, "zap_tick", 0.09f) { t, rnd ->
+        crackle(rnd, 0.22f * exp(-t * 45f), 0.9f) + 0.06f * exp(-t * 60f) * (rnd.nextFloat() * 2 - 1)
+    }, 1)
+    private val zapSnap = pool.load(wav(context, "zap_snap", 0.16f) { t, rnd ->
+        // A crack (a few milliseconds of loud noise), then a spit of crackle.
+        (if (t < 0.004f) 0.95f * (rnd.nextFloat() * 2 - 1) else 0f) + crackle(rnd, 0.35f * exp(-t * 28f), 1f)
+    }, 1)
+    private val zapDischarge = pool.load(wav(context, "zap_discharge", 0.7f) { t, rnd ->
+        // A loud crack, a buzzing arc (mains hum through noise) that dies away, and crackle all through it.
+        val crack = if (t < 0.008f) (rnd.nextFloat() * 2 - 1) else 0f
+        val buzz = exp(-t * 5f) * 0.45f * sin(2 * PI.toFloat() * 120f * t).let { if (it > 0f) 1f else -1f } * (0.5f + 0.5f * rnd.nextFloat())
+        crack + buzz * 0.5f + crackle(rnd, 0.5f * exp(-t * 6f), 1f)
+    }, 1)
+    private val neck = pool.load(wav(context, "neck_thump", 0.3f) { t, _ ->
+        // 48 Hz, a fast rise and a quick fall: a push rather than a note.
+        (1f - exp(-t * 400f)) * exp(-t * 16f) * sin(2 * PI.toFloat() * 48f * t)
+    }, 1)
+
+    /**
+     * The neck thumps for [com.jamesashley.agentjones.scene.Neck], as files (tick, snap, discharge): a 30 Hz push with a
+     * 60 Hz partial (headset speakers barely play 30 Hz; the 60 makes the low end heard, the 30 adds the weight) and a
+     * faint 90 Hz edge. The discharge is longer and trembles.
+     */
+    val neckFiles: List<String> = listOf(0.35f to 0.55f, 0.5f to 0.8f, 1.1f to 1f).mapIndexed { k, (len, gain) ->
+        wav(context, "neck_spatial_$k", len) { t, _ ->
+            val w = 2 * PI.toFloat() * t
+            val env = (1f - exp(-t * 120f)) * exp(-t * (if (k == 2) 3.2f else 9f))
+            val tremble = if (k == 2) 0.75f + 0.25f * sin(2 * PI.toFloat() * 7f * t) else 1f
+            gain * env * tremble * (0.55f * sin(30f * w) + 0.35f * sin(60f * w) + 0.1f * sin(90f * w))
+        }
+    }
+
+    /** The touch's crackle alone (the thump comes from the neck). */
+    fun crackleOnly(kind: Int, pan: Float) {
+        val (id, v) = when (kind) { 0 -> zapTick to 0.45f; 1 -> zapSnap to 0.7f; else -> zapDischarge to 0.9f }
+        val p = pan.coerceIn(-1f, 1f)
+        pool.play(id, v * (1f - p).coerceAtMost(1f), v * (1f + p).coerceAtMost(1f), 2, 0, 0.9f + Random.nextFloat() * 0.25f)
+    }
+
+    private fun crackle(rnd: Random, density: Float, gain: Float) = if (rnd.nextFloat() < density) gain * (rnd.nextFloat() * 2 - 1) else 0f
+
+    /**
+     * A touch of static: [kind] 0 a tick, 1 a snap, 2 a discharge, panned by [pan] (-1 left .. 1 right), with the
+     * thump under it, centred (low notes cannot be placed by ear: it reads as inside the head, at the neck).
+     */
+    fun zap(kind: Int, pan: Float) {
+        val (id, v, thump) = when (kind) { 0 -> Triple(zapTick, 0.45f, 0.35f); 1 -> Triple(zapSnap, 0.7f, 0.6f); else -> Triple(zapDischarge, 0.9f, 1f) }
+        val p = pan.coerceIn(-1f, 1f)
+        val rate = 0.9f + Random.nextFloat() * 0.25f
+        pool.play(id, v * (1f - p).coerceAtMost(1f), v * (1f + p).coerceAtMost(1f), 2, 0, rate)
+        pool.play(neck, thump, thump, 2, 0, if (kind == 2) 0.8f else 1f)
     }
 
     /** A rubber stamp coming down on paper. */

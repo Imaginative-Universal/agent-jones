@@ -18,6 +18,7 @@ import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
+import android.util.Log
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -25,6 +26,13 @@ import kotlin.random.Random
  * Chapter 6's network ([Beat.Run]): neon nodes and links filling the room. Jones is the cyan halo on its node; the
  * nodes it can hop to pulse; pinching one hops there. Hunters are red, spinning; crowds of bots are clouds of grey dots.
  * The goal and the honeypot look alike, on purpose. Node names are tag panels ([tags]).
+ *
+ * Each run is laid out from where the player stands when it starts, and fitted inside the scanned walls ([RoomFit]).
+ *
+ * The nodes are charged (after Tonandi's static): a node brightens as a fingertip comes near and plasma reaches for it,
+ * as on a plasma globe; inside 12 cm the filaments lock onto the fingertip. A touch gives a spark and a crackle,
+ * panned to the hand's side, and a very low thump from the base of the head ([Neck]). Now and then a touch snaps harder. A node a hunter stands on crackles red
+ * and discharges hard. Honeypots feel like any node until they are taken ([discharge]).
  */
 class Network(private val root: Entity) {
     var tags: List<Entity?> = emptyList()
@@ -44,6 +52,24 @@ class Network(private val root: Entity) {
     private var shownId: String? = null
     private var hotFrom: String? = null
     private var time = 0f
+    /** Where each node of the run showing stands (root frame), fixed when the run starts. */
+    private val placed = HashMap<String, Vector3>()
+
+    // The static.
+    private val charge = FloatArray(MAX_NODES)
+    private val cool = FloatArray(MAX_NODES)
+    private val auras = ArrayList<Pair<Entity, UnlitMaterial>>()
+    // The plasma: filaments of rod segments (a wide glow and a thin core each), and a hot spot where they meet a finger.
+    private val plasmaGlow = ArrayList<Pair<Entity, UnlitMaterial>>()
+    private val plasmaCore = ArrayList<Pair<Entity, UnlitMaterial>>()
+    private val spots = ArrayList<Pair<Entity, UnlitMaterial>>()
+    private val flashes = ArrayList<Pair<Entity, UnlitMaterial>>()
+    private val flashT = FloatArray(MAX_NODES)
+    private val flashRed = BooleanArray(MAX_NODES)
+    private val sparks = Sparks(root)
+    private val rnd = Random(17)
+    private var jitter = 0f
+    private val bends = FloatArray(FILAMENTS * FIL_SEGS * 2)
 
     fun build() {
         val sphere = MeshResource.createSphere(0.028f)
@@ -77,18 +103,80 @@ class Network(private val root: Entity) {
         }.place(PARKED)
         halo.components.set(SortAsUIElementComponent(-405f))
         root.addChild(halo)
+        val aura = MeshResource.createSphere(0.055f)
+        val flash = MeshResource.createSphere(0.1f)
+        repeat(MAX_NODES) {
+            val a = glow(SPARK, 0f); val e = ModelEntity(aura, a).place(PARKED)
+            e.components.set(SortAsUIElementComponent(-421f)); root.addChild(e); auras += e to a
+            val f = glow(SPARK, 0f); val fe = ModelEntity(flash, f).place(PARKED)
+            fe.components.set(SortAsUIElementComponent(-404f)); root.addChild(fe); flashes += fe to f
+        }
+        // Plasma segments: unit rods along +Y, stretched and turned each frame.
+        val wide = MeshBuilder().apply { rod(Vector3(0f, 0f, 0f), Vector3(0f, 1f, 0f), 0.009f) }.build("plasmaGlow")
+        val thin = MeshBuilder().apply { rod(Vector3(0f, 0f, 0f), Vector3(0f, 1f, 0f), 0.0022f) }.build("plasmaCore")
+        repeat(FILAMENTS * FIL_SEGS) {
+            val g = glow(PLASMA_GLOW, 0f); val ge = ModelEntity(wide, g).place(PARKED)
+            ge.components.set(SortAsUIElementComponent(-406f)); root.addChild(ge); plasmaGlow += ge to g
+            val c = glow(PLASMA_CORE, 0f); val ce = ModelEntity(thin, c).place(PARKED)
+            ce.components.set(SortAsUIElementComponent(-403f)); root.addChild(ce); plasmaCore += ce to c
+        }
+        val spot = MeshResource.createSphere(0.008f)
+        repeat(2) {
+            val m = glow(PLASMA_CORE, 0f); val e = ModelEntity(spot, m).place(PARKED)
+            e.components.set(SortAsUIElementComponent(-402f)); root.addChild(e); spots += e to m
+        }
+        sparks.build()
     }
 
     /** The node [e] is, if it is one in the run showing. */
+    private var lastRun: Beat.Run? = null
+    /** The node a hand pinching at [p] touches, or null. */
+    fun nodeNear(p: Vector3, reach: Float): String? {
+        val r = lastRun ?: return null
+        return r.nodes.map { it.id to dist(where(r, it.id), p) }.filter { it.second < reach }.minByOrNull { it.second }?.first
+    }
     fun nodeOf(e: Entity?): String? = e?.let { x -> nodes.firstOrNull { it.entity.id == x.id }?.id }
 
-    private fun where(r: Beat.Run, id: String): Vector3 { val n = r.node(id); return Vector3(n.x, Layout.eye + n.y, n.z) }
+    /** Where node [id] of the run showing stands, or null. */
+    fun nodeAt(id: String): Vector3? = placed[id]
 
-    /** One frame. [r] the run up (null: none), [at] Jones's node, [hunterAt] where the hunters are, [open] it takes hops. */
-    fun update(dt: Float, r: Beat.Run?, at: String?, hunterAt: List<String>, open: Boolean) {
+    private fun where(r: Beat.Run, id: String): Vector3 = placed[id] ?: r.node(id).let { Vector3(it.x, Layout.eye + it.y, it.z) }
+
+    /** Lays the run out from where the player stands now, facing where they face, inside the walls. */
+    private fun layOut(r: Beat.Run) {
+        placed.clear()
+        val eye = Gaze.eye
+        val anchor = if (eye != null) Vector3(eye.x, 0f, eye.z) else Vector3(0f, 0f, 0f)
+        val yaw = if (eye != null) Gaze.yaw else 0f
+        val pts = RoomFit.fit(r.nodes.map { Vector3(it.x, it.y, it.z) }, anchor, yaw, eye?.y ?: Layout.eye)
+        r.nodes.zip(pts).forEach { (n, p) -> placed[n.id] = p }
+        Log.i(Game.TAG, "network: ${r.id} laid out from (%.2f, %.2f) facing %.0f deg, %d walls".format(anchor.x, anchor.z,
+            Math.toDegrees(yaw.toDouble()), RoomFit.walls.size))
+    }
+
+    /** A hard discharge at node [id] (a honeypot shut, a hunter's catch). */
+    fun discharge(id: String) {
+        val r = lastRun ?: return
+        val i = r.nodes.indexOfFirst { it.id == id }
+        if (i < 0) return
+        val at = where(r, id)
+        flashT[i] = 1f; flashRed[i] = true
+        sparks.burst(at, RED, 32)
+        Game.shock(at, Game.Shock.DISCHARGE)
+    }
+
+    /**
+     * One frame. [r] the run up (null: none), [at] Jones's node, [hunterAt] where the hunters are, [open] it takes hops,
+     * [tips] the index fingertips (left, right; null: not tracked).
+     */
+    fun update(dt: Float, r: Beat.Run?, at: String?, hunterAt: List<String>, open: Boolean, tips: List<Vector3?> = emptyList()) {
         time += dt
+        lastRun = r
+        sparks.update(dt)
         if (r?.id != shownId) {
             shownId = r?.id
+            if (r != null) layOut(r) else placed.clear()
+            charge.fill(0f); cool.fill(0f); flashT.fill(0f)
             links?.removeFromParent(); links = null
             crowds?.removeFromParent(); crowds = null
             hot?.removeFromParent(); hot = null; hotFrom = null
@@ -109,6 +197,7 @@ class Network(private val root: Entity) {
                 for (k in hunterPos.indices) hunterPos[k] = hunterAt.getOrNull(k)?.let { where(r, it) + Vector3(0f, 0.065f, 0f) } ?: PARKED
             } else {
                 halo.move(PARKED); hunters.forEach { it.move(PARKED) }
+                (auras + plasmaGlow + plasmaCore + spots + flashes).forEach { (e, m) -> e.move(PARKED); m.setOpacity(0f) }
                 return
             }
         }
@@ -122,13 +211,22 @@ class Network(private val root: Entity) {
             }
         }
         val reach = at?.let { r.neighbours(it).toSet() } ?: emptySet()
+        // The reachable node being looked at swells, so the next hop is chosen with the eyes before the pinch.
+        val looked = if (!open) -1 else Gaze.pick(r.nodes.map { if (it.id in reach) where(r, it.id) else null })
+        if (open) Gaze.note(r.nodes.getOrNull(looked)?.id ?: "-")
+        feel(dt, r, hunterAt, tips)
         for ((i, v) in nodes.withIndex()) {
             val n = r.nodes.getOrNull(i) ?: continue
             val base = when (n.kind) { NodeKind.GOAL, NodeKind.HONEYPOT -> GOLD; NodeKind.CROWD -> CROWD; NodeKind.PLAIN -> PLAIN }
-            v.material.setBaseColor(if (n.id == at) JONES else base)
+            val c = charge[i]
+            val guarded = n.id in hunterAt
+            val col = if (n.id == at) JONES else base
+            v.material.setBaseColor(if (c > 0f) mix(col, if (guarded) RED else PLASMA_CORE, c * 0.8f) else col)
             val pulse = if (open && n.id in reach) 0.75f + 0.25f * sin(time * 6f) else 0.55f
-            v.material.setOpacity(if (n.id == at) 1f else pulse)
-            v.entity.move(where(r, n.id), null, if (n.id == at) 1.5f else if (n.id in reach && open) 1.25f + 0.15f * sin(time * 6f) else 1f)
+            // Charged, the ball turns to glass like a plasma globe's, so the filaments show inside it.
+            v.material.setOpacity(if (n.id == at) 1f - 0.5f * c else (pulse + c).coerceAtMost(1f) * (1f - 0.6f * c))
+            val size = if (n.id == at) 1.5f else if (i == looked) 1.7f else if (n.id in reach && open) 1.25f + 0.15f * sin(time * 6f) else 1f
+            v.entity.move(where(r, n.id), null, size * (1f + 0.25f * c))
         }
         val target = at?.let { where(r, it) } ?: PARKED
         haloPos = if (haloPos.y < -50f) target else lerp(haloPos, target, (dt * 7f).coerceAtMost(1f))
@@ -151,7 +249,156 @@ class Network(private val root: Entity) {
         for (k in used until tags.size) { Game.setTag(k, null); tags[k]?.move(PARKED) }
     }
 
+    /** The static: charge from the nearest fingertip, arcs, touches. */
+    private fun feel(dt: Float, r: Beat.Run, hunterAt: List<String>, tips: List<Vector3?>) {
+        jitter -= dt
+        val rejig = jitter <= 0f
+        if (rejig) { jitter = 1f / 30f; for (k in bends.indices) bends[k] = rnd.nextFloat() * 2 - 1 }
+        var fil = 0
+        var spot = 0
+        for (i in 0 until MAX_NODES) {
+            val n = r.nodes.getOrNull(i)
+            val (aura, auraMat) = auras[i]
+            val (flash, flashMat) = flashes[i]
+            cool[i] = (cool[i] - dt).coerceAtLeast(0f)
+            if (n == null) { charge[i] = 0f; aura.move(PARKED); flash.move(PARKED); continue }
+            val p = where(r, n.id)
+            // The nearest fingertip.
+            var best = 99f; var tip: Vector3? = null
+            for (t in tips) if (t != null) { val d = dist(t, p); if (d < best) { best = d; tip = t } }
+            val guarded = n.id in hunterAt
+            val target = smoothstep(REACH, TOUCH, best)
+            charge[i] += (target - charge[i]) * (dt * 10f).coerceAtMost(1f)
+            val c = charge[i]
+            val col = if (guarded) RED else PLASMA_CORE
+            if (c > 0.02f) {
+                aura.move(p, null, 1f + 0.25f * c + 0.08f * sin(time * 40f + i))
+                auraMat.setBaseColor(if (guarded) RED else PLASMA_GLOW); auraMat.setOpacity(0.28f * c * (0.8f + 0.2f * sin(time * 53f + i * 3)))
+            } else { aura.move(PARKED); auraMat.setOpacity(0f) }
+            // The plasma: like a hand on a plasma globe. Within reach, a filament or two feels out toward the hand; within
+            // [LOCK] they all bend onto the fingertip, more of them the closer it is, with a hot spot where they meet.
+            if (tip != null && best < REACH && fil < FILAMENTS) {
+                val locked = best < LOCK
+                val want = when { guarded -> 4; best < 0.05f -> 4; locked -> 3; c > 0.35f -> 2; else -> 1 }
+                val toward = (tip - p).normalized()
+                repeat(want) { j ->
+                    if (fil >= FILAMENTS) return@repeat
+                    val seed = i * 1.7f + j * 2.3f
+                    val end = if (locked) tip else {
+                        // Not touching yet: a filament wanders out from the electrode, leaning toward the hand.
+                        val reach = 0.03f + 0.1f * c
+                        val w = Vector3(sin(time * 1.3f + seed * 3f), sin(time * 1.1f + seed * 5f), kotlin.math.cos(time * 0.9f + seed))
+                        p + (toward + w * 0.6f).normalized() * reach
+                    }
+                    filament(fil, p, end, guarded, if (locked) 1f else c, seed)
+                    fil++
+                }
+                if (locked && spot < spots.size) {
+                    val (se, sm) = spots[spot++]
+                    se.move(tip, null, 0.8f + 0.4f * (1f - best / LOCK) + 0.15f * sin(time * 47f))
+                    sm.setBaseColor(col); sm.setOpacity(0.5f + 0.4f * (1f - best / LOCK))
+                }
+            }
+            // A touch.
+            if (tip != null && best < TOUCH && cool[i] == 0f) {
+                cool[i] = 0.4f
+                val shock = when {
+                    guarded -> Game.Shock.DISCHARGE
+                    rnd.nextFloat() < 0.2f -> Game.Shock.SNAP
+                    else -> Game.Shock.TICK
+                }
+                sparks.burst(tip, col, when (shock) { Game.Shock.TICK -> 5; Game.Shock.SNAP -> 12; Game.Shock.DISCHARGE -> 28 })
+                if (shock != Game.Shock.TICK) { flashT[i] = if (shock == Game.Shock.DISCHARGE) 1f else 0.5f; flashRed[i] = guarded }
+                Game.shock(tip, shock)
+            }
+            // The flash of a snap or a discharge: a bright sphere that swells and fades.
+            if (flashT[i] > 0f) {
+                flashT[i] = (flashT[i] - dt / 0.35f).coerceAtLeast(0f)
+                val f = flashT[i]
+                flash.move(p, null, 0.4f + 2.2f * (1f - f))
+                flashMat.setBaseColor(if (flashRed[i]) RED else WHITE); flashMat.setOpacity(0.7f * f * f)
+            } else { flash.move(PARKED); flashMat.setOpacity(0f) }
+        }
+        for (k in fil until FILAMENTS) parkFilament(k)
+        for (k in spot until spots.size) spots[k].let { (e, m) -> e.move(PARKED); m.setOpacity(0f) }
+    }
+
+    /**
+     * Filament [k] of the plasma, from the node (the globe's electrode) toward [to]: a smooth line that writhes slowly
+     * and flickers a little, pinned at both ends, drawn twice (a wide violet glow and a thin hot core). [seed] keeps
+     * each filament its own shape.
+     */
+    private fun filament(k: Int, from: Vector3, to: Vector3, guarded: Boolean, bright: Float, seed: Float) {
+        val axis = to - from
+        val len = axis.len().coerceAtLeast(1e-4f)
+        val dir = axis * (1f / len)
+        val side = (if (kotlin.math.abs(dir.y) < 0.9f) dir.cross(UP) else dir.cross(Vector3(1f, 0f, 0f))).normalized()
+        val up = dir.cross(side).normalized()
+        val amp = len * (if (guarded) 0.3f else 0.17f)
+        val slow = time * (if (guarded) 9f else 4f)
+        val flick = FloatArray(2) { 0f }
+        var prev = from
+        val core = if (guarded) PLASMA_CORE_HOT else PLASMA_CORE
+        val glow = if (guarded) RED else PLASMA_GLOW
+        val flicker = 0.75f + 0.25f * sin(time * 37f + seed * 11f)
+        for (s in 0 until FIL_SEGS) {
+            val t = (s + 1f) / FIL_SEGS
+            val env = sin(Math.PI.toFloat() * t)
+            val b = (k * FIL_SEGS + s) * 2
+            flick[0] = bends[b] * 0.12f; flick[1] = bends[b + 1] * 0.12f
+            val a = sin(3.1f * t + slow + seed * 5f) * 0.7f + 0.3f * sin(7.3f * t - slow * 1.7f + seed * 2f) + flick[0]
+            val c = kotlin.math.cos(2.6f * t + slow * 1.3f + seed * 7f) * 0.7f + 0.3f * kotlin.math.cos(6.1f * t + slow * 2.1f + seed) + flick[1]
+            val next = if (s == FIL_SEGS - 1) to else from + axis * t + side * (a * amp * env) + up * (c * amp * env)
+            val seg = next - prev
+            val sl = seg.len()
+            val i = k * FIL_SEGS + s
+            val (ge, gm) = plasmaGlow[i]; val (ce, cm) = plasmaCore[i]
+            if (sl < 1e-4f) { ge.move(PARKED); ce.move(PARKED); prev = next; continue }
+            val rot = rotateUpTo(seg * (1f / sl))
+            ge.move(prev, rot, null); ce.move(prev, rot, null)
+            ge.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(1f, sl, 1f))
+            ce.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(1f, sl, 1f))
+            gm.setBaseColor(glow); gm.setOpacity(0.4f * bright * flicker)
+            cm.setBaseColor(core); cm.setOpacity((0.7f + 0.3f * bright) * flicker)
+            prev = next
+        }
+    }
+
+    private fun parkFilament(k: Int) {
+        for (s in 0 until FIL_SEGS) {
+            val i = k * FIL_SEGS + s
+            plasmaGlow[i].let { (e, m) -> e.move(PARKED); m.setOpacity(0f) }
+            plasmaCore[i].let { (e, m) -> e.move(PARKED); m.setOpacity(0f) }
+        }
+    }
+
+    /** The turn that takes +Y onto [d] (a unit vector). */
+    private fun rotateUpTo(d: Vector3): Quat {
+        val c = UP.cross(d)
+        val dot = d.y
+        if (c.len() < 1e-5f) return if (dot > 0f) Quat.identity() else Quat(Vector3(1f, 0f, 0f), Math.PI.toFloat())
+        return Quat(c.normalized(), kotlin.math.acos(dot.coerceIn(-1f, 1f)))
+    }
+
+    private fun smoothstep(far: Float, near: Float, d: Float): Float {
+        val t = ((far - d) / (far - near)).coerceIn(0f, 1f)
+        return t * t * (3 - 2 * t)
+    }
+
+    private fun mix(a: Color4, b: Color4, t: Float) = Color4(a.red + (b.red - a.red) * t, a.green + (b.green - a.green) * t, a.blue + (b.blue - a.blue) * t, 1f)
+
     companion object {
+        /** A fingertip starts to charge a node from here (m), and touches it here. The plasma locks onto it inside [LOCK]. */
+        const val REACH = 0.25f
+        const val TOUCH = 0.035f
+        const val LOCK = 0.12f
+        const val FILAMENTS = 8
+        const val FIL_SEGS = 10
+        private val PLASMA_CORE = Color4(1f, 0.82f, 1f, 1f)
+        private val PLASMA_CORE_HOT = Color4(1f, 0.85f, 0.7f, 1f)
+        private val PLASMA_GLOW = Color4(0.72f, 0.3f, 1f, 1f)
+        private val SPARK = Color4(0.85f, 0.97f, 1f, 1f)
+        private val WHITE = Color4(1f, 1f, 1f, 1f)
         const val MAX_NODES = 12
         const val MAX_HUNTERS = 2
         private val PLAIN = Color4(0.85f, 0.3f, 1f, 1f)

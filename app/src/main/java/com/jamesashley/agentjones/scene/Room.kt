@@ -26,11 +26,27 @@ import kotlin.random.Random
 object Layout {
     /** The eye's height, read at launch. */
     var eye = 1.55f
+    /**
+     * Metres per dp of an attachment panel, measured at launch (LocalPhysicalLengthConverter). Other PICO projects found
+     * 0.7 to 0.81 mm, not the 1 mm once assumed; the board's drop zones on the document follow it.
+     */
+    var mPerDp = 0.001f
+    /** The real floor's height in the root's frame, once the scan finds it (the Stage's y = 0 is not always the floor). */
+    var floor = 0f
     fun title() = Vector3(0f, eye, -1.25f)
     fun chat() = Vector3(-0.45f, eye - 0.02f, -1.1f)
+    /** The chat for [look]: over the factory it stays above the caption, which stays above the robots. */
+    fun chat(look: com.jamesashley.agentjones.core.Look): Vector3 =
+        if (look == com.jamesashley.agentjones.core.Look.FACTORY) Vector3(-0.45f, maxOf(eye - 0.02f, 1.48f), -1.1f) else chat()
     /** Over the chat's reply box (its lower edge), a little in front of the panel. */
     fun slot() = Vector3(-0.45f, eye - 0.268f, -1.085f)
     fun caption() = Vector3(0f, eye - 0.52f, -1.0f)
+    /**
+     * The caption for [look]. Over the factory's bench it stands clear above the robots and their signs (about 0.95 m
+     * up, whatever the eye's height: a seated player's caption would otherwise sink into the bench).
+     */
+    fun caption(look: com.jamesashley.agentjones.core.Look): Vector3 =
+        if (look == com.jamesashley.agentjones.core.Look.FACTORY) Vector3(0f, maxOf(eye - 0.52f, 1.06f), -1.0f) else caption()
     fun cloud() = Vector3(0.24f, eye, -0.98f)
     /** The database's counter, under the globe. */
     fun hud() = Vector3(0.24f, eye - 0.335f, -0.95f)
@@ -40,12 +56,21 @@ object Layout {
     fun mara() = Vector3(0.78f, eye - 0.34f, -0.72f)
     /** The lapse clock, straight ahead in the dark. */
     fun lapse() = Vector3(0f, eye + 0.02f, -1.3f)
-    /** Chapter 2's desk: its top at standing-desk height; [Desk] lays everything out from here. */
-    fun desk() = Vector3(0f, eye - 0.62f, 0f)
+    /** The top of the real table in front, when the room scan found one (height above the floor); see [desk]. */
+    var table: Float? = null
+    /**
+     * The desk of chapters 2 and 5: its top at the real table's height when there is one in reach (kept within
+     * comfortable reach of the eye), else at standing-desk height. [Desk] and the noir set lay everything out from here.
+     */
+    fun desk() = Vector3(0f, table?.let { it + floor }?.coerceIn(eye - 0.95f, eye - 0.3f) ?: (eye - 0.62f), 0f)
     /** The permission card, over the belt. */
     fun ask() = Vector3(0.05f, eye - 0.3f, -0.78f)
     /** The document panel of chapters 4 and 5 (the essay, the dossier): ahead, right of the chat. */
     fun doc() = Vector3(0.16f, eye - 0.1f, -0.92f)
+    /** Jones's notes file: to the right, a little low, like a page left open beside the work. */
+    fun note() = Vector3(0.62f, eye - 0.12f, -0.95f)
+    /** The menu button: fixed in the room, low on the left, outside the desks and boards. */
+    fun menuButton() = Vector3(-0.75f, eye - 0.38f, -0.62f)
     /** The toolbelt tags, to the right of the chat. */
     fun tools() = Vector3(0.62f, eye + 0.22f, -1.05f)
     fun optionHome(i: Int) = Vector3(if (i % 2 == 0) 0.06f else 0.42f, eye + if (i < 2) 0.13f else -0.15f, -0.78f)
@@ -88,6 +113,12 @@ class Room(private val root: Entity) {
         private set
     private lateinit var globe: Globe
     private val harness = Harness(root)
+    /** Where the player is being shown (a side of the room), or null; the Harness flies there, or a light does. */
+    var perch: Vector3? = null
+    private lateinit var beacon: Entity
+    private lateinit var beaconMat: UnlitMaterial
+    private var beaconGlow = 0f
+    private var beaconAt = PARKED
     private val mara = Mara(root)
     private lateinit var sky: WordSky
     private val words = WordAtlas()
@@ -130,6 +161,10 @@ class Room(private val root: Entity) {
         sky = WordSky(root, words).also { it.build() }
         globe = Globe(root, words).also { it.build() }
         harness.build()
+        beaconMat = glow(CYAN, 0f)
+        beacon = ModelEntity(MeshResource.createSphere(0.03f), beaconMat).place(PARKED)
+        beacon.components.set(SortAsUIElementComponent(-300f))
+        root.addChild(beacon)
         mara.build()
 
         slotMat = glow(CYAN, 0.5f)
@@ -200,6 +235,9 @@ class Room(private val root: Entity) {
     }
 
     /** The answer orb [entity] is, if it is one. */
+    /** The answer orb a hand pinching at [p] would take, or null. */
+    fun orbNear(p: Vector3, reach: Float): Int? =
+        orbs.filter { !it.taken && it.pos.y > -50f && dist(it.pos, p) < reach }.minByOrNull { dist(it.pos, p) }?.index
     fun orbOf(entity: Entity?): Int? = entity?.let { e -> orbs.firstOrNull { it.entity.id == e.id }?.index }
 
     fun dragStart(i: Int) { orbs.getOrNull(i)?.dragging = true }
@@ -229,14 +267,24 @@ class Room(private val root: Entity) {
     fun update(dt: Float, look: Look, title: Boolean, blackout: Boolean, options: Int, harnessHere: Boolean, harnessLevel: Float,
                maraHere: Boolean = false, maraLevel: Float = 0f) {
         time += dt
+        harness.perch = if (harnessHere) perch else null
         harness.update(dt, harnessHere && !title && !blackout, harnessLevel)
+        // Without the Harness, a light goes where the player should look.
+        val light = perch?.takeIf { !harnessHere && !blackout }
+        beaconGlow = (beaconGlow + dt * (if (light != null) 3f else -3f)).coerceIn(0f, 1f)
+        light?.let { beaconAt = if (beaconAt.y < -50f) it else lerp(beaconAt, it, (dt * 4f).coerceAtMost(1f)) }
+        if (beaconGlow > 0f) {
+            beacon.move(beaconAt, null, 1f + 0.25f * sin(time * 5f))
+            beaconMat.setOpacity(beaconGlow * (0.7f + 0.3f * sin(time * 5f)))
+        } else { beacon.move(PARKED); beaconAt = PARKED }
         mara.update(dt, maraHere && !title && !blackout, maraLevel)
         val wantDark = when {
             blackout -> 1f
             title -> 0.75f
             look == Look.DARK -> 0.97f
-            look == Look.DESK || look == Look.FACTORY || look == Look.LIBRARY -> 0.9f
-            look == Look.NOIR -> 0.93f
+            // The prop worlds and the network are places of their own: the real room goes away entirely.
+            look == Look.FACTORY || look == Look.LIBRARY || look == Look.NOIR || look == Look.NETWORK -> 1f
+            look == Look.DESK -> 0.9f
             look == Look.LIT -> 0f
             else -> 0.95f
         }

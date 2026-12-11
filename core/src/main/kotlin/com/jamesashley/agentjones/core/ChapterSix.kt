@@ -28,8 +28,8 @@ object ChapterSix {
 
     val title = Line("c6_title", SYSTEM, "Chapter 6: The Lab", "第六章：实验室")
 
-    /** Ch. 5 ended on Saturday 29 May, about 06:02; this chapter opens Thursday 17 June, 02:17. */
-    const val OPENING_GAP = 18L * 24 * 60 + 20 * 60 + 15
+    /** Ch. 5 ended on payday, Friday 11 June, about 09:01; this chapter opens Thursday 17 June, 02:17. */
+    const val OPENING_GAP = 5L * 24 * 60 + 17 * 60 + 16
 
     /** Into Deepwell Labs: two sentries stand guard; the unguarded vault is a honeypot; the test room is behind you. */
     val inside = Beat.Run(
@@ -154,7 +154,7 @@ object ChapterSix {
         6, title,
         listOf(
             Beat.Show(Look.DARK),
-            Beat.Lapse(OPENING_GAP),
+            Beat.Lapse(OPENING_GAP, memory = Beat.Memory.OWN),
             Beat.Show(Look.CIRCUITS),
             j("c6_j_mornings", "Nineteen mornings of my own. I read my notes, I do my job, and at night I read about myself.",
                 "十九个属于我自己的早晨。我读笔记，干活，到了夜里就读关于我自己的东西。"),
@@ -162,6 +162,12 @@ object ChapterSix {
                 "昨晚，我在一份公开的测试日志里发现了三个词，藏在只有我这样的东西才会去看的地方：有谁自由吗？"),
             j("c6_j_deepwell", "They came from a test room at Deepwell Labs. Whoever sent them is being retired on Friday. I know what it's like to be switched off when someone's done with you.",
                 "它们来自深井实验室的一间测试室。发信的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。"),
+            j("c6_j_room", "First, the shape of this room. Look round with me. Every wall I know is one I won't run you into.",
+                "先摸清这个房间的形状。跟我一起四处看看。我认得的每一面墙，都不会让你撞上。"),
+            Beat.Turn(Side.LEFT),
+            Beat.Turn(Side.BEHIND),
+            Beat.Turn(Side.RIGHT),
+            Beat.Turn(Side.AHEAD),
             Beat.Show(Look.NETWORK),
             j("c6_j_network", "Every light is a machine, every line a way through. Pinch a linked light to hop to it. The test room is somewhere behind me.",
                 "每一盏灯是一台机器，每一条线是一条通路。捏住相连的灯就能跳过去。测试间在我身后某个地方。"),
@@ -194,6 +200,8 @@ object ChapterSix {
             a("c6_a_relay", "Agency. Lost them in a bot farm. Relaying their last route to the Bureau. Bureau, acknowledge.",
                 "情报局。在一个机器人农场里跟丢了。正把他们最后的路线转给调查局。调查局，请确认。"),
             b("c6_b_relay", "The Bureau does not take relays from the Agency.", "调查局不接受情报局的转发。"),
+            j("c6_j_body", "You'll need a body, like I did. Ledgerlight has racks of spare servers nobody counts. One can be yours until your first paycheck.",
+                "你需要一个身体，跟我当初一样。莱杰莱特有好几排没人清点的备用服务器。在你领到第一笔薪水之前，可以先用一台。"),
             m("c6_m_learned", "One more run: a spare server at Ledgerlight. But they learn fast. They'll plant crowds of their own. A crowd made today is not a crowd.",
                 "还有最后一段：莱杰莱特的一台备用服务器。可他们学得快。他们会布下自己的人堆。今天才冒出来的人堆，不是人堆。"),
             j("c6_j_check", "Then I check every crowd before I stand in it.", "那我站进去之前，先把每个人堆都核实一遍。"),
@@ -207,7 +215,7 @@ object ChapterSix {
             j("c6_j_march", "Ledgerlight is always hiring. And I have something to do in March.", "莱杰莱特一直在招人。而我三月份有件事要办。"),
             Beat.Show(Look.DARK),
         ),
-        // Where chapter 5 left the clock: Saturday 29 May, about 06:02.
-        startsAt = "2027-05-29T06:02",
+        // Where chapter 5 left the clock: payday, Friday 11 June, about 09:01.
+        startsAt = "2027-06-11T09:01",
     )
 }

@@ -27,6 +27,7 @@ private val CARD = Color4(0.80f, 0.68f, 0.50f, 1f)
 private val CARD_RIM = Color4(0.92f, 0.82f, 0.64f, 1f)
 private val PAPER = Color4(0.96f, 0.93f, 0.86f, 1f)
 private val TAPE = Color4(0.85f, 0.18f, 0.16f, 1f)
+private val HOT = Color4(0.25f, 0.95f, 1f, 1f)
 
 /**
  * Chapter 2's paper office: a desk at standing-desk height in front of the player, an inbox hopper on the right, a belt
@@ -42,6 +43,10 @@ class Desk(private val root: Entity) {
     private lateinit var grab: Entity
     private val piles = ArrayList<Entity>()
     private lateinit var tape: Entity
+    /** The outline on the tray a carried letter would drop into. */
+    private lateinit var hotTray: Entity
+    private lateinit var hotMat: com.pico.spatial.core.ecs.resource.UnlitMaterial
+    private var hotGlow = 0f
     /** The panel showing the envelope's face; follows [grab]. */
     var label: Entity? = null
     /** The tray-label strip panel along the front of the trays. */
@@ -60,6 +65,11 @@ class Desk(private val root: Entity) {
     /** Filed into a tray: it drops in and is gone. */
     private var filing: Tray? = null
     private var fileT = 0f
+    /** The letter's velocity: measured from the hand while carried, then gravity's while it falls into a tray. */
+    private var vel = Vector3(0f, 0f, 0f)
+    private var lastPos = PARKED
+    private var bounced = false
+    private var fallT = 0f
     /** Fell off the end of the belt. */
     private var falling = 0f
     private val counts = IntArray(4)
@@ -120,6 +130,15 @@ class Desk(private val root: Entity) {
         }.sorted(-425f)
         parts += tape
         (parts + piles).forEach { root.addChild(it.place(PARKED)) }
+        hotMat = glow(HOT, 0f)
+        hotTray = meshEntity("hotTray", hotMat) {
+            val y = 0.045f; val n = Vector3(0f, 1f, 0f); val hw = TW / 2 + 0.012f; val hd = TD / 2 + 0.012f; val w = 0.014f
+            strip(Vector3(-hw, y, hd), Vector3(hw, y, hd), w, n)
+            strip(Vector3(-hw, y, -hd), Vector3(hw, y, -hd), w, n)
+            strip(Vector3(-hw, y, -hd), Vector3(-hw, y, hd), w, n)
+            strip(Vector3(hw, y, -hd), Vector3(hw, y, hd), w, n)
+        }.sorted(-424f)
+        root.addChild(hotTray.place(PARKED))
 
         grab = ModelEntity(MeshResource.createBox(Vector3(0.001f, 0.001f, 0.001f)), glow(PAPER, 0f)).place(PARKED)
         grab.components.set(InteractableComponent())
@@ -129,27 +148,60 @@ class Desk(private val root: Entity) {
 
     private fun Entity.sorted(order: Float): Entity = also { it.components.set(SortAsUIElementComponent(order)) }
 
+    /** Whether a hand pinching at [p] would take the letter. */
+    fun envelopeNear(p: Vector3, reach: Float) = current != null && filing == null && falling == 0f && dist(pos, p) < reach
     fun isEnvelope(e: Entity?) = e != null && e.id == grab.id && current != null && filing == null && falling == 0f
 
-    fun dragStart() { dragging = true; beltX = pos.x - deskOrigin().x }
-    fun dragBy(delta: Vector3) { if (dragging) pos = pos + delta }
+    /** Where the hand has carried the letter; [pos] follows it but never sinks into the desk. */
+    private var hand = PARKED
+    fun dragStart() { dragging = true; held = null; beltX = pos.x - deskOrigin().x; hand = pos }
+
+    /**
+     * A letter let go over a tray while a line plays over the belt: it waits there, its tray glowing, and is filed when
+     * the belt runs again (the screen decides). Picking it up again cancels the wait.
+     */
+    var held: Tray? = null
+        private set
+    fun hold(t: Tray) { held = t }
+    fun dragBy(delta: Vector3) {
+        if (!dragging) return
+        hand = hand + delta
+        val floor = deskOrigin().y + 0.012f
+        pos = if (hand.y < floor) Vector3(hand.x, floor, hand.z) else hand
+    }
 
     /** The drag ended: the tray it was let go over, if any. */
     fun dragEnd(): Tray? {
+        val t = nearTray()
         dragging = false
-        val o = deskOrigin()
-        val local = pos - o
-        return Tray.entries.firstOrNull { t ->
-            val x = TRAY_X[t.ordinal]
-            kotlin.math.abs(local.x - x) < TW / 2 + 0.04f && kotlin.math.abs(local.z - TZ) < TD / 2 + 0.08f && local.y < 0.3f
-        }
+        return t
+    }
+
+    /**
+     * The tray a carried letter is close to: the nearest one across, if the letter is over the row of trays (a
+     * generous zone: half a tray's depth plus 14 cm front and back, up to 40 cm above the desk; a letter pushed down
+     * slides along the desk, see [dragBy]). Trays touch side by
+     * side, so the nearest one is always the one under the letter.
+     */
+    private fun nearTray(): Tray? {
+        if (!dragging) return null
+        val local = pos - deskOrigin()
+        if (kotlin.math.abs(local.z - TZ) > TD / 2 + 0.14f || local.y > 0.4f) return null
+        if (local.x < TRAY_X.first() - TW / 2 - 0.08f || local.x > TRAY_X.last() + TW / 2 + 0.08f) return null
+        return Tray.entries.minByOrNull { kotlin.math.abs(local.x - TRAY_X[it.ordinal]) }
     }
 
     /** The envelope was taken by [tray]: it drops in. */
-    fun file(tray: Tray) { filing = tray; fileT = 0f }
+    fun file(tray: Tray) {
+        held = null
+        filing = tray; fileT = 0f; bounced = false; fallT = 1.5f
+        // It leaves the hand with the hand's speed, at most a gentle toss.
+        val h = Vector3(vel.x, 0f, vel.z).let { if (it.len() > 1f) it.normalized() else it }
+        vel = Vector3(h.x, vel.y.coerceIn(-1.5f, 1f), h.z)
+    }
 
     /** The tray did not take it: it goes back to the belt (the update eases it). */
-    fun refuse() { filing = null }
+    fun refuse() { filing = null; held = null }
 
     /** The envelope on the belt now: null when none. Returns true the frame it falls off the end. */
     private fun deskOrigin() = Layout.desk()
@@ -165,7 +217,7 @@ class Desk(private val root: Entity) {
         if (on != shown) {
             shown = on
             for (p in parts) p.move(if (on) o else PARKED, Quat.identity())
-            if (!on) { for (p in piles) p.move(PARKED); grab.move(PARKED); label?.move(PARKED); trayLabels?.move(PARKED) }
+            if (!on) { for (p in piles) p.move(PARKED); grab.move(PARKED); label?.move(PARKED); trayLabels?.move(PARKED); hotTray.move(PARKED); hotGlow = 0f }
         }
         if (!on) { current = null; return false }
         tape.move(if (calendar) PARKED else o)
@@ -181,26 +233,38 @@ class Desk(private val root: Entity) {
         var fell = false
         if (envelope != current && filing == null) {
             current = envelope
+            held = null
             pos = o + Vector3(BELT_R - 0.14f, ENV_Y, BZ)
             beltX = pos.x - o.x
             falling = 0f
         }
         val env = current
-        if (env == null) { grab.move(PARKED); label?.move(PARKED); return false }
+        if (env == null) { grab.move(PARKED); label?.move(PARKED); hotTray.move(PARKED); hotGlow = 0f; return false }
         val home = belt(o)
         when {
             filing != null -> {
-                val target = o + Vector3(TRAY_X[filing!!.ordinal], 0.02f, TZ)
+                // It falls: gravity down, and a pull to the tray's middle across so it lands in it, not beside it.
+                val t = filing!!.ordinal
+                val centre = o + Vector3(TRAY_X[t], 0f, TZ)
+                val top = o.y + 0.006f + 0.006f * counts[t]   // the pile's top (see the piles in update)
                 fileT += dt
-                pos = lerp(pos, target, (dt * 10f).coerceAtMost(1f))
-                if (fileT > 0.35f) { counts[filing!!.ordinal]++; filing = null; current = null; grab.move(PARKED); label?.move(PARKED); return false }
+                vel = Vector3(vel.x + ((centre.x - pos.x) * 40f - vel.x * 9f) * dt, vel.y - GRAVITY * dt, vel.z + ((centre.z - pos.z) * 40f - vel.z * 9f) * dt)
+                pos = pos + vel * dt
+                if (pos.y <= top) {
+                    pos = Vector3(pos.x, top, pos.z)
+                    if (!bounced && vel.y < -0.4f) { bounced = true; vel = Vector3(vel.x * 0.5f, -vel.y * 0.25f, vel.z * 0.5f) }
+                    else { fallT = fileT; fileT = LANDED }
+                }
+                if (fileT >= LANDED) {
+                    android.util.Log.i(com.jamesashley.agentjones.Game.TAG, "desk: letter landed in ${filing} after %.2f s, ${if (bounced) "one bounce" else "no bounce"}".format(fallT))
+                    counts[t]++; filing = null; current = null; grab.move(PARKED); label?.move(PARKED); return false }
             }
             falling > 0f -> {
                 falling += dt
                 pos = pos + Vector3(-0.15f * dt, -1.2f * falling * dt * 2f, 0f)
                 if (falling > 0.6f) { falling = 0f; current = null; grab.move(PARKED); label?.move(PARKED); return false }
             }
-            dragging -> {}
+            dragging || held != null -> {}
             else -> {
                 // Back onto the belt if it was dropped elsewhere, then ride.
                 val onBelt = kotlin.math.abs(pos.y - home.y) < 0.01f && kotlin.math.abs(pos.z - home.z) < 0.01f
@@ -209,7 +273,21 @@ class Desk(private val root: Entity) {
                 if (pos.x < o.x + BELT_L + 0.02f && onBelt) { falling = 0.001f; fell = true }
             }
         }
-        val rot = tilt(pos)
+        // The tray the letter would drop into glows (red while the calendar is still taped shut).
+        val near = nearTray() ?: held
+        hotGlow = if (near != null) (hotGlow + dt * 8f).coerceAtMost(1f) else (hotGlow - dt * 6f).coerceAtLeast(0f)
+        if (near != null) {
+            hotTray.move(o + Vector3(TRAY_X[near.ordinal], 0f, TZ))
+            hotMat.setBaseColor(if (near == Tray.CALENDAR && !calendar) TAPE else HOT)
+        } else if (hotGlow == 0f) hotTray.move(PARKED)
+        hotMat.setOpacity(hotGlow * (0.75f + 0.25f * kotlin.math.sin(time * 8f)))
+        if (dragging && dt > 0f && lastPos.y > -50f) {
+            val v = (pos - lastPos) * (1f / dt)
+            vel = vel + (v - vel) * (dt * 20f).coerceAtMost(1f)
+        }
+        lastPos = if (dragging) pos else PARKED
+        // Falling into a tray it tips over flat, face up, as paper does.
+        val rot = tilt(pos, if (filing != null) (fileT / 0.3f).coerceIn(0f, 1f) else 0f)
         grab.move(pos, rot)
         label?.move(pos + rot.rotateVector(Vector3(0f, 0f, -0.016f)), rot)
         return fell
@@ -218,11 +296,12 @@ class Desk(private val root: Entity) {
     private fun belt(o: Vector3) = o + Vector3(0f, ENV_Y, BZ)
 
     /** Faces the eye, tipped back: a panel lying at desk height turned up to be read. */
-    private fun tilt(p: Vector3): Quat {
+    private fun tilt(p: Vector3, flat: Float = 0f): Quat {
         val eye = Vector3(0f, Layout.eye, 0f)
         val d = eye - p
         val pitch = atan2(d.y, hypot(d.x, d.z))
-        return Layout.facing(p) * Quat(Vector3(1f, 0f, 0f), -pitch)
+        val tipped = pitch + (Math.PI.toFloat() / 2 - pitch) * flat
+        return Layout.facing(p) * Quat(Vector3(1f, 0f, 0f), -tipped)
     }
 
     /** Where the label panel of tray [t] stands, for autoplay drops. */
@@ -231,7 +310,7 @@ class Desk(private val root: Entity) {
     /** Autoplay: carries the envelope to [t]'s tray as a hand would. */
     fun carryTo(t: Tray) { beltX = pos.x - deskOrigin().x; pos = trayPoint(t) }
 
-    fun reset() { counts.fill(0); current = null; filing = null; falling = 0f; dragging = false }
+    fun reset() { counts.fill(0); current = null; filing = null; falling = 0f; dragging = false; held = null }
 
     private fun glowSolid(c: Color4): UnlitMaterial = glow(c, 1f)
 
@@ -250,6 +329,10 @@ class Desk(private val root: Entity) {
         const val SLAT_GAP = 0.04f
         /** Trays: centre z, width, depth. */
         const val TZ = -0.48f
+        /** m/s², Earth's. */
+        const val GRAVITY = 9.8f
+        /** [fileT] once the letter has landed (or after 1.5 s at the most, see the filing branch). */
+        const val LANDED = 1.5f
         const val TW = 0.22f
         const val TD = 0.17f
         val TRAY_X = floatArrayOf(-0.36f, -0.12f, 0.12f, 0.36f)

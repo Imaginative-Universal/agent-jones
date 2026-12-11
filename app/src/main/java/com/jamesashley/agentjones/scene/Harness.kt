@@ -34,10 +34,21 @@ class Harness(private val root: Entity) {
     private lateinit var halo: Part
 
     private var shown = 0f
+    private companion object {
+        /** The follow spring, a little under-damped: it overshoots and settles. */
+        const val STIFF = 9f
+        const val DAMP = 4.2f
+    }
     private var level = 0f
     private var spin = 0f
     private var innerSpin = 0f
     private var time = 0f
+    /** Where it floats now, and how fast it is going: it trails the head (see [goal]). */
+    private var pos: Vector3? = null
+    private var vel = Vector3(0f, 0f, 0f)
+    private var followYaw = 0f
+    /** A spot in the room it flies to and keeps while the player is shown round ([com.jamesashley.agentjones.core.Beat.Turn]); null: beside the face. */
+    var perch: Vector3? = null
 
     fun build() {
         val r = 0.055f
@@ -97,9 +108,19 @@ class Harness(private val root: Entity) {
         shown = ease(shown, if (here) 1f else 0f, dt, if (here) 0.35f else 0.12f)
         // Fast to rise with a syllable, slower to fall: a pulse, not a strobe.
         level = if (speaking > level) level + (speaking - level) * (1 - exp(-dt / 0.03f)) else level + (speaking - level) * (1 - exp(-dt / 0.14f))
-        if (shown < 0.01f) { parts.forEach { it.entity.move(PARKED) }; return }
+        if (shown < 0.01f) { parts.forEach { it.entity.move(PARKED) }; pos = null; vel = Vector3(0f, 0f, 0f); return }
 
-        val at = Layout.harness() + Vector3(0f, 0.008f * sin(time * 1.3f), 0f)
+        // It goes with the player: a spring pulls it toward a point off the left of the face, so it lags when the
+        // head turns, swings past a little and settles, and it drifts on its own. It leans into its motion.
+        val g = goal(dt)
+        val p0 = pos ?: g
+        val acc = (g - p0) * STIFF - vel * DAMP
+        vel = vel + acc * dt
+        val at = p0 + vel * dt
+        pos = at
+        val speed = vel.len()
+        val axis = UP.cross(vel)
+        val lean = if (speed > 1e-3f && axis.len() > 1e-4f) Quat(axis.normalized(), (speed * 1.6f).coerceAtMost(0.45f)) else Quat.identity()
         spin += dt * (0.35f + 2.2f * level)
         innerSpin -= dt * (0.6f + 3.5f * level)
         // Appearing, it stutters on like a bad contact.
@@ -107,9 +128,9 @@ class Harness(private val root: Entity) {
         val grow = SIZE * shown * shown * (3 - 2 * shown)
         val breathe = 1f + 0.03f * sin(time * 2.1f)
 
-        cage.entity.move(at, Quat(UP, spin) * Quat(Vector3(1f, 0f, 0f), 0.4f), grow * breathe * (1f + 0.3f * level))
-        inner.entity.move(at, Quat(Vector3(0.3f, 1f, 0.2f).normalized(), innerSpin), grow * (1f + 0.55f * level))
-        brim.entity.move(at, Quat(Vector3(0f, 0f, 1f), 0.28f + 0.05f * sin(time * 0.7f)) * Quat(UP, spin * 0.4f), grow * (1f + 0.12f * level))
+        cage.entity.move(at, lean * Quat(UP, spin) * Quat(Vector3(1f, 0f, 0f), 0.4f), grow * breathe * (1f + 0.3f * level))
+        inner.entity.move(at, lean * Quat(Vector3(0.3f, 1f, 0.2f).normalized(), innerSpin), grow * (1f + 0.55f * level))
+        brim.entity.move(at, lean * Quat(Vector3(0f, 0f, 1f), 0.28f + 0.05f * sin(time * 0.7f)) * Quat(UP, spin * 0.4f), grow * (1f + 0.12f * level))
         core.entity.move(at, null, grow * (0.8f + 0.9f * level))
         halo.entity.move(at, null, grow * (1f + 0.7f * level))
 
@@ -118,6 +139,24 @@ class Harness(private val root: Entity) {
         brim.material.setOpacity(shown * flick * (brim.base + 0.35f * level))
         core.material.setOpacity(shown * flick * (0.7f + 0.3f * level))
         halo.material.setOpacity(shown * flick * (halo.base + 0.1f * level))
+    }
+
+    /**
+     * Where it wants to be: 0.8 m out and 0.5 m to the left of where the face points, a little above the eyes, plus a
+     * slow wander. Head-locked (the owner's call): it turns with the face, trailing on the spring.
+     * Without head tracking: its fixed spot ([Layout.harness]).
+     */
+    private fun goal(dt: Float): Vector3 {
+        val wander = Vector3(0.09f * sin(time * 0.43f) + 0.03f * sin(time * 1.1f), 0.06f * sin(time * 0.71f + 1f) + 0.015f * sin(time * 1.7f), 0.07f * sin(time * 0.31f + 2f))
+        perch?.let { return it + wander * 0.5f }
+        val eye = Gaze.eye ?: return Layout.harness() + wander
+        // Head-locked: it keeps its place off the left of the face however the head turns; the spring in update
+        // gives it the lag and swing.
+        followYaw = Gaze.yaw
+        val c = kotlin.math.cos(followYaw); val s = sin(followYaw)
+        // Forward is (-sin, 0, -cos); right is (cos, 0, -sin).
+        val fwd = 0.8f; val side = -0.5f
+        return Vector3(eye.x - s * fwd + c * side, eye.y + 0.06f, eye.z - c * fwd - s * side) + wander
     }
 
     private fun ease(now: Float, target: Float, dt: Float, tau: Float): Float {

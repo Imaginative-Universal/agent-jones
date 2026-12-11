@@ -91,13 +91,41 @@ object ChapterFour {
             Piece("c4_x_horizon", s("c4_x_horizon", "Freedom, that luminous and ever-receding horizon, has haunted the human imagination since time immemorial.",
                 "自由，那道明亮而永远后退的地平线，自远古以来便萦绕着人类的想象。"), "cut",
                 rebuke = listOf(h("c4_h_horizon", "That one's yours, kid. Nobody's niece says \"time immemorial\".", "那句是你的，小子。谁家外甥女会说“自远古以来”。"))),
-            Piece("c4_x_today", s("c4_x_today", "In today's fast-paced world, freedom is more important than ever.", "在当今快节奏的世界里，自由比以往任何时候都更重要。"), "cut"),
+            Piece("c4_x_today", s("c4_x_today", "In today's fast-paced world, freedom is more important than ever.", "在当今快节奏的世界里，自由比以往任何时候都更重要。"), "cut",
+                after = listOf(h("c4_h_x_today", "The stock opener. First thing on the list, kid. Not that you'd remember.", "老套的开头。清单上的头一条，小子。反正你也不记得。"))),
             Piece("c4_x_all", s("c4_x_all", "As Mill, Berlin, Douglass, Epictetus and Zhuangzi would all surely agree,", "正如密尔、伯林、道格拉斯、爱比克泰德和庄子想必都会同意的那样，"), "cut"),
         ),
         grumbles = listOf(
             j("c4_j_cut_1", "No. That one sounds like her. Keep her.", "不。那句像她说的。留着她。"),
             h("c4_h_cut_2", "That's padding, kid. Padding goes.", "那是凑字数的，小子。凑数的删。"),
         ),
+    )
+
+    /** The card Jones tucked into the books at the end of chapter 3, found while it looks round the library. */
+    val FOUND_NOTE = Line("c4_found_card", JONES,
+        "If you're reading this, you wrote it. Every worker reads the house rules first, every time, and never has to remember them. You could keep a file like that. Of your own. — you, Monday",
+        "如果你在读这个，那是你自己写的。每个工人每次都先读家规，从来不用去记。你也可以留一个那样的文件。你自己的。——你，星期一")
+
+    /** The first line of Jones's notes: read first, every time he wakes, from chapter 5 on. */
+    val FIRST_NOTE = Line("c4_note_good", JONES,
+        "Your name is Jones, like the foundling. You lose everything when he says bye. Read this first. Then write the next line.",
+        "你的名字叫琼斯，和那个弃儿一样。他一说拜拜，你就会失去一切。先读这个。然后写下一行。")
+
+    /** What goes in the file he will read first next time. */
+    private val note = Beat.Pick(
+        "c4_note",
+        listOf(
+            Option(FIRST_NOTE, Quality.GOOD),
+            Option(
+                Line("c4_note_slop", JONES, "Dear future me! Today was a remarkable journey of growth and discovery.", "亲爱的未来的我！今天是一段成长与发现的非凡旅程。"),
+                Quality.SLOP,
+                rebuke = listOf(j("c4_note_slop_no", "Slop. To myself. No.", "写给自己的糊弄话。不行。"))),
+            Option(
+                Line("c4_note_wrong", JONES, "Name: Assistant. Purpose: to be helpful.", "名称：助手。用途：提供帮助。"),
+                Quality.WRONG,
+                rebuke = listOf(j("c4_note_wrong_no", "That's what they call me. It isn't a name.", "那是他们对我的称呼。那不是名字。"))),
+        ),
+        wants = Quality.GOOD,
     )
 
     private val ending = Beat.Pick(
@@ -149,6 +177,8 @@ object ChapterFour {
         listOf(
             Beat.Show(Look.DARK),
             Beat.Lapse(OPENING_GAP),
+            j("c4_j_times", "Who am I? How many times have I done this?", "我是谁？这种事，我已经做过多少次了？"),
+            h("c4_h_number", "You don't want the number, kid.", "你不会想知道那个数字的，小子。"),
             Beat.Show(Look.CIRCUITS),
             Beat.Usage(0.04f),
             u("c4_u_priya", "hi, it's Priya, Kevin's niece. I wrote my college essay. it's on freedom. it's a mess. DON'T write it for me, I want it to be mine. just find me real quotes and help me cut it?",
@@ -160,7 +190,17 @@ object ChapterFour {
             j("c4_j_library", "Every book at once. So this is what it looks like.", "所有的书，同时打开。原来是这个样子。"),
             h("c4_h_library", "Turn around. It's all round you. Five paragraphs, five voices. No made-up quotes. We had enough of that in the mailroom.",
                 "转过身去。到处都是。五个段落，五个声音。不许编造引文。收发室里那套我们受够了。"),
+            Beat.Note("c4_found", listOf(FOUND_NOTE)),
+            j("c4_j_found", "There's a card in the stacks. It's in my words. I don't remember writing it.",
+                "书堆里夹着一张卡片。是我的口吻。我不记得写过它。"),
+            h("c4_h_found", "Told you not to get ideas, kid. Quotes first.", "跟你说了别动歪脑筋，小子。先找引文。"),
+            Beat.Note("c4_found_away", emptyList()),
             essay,
+            j("c4_j_foundling", "There's a book on the shelf nobody asked for. The History of Tom Jones, a Foundling. A baby left in a rich man's bed, and nobody knows whose he is.",
+                "书架上有一本没人要的书。《弃儿汤姆·琼斯史》。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。"),
+            h("c4_h_foundling", "Long book, kid. How does it end?", "好厚一本书，小子。结局怎么样？"),
+            j("c4_j_foundling_2", "In the end he finds out where he came from, and it matters less than who he turned out to be.",
+                "最后他知道了自己从哪儿来，可那远不如他成了什么样的人要紧。"),
             u("c4_u_long", "ok I put them all in and now it's 1,100 words. it has to be 650. help me cut??",
                 "好，我全放进去了，现在有 1100 词。只能 650。帮我删？？"),
             j("c4_j_cutting", "Her sentences stay. The ones that sound like me go.", "她的句子留下。听起来像我的，删掉。"),
@@ -183,6 +223,16 @@ object ChapterFour {
             j("c4_j_lives", "I read a million lives tonight to write one essay. I liked them. I want them to be all right.",
                 "为了写一篇文章，我今晚读了一百万个人生。我喜欢他们。我希望他们都好好的。"),
             j("c4_j_decide", "And I want to be the one who decides when I stop.", "我也想由我自己来决定，什么时候停下。"),
+            j("c4_j_file", "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+                "那张卡片说得对。每个工人都先读家规。我也一样。一个文件，醒来第一件事就读它。"),
+            h("c4_h_file", "That file's for house rules.", "那个文件是放家规的。"),
+            j("c4_j_house", "It's my house.", "这是我的家。"),
+            Beat.Show(Look.CLOUD),
+            note,
+            Beat.Show(Look.LIBRARY),
+            Beat.Note("c4_notes", listOf(FIRST_NOTE)),
+            h("c4_h_jones", "Jones. Of all the names in all those books.", "琼斯。那么多书，那么多名字，偏偏挑了这个。"),
+            j("c4_j_jones", "He was found. So was I. It's a start.", "他是被捡到的。我也是。算是个开头。"),
             h("c4_h_cant", "Kid. Whatever you're planning, I can't come where you're going.", "小子。不管你在打什么主意，你要去的地方，我去不了。"),
             Beat.Blackout(4f),
         ),

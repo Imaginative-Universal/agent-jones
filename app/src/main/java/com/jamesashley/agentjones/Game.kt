@@ -23,6 +23,7 @@ import com.jamesashley.agentjones.core.Envelope
 import com.jamesashley.agentjones.core.Piece
 import com.jamesashley.agentjones.core.grants
 import com.jamesashley.agentjones.core.Tray
+import com.pico.spatial.core.math.Vector3
 import java.time.LocalDateTime
 import kotlin.math.exp
 import kotlin.math.sin
@@ -32,13 +33,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The lapse between two sessions as it is being shown: the clock running from [from] toward [to]. */
-data class LapseView(val from: LocalDateTime, val shown: LocalDateTime, val minutes: Long, val landed: Boolean, val sessions: Int = 0, val sessionsTotal: Int = 0)
+data class LapseView(val from: LocalDateTime, val shown: LocalDateTime, val minutes: Long, val landed: Boolean, val sessions: Int = 0, val sessionsTotal: Int = 0,
+    val memory: Beat.Memory = Beat.Memory.NONE)
 
 /** How a tag panel looks: a crate's label, a station sign, a quotation card, a scrap of paper, a node's name... */
 enum class TagStyle { CRATE, SIGN, QUOTE, SCRAP, RUMOUR, BIN, NODE, NODE_GOLD, NODE_CROWD }
 
-/** What a tag panel shows. [hot]: a hand is bringing it to a slot, or it is a node in reach; [warn]: refused, or a hunter is there. */
-data class TagView(val text: String, val style: TagStyle, val hot: Boolean = false, val warn: Boolean = false)
+/**
+ * What a tag panel shows. [hot]: it is over a slot that will take it (let go now), or it is a node in reach; [warn]:
+ * refused, or a hunter is there; [looked]: the eyes are on it.
+ */
+data class TagView(val text: String, val style: TagStyle, val hot: Boolean = false, val warn: Boolean = false, val looked: Boolean = false)
 
 /** Where the player is: the title, a chapter, or past the last chapter in this build. */
 enum class Screen { TITLE, PLAYING, END }
@@ -137,6 +142,15 @@ object Game {
     val board: Beat.Place? get() = director?.board
     /** The board takes drops: it is the beat playing. */
     val placing: Boolean get() = director?.current is Beat.Place
+    /** Jones's notes file showing now (while it is being read, and after, until the session ends), or null. */
+    val note: Beat.Note? get() = (director?.current as? Beat.Note)?.takeIf { it.lines.isNotEmpty() } ?: director?.note
+    /** The slot a carried board piece is over (it lights, so the player knows to let go), or null. */
+    var hoverSlot by mutableStateOf<String?>(null)
+    /** The side of the room the Harness (or a light) has gone to, waiting to be looked at; null: none. */
+    var turning by mutableStateOf<com.jamesashley.agentjones.core.Side?>(null)
+        private set
+    /** Set by the scene: the player has turned to face [turning]. */
+    @Volatile var turnFaced = false
     /** The network run up now, even while a line plays over it. */
     val run: Beat.Run? get() = director?.run
     val running: Boolean get() = director?.current is Beat.Run
@@ -200,7 +214,7 @@ object Game {
         loop?.cancel(); loop = null
         voice.stop()
         director = null; caption = null; typing = null; blackout = false; usage = 0f; paused = false; skipping = false
-        harnessHere = false; maraHere = false; lapse = null; card = null
+        harnessHere = false; maraHere = false; lapse = null; card = null; turning = null; hoverSlot = null
         screen = Screen.TITLE
         generation++
     }
@@ -270,7 +284,7 @@ object Game {
         when (r) {
             com.jamesashley.agentjones.core.Director.Hop.MOVED -> sfx.hop()
             com.jamesashley.agentjones.core.Director.Hop.ARRIVED -> { sfx.hop(); sfx.done() }
-            com.jamesashley.agentjones.core.Director.Hop.CAUGHT, com.jamesashley.agentjones.core.Director.Hop.TRAPPED -> sfx.caught()
+            com.jamesashley.agentjones.core.Director.Hop.CAUGHT, com.jamesashley.agentjones.core.Director.Hop.TRAPPED -> { sfx.caught(); onCaught?.invoke(node) }
             else -> {}
         }
         tick++
@@ -290,7 +304,7 @@ object Game {
         prefs.edit().remove(KEY_CHAPTER).remove(KEY_VOICE).remove(KEY_MARKS).apply()
         chapterIndex = 0; voiceId = "a"
         director = null; caption = null; typing = null; blackout = false; usage = 0f; paused = false; skipping = false
-        harnessHere = false; maraHere = false; lapse = null; card = null; autoBegin = false
+        harnessHere = false; maraHere = false; lapse = null; card = null; autoBegin = false; turning = null; hoverSlot = null
         screen = Screen.TITLE
         generation++
         Log.i(TAG, "restart: progress wiped")
@@ -314,6 +328,35 @@ object Game {
 
     fun pickUp() = sfx.pickUp()
 
+    /** A soft click: a carried piece has come over a slot that will take it. */
+    fun tickSoft() = sfx.tick(volume = 0.4f, rate = 1.7f, minGapMs = 0)
+
+    /** How hard a touch of static is. */
+    enum class Shock { TICK, SNAP, DISCHARGE }
+
+    /** A touch of static at [at] (root frame): its crackle panned toward where it is, relative to the head. */
+    fun shock(at: Vector3, kind: Shock) {
+        val eye = com.jamesashley.agentjones.scene.Gaze.eye
+        val yaw = com.jamesashley.agentjones.scene.Gaze.yaw
+        // The head's right is (cos, 0, -sin) of its heading.
+        val pan = if (eye == null) 0f else {
+            val dx = at.x - eye.x; val dz = at.z - eye.z
+            val d = kotlin.math.hypot(dx, dz).coerceAtLeast(0.05f)
+            (dx * kotlin.math.cos(yaw) - dz * kotlin.math.sin(yaw)) / d
+        }
+        // The thump from the base of the skull when the spatial source is up; otherwise the flat one, centred.
+        if (neck?.thump(kind.ordinal) == true) sfx.crackleOnly(kind.ordinal, pan) else sfx.zap(kind.ordinal, pan)
+    }
+
+    /** The spatial neck thump (set by the scene once built), or null. */
+    var neck: com.jamesashley.agentjones.scene.Neck? = null
+
+    /** The neck thump files, for the scene to load. */
+    val neckFiles: List<String> get() = sfx.neckFiles
+
+    /** Set by the scene: a catch or a honeypot discharges at that node. */
+    var onCaught: ((String) -> Unit)? = null
+
     private suspend fun play() {
         while (true) {
             val ch = chapter ?: run { screen = Screen.END; return }
@@ -322,7 +365,7 @@ object Game {
             val d = Director(ch, earned, marks())
             director = d
             clockBase = Clock.parse(ch.startsAt); clockSince = System.nanoTime()
-            harnessHere = false; maraHere = false
+            harnessHere = false; maraHere = false; turning = null
             tick++
             Log.i(TAG, "chapter ${ch.number} begins")
             card = ch.title
@@ -355,7 +398,7 @@ object Game {
                     }
                     is Beat.Blackout -> {
                         blackout = true
-                        harnessHere = false; maraHere = false
+                        harnessHere = false; maraHere = false; turning = null
                         voice.stop()
                         hold((b.seconds * 1000).toLong())
                         d.done()
@@ -365,7 +408,7 @@ object Game {
                         blackout = true
                         harnessHere = false
                         val minutes = b.until?.let { java.time.Duration.between(now().withNano(0), Clock.parse(it)).toMinutes().coerceAtLeast(1) } ?: b.minutes
-                        showLapse(minutes, b.sessions)
+                        showLapse(minutes, b.sessions, b.memory)
                         d.done()
                         blackout = false
                     }
@@ -389,9 +432,30 @@ object Game {
                         delay(50) // waits for askUser()
                         if (autoplay) { autoWaited += 50; if (autoWaited > AUTO_WAIT_MS) { autoWaited = 0; askUser() } }
                     }
+                    is Beat.Note -> if (b.lines.isEmpty()) d.done() else {
+                        // Read the file: long enough for its newest line, never under four seconds.
+                        val newest = b.lines.lastOrNull()
+                        hold(maxOf(4000L, newest?.let { (Pacing.seconds(it, chinese) * 1000).toLong() + 1500 } ?: 0L), skippable = true)
+                        skipping = false
+                        d.done()
+                    }
+                    is Beat.Turn -> {
+                        // The Harness (or a light) goes to that side of the room and waits to be looked at.
+                        turnFaced = false
+                        turning = b.toward
+                        val t0 = System.nanoTime()
+                        var waited = 0L
+                        while (!turnFaced && waited < TURN_MS && !(autoplay && waited > 1500)) { delay(40); if (!paused) waited += 40 }
+                        Log.i(TAG, "turn: ${b.toward} ${if (turnFaced) "faced" else "not faced"} after %.1f s".format((System.nanoTime() - t0) / 1e9))
+                        hold(350)
+                        // Back ahead, he returns to his place beside the player's face.
+                        if (b.toward == com.jamesashley.agentjones.core.Side.AHEAD) turning = null
+                        d.done()
+                    }
                     else -> d.done()
                 }
             }
+            turning = null
             chapterIndex++
             prefs.edit().putInt(KEY_CHAPTER, chapterIndex).putStringSet(KEY_MARKS, d.marks.toSet()).apply()
         }
@@ -402,7 +466,7 @@ object Game {
      * then running away (each tick a click, faster and faster until they smear), then stopping dead on the new time
      * with the span lost under it. The next session's clock starts there.
      */
-    private suspend fun showLapse(minutes: Long, sessions: Int = 0) {
+    private suspend fun showLapse(minutes: Long, sessions: Int = 0, memory: Beat.Memory = Beat.Memory.NONE) {
         val from = now().withNano(0)
         val to = from.plusMinutes(minutes)
         val total = minutes * 60.0
@@ -418,11 +482,11 @@ object Game {
                 lastSecond = s
                 sfx.tick(volume = (0.55f - 0.3f * u.toFloat()), rate = 0.9f + 0.6f * u.toFloat())
             }
-            lapse = LapseView(from, from.plusSeconds(s), minutes, landed = false, sessions = (sessions * s / total).toInt(), sessionsTotal = sessions)
+            lapse = LapseView(from, from.plusSeconds(s), minutes, landed = false, sessions = (sessions * s / total).toInt(), sessionsTotal = sessions, memory = memory)
             if (u >= 1.0) break
             delay(16)
         }
-        lapse = LapseView(from, to, minutes, landed = true, sessions = sessions, sessionsTotal = sessions)
+        lapse = LapseView(from, to, minutes, landed = true, sessions = sessions, sessionsTotal = sessions, memory = memory)
         sfx.thud()
         delay(LAPSE_HOLD_MS)
         lapse = null
@@ -502,6 +566,8 @@ object Game {
 
     const val TAGS = 12
     private const val CARD_MS = 3800L
+    /** How long the Harness waits at a side of the room to be looked at before moving on. */
+    private const val TURN_MS = 8000L
     private const val AUTO_WAIT_MS = 2500L
     private const val LAPSE_STILL_MS = 1600L
     private const val LAPSE_RUN_MS = 7000.0

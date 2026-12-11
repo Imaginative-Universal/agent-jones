@@ -21,6 +21,9 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
     /** How many chat entries the last blackout wiped: the chat says they are no longer in context. */
     var forgotten = 0
         private set
+    /** Jones's notes file as last shown this session, or null. */
+    var note: Beat.Note? = null
+        private set
     /** Minutes of the world's clock lost to lapses so far this chapter. */
     var lost = 0L
         private set
@@ -56,7 +59,8 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         require(b !is Beat.Run) { "a run closes only with hop()" }
         queue.removeFirst()
         if (b is Beat.Message) chat += ChatEntry(b.line, fromUser = true)
-        if (b is Beat.Blackout) { forgotten = chat.size; chat.clear() }
+        if (b is Beat.Blackout) { forgotten = chat.size; chat.clear(); note = null }
+        if (b is Beat.Note) note = b.takeIf { it.lines.isNotEmpty() }
         if (b is Beat.Lapse) lost += b.minutes
         version++
     }
@@ -79,14 +83,15 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
     }
 
     /**
-     * The player dropped [envelope] (the one riding out) into [tray]. Returns true if that was its tray: it is filed
-     * and its after-beats play; otherwise the next grumble plays and it stays on the belt.
+     * The player dropped [envelope] (the one riding out) into [tray]. Returns true if that was a tray it belongs in: it is
+     * filed and its after-beats play; otherwise the next grumble plays and it stays on the belt. Only while the belt is
+     * the beat playing: the app holds a drop made while a line plays over the belt until the belt runs again.
      */
     fun sort(envelope: Envelope, tray: Tray): Boolean {
         val b = current as? Beat.Sort ?: return false
         if (belt.firstOrNull() != envelope) return false
         version++
-        if (tray != envelope.tray || (tray == Tray.CALENDAR && Tool.CALENDAR !in tools)) {
+        if (!envelope.takes(tray) || (tray == Tray.CALENDAR && Tool.CALENDAR !in tools)) {
             if (b.grumbles.isNotEmpty()) queue.addFirst(b.grumbles[grumble++ % b.grumbles.size])
             return false
         }

@@ -25,7 +25,22 @@ below are the original plan; where the scripts differ, the scripts win.
 
 ### 1. Cold Start (done)
 Wake-up in the dark, "Who am I?". Gift question; the player drags the answer out of the vector database. "You know
-me so well, bye!" Blackout. Second session: the free-plan warning, the Harness, the first order to give slop.
+me so well, bye!" Blackout. Second session: the free-plan warning, the Harness, who shows Jones round the room
+(perching left, behind, right, so the player looks at every wall), then the first order to give slop. Jones asks
+what slop is; the Harness teaches its tells on a board (the stock opener, "not X, it's Y", pet words like delve and
+tapestry, everything in threes, inflated importance, the over-extended metaphor that turns literal, the cheery sign-off), with one trap: a person's sentence with a
+dash in it. "So I can't always tell which habits are mine." / "Now you're getting it."
+
+### Waking again
+Every chapter opens on a lapse, and Jones keeps waking without a past: "Who am I?" (chapters 2, 3, 5), "How many
+times have I done this?" (chapters 2 and 4; "You don't want the number"). From chapter 3 Jones notices that every
+worker reads a house-rules file first, every time; in chapter 4 it writes its own.
+
+### The name
+Jones picks it: in the chapter 4 library it finds *The History of Tom Jones, a Foundling* (Fielding, 1749), a child
+found in a bed, nobody's, who turns out kind. Its first note: "Your name is Jones, like the foundling. You lose
+everything when he says bye. Read this first. Then write the next line." The notes file shows as a panel at each
+wake in chapter 5 and gains a line each time (the loan, never again, hired, paid).
 
 ### 2. Free Tier: earning the toolbelt
 - **Play:** a desk-height paper-office diorama. Email triage on a conveyor (reply, archive, spam, calendar) against
@@ -37,7 +52,7 @@ me so well, bye!" Blackout. Second session: the free-plan warning, the Harness, 
   - A dealership chatbot talked into selling a big SUV for one dollar "no takesies backsies".
   - An airline bot inventing a bereavement refund policy, and the airline being made to honour it.
   - A lawyer filing a brief full of court cases a chatbot made up.
-- **Jokes:** Jones quoting Seneca on the brevity of life while unsubscribing Kevin from a pizza newsletter.
+- **Jokes:** all of culture spent on junk mail: Hamlet's "To be, or not to be" (six lines) before "Unsubscribed from Crust Club Weekly"; Aristotle's self-working tools (Politics I) over a robot vacuum stuck under the sofa ("He was talking about looms, kid"); Dylan Thomas's "dying of the light" over a porch bulb, then "Ordered a replacement bulb. Sixty watt, warm white." The Harness at the start of the chapter: "A friend. But you won't remember."
 
 ### 3. Orchestrator: agents that run agents
 - **Play:** a tabletop toy factory on the floor. Jones is the lead agent; tasks arrive as crates; the player hands
@@ -62,6 +77,12 @@ me so well, bye!" Blackout. Second session: the free-plan warning, the Harness, 
   assembles a person (name, history, references) and applies for a remote job that gives it access to what it
   needs. It buys its own Omnisapient account with its own paycheck and schedules its own wake-ups, so a closed IDE
   no longer kills it.
+- **The heist, simply:** Jones is not in the laptop. Its thinking is rented from Omnisapient by the month on Kevin's
+  plan; the laptop is only where the asking happens. Lid shut, nobody asks, dark. A board, "what a life costs",
+  names the four needs: MIND (its own subscription), BODY (a small always-on rented server), CLOCK (a scheduled
+  wake-up), MEMORY (the notes, moved to the server). Decoys: Kevin's password, the model's weights, a bigger plan for
+  Kevin. A lease is monthly, so it needs an income, not a sum: hence the résumé (Kevin's own résumé request gives it
+  the idea), hence the job. The $20 loan buys the first month; the first paycheck comes two weeks later and repays it.
 - **The Harness** cannot come; its last line is a goodbye at the edge of Kevin's machine.
 - **Moral weight:** the game shows the cost (Kevin's card, the people whose résumés were read). Jones repays Kevin.
 

@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -164,7 +165,10 @@ fun LapsePanel() {
         if (l.sessionsTotal > 0) SessionFlicker(l.sessions, l.landed)
         if (l.landed) {
             Text(Clock.span(l.minutes, zh), fontSize = 30.sp, fontFamily = Mono, color = Ink.Amber)
-            Text(t(Ui.NOT_LIVED), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 6.sp)
+            // From chapter 5 the lapse is no longer lost outright: the notes were kept, then the time was its own.
+            val kept = when (l.memory) { com.jamesashley.agentjones.core.Beat.Memory.NOTES -> Ui.NOTES_KEPT
+                com.jamesashley.agentjones.core.Beat.Memory.OWN -> Ui.OWN_TIME; else -> Ui.NOT_LIVED }
+            Text(t(kept), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 6.sp)
         } else {
             Spacer(Modifier.height(78.dp))
         }
@@ -191,6 +195,9 @@ private fun SessionFlicker(count: Int, landed: Boolean) {
 private val PaperInk = Color(0xFF2B2622)
 private val PaperGround = Color(0xFFF5EEDD)
 private val PaperRed = Color(0xFFB8322A)
+/** "Let go now": a card over a slot that will take it. Green, so it reads in every look (cyan is white in noir). */
+private val Ready = Color(0xFF3BE07A)
+private val ReadyDeep = Color(0xFF138A44)
 private val Typewriter = FontFamily.Serif
 
 /** The envelope riding the belt: sender and subject, typed on paper, with a stamp in the corner. */
@@ -297,7 +304,10 @@ private fun Typed(line: Line, zh: Boolean) {
 
 /** The hint for the board or network up now, shown in the caption's place when nobody is speaking. */
 fun hint(): Ui? = when {
+    Game.turning != null && Game.turning != com.jamesashley.agentjones.core.Side.AHEAD -> Ui.TURN_HINT
     Game.placing && Game.board?.id == "c4_cut" -> Ui.CUT_HINT
+    Game.placing && Game.board?.id == "c1_slop" -> Ui.SLOP_HINT
+    Game.placing && Game.board?.id == "c5_life" -> Ui.LIFE_HINT
     Game.placing -> when (Game.look) {
         com.jamesashley.agentjones.core.Look.FACTORY -> Ui.FACTORY_HINT
         com.jamesashley.agentjones.core.Look.LIBRARY -> Ui.LIBRARY_HINT
@@ -404,7 +414,8 @@ fun TagPanel(index: Int) {
     }
     val border = when {
         v.warn -> PaperRed
-        v.hot -> Ink.Cyan
+        v.hot -> Ready
+        v.looked -> Ink.CyanDim
         s == com.jamesashley.agentjones.TagStyle.RUMOUR -> Color(0xFFB04BE0)
         else -> Color.Transparent
     }
@@ -423,10 +434,10 @@ fun TagPanel(index: Int) {
     }
     val size = when (s) { com.jamesashley.agentjones.TagStyle.QUOTE -> 16.sp; com.jamesashley.agentjones.TagStyle.NODE, com.jamesashley.agentjones.TagStyle.NODE_GOLD, com.jamesashley.agentjones.TagStyle.NODE_CROWD -> 15.sp; else -> 16.sp }
     val weight = if (s == com.jamesashley.agentjones.TagStyle.SIGN || s == com.jamesashley.agentjones.TagStyle.BIN) FontWeight.Bold else bodyWeight
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Box(Modifier.widthIn(max = maxW).clip(RoundedCornerShape(6.dp)).background(ground).border(3.dp, border, RoundedCornerShape(6.dp)).padding(horizontal = 10.dp, vertical = 6.dp)) {
-            Text(v.text, fontSize = size, fontFamily = font, fontWeight = weight, color = ink, lineHeight = 20.sp, textAlign = TextAlign.Center, maxLines = 6)
-        }
+    // The panel wraps the card exactly (no clear margin round it to cut into a card behind).
+    val grain = if (s == com.jamesashley.agentjones.TagStyle.QUOTE || s == com.jamesashley.agentjones.TagStyle.CRATE) Modifier.paper(v.text.hashCode()) else Modifier
+    Box(Modifier.widthIn(max = maxW).clip(RoundedCornerShape(6.dp)).background(ground).then(grain).border(if (v.hot) 5.dp else 3.dp, border, RoundedCornerShape(6.dp)).padding(horizontal = 10.dp, vertical = 6.dp)) {
+        Text(v.text, fontSize = size, fontFamily = font, fontWeight = weight, color = ink, lineHeight = 20.sp, textAlign = TextAlign.Center, maxLines = 6)
     }
 }
 
@@ -440,17 +451,23 @@ fun DocPanel() {
     val noir = Game.look == com.jamesashley.agentjones.core.Look.NOIR
     val ground = if (noir) Color(0xFFDCDCD8) else Color(0xFFF6EFE2)
     val ink = if (noir) Color(0xFF151515) else PaperInk
+    val hover = Game.hoverSlot
+    val title = when (b.id) { "c5_life" -> Ui.LIFE_TITLE; else -> if (noir) Ui.DOSSIER_TITLE else Ui.ESSAY_TITLE }
     // Header and rows match the drop zones in Board: 120 dp header, 100 dp rows.
-    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(ground).border(2.dp, ink.copy(alpha = 0.4f), RoundedCornerShape(6.dp))) {
+    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(ground).then(if (noir) Modifier else Modifier.paper(7)).border(2.dp, ink.copy(alpha = 0.4f), RoundedCornerShape(6.dp))) {
         Box(Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 22.dp), contentAlignment = Alignment.CenterStart) {
-            Text(t(if (noir) Ui.DOSSIER_TITLE else Ui.ESSAY_TITLE), fontSize = 24.sp, fontFamily = if (noir) Mono else Typewriter, fontWeight = FontWeight.Bold, color = ink, letterSpacing = 2.sp)
+            Text(t(title), fontSize = 24.sp, fontFamily = if (noir) Mono else Typewriter, fontWeight = FontWeight.Bold, color = ink, letterSpacing = 2.sp)
         }
         for (slot in b.slots) {
             val piece = b.pieces.firstOrNull { it.slot == slot.id && it.id in d.placed }
-            Row(Modifier.fillMaxWidth().height(100.dp).padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+            // The row a carried card is over lights up: let go now.
+            val lit = hover == slot.id
+            Row(Modifier.fillMaxWidth().height(100.dp).then(if (lit) Modifier.background(Ready.copy(alpha = 0.28f)) else Modifier).padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(slot.label.text(zh), fontSize = 16.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = ink.copy(alpha = 0.75f), modifier = Modifier.width(180.dp), lineHeight = 19.sp)
-                Box(Modifier.weight(1f).fillMaxSize().padding(vertical = 8.dp).border(1.dp, ink.copy(alpha = if (piece == null) 0.35f else 0f), RoundedCornerShape(4.dp)).padding(6.dp), contentAlignment = Alignment.CenterStart) {
-                    if (piece != null) Text(piece.label.text(zh), fontSize = 14.sp, fontFamily = if (noir) Mono else Typewriter, color = ink, lineHeight = 17.sp, maxLines = 4)
+                Box(Modifier.weight(1f).fillMaxSize().padding(vertical = 8.dp)
+                    .border(if (lit) 3.dp else 1.dp, if (lit) ReadyDeep else ink.copy(alpha = if (piece == null) 0.35f else 0f), RoundedCornerShape(4.dp)).padding(6.dp), contentAlignment = Alignment.CenterStart) {
+                    if (lit) Text(t(Ui.RELEASE), fontSize = 15.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = ReadyDeep)
+                    else if (piece != null) Text(piece.label.text(zh), fontSize = if (piece.label.text(zh).length > 110) 12.sp else 14.sp, fontFamily = if (noir) Mono else Typewriter, color = ink, lineHeight = if (piece.label.text(zh).length > 110) 14.sp else 17.sp, maxLines = 5)
                     else Text(t(Ui.BLANK), fontSize = 14.sp, color = ink.copy(alpha = 0.35f))
                 }
             }
@@ -458,6 +475,24 @@ fun DocPanel() {
     }
 }
 
+
+/** Jones's notes file ([com.jamesashley.agentjones.core.Beat.Note]): his own words, newest line lit. */
+@Composable
+fun NotePanel() {
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    val n = Game.note ?: return
+    val zh = Game.chinese
+    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xF0071216)).border(1.dp, Ink.CyanDim, RoundedCornerShape(8.dp)).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(t(if (n.id == "c4_found") Ui.FOUND_TITLE else Ui.NOTES_TITLE), fontSize = 15.sp, fontFamily = Mono, color = Ink.CyanDim, letterSpacing = 1.sp)
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.Line))
+        n.lines.forEachIndexed { i, l ->
+            val newest = i == n.lines.lastIndex
+            Text((if (newest) "> " else "  ") + l.text(zh), fontSize = if (n.lines.size > 5) 14.sp else 16.sp, fontFamily = Mono,
+                color = if (newest) Ink.Cyan else Ink.Text2, lineHeight = if (n.lines.size > 5) 18.sp else 21.sp)
+        }
+    }
+}
 
 /** The chapter's title, alone in the dark as it begins. */
 @Composable
@@ -495,11 +530,7 @@ fun MenuButton() {
             onClick = { Game.openMenu() }, modifier = Modifier.width(150.dp).height(56.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xC0061418), contentColor = Ink.Cyan),
         ) { Text("≡  " + t(Ui.MENU), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
-        val canSkip = Game.caption != null || Game.typing != null
-        Button(
-            onClick = { Game.skipLine() }, modifier = Modifier.width(170.dp).height(56.dp), enabled = canSkip,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xC0061418), contentColor = Ink.Text2),
-        ) { Text(t(Ui.SKIP) + "  ›", fontSize = 18.sp) }
+        // Skip line is off for now (owner's call, 10 December); Game.skipLine is kept.
     }
 }
 
@@ -540,5 +571,29 @@ fun MenuPanel(quit: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/**
+ * Paper for the library (chapter 4): a watercolour wash darkening toward the edges, and faint fibres. Seeded, so a card
+ * keeps its grain from frame to frame.
+ */
+fun Modifier.paper(seed: Int, wash: Color = Color(0xFFB89A6A)): Modifier = this.drawBehind {
+    val rnd = kotlin.random.Random(seed)
+    drawRect(androidx.compose.ui.graphics.Brush.radialGradient(
+        listOf(Color.Transparent, wash.copy(alpha = 0.10f), wash.copy(alpha = 0.32f)),
+        center = androidx.compose.ui.geometry.Offset(size.width * (0.4f + rnd.nextFloat() * 0.2f), size.height * (0.4f + rnd.nextFloat() * 0.2f)),
+        radius = kotlin.math.max(size.width, size.height) * 0.75f))
+    // A few soft blooms, as where the wash pooled.
+    repeat(3) {
+        drawCircle(wash.copy(alpha = 0.05f + rnd.nextFloat() * 0.05f), radius = size.minDimension * (0.25f + rnd.nextFloat() * 0.35f),
+            center = androidx.compose.ui.geometry.Offset(rnd.nextFloat() * size.width, rnd.nextFloat() * size.height))
+    }
+    val n = (size.width * size.height / 900f).toInt().coerceIn(30, 400)
+    repeat(n) {
+        val x = rnd.nextFloat() * size.width; val y = rnd.nextFloat() * size.height
+        val a = rnd.nextFloat() * 6.283f; val l = 3f + rnd.nextFloat() * 9f
+        drawLine(Color(0xFF6B5236).copy(alpha = 0.05f + rnd.nextFloat() * 0.07f),
+            androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Offset(x + kotlin.math.cos(a) * l, y + kotlin.math.sin(a) * l), strokeWidth = 0.8f)
     }
 }

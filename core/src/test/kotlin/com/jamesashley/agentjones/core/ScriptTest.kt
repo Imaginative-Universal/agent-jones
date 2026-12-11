@@ -41,6 +41,9 @@ class ScriptTest {
         assertEquals("2027-05-28T17:48", opens(ChapterFive.chapter, ChapterFive.OPENING_GAP).toString())
         assertEquals(java.time.DayOfWeek.FRIDAY, opens(ChapterFive.chapter, ChapterFive.OPENING_GAP).dayOfWeek)
         assertEquals(java.time.DayOfWeek.SATURDAY, Clock.parse(ChapterFive.FIRST_MORNING).dayOfWeek)
+        // Payday is a Friday, two weeks after the first morning, and chapter 6 starts where it left the clock.
+        assertEquals(java.time.DayOfWeek.FRIDAY, Clock.parse(ChapterFive.PAYDAY).dayOfWeek)
+        assertTrue(Clock.parse(ChapterSix.chapter.startsAt) > Clock.parse(ChapterFive.PAYDAY))
         assertEquals("2027-06-17T02:17", opens(ChapterSix.chapter, ChapterSix.OPENING_GAP).toString())
         assertEquals("2028-03-05T09:30", opens(ChapterSeven.chapter, ChapterSeven.THE_YEAR).toString())
         // The eleventh anniversary, a week on, is a Sunday like the message says.

@@ -1,0 +1,299 @@
+"""
+Scripted props for Agent Jones (Blender 5.1, background):
+
+    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P tools/models/props.py -- <out dir>
+
+Writes robot_0..5.glb (toy tin robots, one colour per factory station), crate.glb, bench.glb (the factory's
+workbench), noir_desk.glb (desk, banker's lamp, telephone, blotter) and a contact sheet props_sheet.png.
+
+Axes: Blender is Z-up and the glTF exporter maps Blender (x, y, z) to glTF (x, z, -y), so a prop's front faces
+Blender -Y (glTF +Z, toward the player in the app) and app coordinates (x, y, z) are built at Blender (x, -z, y).
+Materials are flat PBR colours with bevels (no textures); metallic stays 0 (see 3D-ASSET-WORKFLOW.md).
+"""
+import math
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+OUT = Path(sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else ".").resolve()
+OUT.mkdir(parents=True, exist_ok=True)
+
+
+def app(x, y, z):
+    """App/glTF coordinates to Blender's."""
+    return Vector((x, -z, y))
+
+
+def clear():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+MATS = {}
+
+
+def mat(name, rgb, rough=0.45, emit=None):
+    if name in MATS:
+        return MATS[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    p = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    p.inputs["Base Color"].default_value = (*rgb, 1)
+    p.inputs["Roughness"].default_value = rough
+    p.inputs["Metallic"].default_value = 0.0
+    if emit:
+        p.inputs["Emission Color"].default_value = (*emit, 1)
+        p.inputs["Emission Strength"].default_value = 1.0
+    MATS[name] = m
+    return m
+
+
+def finish(o, m, bevel=0.0, seg=2, smooth=True):
+    o.data.materials.append(m)
+    if bevel > 0:
+        b = o.modifiers.new("bevel", "BEVEL")
+        b.width = bevel
+        b.segments = seg
+        b.limit_method = "ANGLE"
+    if smooth:
+        for poly in o.data.polygons:
+            poly.use_smooth = True
+        mod = o.modifiers.new("wn", "WEIGHTED_NORMAL")
+        mod.keep_sharp = True
+    return o
+
+
+def box(center, size, m, bevel=0.0, seg=2):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=center)
+    o = bpy.context.object
+    o.scale = size
+    bpy.ops.object.transform_apply(scale=True)
+    return finish(o, m, bevel, seg)
+
+
+def cyl(center, r, depth, m, axis="Z", verts=24, bevel=0.0):
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=depth, location=center, vertices=verts)
+    o = bpy.context.object
+    if axis == "X":
+        o.rotation_euler = (0, math.pi / 2, 0)
+    elif axis == "Y":
+        o.rotation_euler = (math.pi / 2, 0, 0)
+    bpy.ops.object.transform_apply(rotation=True)
+    return finish(o, m, bevel)
+
+
+def sphere(center, r, m, seg=24):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=center, segments=seg, ring_count=seg // 2)
+    return finish(bpy.context.object, m)
+
+
+def rod(a, b, r, m, verts=12):
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=d.length, location=(a + b) / 2, vertices=verts)
+    o = bpy.context.object
+    o.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+    bpy.ops.object.transform_apply(rotation=True)
+    return finish(o, m)
+
+
+def export(name):
+    objs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.convert(target="MESH")  # apply modifiers
+    bpy.ops.object.join()
+    bpy.ops.export_scene.gltf(filepath=str(OUT / f"{name}.glb"), export_format="GLB", use_selection=True,
+                              export_apply=True, export_yup=True)
+    tris = sum(len(p.vertices) - 2 for p in bpy.context.object.data.polygons)
+    print(f"{name}: {tris} triangles, {len(bpy.context.object.data.vertices)} vertices")
+
+
+# ---------------------------------------------------------------- the props
+
+TOY = [(0.85, 0.25, 0.2), (0.2, 0.45, 0.85), (0.25, 0.7, 0.35), (0.95, 0.75, 0.2), (0.6, 0.35, 0.8), (0.95, 0.5, 0.2)]
+TIN = (0.78, 0.78, 0.76)
+DARK = (0.10, 0.10, 0.11)
+
+
+def robot(i):
+    """A wind-up tin robot, 0.17 m to the antenna's base; the app puts its status LED on top at 0.178 m."""
+    clear()
+    MATS.clear()
+    body = mat("body", TOY[i], 0.35)
+    tin = mat("tin", TIN, 0.3)
+    dark = mat("dark", DARK, 0.6)
+    eye = mat("eye", (1.0, 0.92, 0.55), 0.2)
+    # Legs and feet.
+    for sx in (-1, 1):
+        box(app(sx * 0.018, 0.012, 0), (0.022, 0.03, 0.024), dark, 0.004)
+        box(app(sx * 0.018, 0.004, 0.006), (0.026, 0.038, 0.008), tin, 0.003)
+    # Body: a rounded drum with a chest plate and a dial.
+    box(app(0, 0.052, 0), (0.072, 0.056, 0.05), body, 0.01, 3)
+    box(app(0, 0.054, 0.026), (0.046, 0.003, 0.032), tin, 0.003)
+    cyl(app(0, 0.058, 0.029), 0.009, 0.004, dark, axis="Y")
+    rod(app(0, 0.058, 0.031), app(0.006, 0.063, 0.031), 0.0012, eye)
+    for k in range(3):
+        box(app(-0.012 + k * 0.012, 0.043, 0.028), (0.006, 0.002, 0.004), dark, 0.001)
+    # Arms: tin tubes with pincer hands.
+    for sx in (-1, 1):
+        rod(app(sx * 0.038, 0.07, 0), app(sx * 0.048, 0.04, 0.012), 0.007, tin)
+        sphere(app(sx * 0.049, 0.037, 0.013), 0.009, dark, 16)
+    # Neck and head.
+    cyl(app(0, 0.083, 0), 0.012, 0.008, dark)
+    box(app(0, 0.108, 0), (0.054, 0.046, 0.042), tin, 0.009, 3)
+    for sx in (-1, 1):
+        cyl(app(sx * 0.012, 0.112, 0.021), 0.007, 0.004, eye, axis="Y")
+        cyl(app(sx * 0.03, 0.108, 0), 0.008, 0.006, body, axis="X")  # ears
+    box(app(0, 0.097, 0.021), (0.022, 0.003, 0.004), dark, 0.001)  # mouth grille
+    # Antenna (the LED sits on its tip).
+    rod(app(0, 0.13, 0), app(0, 0.168, 0), 0.0025, dark)
+    # Wind-up key on the back.
+    rod(app(0, 0.055, -0.025), app(0, 0.055, -0.038), 0.002, tin)
+    for sx in (-1, 1):
+        box(app(sx * 0.008, 0.055, -0.04), (0.014, 0.003, 0.01), tin, 0.002)
+    export(f"robot_{i}")
+
+
+def crate():
+    """A 6 cm wooden crate: dark frame edges and pale slats."""
+    clear()
+    MATS.clear()
+    slat = mat("slat", (0.66, 0.5, 0.32), 0.7)
+    frame = mat("frame", (0.42, 0.29, 0.17), 0.7)
+    s = 0.06
+    box((0, 0, 0), (s * 0.94, s * 0.94, s * 0.94), slat, 0.002)
+    e = 0.008
+    for a in (-1, 1):
+        for b in (-1, 1):
+            box((a * (s / 2 - e / 2), b * (s / 2 - e / 2), 0), (e, e, s), frame, 0.0015)
+            box((a * (s / 2 - e / 2), 0, b * (s / 2 - e / 2)), (e, s, e), frame, 0.0015)
+            box((0, a * (s / 2 - e / 2), b * (s / 2 - e / 2)), (s, e, e), frame, 0.0015)
+    # Slat grooves on each face.
+    g = mat("groove", (0.36, 0.25, 0.15), 0.8)
+    for k in (-1, 1):
+        for face in range(3):
+            for sgn in (-1, 1):
+                off = [0, 0, 0]
+                off[face] = sgn * (s * 0.47 + 0.0005)
+                size = [s * 0.8, s * 0.8, s * 0.8]
+                size[face] = 0.001
+                other = (face + 1) % 3
+                off[other] = k * s * 0.15
+                size[other] = 0.0015
+                box(tuple(off), tuple(size), g)
+    export("crate")
+
+
+def bench():
+    """The factory workbench: top surface at 0.6 m, x -0.64..0.64, app z -0.6..-1.18, four legs, an apron, a shelf."""
+    clear()
+    MATS.clear()
+    top = mat("top", (0.70, 0.55, 0.38), 0.55)
+    leg = mat("leg", (0.40, 0.29, 0.19), 0.6)
+    steel = mat("steel", (0.35, 0.36, 0.38), 0.4)
+    zc = -0.89
+    box(app(0, 0.58, zc), (1.28, 0.58, 0.04), top, 0.006)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            box(app(sx * 0.6, 0.28, zc + sz * 0.25), (0.05, 0.05, 0.56), leg, 0.004)
+    box(app(0, 0.53, -0.62), (1.18, 0.02, 0.06), leg, 0.003)  # front apron
+    box(app(0, 0.53, -1.16), (1.18, 0.02, 0.06), leg, 0.003)
+    box(app(0, 0.1, zc), (1.18, 0.5, 0.02), leg, 0.003)  # low shelf
+    # A steel vice and a row of bolts along the front edge, for the workshop look.
+    box(app(-0.55, 0.615, -0.64), (0.07, 0.04, 0.03), steel, 0.004)
+    for k in range(9):
+        cyl(app(-0.48 + k * 0.12, 0.555, -0.6 + 0.001), 0.006, 0.004, steel, axis="Y", verts=8)
+    export("bench")
+
+
+def noir_desk():
+    """The noir desk, origin at its top surface: top x -0.62..0.62, app z -0.4..-0.86; a banker's lamp, a phone."""
+    clear()
+    MATS.clear()
+    wood = mat("wood", (0.07, 0.07, 0.07), 0.3)
+    edge = mat("edge", (0.025, 0.025, 0.025), 0.4)
+    brass = mat("brass", (0.4, 0.4, 0.38), 0.3)
+    glass = mat("glass", (0.12, 0.12, 0.12), 0.45)
+    blot = mat("blotter", (0.04, 0.04, 0.04), 0.9)
+    bake = mat("bakelite", (0.05, 0.05, 0.05), 0.25)
+    zc = -0.63
+    box(app(0, -0.02, zc), (1.24, 0.46, 0.04), wood, 0.008)
+    # Pedestals of drawers down toward the floor, with handles.
+    for sx in (-1, 1):
+        box(app(sx * 0.46, -0.45, zc), (0.3, 0.42, 0.82), edge, 0.006)
+        for k in range(3):
+            y = -0.17 - k * 0.26
+            box(app(sx * 0.46, y, -0.399), (0.26, 0.006, 0.2), wood, 0.004)
+            box(app(sx * 0.46, y, -0.394), (0.08, 0.008, 0.012), brass, 0.003)
+    box(app(0, -0.06, -0.41), (0.62, 0.02, 0.06), edge, 0.004)  # modesty rail
+    # Blotter.
+    box(app(0.02, 0.002, -0.6), (0.46, 0.3, 0.004), blot, 0.002)
+    # Banker's lamp: base, stem, a long half-cylinder glass shade.
+    lx, lz = -0.36, -0.74
+    box(app(lx, 0.012, lz), (0.2, 0.11, 0.024), brass, 0.008)
+    rod(app(lx, 0.02, lz), app(lx, 0.33, lz + 0.04), 0.008, brass)
+    rod(app(lx - 0.08, 0.34, lz + 0.06), app(lx + 0.08, 0.34, lz + 0.06), 0.004, brass)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.055, depth=0.24, vertices=32, location=app(lx, 0.36, lz + 0.06))
+    shade = bpy.context.object
+    shade.rotation_euler = (0, math.pi / 2, 0)
+    bpy.ops.object.transform_apply(rotation=True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="DESELECT")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for v in shade.data.vertices:
+        v.select = v.co.z < -0.005  # the lower half goes: an open half-shade
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.delete(type="VERT")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    sol = shade.modifiers.new("thick", "SOLIDIFY")
+    sol.thickness = 0.004
+    finish(shade, glass)
+    # Telephone: a rotary desk set.
+    px, pz = 0.44, -0.74
+    box(app(px, 0.03, pz), (0.13, 0.15, 0.06), bake, 0.02, 3)
+    cyl(app(px, 0.061, pz + 0.03), 0.035, 0.006, brass, verts=32)
+    rod(app(px - 0.08, 0.085, pz), app(px + 0.08, 0.085, pz), 0.012, bake)
+    for sx in (-1, 1):
+        sphere(app(px + sx * 0.085, 0.085, pz), 0.022, bake)
+        box(app(px + sx * 0.05, 0.07, pz), (0.012, 0.012, 0.03), bake, 0.004)
+    export("noir_desk")
+
+
+def sheet():
+    """Renders every exported prop side by side for a look before shipping."""
+    clear()
+    for i, name in enumerate(["robot_0", "robot_3", "crate", "bench", "noir_desk"]):
+        bpy.ops.import_scene.gltf(filepath=str(OUT / f"{name}.glb"))
+        o = bpy.context.selected_objects[0]
+        size = max(o.dimensions)
+        o.scale = (1 / size,) * 3
+        o.location = (i * 1.3, 0, 0)
+        o.rotation_euler = (0, 0, math.radians(25))
+    bpy.ops.object.camera_add(location=(2.6, -6.5, 2.6), rotation=(math.radians(70), 0, 0))
+    bpy.context.scene.camera = bpy.context.object
+    bpy.context.object.data.lens = 40
+    bpy.ops.object.light_add(type="SUN", location=(0, 0, 5), rotation=(math.radians(40), 0, math.radians(30)))
+    bpy.context.object.data.energy = 3
+    world = bpy.data.worlds.new("w")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.35, 0.35, 0.38, 1)
+    bpy.context.scene.world = world
+    sc = bpy.context.scene
+    engines = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items]
+    sc.render.engine = next((e for e in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE") if e in engines), engines[0])
+    sc.render.resolution_x, sc.render.resolution_y = 1600, 600
+    sc.render.filepath = str(OUT / "props_sheet.png")
+    bpy.ops.render.render(write_still=True)
+
+
+for i in range(len(TOY)):
+    robot(i)
+crate()
+bench()
+noir_desk()
+sheet()
+print("done")

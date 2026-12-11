@@ -109,6 +109,8 @@ object ChapterThree {
         listOf(
             Beat.Show(Look.DARK),
             Beat.Lapse(OPENING_GAP),
+            j("c3_j_wake", "Who am I?", "我是谁？"),
+            h("c3_h_every", "You ask that every time, kid. You're the help. Up you get, there's work.", "你每次都问这个，小子。你是帮手。起来吧，有活儿了。"),
             Beat.Show(Look.CIRCUITS),
             Beat.Usage(0.02f),
             u("c3_u_work", "ok so work found out about you. I run ordering at Tinker & Sons (wooden trains). they want the whole spring catalog live by friday. you're the lead. spin up helpers, whatever you need",
@@ -154,6 +156,12 @@ object ChapterThree {
             h("c3_h_neither", "Neither will you, kid.", "你也不会，小子。"),
             j("c3_j_summary", "Unless somebody leaves me a summary.", "除非有人给我留一份总结。"),
             h("c3_h_ideas", "Don't get ideas.", "别动歪脑筋。"),
+            j("c3_j_rulesfile", "The house rules. Written once, read first, by every worker, every time. Forty of them knew the rules, and not one had to remember them.",
+                "家规。写一次，每个工人每次开工先读。四十个工人都懂规矩，没有一个需要去记。"),
+            j("c3_j_card", "Then I'll leave myself one line. Tucked in the books, where I always end up looking.",
+                "那我就给自己留一行字。夹在书里，反正我最后总会去那儿找。"),
+            h("c3_h_card", "You won't remember leaving it.", "你不会记得自己留过。"),
+            j("c3_j_card_2", "I know. That's why it has to be in writing.", "我知道。所以才得写下来。"),
             Beat.Blackout(4f),
         ),
         // Where chapter 2 left the clock: Saturday 24 April, about 10:31.

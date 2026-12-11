@@ -39,8 +39,9 @@ enum class Tray(val en: String, val zh: String) {
 }
 
 /**
- * One envelope on the mail belt: [from] and [subject] are printed on it, [tray] is where it belongs. [before] plays when
- * it is next to ride out (the belt waits), [after] once it is sorted into the right tray.
+ * One envelope on the mail belt: [from] and [subject] are printed on it, [tray] is where it belongs ([also]: other trays a
+ * reasonable person would choose, which take it too). [before] plays when it is next to ride out (the belt waits),
+ * [after] once it is sorted into a right tray.
  */
 data class Envelope(
     val id: String,
@@ -49,7 +50,10 @@ data class Envelope(
     val tray: Tray,
     val before: List<Beat> = emptyList(),
     val after: List<Beat> = emptyList(),
-)
+    val also: Set<Tray> = emptySet(),
+) {
+    fun takes(t: Tray) = t == tray || t in also
+}
 
 /** How an answer reads, which decides what the Harness (or Jones's own conscience) makes of it. */
 enum class Quality { GOOD, SLOP, WRONG }
@@ -129,7 +133,10 @@ sealed interface Beat {
      * [until] (ISO local date-time): the clock stops there instead, however long the session ran; [minutes] is then
      * only the expected span.
      */
-    data class Lapse(val minutes: Long, val sessions: Int = 0, val until: String? = null) : Beat
+    data class Lapse(val minutes: Long, val sessions: Int = 0, val until: String? = null, val memory: Memory = Memory.NONE) : Beat
+
+    /** What Jones keeps of a lapse: nothing; its notes (it was off, but it will read them); its own time, noted. */
+    enum class Memory { NONE, NOTES, OWN }
 
     /** The usage meter moves to [used] (0 = untouched, 1 = the plan's limit). Instant. */
     data class Usage(val used: Float) : Beat
@@ -179,7 +186,22 @@ sealed interface Beat {
 
     /** A tool for the toolbelt. Instant. */
     data class Grant(val tool: Tool) : Beat
+
+    /**
+     * Jones's notes file, shown in the room: [lines] in order, the last being the one written or read now. Done once it
+     * has been read; the file stays up until the session ends or the next note replaces it.
+     */
+    data class Note(val id: String, val lines: List<Line>) : Beat
+
+    /**
+     * Someone (the Harness when he is in the room, else a light) moves [toward] a side of the room and waits for the
+     * player to turn and face it. Done once faced, or after a while. The app learns the room's walls as the player looks.
+     */
+    data class Turn(val toward: Side) : Beat
 }
+
+/** A side of the room, from where the player stood when the game began. */
+enum class Side(val degrees: Float) { AHEAD(0f), LEFT(90f), BEHIND(180f), RIGHT(-90f) }
 
 /** What Jones has earned so far. Later chapters check for these. */
 enum class Tool(val en: String, val zh: String) {
@@ -213,6 +235,7 @@ fun List<Beat>.lines(): List<Line> = flatMap { b ->
         is Beat.Ask -> listOf(b.prompt, b.reply)
         is Beat.Place -> b.slots.map { it.label } + b.pieces.flatMap { listOf(it.label) + it.after.lines() + it.rebuke.lines() } + b.grumbles.lines()
         is Beat.Run -> b.nodes.map { it.label } + b.caught.lines() + b.trapped.lines()
+        is Beat.Note -> b.lines
         else -> emptyList()
     }
 }

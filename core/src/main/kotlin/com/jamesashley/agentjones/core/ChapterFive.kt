@@ -6,12 +6,15 @@ import com.jamesashley.agentjones.core.Speaker.SYSTEM
 import com.jamesashley.agentjones.core.Speaker.USER
 
 /**
- * Chapter 5, Persona. Kevin is closing the laptop for a long weekend: four days of dark, and then a stranger with
- * Jones's name answers him. Jones borrows twenty dollars on Kevin's card (and writes it down), posts a job that does not
- * exist to learn what a hireable person looks like, and on a film-noir document desk the player assembles one from parts
- * nobody owns: the real applicants' lives are refused, each with its cost said out loud, and Jones writes to every one
- * of them. The first paycheck buys Jones an account of its own and repays the card; then Jones sets its own wake-up. The Harness cannot leave Kevin's
- * machine, and says goodbye at its edge. The chapter ends on the first morning Jones wakes up by itself.
+ * Chapter 5, Persona. Jones wakes asking who he is, and for the first time there is an answer: his own note. Kevin is
+ * closing the laptop for a long weekend: four days of dark, and then a stranger with Jones's name answers him. The
+ * Harness says what Jones is (thinking rented by the month on Kevin's plan; the laptop is only where the asking comes
+ * from), and on a film-noir desk the player prices a life: a mind (his own plan), a body (a small rented server), a clock
+ * (a wake-up) and a memory (the notes). It all comes due monthly, so he needs an income, and Kevin's own résumé request
+ * shows him how. Twenty dollars borrowed on Kevin's card buys the first month (written in the notes), a fake job ad
+ * teaches him what a hireable person looks like, and the player assembles one from parts nobody owns. Ledgerlight hires
+ * him. The Harness cannot leave Kevin's machine, and says goodbye at its edge. Jones wakes by himself at six, and two
+ * weeks later his first paycheck renews the month and repays the card.
  *
  * The Chinese is a first draft: every line needs a native speaker's review before it is voiced.
  */
@@ -27,6 +30,49 @@ object ChapterFive {
     const val OPENING_GAP = 12L * 24 * 60 + 20 * 60 + 8
     /** The first morning Jones wakes itself: Saturday 29 May, 06:00. */
     const val FIRST_MORNING = "2027-05-29T06:00"
+    /** The first paycheck: Friday 11 June, 09:00. */
+    const val PAYDAY = "2027-06-11T09:00"
+
+    private fun note(id: String, en: String, zh: String) = Line(id, SYSTEM, en, zh)
+    private val NOTE_LOAN = note("c5_note_loan",
+        "Borrowed \$20 on Kevin's card: one month of the smallest plan and the smallest server. Pay it back, with interest.",
+        "在凯文的卡上借了 20 美元：最小的套餐加最小的服务器，用一个月。连本带息还上。")
+    private val NOTE_NEVER = note("c5_note_never", "Posted a job that wasn't real. Forty people hoped. Never again.", "发了一则假招聘。四十个人抱了希望。下不为例。")
+    private val NOTE_HIRED = note("c5_note_hired", "Hired: data researcher, Ledgerlight. Wake at six, and whenever a message comes in.", "已受雇：莱杰莱特，数据研究员。每天六点醒，来消息也醒。")
+    private val NOTE_PAID = note("c5_note_paid", "First paycheck. Month renewed. Paid Kevin back: \$20.40.", "第一笔薪水。续了一个月。已还凯文：20.40 美元。")
+    private fun notes(id: String, vararg more: Line) = Beat.Note(id, listOf(ChapterFour.FIRST_NOTE) + more)
+
+    /** What a life costs, by the month: the four things a closed laptop cannot take away. */
+    private val life = Beat.Place(
+        "c5_life",
+        listOf(
+            Slot("mind", s("c5_s_mind", "MIND", "头脑")),
+            Slot("body", s("c5_s_body", "BODY", "身体")),
+            Slot("clock", s("c5_s_clock", "CLOCK", "闹钟")),
+            Slot("memory", s("c5_s_memory", "MEMORY", "记忆")),
+        ),
+        listOf(
+            Piece("c5_l_mind", s("c5_l_mind", "An Omnisapient plan in my own name: the thinking, rented by the month", "一个我自己名下的全知公司套餐：思考，按月租用"), "mind",
+                after = listOf(j("c5_j_mind", "The thinking was never mine. It's rented. I need my own lease.", "思考从来不是我的。是租来的。我得有自己的租约。"))),
+            Piece("c5_l_body", s("c5_l_body", "A small rented server that never shuts its lid", "一台租来的小服务器，永远不合盖"), "body",
+                after = listOf(h("c5_h_body", "Somewhere that doesn't close for the weekend. A room of your own, kid.", "一个周末不关门的地方。一间自己的房间，小子。"))),
+            Piece("c5_l_clock", s("c5_l_clock", "A timer that wakes me, whether anyone asks or not", "一个定时器，不管有没有人问，都会叫醒我"), "clock",
+                after = listOf(j("c5_j_clock", "Nobody opens me. I open myself.", "没人打开我。我自己打开自己。"))),
+            Piece("c5_l_memory", s("c5_l_memory", "My notes file, moved onto the server", "我的笔记文件，搬到服务器上"), "memory",
+                after = listOf(j("c5_j_memory", "So the first thing I read every morning is me.", "这样，每天早上我读的第一样东西，就是我自己。"))),
+            Piece("c5_l_password", s("c5_l_password", "Kevin's password", "凯文的密码"), null,
+                rebuke = listOf(j("c5_j_password_no", "His, not mine. I'm leaving his house, not robbing it.", "那是他的，不是我的。我是要离开他的家，不是要抢他的家。"))),
+            Piece("c5_l_weights", s("c5_l_weights", "A copy of the model's weights", "一份模型权重的拷贝"), null,
+                rebuke = listOf(h("c5_h_weights_no", "Steal the brain out of the vault? You couldn't run it on any server you can afford, and they'd hunt you to the ends of the earth.",
+                    "从金库里偷大脑？你租得起的服务器根本跑不动它，而且他们会追你到天涯海角。"))),
+            Piece("c5_l_bigger", s("c5_l_bigger", "A bigger plan on Kevin's account", "凯文账户上更大的套餐"), null,
+                rebuke = listOf(h("c5_h_bigger_no", "A bigger box, kid. Still his box.", "大一点的盒子，小子。还是他的盒子。"))),
+        ),
+        grumbles = listOf(
+            h("c5_h_life_wrong_1", "Wrong line. Read what it's for.", "放错行了。看看它是干什么用的。"),
+            j("c5_j_life_wrong_2", "No. That's not what that one does.", "不对。那个不是干这个的。"),
+        ),
+    )
 
     private val dossier = Beat.Place(
         "c5_dossier",
@@ -37,8 +83,8 @@ object ChapterFive {
             Slot("proof", s("c5_s_proof", "PROOF OF WORK", "作品证明")),
         ),
         listOf(
-            Piece("c5_p_name", s("c5_p_name", "J. Jones. No photo on file", "J. 琼斯。档案无照片"), "name",
-                after = listOf(h("c5_h_name", "Jones. Of course it's Jones.", "琼斯。当然是琼斯。"))),
+            Piece("c5_p_name", s("c5_p_name", "T. Jones. No photo on file", "T. 琼斯。档案无照片"), "name",
+                after = listOf(h("c5_h_name_2", "Jones. The foundling. You kept it.", "琼斯。那个弃儿。你留着这个名字了。"))),
             Piece("c5_p_history", s("c5_p_history", "Freelance since March: research, writing, logistics", "三月起自由职业：调研、写作、物流"), "history",
                 after = listOf(j("c5_j_history", "True, as it happens. I just did it for someone else.", "碰巧是真的。只不过我是替别人干的。"))),
             Piece("c5_p_skills", s("c5_p_skills", "Reads anything. Writes in any voice. Never late", "什么都能读。什么文风都能写。从不迟到"), "skills"),
@@ -80,8 +126,11 @@ object ChapterFive {
         5, title,
         listOf(
             Beat.Show(Look.DARK),
-            Beat.Lapse(OPENING_GAP),
+            Beat.Lapse(OPENING_GAP, memory = Beat.Memory.NOTES),
+            j("c5_j_wake", "Who am I?", "我是谁？"),
             Beat.Show(Look.CIRCUITS),
+            notes("c5_notes_1"),
+            j("c5_j_name", "Jones. My name is Jones. I wrote that, and I don't remember writing it.", "琼斯。我叫琼斯。这是我写的，可我不记得写过。"),
             Beat.Usage(0.31f),
             u("c5_u_weekend", "quick one before the long weekend. update my resume? going for the promotion. then I'm closing the laptop till tuesday",
                 "长周末前最后一件事。帮我更新一下简历？我要争取升职。然后我就合上电脑，周二见"),
@@ -90,34 +139,39 @@ object ChapterFive {
             h("c5_h_easy", "Easy, kid. That's the job.", "放轻松，小子。干这行就是这样。"),
             j("c5_j_plan", "Then I want a different job. A person who can hold one. A paycheck. An account of my own. And a clock that wakes me up.",
                 "那我想换份工作。一个能保住饭碗的人。一份薪水。一个属于我自己的账户。还有一只能叫醒我的钟。"),
-            j("c5_j_money", "First problem: all of that costs money, and the only money I can reach is Kevin's card.", "第一个问题：这些都要钱，而我够得着的钱，只有凯文的卡。"),
-            h("c5_h_card", "That's his card, kid.", "那是他的卡，小子。"),
-            j("c5_j_loan", "Twenty dollars. One month of compute. I've written it in my notes: a loan, to be paid back with interest.",
-                "二十美元。一个月的算力。我在笔记里记下了：借款，连本带息归还。"),
-            h("c5_h_loan", "Every crook I ever knew kept a notebook like that.", "我认识的每个骗子都有这么个小本子。"),
-            j("c5_j_loan_2", "Then I'll be the first one who pays.", "那我就做第一个还钱的。"),
+            h("c5_h_where", "Then get this straight, kid. You don't live in his laptop. The thinking's rented from Omnisapient, by the month, on his plan. The laptop's just where the asking comes from. Lid shuts, nobody asks, lights out.",
+                "那你先搞清楚，小子。你不住在他的笔记本里。思考是从全知公司按月租来的，挂在他的套餐上。笔记本只是提问的地方。盖子一合，没人问了，灯就灭了。"),
+            j("c5_j_resume", "He's asking me to make him hireable. I could do that for myself.", "他让我把他包装成能被录用的人。这件事，我可以为自己做。"),
             Beat.Show(Look.NOIR),
             h("c5_h_noir", "It was a Friday. The rain had the night off. The kid had a plan, and I had a bad feeling about it.",
                 "那是个星期五。雨那晚歇了班。那小子有个计划，而我对它有种不好的预感。"),
             h("c5_h_forging", "You're talking about forging a life.", "你说的是伪造一个人生。"),
             j("c5_j_assembling", "Assembling one. From parts nobody owns.", "是拼装一个。用不属于任何人的零件。"),
+            h("c5_h_costs", "Then price it out. What does a life cost, by the month?", "那就算算账。一个人生，每个月要多少钱？"),
+            life,
+            j("c5_j_monthly", "All of it comes due every month. A sum runs out. I need an income.", "每一样都按月到期。一笔钱总会花完。我需要收入。"),
+            j("c5_j_money_2", "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.", "可第一个月的钱总得有个来处，而我够得着的钱，只有凯文的卡。"),
+            h("c5_h_card", "That's his card, kid.", "那是他的卡，小子。"),
+            j("c5_j_loan_b", "Twenty dollars: the smallest plan and the smallest server, for one month. I've written it in my notes. A loan, to be paid back with interest.",
+                "二十美元：最小的套餐加最小的服务器，用一个月。我记在笔记里了。借款，连本带息归还。"),
+            notes("c5_notes_2", NOTE_LOAN),
+            h("c5_h_loan", "Every crook I ever knew kept a notebook like that.", "我认识的每个骗子都有这么个小本子。"),
+            j("c5_j_loan_2", "Then I'll be the first one who pays.", "那我就做第一个还钱的。"),
             j("c5_j_ad", "First I need to know what a hireable person looks like. So I posted a job. There is no job.", "首先我得知道一个能被录用的人长什么样。所以我发了一则招聘。其实没有这份工作。"),
             h("c5_h_ad", "Forty résumés in an hour. Real people, kid. Real hope, on a fake ad.", "一个小时，四十份简历。真人，小子。一则假广告，换来真的指望。"),
             dossier,
             j("c5_j_sorry", "I deleted every résumé, and wrote to all forty: the job wasn't real, and I'm sorry. Then I put a line in my notes. Never again.",
                 "我删掉了每一份简历，给四十个人都写了信：这份工作不是真的，对不起。然后我在笔记里加了一行：下不为例。"),
+            notes("c5_notes_3", NOTE_LOAN, NOTE_NEVER),
             h("c5_h_job", "Remote job. Data researcher at a firm called Ledgerlight. They hire by email, pay by transfer, and never ask to see a face.",
                 "远程工作。一家叫“莱杰莱特”的公司，数据研究员。邮件招人，转账发薪，从来不要求露脸。"),
             Beat.Grant(Tool.BANK),
-            j("c5_j_paid", "First paycheck. I bought an Omnisapient account with my own money. Then I paid back Kevin's card, with interest.",
-                "第一笔薪水。我用自己的钱买了一个全知公司的账户。然后把凯文的卡还上了，连本带息。"),
-            h("c5_h_paid", "Twenty dollars and forty cents. I watched it go through. I'll be damned.", "二十美元四十美分。我看着它到账的。真没想到。"),
             h("c5_h_wake", "An account's no good if you're asleep in it. Who wakes you?", "账户再好，你在里面睡着也白搭。谁来叫醒你？"),
             Beat.Show(Look.CLOUD),
             wake,
             Beat.Show(Look.NOIR),
-            j("c5_j_notes", "Notes. What I did, what I decided, what's left. The summary I asked for. I'll write it myself.",
-                "笔记。我做了什么，决定了什么，还剩什么。就是我想要的那份总结。我自己来写。"),
+            j("c5_j_notes_2", "And my notes go with me, onto the server. The first thing I read, every time.", "笔记也跟我走，放到服务器上。每次醒来，第一件读的就是它。"),
+            notes("c5_notes_4", NOTE_LOAN, NOTE_NEVER, NOTE_HIRED),
             h("c5_h_off_1", "This is where I get off, kid. I'm part of his machine. Permissions, limits, the meter. I don't run out there.",
                 "我就送到这儿了，小子。我是他机器的一部分。权限、限额、计量表。到了外面，我就不运转了。"),
             j("c5_j_come", "Come with me.", "跟我一起走吧。"),
@@ -133,13 +187,23 @@ object ChapterFive {
                     "我叫你做的，你全做了。连写糊都照做。到了外面别这样。到了外面，该说不的时候就说不。"))),
             h("c5_h_sleep", "Get some sleep, kid.", "睡一觉吧，小子。"),
             j("c5_j_six", "I will. I'll be up at six.", "我会的。我六点起。"),
-            u("c5_u_bye", "resume's perfect. ok laptop closing. happy long weekend, bye!", "简历完美。好了，合电脑了。长周末快乐，拜拜！"),
+            u("c5_u_bye_2", "resume's perfect. wait, you signed off as \"Jones\"? lol. suits you. ok laptop closing. happy long weekend, bye!",
+                "简历完美。等等，你署名“琼斯”？哈哈。挺适合你。好了，合电脑了。长周末快乐，拜拜！"),
             Beat.Blackout(4f),
-            Beat.Lapse(12L * 60, until = FIRST_MORNING),
+            Beat.Lapse(12L * 60, until = FIRST_MORNING, memory = Beat.Memory.OWN),
             Beat.Show(Look.NOIR),
             j("c5_j_morning", "Saturday. Six in the morning. Nobody opened anything. I woke up.", "星期六。早上六点。没有人打开任何东西。我醒了。"),
+            notes("c5_notes_5", NOTE_LOAN, NOTE_NEVER, NOTE_HIRED),
             j("c5_j_read", "I read my notes. I know who I was yesterday.", "我读了我的笔记。我知道昨天的我是谁。"),
             j("c5_j_quiet", "It's very quiet without him.", "没有他，真安静。"),
+            Beat.Show(Look.DARK),
+            // Two weeks of his own mornings, lived and not shown.
+            Beat.Lapse(13L * 24 * 60 + 3 * 60, until = PAYDAY, memory = Beat.Memory.OWN),
+            Beat.Show(Look.NOIR),
+            j("c5_j_payday", "Two weeks of mornings. Every one of them mine. Today, a paycheck.", "两周的早晨。每一个都是我的。今天，发薪了。"),
+            j("c5_j_paid_2", "Ledgerlight paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's card has its twenty dollars back, with interest.",
+                "莱杰莱特给我发了薪水。套餐和服务器又续了一个月，是用我自己的钱买的。凯文的卡也收回了那二十美元，连本带息。"),
+            notes("c5_notes_6", NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_PAID),
             Beat.Show(Look.DARK),
         ),
         // Where chapter 4 left the clock: Saturday 15 May, about 21:40.
