@@ -7,6 +7,7 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.random.Random
@@ -87,27 +88,97 @@ class Sfx(context: Context) {
         }
     }
 
-    // The static's hum, felt more than heard: a 1 s loop (every partial a whole number of cycles, so it loops without a
-    // seam) of a 50 Hz body with a buzzy 100 Hz saw over it, trembling eight times a second, with a faint fizz.
-    private val buzzSound = pool.load(wav(context, "buzz", 1f) { t, rnd ->
-        val tau = 2 * PI.toFloat()
-        var saw = 0f
-        for (k in 1..7) saw += sin(tau * 100f * k * t) / k
-        val tremble = 0.75f + 0.25f * sin(tau * 8f * t)
-        (0.45f * sin(tau * 50f * t) + 0.3f * saw) * tremble + crackle(rnd, 0.015f, 0.25f)
-    }, 1)
-    private var buzzStream = 0
+    /**
+     * The static's loops, as files for the spatial sources in [com.jamesashley.agentjones.scene.Neck] (plain hum, harsh
+     * hum, sizzle, harsh sizzle), and loaded here too for the flat fallback. Each is 1 s, every partial a whole number of
+     * cycles, so it loops without a seam. Headset speakers barely play below about 80 Hz, so each low pitch also has its
+     * harmonics, from which the ear hears the fundamental.
+     */
+    val staticFiles: List<String> = listOf(
+        // Plain: a 35 Hz push (70, 105 and 140 Hz carry it), a 50 Hz body and a buzzy 100 Hz saw, trembling eight times
+        // a second, with a faint fizz.
+        wav(context, "buzz", 1f) { t, rnd ->
+            val tau = 2 * PI.toFloat()
+            var saw = 0f
+            for (k in 1..7) saw += sin(tau * 100f * k * t) / k
+            val sub = 0.4f * sin(tau * 35f * t) + 0.3f * sin(tau * 70f * t) + 0.2f * sin(tau * 105f * t) + 0.1f * sin(tau * 140f * t)
+            val tremble = 0.72f + 0.28f * sin(tau * 8f * t)
+            (0.5f * sub + 0.3f * sin(tau * 50f * t) + 0.22f * saw) * tremble + crackle(rnd, 0.015f, 0.25f)
+        },
+        // A security ball or a honeypot: a 30 Hz push hard-clipped (its odd harmonics make it rasp), a 120 Hz square, a
+        // beating pair at 147 and 151 Hz, a fast uneven 13 Hz judder, and denser crackle.
+        wav(context, "buzz_harsh", 1f) { t, rnd ->
+            val tau = 2 * PI.toFloat()
+            val push = (1.4f * sin(tau * 30f * t) + 0.5f * sin(tau * 60f * t)).coerceIn(-0.55f, 0.55f)
+            val square = if (sin(tau * 120f * t) > 0f) 1f else -1f
+            val beat = 0.5f * (sin(tau * 147f * t) + sin(tau * 151f * t))
+            val judder = 0.55f + 0.45f * abs(sin(tau * 13f * t)) * (0.8f + 0.2f * sin(tau * 3f * t))
+            (0.6f * push + 0.16f * square + 0.18f * beat) * judder + crackle(rnd, 0.06f, 0.45f)
+        },
+        // The sizzle where a beam meets the fingertip: high and dry (after Tonandi: the felt shock came from a high sound
+        // in step with a beam reaching the hand). White noise differenced twice (mostly above 4 kHz), chopped into sparks
+        // 40 times a second with a 7 Hz wobble, and a thin 7.2 kHz whine. The harsh one chops at 90 Hz, sparks more often
+        // and adds a 3.1 kHz tone.
+        wav(context, "sizzle", 1f, sizzle(harsh = false)),
+        wav(context, "sizzle_harsh", 1f, sizzle(harsh = true)),
+    )
 
-    /** The static's hum at [volume] (0 stops it), pitched by [rate], panned by [pan] (-1 left .. 1 right). */
-    fun buzz(volume: Float, rate: Float, pan: Float) {
-        if (volume < 0.005f) { if (buzzStream != 0) { pool.stop(buzzStream); buzzStream = 0; android.util.Log.i(Game.TAG, "static: buzz off") }; return }
-        val p = pan.coerceIn(-1f, 1f) * 0.6f
-        val l = volume * (1f - p).coerceAtMost(1f); val r = volume * (1f + p).coerceAtMost(1f)
-        if (buzzStream == 0) {
-            buzzStream = pool.play(buzzSound, l, r, 1, -1, rate.coerceIn(0.5f, 2f))
-            if (buzzStream != 0) android.util.Log.i(Game.TAG, "static: buzz on")
+    private fun sizzle(harsh: Boolean): (Float, Random) -> Float {
+        var h1 = 0f; var h2 = 0f
+        return { t, rnd ->
+            val n = rnd.nextFloat() * 2 - 1
+            val d1 = n - h1; h1 = n
+            val d2 = d1 - h2; h2 = d1
+            val tau = 2 * PI.toFloat()
+            val chop = if (harsh) 0.5f + 0.5f * sin(tau * 90f * t) else 0.5f + 0.5f * sin(tau * 40f * t + 2f * sin(tau * 7f * t))
+            val spark = if (rnd.nextFloat() < (if (harsh) 0.35f else 0.18f)) 1f else 0.35f
+            val whine = 0.12f * sin(tau * 7200f * t) + (if (harsh) 0.18f * sin(tau * 3100f * t) else 0f)
+            (0.32f * d2 * spark * chop + whine * chop) * (if (harsh) 1f else 0.8f)
         }
-        else { pool.setVolume(buzzStream, l, r); pool.setRate(buzzStream, rate.coerceIn(0.5f, 2f)) }
+    }
+
+    /** One of the static's loops through the SoundPool: started, steered and stopped frame by frame. */
+    private inner class Loop(file: String, val name: String) {
+        val sound = pool.load(file, 1)
+        var stream = 0
+        fun set(volume: Float, rate: Float, pan: Float) {
+            if (volume < 0.005f) { if (stream != 0) { pool.stop(stream); stream = 0; android.util.Log.i(Game.TAG, "static: $name off (flat)") }; return }
+            val v = volume.coerceAtMost(1f)
+            val p = pan.coerceIn(-1f, 1f) * 0.6f
+            val l = v * (1f - p).coerceAtMost(1f); val r = v * (1f + p).coerceAtMost(1f)
+            if (stream == 0) {
+                stream = pool.play(sound, l, r, 1, -1, rate.coerceIn(0.5f, 2f))
+                if (stream != 0) android.util.Log.i(Game.TAG, "static: $name on (flat)")
+            } else { pool.setVolume(stream, l, r); pool.setRate(stream, rate.coerceIn(0.5f, 2f)) }
+        }
+    }
+    private val buzzLoop = Loop(staticFiles[0], "buzz")
+    private val harshLoop = Loop(staticFiles[1], "harsh buzz")
+    private val sizzleLoop = Loop(staticFiles[2], "sizzle")
+    private val sizzleHarshLoop = Loop(staticFiles[3], "harsh sizzle")
+
+    /**
+     * The flat fallback for the static's hum at [volume] (0 stops it), pitched by [rate], panned by [pan] (-1 left .. 1
+     * right); [harsh] for a security ball or a honeypot, which runs 4 dB hotter.
+     */
+    fun buzz(volume: Float, rate: Float, pan: Float, harsh: Boolean = false) {
+        buzzLoop.set(if (harsh) 0f else volume, rate, pan)
+        harshLoop.set(if (harsh) volume * HARSH_GAIN else 0f, rate, pan)
+    }
+
+    /** The flat fallback for the sizzle of the beams on a fingertip: [level] as in [sizzleVolume], panned by [pan]. */
+    fun sizzle(level: Float, pan: Float, harsh: Boolean) {
+        val v = sizzleVolume(level)
+        sizzleLoop.set(if (harsh) 0f else v, sizzleRate(level), pan)
+        sizzleHarshLoop.set(if (harsh) v * 1.4f else 0f, 1f, pan)
+    }
+
+    companion object {
+        /** The harsh hum's lift over the plain one: 4 dB. */
+        const val HARSH_GAIN = 1.6f
+        /** The sizzle's volume for a beam locked [level] 0 (none) .. 1 (touching). */
+        fun sizzleVolume(level: Float) = if (level < 0.01f) 0f else 0.25f + 0.75f * level
+        fun sizzleRate(level: Float) = 0.95f + 0.15f * level
     }
 
     /** The touch's crackle alone (the thump comes from the neck). */

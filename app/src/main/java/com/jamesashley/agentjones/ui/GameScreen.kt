@@ -112,6 +112,8 @@ fun GameScreen() {
     /** A letter let go over a tray, or a piece over a slot, while a line played: judged once the belt or board runs again. */
     val pendingTray = remember { arrayOfNulls<com.jamesashley.agentjones.core.Tray>(1) }
     val pendingPiece = remember { arrayOf<Pair<Int, String>?>(null) }
+    /** A letter picked up while lines played before its sort, so its lines for the hand were not read: its id. */
+    val unreadInHand = remember { arrayOfNulls<String>(1) }
     fun px(dp: Pair<Int, Int>) = IntSize((dp.first * density).toInt(), (dp.second * density).toInt())
 
     val walls = remember { Walls(context) }
@@ -156,6 +158,21 @@ fun GameScreen() {
         if (Game.place(piece, slot)) bd.placed(i, slot) else bd.refused(i)
     }
 
+    /**
+     * The letter riding out was taken up. Taken up while lines still play before its sort (the Crust Club letter is on
+     * the belt while its permission card and the Harness's line play), its quotation is read once the sort begins.
+     */
+    fun letterTaken() {
+        unreadInHand[0] = if (Game.letterPickedUp() || Game.sorting) null else Game.envelope?.id
+    }
+
+    /** The marker goes to ball [id]: tapped, or a fingertip went into it. Only while the run takes moves, and not to the
+     * ball it is already on. */
+    fun hopTo(id: String) {
+        if (!Game.running || Game.paused || id == Game.director?.at) return
+        Game.hop(id)
+    }
+
     fun drop(i: Int) {
         val r = room[0] ?: return
         val o = Game.pick?.options?.getOrNull(i) ?: return
@@ -168,7 +185,7 @@ fun GameScreen() {
                 detectSpatialTapGesture(context, targetedToEntity = TargetEntity.any()) { tap ->
                     if (Game.paused) return@detectSpatialTapGesture
                     network[0]?.nodeOf(tap.targetEntity)?.let { n ->
-                        if (Game.running) Game.hop(n)
+                        hopTo(n)
                         return@detectSpatialTapGesture
                     }
                     val i = room[0]?.orbOf(tap.targetEntity) ?: return@detectSpatialTapGesture
@@ -181,9 +198,9 @@ fun GameScreen() {
                     context, targetedToEntity = TargetEntity.any(),
                     onDragStart = { _, v ->
                         if (Game.paused || handBusy()) return@detectSpatialDragGesture
-                        if (desk[0]?.isEnvelope(v.targetEntity) == true) { pendingTray[0] = null; draggingLetter[0] = true; desk[0]?.dragStart(); Game.pickUp(); Game.letterPickedUp(); return@detectSpatialDragGesture }
+                        if (desk[0]?.isEnvelope(v.targetEntity) == true) { pendingTray[0] = null; draggingLetter[0] = true; desk[0]?.dragStart(); Game.pickUp(); letterTaken(); return@detectSpatialDragGesture }
                         board[0]?.pieceOf(v.targetEntity)?.let { p -> if (pendingPiece[0]?.first == p) pendingPiece[0] = null; draggingPiece[0] = p; board[0]?.dragStart(p); Game.pickUp(); return@detectSpatialDragGesture }
-                        network[0]?.nodeOf(v.targetEntity)?.let { n -> if (Game.running) Game.hop(n); return@detectSpatialDragGesture }
+                        network[0]?.nodeOf(v.targetEntity)?.let { n -> hopTo(n); return@detectSpatialDragGesture }
                         val i = room[0]?.orbOf(v.targetEntity) ?: -1
                         dragging[0] = i
                         if (i >= 0) { room[0]?.dragStart(i); Game.pickUp() }
@@ -275,7 +292,7 @@ fun GameScreen() {
                 Game.filer = { t -> dk.carryTo(t); file(t) }
                 Game.scope = scope
                 Game.onReset = {
-                    dk.reset(); pendingTray[0] = null; pendingPiece[0] = null
+                    dk.reset(); pendingTray[0] = null; pendingPiece[0] = null; unreadInHand[0] = null
                     draggingLetter[0] = false; draggingPiece[0] = -1; dragging[0] = -1
                     held.forEach { it.kind = HandHold.NONE; it.last = null }
                 }
@@ -287,7 +304,9 @@ fun GameScreen() {
                 val nw = com.jamesashley.agentjones.scene.Network(root).apply { build(); tags = tagPanels }
                 network[0] = nw
                 Game.onCaught = { node -> nw.discharge(node) }
-                val neck = com.jamesashley.agentjones.scene.Neck(root, context).apply { build(Game.neckFiles) }
+                // A fingertip going into a ball hops the marker there, at the moment of the touch's crackle.
+                nw.onEnter = { id -> hopTo(id) }
+                val neck = com.jamesashley.agentjones.scene.Neck(root, context).apply { build(Game.neckFiles, Game.staticFiles) }
                 Game.neck = neck
                 // Testing the static on the emulator (no hands): a make-believe fingertip that visits each node in turn.
                 val fakeHand = context.getExternalFilesDir(null)?.resolve("fakehand")?.exists() == true
@@ -423,6 +442,13 @@ fun GameScreen() {
                     val deskOn = playing && Game.look == Look.DESK
                     val calendarOpen = Game.director?.tools?.contains(com.jamesashley.agentjones.core.Tool.CALENDAR) == true
                     val bypassed = Game.director?.tools?.contains(com.jamesashley.agentjones.core.Tool.BYPASS_PERMISSIONS) == true
+                    // A letter taken up early: once its sort begins, still in hand or held over a tray, Jones reads its
+                    // quotation before it is filed.
+                    unreadInHand[0]?.let { id ->
+                        val carrying = draggingLetter[0] || held.any { it.kind == HandHold.LETTER }
+                        if (Game.envelope?.id != id || (!carrying && pendingTray[0] == null)) unreadInHand[0] = null
+                        else if (Game.sorting) { unreadInHand[0] = null; Game.letterPickedUp() }
+                    }
                     // A drop made while a line played is judged once the belt or board takes drops again.
                     pendingTray[0]?.let { t -> if (Game.sorting && !draggingLetter[0]) file(t) else if (!deskOn || Game.envelope == null) { pendingTray[0] = null; dk.refuse() } }
                     pendingPiece[0]?.let { (i, slot) -> if (Game.placing) put(i, slot) else if (Game.board == null) pendingPiece[0] = null }
@@ -455,7 +481,7 @@ fun GameScreen() {
                     val runUp = if (playing) Game.run else null
                     bd.update(dt, boardUp, Game.look, d?.placed ?: emptySet(), Game.placing)
                     if (Game.hoverSlot != bd.hover) Game.hoverSlot = bd.hover
-                    // The direct grab: a pinch closed right at a card, letter, orb or node takes it.
+                    // The direct grab: a pinch closed right at a card, letter or orb takes it (a ball is hopped to by a tap, or by a fingertip going into it).
                     val pinches = hands.read(root, dt)
                     val tips = if (fakeHand && runUp != null) {
                         fakeT += dt
@@ -470,8 +496,9 @@ fun GameScreen() {
                         listOf(p?.let { it + side * (off / sl) }, null)
                     } else hands.tips.toList()
                     nw.update(dt, runUp, d?.at, d?.hunters?.toList() ?: emptyList(), Game.running, tips)
-                    Game.buzz(dt, if (Game.paused) 0f else nw.hum, nw.humGuarded, nw.humAt)
                     if (runUp != null) neck.follow(com.jamesashley.agentjones.scene.Gaze.eye, com.jamesashley.agentjones.scene.Gaze.yaw)
+                    Game.buzz(dt, if (Game.paused) 0f else nw.hum, nw.humGuarded, nw.humAt)
+                    Game.sizzle(if (Game.paused) 0f else nw.beam, nw.beamAt, nw.beamNasty)
 
                     for (k in 0..1) {
                         val pin = pinches[k]; val h = held[k]
@@ -493,12 +520,10 @@ fun GameScreen() {
                             if (!Game.paused && playing && !gestureBusy) {
                                 val piece = bd.pieceNear(pt, 0.08f)
                                 val orb = room[0]?.orbNear(pt, 0.07f)
-                                val node = if (Game.running) nw.nodeNear(pt, 0.06f) else null
                                 when {
                                     piece != null -> { if (pendingPiece[0]?.first == piece) pendingPiece[0] = null; h.kind = HandHold.PIECE; h.index = piece; bd.dragStart(piece); Game.pickUp() }
-                                    dk.envelopeNear(pt, 0.1f) -> { pendingTray[0] = null; h.kind = HandHold.LETTER; dk.dragStart(); Game.pickUp(); Game.letterPickedUp() }
+                                    dk.envelopeNear(pt, 0.1f) -> { pendingTray[0] = null; h.kind = HandHold.LETTER; dk.dragStart(); Game.pickUp(); letterTaken() }
                                     orb != null -> { h.kind = HandHold.ORB; h.index = orb; room[0]?.dragStart(orb); Game.pickUp() }
-                                    node != null -> Game.hop(node)
                                 }
                                 if (h.kind != HandHold.SPENT) Log.i(Game.TAG, "hands: grab ${h.kind} ${h.index}")
                             }
@@ -569,7 +594,7 @@ fun GameScreen() {
     )
 }
 
-/** What one hand holds through the direct grab. [SPENT]: the pinch closed on nothing (or on a node, a hop); it takes nothing until it opens. */
+/** What one hand holds through the direct grab. [SPENT]: the pinch closed on nothing; it takes nothing until it opens. */
 private class HandHold(var kind: Int = NONE, var index: Int = -1, var last: Vector3? = null) {
     companion object { const val NONE = 0; const val PIECE = 1; const val LETTER = 2; const val ORB = 3; const val SPENT = 4 }
 }

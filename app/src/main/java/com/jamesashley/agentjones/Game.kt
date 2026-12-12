@@ -412,7 +412,8 @@ object Game {
     const val CREDITS_MS = 92_000L
 
     fun stop() {
-        sfx.buzz(0f, 1f, 0f)
+        sfx.buzz(0f, 1f, 0f); sfx.sizzle(0f, 0f, false)
+        runCatching { neck?.hum(0f, 1f, false); neck?.sizzle(0f, null, false) }
         loop?.cancel(); loop = null
         voice.stop()
         music.stop()
@@ -454,14 +455,28 @@ object Game {
 
     private var buzzLevel = 0f
     /**
-     * Each frame: the static's hum while a hand is near a charged ball, [charge] 0..1 from the nearest. A low buzz
-     * that swells and climbs as the hand closes in, angrier on a guarded ball. Silent otherwise.
+     * Each frame: the static's hum while a hand is near a charged ball, [charge] 0..1 from the nearest; [guarded] for a
+     * security ball or a honeypot, which buzz harder and nastier. It plays from the base of the skull (the spatial
+     * source at the neck), low enough to be felt as a light shock, and starts as soon as the hand is in reach (25 cm),
+     * well short of a touch. Without the spatial source, the flat hum panned toward the ball.
      */
     fun buzz(dt: Float, charge: Float, guarded: Boolean, at: Vector3?) {
-        val want = if (charge < 0.02f) 0f else (0.07f + 0.6f * charge * charge) * (if (guarded) 1.35f else 1f)
+        val want = if (charge < 0.01f) 0f else (0.14f + 0.6f * charge * charge) * (if (guarded) 1.35f else 1f)
         // Quick to swell, a little slower to die away, so it does not chatter at the edge of reach.
         buzzLevel += (want - buzzLevel) * (dt * (if (want > buzzLevel) 14f else 6f)).coerceAtMost(1f)
-        sfx.buzz(buzzLevel.coerceAtMost(1f), rate = 0.92f + 0.25f * charge + (if (guarded) 0.12f else 0f), pan = at?.let(::panOf) ?: 0f)
+        val level = buzzLevel.coerceAtMost(1f)
+        val rate = 0.92f + 0.25f * charge + (if (guarded) 0.12f else 0f)
+        if (neck?.hum(level, rate, guarded) == true) sfx.buzz(0f, rate, 0f)
+        else sfx.buzz(level, rate, pan = at?.let(::panOf) ?: 0f, harsh = guarded)
+    }
+
+    /**
+     * Each frame: the sizzle of the plasma's beams on a fingertip, [level] 0 (none locked) .. 1 (touching), from [at];
+     * [harsh] for a security ball or a honeypot. In step with the beams: it stops the frame they let go.
+     */
+    fun sizzle(level: Float, at: Vector3?, harsh: Boolean) {
+        if (neck?.sizzle(level, at, harsh) == true) sfx.sizzle(0f, 0f, false)
+        else sfx.sizzle(level, at?.let(::panOf) ?: 0f, harsh)
     }
 
     /** How hard a touch of static is. */
@@ -479,6 +494,8 @@ object Game {
 
     /** The neck thump files, for the scene to load. */
     val neckFiles: List<String> get() = sfx.neckFiles
+    /** The static's loops (plain hum, harsh hum, sizzle, harsh sizzle), for the scene's spatial sources. */
+    val staticFiles: List<String> get() = sfx.staticFiles
 
     /** Set by the scene: a catch or a honeypot discharges at that node. */
     var onCaught: ((String) -> Unit)? = null

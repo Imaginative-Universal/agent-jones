@@ -61,6 +61,15 @@ class Network(private val root: Entity) {
     var hum = 0f; private set
     var humGuarded = false; private set
     var humAt: Vector3? = null; private set
+    /**
+     * The beams locked onto a fingertip this frame: how hard (0 none .. 1 touching), where, and whether from a security
+     * ball or a honeypot. The sizzle plays from there, in step with the beams.
+     */
+    var beam = 0f; private set
+    var beamAt: Vector3? = null; private set
+    var beamNasty = false; private set
+    /** A fingertip has gone into this ball ([TOUCH] from its centre): the scene hops the marker there. */
+    var onEnter: ((String) -> Unit)? = null
     private val cool = FloatArray(MAX_NODES)
     private val auras = ArrayList<Pair<Entity, UnlitMaterial>>()
     // The plasma: filaments of rod segments (a wide glow and a thin core each), and a hot spot where they meet a finger.
@@ -81,7 +90,8 @@ class Network(private val root: Entity) {
             val m = glow(PLAIN, 0.9f)
             val e = ModelEntity(sphere, m).place(PARKED)
             e.components.set(InteractableComponent())
-            e.components.set(CollisionComponent(collisionShape = listOf(ShapeResource.createBox(Vector3(0.12f, 0.12f, 0.12f))), physicsMaterial = PhysicsMaterialResource()))
+            // A 7 cm tap box: at 12 cm a hand still reaching counted as a tap, and the marker hopped before the finger got there.
+            e.components.set(CollisionComponent(collisionShape = listOf(ShapeResource.createBox(Vector3(0.07f, 0.07f, 0.07f))), physicsMaterial = PhysicsMaterialResource()))
             e.components.set(HoverEffectComponent())
             e.components.set(SortAsUIElementComponent(-420f))
             root.addChild(e)
@@ -134,11 +144,6 @@ class Network(private val root: Entity) {
 
     /** The node [e] is, if it is one in the run showing. */
     private var lastRun: Beat.Run? = null
-    /** The node a hand pinching at [p] touches, or null. */
-    fun nodeNear(p: Vector3, reach: Float): String? {
-        val r = lastRun ?: return null
-        return r.nodes.map { it.id to dist(where(r, it.id), p) }.filter { it.second < reach }.minByOrNull { it.second }?.first
-    }
     fun nodeOf(e: Entity?): String? = e?.let { x -> nodes.firstOrNull { it.entity.id == x.id }?.id }
 
     /** Where node [id] of the run showing stands, or null. */
@@ -177,6 +182,7 @@ class Network(private val root: Entity) {
         time += dt
         lastRun = r
         hum = 0f; humGuarded = false; humAt = null
+        beam = 0f; beamAt = null; beamNasty = false
         sparks.update(dt)
         if (r?.id != shownId) {
             shownId = r?.id
@@ -272,10 +278,12 @@ class Network(private val root: Entity) {
             var best = 99f; var tip: Vector3? = null
             for (t in tips) if (t != null) { val d = dist(t, p); if (d < best) { best = d; tip = t } }
             val guarded = n.id in hunterAt
+            // A security ball (a hunter on it) and a honeypot both buzz harder and nastier as the hand comes close.
+            val nasty = guarded || n.kind == NodeKind.HONEYPOT
             val target = smoothstep(REACH, TOUCH, best)
             charge[i] += (target - charge[i]) * (dt * 10f).coerceAtMost(1f)
             val c = charge[i]
-            if (c > hum) { hum = c; humGuarded = guarded; humAt = p }
+            if (c > hum) { hum = c; humGuarded = nasty; humAt = p }
             val col = if (guarded) RED else PLASMA_CORE
             if (c > 0.02f) {
                 aura.move(p, null, 1f + 0.25f * c + 0.08f * sin(time * 40f + i))
@@ -299,6 +307,10 @@ class Network(private val root: Entity) {
                     filament(fil, p, end, guarded, if (locked) 1f else c, seed)
                     fil++
                 }
+                if (locked) {
+                    val b = 1f - best / LOCK
+                    if (b > beam) { beam = b; beamAt = tip; beamNasty = nasty }
+                }
                 if (locked && spot < spots.size) {
                     val (se, sm) = spots[spot++]
                     se.move(tip, null, 0.8f + 0.4f * (1f - best / LOCK) + 0.15f * sin(time * 47f))
@@ -316,6 +328,7 @@ class Network(private val root: Entity) {
                 sparks.burst(tip, col, when (shock) { Game.Shock.TICK -> 5; Game.Shock.SNAP -> 12; Game.Shock.DISCHARGE -> 28 })
                 if (shock != Game.Shock.TICK) { flashT[i] = if (shock == Game.Shock.DISCHARGE) 1f else 0.5f; flashRed[i] = guarded }
                 Game.shock(tip, shock)
+                onEnter?.invoke(n.id)
             }
             // The flash of a snap or a discharge: a bright sphere that swells and fades.
             if (flashT[i] > 0f) {
