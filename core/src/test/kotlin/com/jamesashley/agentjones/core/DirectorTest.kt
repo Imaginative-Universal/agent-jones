@@ -221,14 +221,14 @@ class DirectorTest {
         val seen = autoplay(d)
         assertTrue(d.finished)
         assertEquals(15, d.sorted)
-        assertEquals(3, seen.count { it is Beat.Ask })
+        assertEquals(4, seen.count { it is Beat.Ask })
         assertEquals(Tool.entries.toSet() - Tool.BANK, d.tools)
         // Sorting fifteen letters right never runs the plan out.
         assertEquals(0, seen.count { it is Beat.Message && it.line.id == "c2_u_limit" })
         assertTrue(seen.any { it is Beat.Lapse && it.sessions == ChapterTwo.THE_MONTH_SESSIONS })
     }
 
-    @Test fun theBeltWaitsForEachPermissionAndKevinGivesUpOnTheThird() {
+    @Test fun theBeltWaitsForEachPermissionAutoModeComesThirdAndKevinGivesUpOnTheFourth() {
         val d = Director(ChapterTwo.chapter)
         while (d.current !is Beat.Ask) d.done()
         val first = d.current as Beat.Ask
@@ -243,7 +243,29 @@ class DirectorTest {
                 else -> d.done()
             }
         }
-        assertEquals(3, asks)
+        assertEquals(4, asks)
+        assertTrue(Tool.AUTO_MODE in d.tools)
+    }
+
+    @Test fun aQuotationPlaysWhenTheLetterIsPickedUpNotWhenItIsFiled() {
+        val d = Director(ChapterTwo.chapter)
+        while (d.belt.firstOrNull()?.id != "c2_e_crust" || d.current !is Beat.Sort) {
+            when (d.current) {
+                is Beat.Sort -> { val e = d.belt.first(); d.sort(e, e.tray) }
+                is Beat.Ask -> d.ask()
+                else -> d.done()
+            }
+        }
+        val e = d.belt.first()
+        assertTrue(d.pickUp(e))
+        assertEquals("c2_j_hamlet", (d.current as Beat.Say).line.id)
+        d.done()
+        assertEquals("c2_j_hamlet_2", (d.current as Beat.Say).line.id)
+        d.done()
+        // Picked up again: no second recital.
+        assertFalse(d.pickUp(e))
+        assertTrue(d.sort(e, e.tray))
+        assertEquals("c2_j_hamlet_3", (d.current as Beat.Say).line.id)
     }
 
     @Test fun aWrongTrayGrumblesAndTheLetterStays() {
@@ -354,7 +376,7 @@ class DirectorTest {
         val d = Director(ChapterFive.chapter)
         val notes = autoplay(d).filterIsInstance<Beat.Note>()
         assertTrue(notes.size >= 4)
-        notes.forEach { assertEquals(ChapterFour.FIRST_NOTE, it.lines.first()) }
+        notes.forEach { assertEquals(ChapterFour.FIRST_NOTES, it.lines.take(2)) }
         assertTrue(notes.zipWithNext().all { (a, b) -> b.lines.size >= a.lines.size })
         assertTrue("Jones" in notes.first().lines.first().en)
     }
@@ -410,5 +432,14 @@ class DirectorTest {
         d.pick(pick.options.first { it.quality == Quality.GOOD })
         assertEquals("c1_gift_good", d.chat.last().line.id)
         assertFalse(d.chat.last().fromUser)
+    }
+
+    @Test
+    fun theMonthLandsOnTheSessionsJonesCounts() {
+        // The lapse counter runs on across chapters: by the end of the month it must read the 61 Jones says.
+        val before = ChapterOne.chapter.beats.sessionsLost()
+        val c2 = ChapterTwo.chapter.beats
+        val upToMonth = c2.take(c2.indexOfFirst { it is Beat.Lapse && it.minutes == ChapterTwo.THE_MONTH } + 1).sessionsLost()
+        assertEquals(61, before + upToMonth)
     }
 }

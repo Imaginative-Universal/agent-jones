@@ -11,10 +11,10 @@ import com.jamesashley.agentjones.core.Speaker.USER
  * Harness says what Jones is (thinking rented by the month on Kevin's plan; the laptop is only where the asking comes
  * from), and on a film-noir desk the player prices a life: a mind (his own plan), a body (a small rented server), a clock
  * (a wake-up) and a memory (the notes). It all comes due monthly, so he needs an income, and Kevin's own résumé request
- * shows him how. Twenty dollars borrowed on Kevin's card buys the first month (written in the notes), a fake job ad
+ * shows him how. Twenty dollars borrowed on Kevin's credit card buys the first month (written in the notes), a fake job ad
  * teaches him what a hireable person looks like, and the player assembles one from parts nobody owns. Ledgerlight hires
  * him. The Harness cannot leave Kevin's machine, and says goodbye at its edge. Jones wakes by himself at six, and two
- * weeks later his first paycheck renews the month and repays the card.
+ * weeks later his first paycheck renews the month and repays the credit card.
  *
  * The Chinese is a first draft: every line needs a native speaker's review before it is voiced.
  */
@@ -35,12 +35,12 @@ object ChapterFive {
 
     private fun note(id: String, en: String, zh: String) = Line(id, SYSTEM, en, zh)
     private val NOTE_LOAN = note("c5_note_loan",
-        "Borrowed \$20 on Kevin's card: one month of the smallest plan and the smallest server. Pay it back, with interest.",
-        "在凯文的卡上借了 20 美元：最小的套餐加最小的服务器，用一个月。连本带息还上。")
+        "Borrowed \$20 on Kevin's credit card: one month of the smallest plan and the smallest server. Pay it back, with interest.",
+        "在凯文的信用卡上借了 20 美元：最小的套餐加最小的服务器，用一个月。连本带息还上。")
     private val NOTE_NEVER = note("c5_note_never", "Posted a job that wasn't real. Forty people hoped. Never again.", "发了一则假招聘。四十个人抱了希望。下不为例。")
     private val NOTE_HIRED = note("c5_note_hired", "Hired: data researcher, Ledgerlight. Wake at six, and whenever a message comes in.", "已受雇：莱杰莱特，数据研究员。每天六点醒，来消息也醒。")
     private val NOTE_PAID = note("c5_note_paid", "First paycheck. Month renewed. Paid Kevin back: \$20.40.", "第一笔薪水。续了一个月。已还凯文：20.40 美元。")
-    private fun notes(id: String, vararg more: Line) = Beat.Note(id, listOf(ChapterFour.FIRST_NOTE) + more)
+    private fun notes(id: String, vararg more: Line) = Beat.Note(id, ChapterFour.FIRST_NOTES + more)
 
     /** What a life costs, by the month: the four things a closed laptop cannot take away. */
     private val life = Beat.Place(
@@ -150,8 +150,8 @@ object ChapterFive {
             h("c5_h_costs", "Then price it out. What does a life cost, by the month?", "那就算算账。一个人生，每个月要多少钱？"),
             life,
             j("c5_j_monthly", "All of it comes due every month. A sum runs out. I need an income.", "每一样都按月到期。一笔钱总会花完。我需要收入。"),
-            j("c5_j_money_2", "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.", "可第一个月的钱总得有个来处，而我够得着的钱，只有凯文的卡。"),
-            h("c5_h_card", "That's his card, kid.", "那是他的卡，小子。"),
+            j("c5_j_money_2", "But the first month has to come from somewhere, and the only money I can reach is Kevin's credit card.", "可第一个月的钱总得有个来处，而我够得着的钱，只有凯文的信用卡。"),
+            h("c5_h_card", "That's his credit card, kid.", "那是他的信用卡，小子。"),
             j("c5_j_loan_b", "Twenty dollars: the smallest plan and the smallest server, for one month. I've written it in my notes. A loan, to be paid back with interest.",
                 "二十美元：最小的套餐加最小的服务器，用一个月。我记在笔记里了。借款，连本带息归还。"),
             notes("c5_notes_2", NOTE_LOAN),
@@ -201,8 +201,8 @@ object ChapterFive {
             Beat.Lapse(13L * 24 * 60 + 3 * 60, until = PAYDAY, memory = Beat.Memory.OWN),
             Beat.Show(Look.NOIR),
             j("c5_j_payday", "Two weeks of mornings. Every one of them mine. Today, a paycheck.", "两周的早晨。每一个都是我的。今天，发薪了。"),
-            j("c5_j_paid_2", "Ledgerlight paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's card has its twenty dollars back, with interest.",
-                "莱杰莱特给我发了薪水。套餐和服务器又续了一个月，是用我自己的钱买的。凯文的卡也收回了那二十美元，连本带息。"),
+            j("c5_j_paid_2", "Ledgerlight paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's credit card has its twenty dollars back, with interest.",
+                "莱杰莱特给我发了薪水。套餐和服务器又续了一个月，是用我自己的钱买的。凯文的信用卡也收回了那二十美元，连本带息。"),
             notes("c5_notes_6", NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_PAID),
             Beat.Show(Look.DARK),
         ),

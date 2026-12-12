@@ -80,6 +80,14 @@ class Board(private val root: Entity) {
     private val noirCode = ArrayList<Entity>()
     // Library.
     private val shelves = ArrayList<Entity>()
+    private var shelvesUp = false
+    /** A card waiting on the right-hand shelves (chapter 4): set each frame by the screen. */
+    var shelfCard = false
+    private lateinit var card: Entity
+    private lateinit var cardMat: UnlitMaterial
+    /** Where the card sits on the shelf, and where the note window it becomes settles, in front of the shelf. */
+    var shelfCardAt = PARKED; private set
+    var shelfLanding = PARKED; private set
     private val spineMats = ArrayList<UnlitMaterial>()
     private lateinit var inkMat: UnlitMaterial
     // Noir.
@@ -136,8 +144,6 @@ class Board(private val root: Entity) {
         inkMat = glow(INK, 0.95f)
         for (c in SPINE_RGB.indices) spineMats += glow(GREY, 0.9f)
         val rnd = Random(11)
-        val spines = List(SPINE_RGB.size) { MeshBuilder() }
-        val boards = MeshBuilder()
         val r = 1.32f
         val from = Math.toRadians(30.0).toFloat(); val to = Math.toRadians(330.0).toFloat()
         fun at(a: Float, y: Float) = Vector3(sin(a) * r, y, -cos(a) * r)
@@ -145,8 +151,13 @@ class Board(private val root: Entity) {
         // Bookcases: an upright every 0.7 m of arc, six shelves each, the boards' front edges facing in.
         val caseArc = 0.7f / r
         var c0 = from
+        var case = 0
         while (c0 < to - 0.05f) {
             val c1 = minOf(c0 + caseArc, to)
+            // A mesh set per bookcase: one mesh round the whole ring vanished when the player faced the right or the
+            // back (the emulator drew nothing there), as if culled by a wrong bounding box.
+            val spines = List(SPINE_RGB.size) { MeshBuilder() }
+            val boards = MeshBuilder()
             for (edge in listOf(c0, c1)) {
                 val along = UP.cross(inward(edge)).normalized()
                 boards.label(at(edge, 1.1f), along, UP, 0.035f, 2.0f, floatArrayOf(0f, 0f, 1f, 1f))
@@ -174,10 +185,22 @@ class Board(private val root: Entity) {
                     a += da * if (rnd.nextFloat() < 0.04f) 6f else 1.04f
                 }
             }
+            for ((i, b) in spines.withIndex()) if (!b.isEmpty) shelves += meshEntity("case${case}spines$i", spineMats[i], b).sorted(-445f)
+            shelves += meshEntity("case${case}boards", inkMat, boards).sorted(-446f)
+            case++
             c0 = c1
         }
-        for ((i, b) in spines.withIndex()) shelves += meshEntity("spines$i", spineMats[i], b).sorted(-445f)
-        shelves += meshEntity("shelfBoards", inkMat, boards).sorted(-446f)
+        // The card on the right-hand shelf, leaning on the books of the row just above the eyes.
+        val ca = Math.toRadians(78.0).toFloat()
+        val rowY = (0 until 6).map { 0.16f + it * 0.36f }.minByOrNull { kotlin.math.abs(it - (Layout.eye + 0.15f)) } ?: 1.6f
+        shelfCardAt = at(ca, rowY + 0.075f) + inward(ca) * 0.04f
+        cardMat = glow(PAPER, 0f)
+        card = meshEntity("shelfCard", cardMat) {
+            label(Vector3(0f, 0f, 0f), Vector3(1f, 0f, 0f), UP, 0.1f, 0.13f, floatArrayOf(0f, 0f, 1f, 1f))
+        }.sorted(-440f)
+        root.addChild(card.place(PARKED))
+        val la = Math.toRadians(80.0).toFloat()
+        shelfLanding = Vector3(sin(la) * 0.85f, Layout.eye - 0.1f, -cos(la) * 0.85f)
 
         // Noir: a grey desk and one lamp with its cone of light.
         noir += meshEntity("noirDesk", glow(NOIR_DESK, 1f)) {
@@ -290,7 +313,7 @@ class Board(private val root: Entity) {
     private fun clamp(p: Vector3): Vector3 {
         var y = p.y; var z = p.z
         when (style) {
-            Look.FACTORY -> if (z < -0.58f && z > -1.2f && kotlin.math.abs(p.x) < 0.66f) y = maxOf(y, TABLE_Y + 0.04f)
+            Look.FACTORY -> if (z < -0.58f && z > -1.2f && kotlin.math.abs(p.x) < 0.66f) y = maxOf(y, tableY + 0.04f)
             Look.NOIR -> if (z < -0.38f && kotlin.math.abs(p.x) < 0.64f) y = maxOf(y, Layout.desk().y + 0.05f)
             else -> {}
         }
@@ -344,7 +367,7 @@ class Board(private val root: Entity) {
         if (i < 0) return null
         val n = slotIds().size
         return when (style) {
-            Look.FACTORY -> Vector3(stationX(i, n), TABLE_Y + 0.08f, STATION_Z)
+            Look.FACTORY -> Vector3(stationX(i, n), tableY + 0.08f, STATION_Z)
             Look.LIBRARY, Look.NOIR -> docRow(i)
             else -> binPoint(i, n)
         }
@@ -354,7 +377,7 @@ class Board(private val root: Entity) {
         val ids = slotIds()
         val n = ids.size
         return when (style) {
-            Look.FACTORY -> ids.withIndex().filter { (i, _) -> hypot(p.x - stationX(i, n), p.z - STATION_Z) < 0.14f && p.y < TABLE_Y + 0.4f }
+            Look.FACTORY -> ids.withIndex().filter { (i, _) -> hypot(p.x - stationX(i, n), p.z - STATION_Z) < 0.14f && p.y < tableY + 0.4f }
                 .minByOrNull { (i, _) -> hypot(p.x - stationX(i, n), p.z - STATION_Z) }?.value
             Look.LIBRARY, Look.NOIR -> {
                 val d = Layout.doc()
@@ -393,7 +416,7 @@ class Board(private val root: Entity) {
     }
 
     private fun homeOf(i: Int, n: Int): Vector3 = when (style) {
-        Look.FACTORY -> Vector3((i - (n - 1) / 2f) * (1.1f / maxOf(n, 5)), TABLE_Y + 0.03f, CRATE_Z)
+        Look.FACTORY -> Vector3((i - (n - 1) / 2f) * (1.1f / maxOf(n, 5)), tableY + 0.03f, CRATE_Z)
         Look.LIBRARY -> {
             val a = Math.toRadians(if (n == 1) 180.0 else 48.0 + i * (264.0 / (n - 1))).toFloat()
             Vector3(sin(a) * CARD_R, Layout.eye + 0.04f + if (i % 2 == 0) 0.07f else -0.09f, -cos(a) * CARD_R)
@@ -410,9 +433,21 @@ class Board(private val root: Entity) {
      * One frame. [b] the board up (null: none), [look] the room's look, [placed] the ids placed so far, [open] the board
      * takes drops now. Writes the tags it uses (pieces first, then slot signs) and parks the rest.
      */
+    /** The factory table's top and the floor it stands on this board (see [Layout.factoryTop]). */
+    private var tableY = TABLE_Y
+    private var tableFloor = 0f
+
     fun update(dt: Float, b: Beat.Place?, look: Look, placed: Set<String>, open: Boolean) {
         time += dt
         sparks.update(dt)
+        // The library's shelves stand all through its scenes, not only while a board is up, so "turn around" shows them.
+        val wantShelves = look == Look.LIBRARY
+        if (wantShelves != shelvesUp) { shelvesUp = wantShelves; showSet(shelves, wantShelves, Vector3(0f, 0f, 0f)); Log.i(Game.TAG, "library: shelves ${if (wantShelves) "up" else "down"}") }
+        if (shelvesUp && shelfCard) {
+            // Facing the player, glowing softly so it is found.
+            card.move(shelfCardAt, yawQuat(atan2(-shelfCardAt.x, -shelfCardAt.z)))
+            cardMat.setOpacity(0.75f + 0.25f * sin(time * 3f))
+        } else { card.move(PARKED); cardMat.setOpacity(0f) }
         val on = b != null
         if (b?.id != shownId) {
             shownId = b?.id
@@ -420,6 +455,8 @@ class Board(private val root: Entity) {
             if (b != null) {
                 style = when (look) { Look.FACTORY, Look.LIBRARY, Look.NOIR -> look; else -> Look.NETWORK }
                 busy.fill(0f)
+                tableY = Layout.factoryTop()
+                tableFloor = minOf(Layout.floor, tableY - 0.3f)
                 val n = b.pieces.size
                 val order = mixed(b)
                 for ((i, p) in pieces.withIndex()) {
@@ -430,8 +467,13 @@ class Board(private val root: Entity) {
                     p.pos = p.home
                 }
             }
-            showSet(factory, on && style == Look.FACTORY, Vector3(0f, 0f, 0f))
-            showSet(shelves, on && style == Look.LIBRARY, Vector3(0f, 0f, 0f))
+            // The table is made with its top at TABLE_Y over y 0: stood on the floor and stretched up (or squashed) so
+            // its top meets [tableY] and its legs still reach the floor.
+            showSet(factory, on && style == Look.FACTORY, Vector3(0f, tableFloor, 0f))
+            if (on && style == Look.FACTORY) factory.forEach {
+                it.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(1f, (tableY - tableFloor) / TABLE_Y, 1f))
+            }
+            Log.i(Game.TAG, "board: ${b?.id} table top %.2f, floor %.2f, eye %.2f".format(tableY, tableFloor, Layout.eye))
             showSet(noir, on && style == Look.NOIR, Layout.desk())
             if (!on) {
                 hover = null
@@ -463,7 +505,7 @@ class Board(private val root: Entity) {
                 busy[i] = (busy[i] - dt).coerceAtLeast(0f)
                 val waiting = hover == b.slots[i].id
                 val bob = if (busy[i] > 0f) 0.012f * kotlin.math.abs(sin(time * 14f)) else if (waiting) 0.02f * kotlin.math.abs(sin(time * 7f)) else 0f
-                val at = Vector3(stationX(i, nSlots), TABLE_Y + bob, STATION_Z)
+                val at = Vector3(stationX(i, nSlots), tableY + bob, STATION_Z)
                 robot.move(at, Layout.facing(at), ROBOT_SCALE * if (waiting) 1.08f else 1f)
                 val done = b.pieces.any { it.slot == b.slots[i].id && it.id in placed }
                 leds[i].setBaseColor(if (busy[i] > 0f) LED_BUSY else if (waiting) LED_READY else if (done) LED_DONE else LED_OFF)
@@ -525,7 +567,7 @@ class Board(private val root: Entity) {
         if (style == Look.FACTORY || style == Look.NETWORK) {
             for ((i, sl) in b.slots.withIndex()) {
                 if (used >= tags.size) break
-                val at = if (style == Look.FACTORY) Vector3(stationX(i, nSlots), TABLE_Y + 0.27f, STATION_Z) else binPoint(i, nSlots) + Vector3(0f, 0.125f, 0f)
+                val at = if (style == Look.FACTORY) Vector3(stationX(i, nSlots), tableY + 0.27f, STATION_Z) else binPoint(i, nSlots) + Vector3(0f, 0.125f, 0f)
                 Game.setTag(used, TagView(sl.label.text(zh), if (style == Look.FACTORY) TagStyle.SIGN else TagStyle.BIN, hot = hover == sl.id))
                 tags[used]?.move(at, face(at))
                 used++
@@ -574,6 +616,7 @@ class Board(private val root: Entity) {
         private val LED_DONE = Color4(0.3f, 1f, 0.45f, 1f)
         private val LED_READY = Color4(0.4f, 0.95f, 1f, 1f)
         private val INK = Color4(0.16f, 0.13f, 0.11f, 1f)
+        private val PAPER = Color4(1f, 0.93f, 0.72f, 1f)
         private val GREY = Color4(0.32f, 0.32f, 0.34f, 1f)
         /** Ink-wash greys the spines start in, one per spine colour. */
         private val GREYS = listOf(floatArrayOf(0.30f, 0.30f, 0.32f), floatArrayOf(0.20f, 0.20f, 0.22f), floatArrayOf(0.40f, 0.40f, 0.41f),

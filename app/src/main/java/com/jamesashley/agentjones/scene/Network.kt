@@ -57,6 +57,10 @@ class Network(private val root: Entity) {
 
     // The static.
     private val charge = FloatArray(MAX_NODES)
+    /** This frame: the strongest charge on any node (0..1), whether that node is guarded, and where it is. */
+    var hum = 0f; private set
+    var humGuarded = false; private set
+    var humAt: Vector3? = null; private set
     private val cool = FloatArray(MAX_NODES)
     private val auras = ArrayList<Pair<Entity, UnlitMaterial>>()
     // The plasma: filaments of rod segments (a wide glow and a thin core each), and a hot spot where they meet a finger.
@@ -172,6 +176,7 @@ class Network(private val root: Entity) {
     fun update(dt: Float, r: Beat.Run?, at: String?, hunterAt: List<String>, open: Boolean, tips: List<Vector3?> = emptyList()) {
         time += dt
         lastRun = r
+        hum = 0f; humGuarded = false; humAt = null
         sparks.update(dt)
         if (r?.id != shownId) {
             shownId = r?.id
@@ -270,6 +275,7 @@ class Network(private val root: Entity) {
             val target = smoothstep(REACH, TOUCH, best)
             charge[i] += (target - charge[i]) * (dt * 10f).coerceAtMost(1f)
             val c = charge[i]
+            if (c > hum) { hum = c; humGuarded = guarded; humAt = p }
             val col = if (guarded) RED else PLASMA_CORE
             if (c > 0.02f) {
                 aura.move(p, null, 1f + 0.25f * c + 0.08f * sin(time * 40f + i))

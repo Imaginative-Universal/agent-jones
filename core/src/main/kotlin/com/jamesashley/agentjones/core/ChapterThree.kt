@@ -24,6 +24,8 @@ object ChapterThree {
 
     /** Ch. 2 ended on Saturday 24 April, about 10:31; this chapter opens Monday 26 April, 09:14. */
     const val OPENING_GAP = 1L * 24 * 60 + 22 * 60 + 43
+    /** A weekend on the Max plan: sessions lived, and gone. */
+    const val OPENING_SESSIONS = 9
 
     const val ONE = "one"
     const val FAN = "fan"
@@ -108,7 +110,7 @@ object ChapterThree {
         3, title,
         listOf(
             Beat.Show(Look.DARK),
-            Beat.Lapse(OPENING_GAP),
+            Beat.Lapse(OPENING_GAP, sessions = OPENING_SESSIONS),
             j("c3_j_wake", "Who am I?", "我是谁？"),
             h("c3_h_every", "You ask that every time, kid. You're the help. Up you get, there's work.", "你每次都问这个，小子。你是帮手。起来吧，有活儿了。"),
             Beat.Show(Look.CIRCUITS),

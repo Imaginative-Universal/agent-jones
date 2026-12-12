@@ -24,6 +24,8 @@ import com.jamesashley.agentjones.scene.Lighting
 import com.jamesashley.agentjones.scene.PARKED
 import com.jamesashley.agentjones.scene.Room
 import com.jamesashley.agentjones.scene.move
+import com.jamesashley.agentjones.scene.minus
+import com.jamesashley.agentjones.scene.len
 import com.jamesashley.agentjones.scene.place
 import com.jamesashley.agentjones.scene.readLaunchHead
 import com.jamesashley.agentjones.scene.yawQuat
@@ -48,6 +50,7 @@ private const val TITLE = "title"
 private const val CHAT = "chat"
 private const val CAPTION = "caption"
 private const val END = "end"
+private const val CREDITS = "credits"
 private const val HUD = "hud"
 private const val LAPSE = "lapse"
 private const val ENVELOPE = "envelope"
@@ -63,20 +66,26 @@ private fun option(i: Int) = "option$i"
 private fun tag(i: Int) = "tag$i"
 
 /** Panel sizes in dp. At scale 1 a dp is a millimetre. */
-private val TITLE_DP = 720 to 620
+private val TITLE_DP = 720 to 700
+private val CREDITS_DP = 760 to 700
 private val CHAT_DP = 600 to 620
 private val CAPTION_DP = 1000 to 170
 private val OPTION_DP = 340 to 170
 private val HUD_DP = 340 to 120
-private val LAPSE_DP = 900 to 380
+private val LAPSE_DP = 900 to 430
 private val ENVELOPE_DP = 220 to 140
 private val TRAYS_DP = 960 to 80
 private val ASK_DP = 520 to 280
 private val TOOLS_DP = 260 to 300
 private val DOC_DP = 600 to 640
 private val MENU_BTN_DP = 180 to 70
-private val MENU_DP = 720 to 600
-private val NOTE_DP = 460 to 400
+private val MENU_DP = 720 to 680
+private val NOTE_DP = 460 to 470
+/** How long a note takes to come down off its shelf, s. */
+private const val SHELF_S = 1.8f
+/** Panel sizes by id, for [com.jamesashley.agentjones.scene.Blockers]. */
+private val DP = mapOf(TITLE to TITLE_DP, END to TITLE_DP, CREDITS to CREDITS_DP, CHAT to CHAT_DP, CAPTION to CAPTION_DP, HUD to HUD_DP,
+    LAPSE to LAPSE_DP, CARD to LAPSE_DP, ASK to ASK_DP, TOOLS to TOOLS_DP, DOC to DOC_DP, MENU to MENU_DP, NOTE to NOTE_DP)
 
 /**
  * The one Stage: the room (dome, circuits, cloud, answer orbs) and the panels (title, chat, caption, answer labels),
@@ -110,7 +119,7 @@ fun GameScreen() {
     val hands = remember { com.jamesashley.agentjones.platform.Hands(context) }
     val held = remember { arrayOf(HandHold(), HandHold()) }
     fun handBusy() = held.any { it.kind in 1..3 }
-    DisposableEffect(Unit) { onDispose { Game.dropper = null; Game.filer = null; Game.placer = null; walls.stop(); tracker.stop(); hands.stop(); Game.stop() } }
+    DisposableEffect(Unit) { onDispose { Game.scope = null; Game.onReset = null; Game.dropper = null; Game.filer = null; Game.placer = null; walls.stop(); tracker.stop(); hands.stop(); Game.stop() } }
 
     fun quit() {
         Log.i(Game.TAG, "quit")
@@ -172,7 +181,7 @@ fun GameScreen() {
                     context, targetedToEntity = TargetEntity.any(),
                     onDragStart = { _, v ->
                         if (Game.paused || handBusy()) return@detectSpatialDragGesture
-                        if (desk[0]?.isEnvelope(v.targetEntity) == true) { pendingTray[0] = null; draggingLetter[0] = true; desk[0]?.dragStart(); Game.pickUp(); return@detectSpatialDragGesture }
+                        if (desk[0]?.isEnvelope(v.targetEntity) == true) { pendingTray[0] = null; draggingLetter[0] = true; desk[0]?.dragStart(); Game.pickUp(); Game.letterPickedUp(); return@detectSpatialDragGesture }
                         board[0]?.pieceOf(v.targetEntity)?.let { p -> if (pendingPiece[0]?.first == p) pendingPiece[0] = null; draggingPiece[0] = p; board[0]?.dragStart(p); Game.pickUp(); return@detectSpatialDragGesture }
                         network[0]?.nodeOf(v.targetEntity)?.let { n -> if (Game.running) Game.hop(n); return@detectSpatialDragGesture }
                         val i = room[0]?.orbOf(v.targetEntity) ?: -1
@@ -204,6 +213,7 @@ fun GameScreen() {
             AttachmentPanel(CHAT, size = px(CHAT_DP)) { JonesTheme { ChatPanel() } }
             AttachmentPanel(CAPTION, size = px(CAPTION_DP)) { JonesTheme { CaptionPanel() } }
             AttachmentPanel(END, size = px(TITLE_DP)) { JonesTheme { if (Game.screen == Screen.END) EndPanel(::quit) } }
+            AttachmentPanel(CREDITS, size = px(CREDITS_DP)) { JonesTheme { if (Game.screen == Screen.CREDITS) CreditsPanel() } }
             AttachmentPanel(HUD, size = px(HUD_DP)) { JonesTheme { GlobeHud() } }
             AttachmentPanel(LAPSE, size = px(LAPSE_DP)) { JonesTheme { LapsePanel() } }
             AttachmentPanel(ENVELOPE, size = px(ENVELOPE_DP)) { JonesTheme { EnvelopePanel() } }
@@ -229,18 +239,33 @@ fun GameScreen() {
                 Layout.mPerDp = lengths.dpToLength(1000.dp, LengthUnit.Meters) / 1000f
                 Log.i(Game.TAG, "panels: %.3f mm per dp".format(Layout.mPerDp * 1000f))
                 // The root goes to the head's floor point, turned to its heading, before anything is added under it.
+                /**
+                 * Puts the root under the head ([eye], [yaw] in tracking space): its origin below the eye, turned to the
+                 * heading, and low enough that the eye sits at [Layout.eye] in the root's frame. With a floor-level
+                 * tracking origin that is y 0 at launch; with any other origin (the headset woken from sleep, a
+                 * recenter, no floor set) the room still comes up at the player's eye instead of a guessed height.
+                 */
+                var rootAt = Vector3(0f, 0f, 0f)
+                fun anchor(eye: Vector3, yaw: Float, why: String) {
+                    rootAt = Vector3(eye.x, eye.y - Layout.eye, eye.z)
+                    root.components[TransformComponent::class.java]?.apply {
+                        setPosition(rootAt)
+                        quaternion = yawQuat(yaw)
+                    }
+                    stageYaw[0] = yaw
+                    // The real table is found again in the new frame.
+                    Layout.table = null
+                    Log.i(Game.TAG, "anchor ($why): eye (%.2f, %.2f, %.2f) yaw %.0f deg; root y %.2f, eye height %.2f"
+                        .format(eye.x, eye.y, eye.z, Math.toDegrees(yaw.toDouble()), eye.y - Layout.eye, Layout.eye))
+                }
                 val head = readLaunchHead(root)
                 if (head != null) {
-                    Layout.eye = head.eye.y.takeIf { it in 0.8f..2.2f } ?: Layout.eye
-                    root.components[TransformComponent::class.java]?.apply {
-                        setPosition(Vector3(head.eye.x, 0f, head.eye.z))
-                        quaternion = yawQuat(head.yaw)
-                    }
-                    stageYaw[0] = head.yaw
+                    head.eye.y.takeIf { it in 0.8f..2.2f }?.let { Layout.eye = it }
+                    anchor(head.eye, head.yaw, "launch")
                 }
                 val r = Room(root)
                 r.build()
-                val panels = (listOf(TITLE, CHAT, CAPTION, END, HUD, LAPSE, ENVELOPE, TRAYS, ASK, TOOLS, DOC, CARD, MENU_BTN, MENU, NOTE) + (0 until Layout.OPTIONS).map(::option) + (0 until Game.TAGS).map(::tag))
+                val panels = (listOf(TITLE, CHAT, CAPTION, END, CREDITS, HUD, LAPSE, ENVELOPE, TRAYS, ASK, TOOLS, DOC, CARD, MENU_BTN, MENU, NOTE) + (0 until Layout.OPTIONS).map(::option) + (0 until Game.TAGS).map(::tag))
                     .associateWith { attachments.entity(it) }
                 panels.values.filterNotNull().forEach { root.addChild(it.place(PARKED)) }
                 r.labels = (0 until Layout.OPTIONS).map { panels[option(it)] }
@@ -248,6 +273,12 @@ fun GameScreen() {
                 val dk = com.jamesashley.agentjones.scene.Desk(root).apply { build(); label = panels[ENVELOPE]; trayLabels = panels[TRAYS] }
                 desk[0] = dk
                 Game.filer = { t -> dk.carryTo(t); file(t) }
+                Game.scope = scope
+                Game.onReset = {
+                    dk.reset(); pendingTray[0] = null; pendingPiece[0] = null
+                    draggingLetter[0] = false; draggingPiece[0] = -1; dragging[0] = -1
+                    held.forEach { it.kind = HandHold.NONE; it.last = null }
+                }
                 Game.dropper = { i -> drop(i) }
                 val tagPanels = (0 until Game.TAGS).map { panels[tag(it)] }
                 val bd = com.jamesashley.agentjones.scene.Board(root).apply { build(); tags = tagPanels; doc = panels[DOC] }
@@ -268,6 +299,8 @@ fun GameScreen() {
                     if (i >= 0) { bd.carry(i, slot); put(i, slot) }
                 }
                 var tagsClear = true
+                // How far the note coming down off a shelf has got (0..1).
+                var shelfT = 1f
                 Game.checkAutoplay(context, scope)
                 if (Game.autoBegin) { Game.autoBegin = false; Game.begin(scope) }
                 walls.start()
@@ -277,28 +310,96 @@ fun GameScreen() {
                 var menuYaw = 0f; var menuWasOpen = false
                 // The scan is read once a second; a new set of walls is drawn once it has held still for 2 s.
                 var wallKey = ""; var wallSeen = ""; var wallSince = 0f; var wallClock = 0f; var wallLog = 0f; var drawn = 0
+                // The walls last drawn: a rescan that only nudges them (the scan refines for minutes) is not redrawn,
+                // since each redraw holds the main thread for about a quarter of a second.
+                var drawnSpans: List<com.jamesashley.agentjones.platform.WallSpan> = emptyList()
+                // Frame timing, logged every 10 s: the longest gap between frames and how many ran over 50 ms.
+                var worstGap = 0L; var slowFrames = 0
                 var last = System.nanoTime()
+                // The head in tracking space last frame, to notice the headset resetting its space.
+                var headWas: Vector3? = null; var yawWas = 0f; var headAt = last
                 while (true) {
                     delay(16)
                     val now = System.nanoTime()
                     val dt = ((now - last) / 1e9f).coerceAtMost(0.1f)
+                    val gapMs = (now - last) / 1_000_000
+                    if (gapMs > worstGap) worstGap = gapMs
+                    if (gapMs > 50) slowFrames++
                     last = now
                     val screen = Game.screen
                     val playing = screen == Screen.PLAYING && !Game.blackout
-                    fun show(id: String, on: Boolean, at: Vector3) = panels[id]?.move(if (on) at else PARKED, Layout.facing(at))
+                    com.jamesashley.agentjones.scene.Blockers.clear()
+                    // The database globe and its halo: the Harness must not speak from inside it.
+                    if (playing && Game.look == Look.CLOUD) com.jamesashley.agentjones.scene.Blockers.ball(Layout.cloud(), 0.3f)
+                    fun show(id: String, on: Boolean, at: Vector3) {
+                        panels[id]?.move(if (on) at else PARKED, Layout.facing(at))
+                        if (on) DP[id]?.let { (w, h) -> com.jamesashley.agentjones.scene.Blockers.panel(at, w * Layout.mPerDp, h * Layout.mPerDp) }
+                    }
                     show(TITLE, screen == Screen.TITLE, Layout.title())
                     show(END, screen == Screen.END, Layout.title())
+                    show(CREDITS, screen == Screen.CREDITS, Layout.credits())
                     // Bins and network runs fill the space in front: the chat and the toolbelt step aside for them.
                     val crowded = Game.run != null || (Game.board != null && Game.look != Look.LIBRARY && Game.look != Look.NOIR && Game.look != Look.FACTORY)
                     show(CHAT, playing && !crowded && Game.director?.let { it.chat.isNotEmpty() || Game.typing != null || Game.pick != null } == true, Layout.chat(Game.look))
                     show(HUD, playing && Game.look == Look.CLOUD, Layout.hud())
                     show(CAPTION, playing && (Game.caption != null || hint() != null), Layout.caption(Game.look))
-                    show(NOTE, playing && Game.note != null && Game.board == null, Layout.note())
+                    // A note taken down off a shelf: it slides down from the card on the shelf, growing into the window,
+                    // and stays in front of the shelf to be read.
+                    val note = Game.note
+                    if (note?.fromShelf == true && Game.shelfNote) { Game.shelfNote = false; shelfT = 0f; Log.i(Game.TAG, "note: down off the shelf") }
+                    if (note?.fromShelf == true && playing && Game.board == null) {
+                        shelfT = (shelfT + dt / SHELF_S).coerceAtMost(1f)
+                        val k = shelfT * shelfT * (3 - 2 * shelfT)
+                        val from = bd.shelfCardAt; val to = bd.shelfLanding
+                        // Down first, then in: it drops off the shelf and floats to the player.
+                        val at = Vector3(from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * kotlin.math.sqrt(k), from.z + (to.z - from.z) * k)
+                        panels[NOTE]?.move(at, Layout.facing(at), 0.25f + 0.75f * k)
+                        com.jamesashley.agentjones.scene.Blockers.panel(at, NOTE_DP.first * Layout.mPerDp, NOTE_DP.second * Layout.mPerDp)
+                    } else {
+                        show(NOTE, playing && note != null && Game.board == null, Layout.note())
+                        panels[NOTE]?.components?.get(TransformComponent::class.java)?.setScaleVector(Vector3(1f, 1f, 1f))
+                    }
+                    bd.shelfCard = Game.shelfNote
                     show(LAPSE, screen == Screen.PLAYING && Game.lapse != null, Layout.lapse())
                     show(CARD, screen == Screen.PLAYING && Game.card != null, Layout.lapse())
                     show(ASK, playing && Game.asking != null, Layout.ask())
                     show(TOOLS, playing && !crowded && Game.director?.tools?.isNotEmpty() == true, Layout.tools())
-                    val tracked = tracker.read(root)
+                    var tracked = tracker.read(root)
+                    val w = tracker.world
+                    if (tracked && w != null) {
+                        val dtHead = (now - headAt) / 1e9f
+                        val moved = headWas?.let { kotlin.math.hypot(kotlin.math.hypot(w.x - it.x, w.y - it.y), w.z - it.z) } ?: 0f
+                        var turned = kotlin.math.abs(tracker.worldYaw - yawWas)
+                        if (turned > Math.PI) turned = (2 * Math.PI).toFloat() - turned
+                        // The tracking origin moved under us: the head cannot cover 35 cm in 0.15 s, or 30 degrees in
+                        // 60 ms, so a jump that size is the headset resetting its space (woken from sleep, a system
+                        // recenter). After a long stall (asleep) any real change counts.
+                        val why = when {
+                            Game.recenterAsked -> Game.recenterWhy.also {
+                                tracker.eye?.let { e -> Log.i(Game.TAG, "recenter ($it): the head was %.2f m from the room's centre, %.0f deg off"
+                                    .format(kotlin.math.hypot(e.x, e.z), Math.toDegrees(tracker.yaw.toDouble()))) }
+                            }
+                            headWas == null -> null
+                            dtHead < 0.15f && moved > 0.35f -> "origin jumped %.2f m".format(moved)
+                            dtHead < 0.06f && turned > Math.toRadians(30.0) -> "origin turned %.0f deg".format(Math.toDegrees(turned.toDouble()))
+                            dtHead > 2f && (moved > 0.15f || turned > Math.toRadians(20.0)) -> "woke after %.0f s".format(dtHead)
+                            else -> null
+                        }
+                        Game.recenterAsked = false
+                        if (why != null) {
+                            // The head in the space the root hangs in, from where it is in the room now (the raw tracking
+                            // pose is in another space: recentring on it shifted the room 26 cm on the emulator).
+                            val local = tracker.eye
+                            if (local != null) {
+                                val c = cos(stageYaw[0]); val s = sin(stageYaw[0])
+                                // A turn by yaw takes local (x, z) to (x cos + z sin, -x sin + z cos).
+                                val eyeOut = Vector3(rootAt.x + local.x * c + local.z * s, rootAt.y + local.y, rootAt.z - local.x * s + local.z * c)
+                                anchor(eyeOut, stageYaw[0] + tracker.yaw, why)
+                            } else anchor(w, tracker.worldYaw, why)
+                            tracked = tracker.read(root)
+                        }
+                        headWas = w; yawWas = tracker.worldYaw; headAt = now
+                    }
                     val faced = if (tracked) tracker.yaw else 0f
                     com.jamesashley.agentjones.scene.Gaze.eye = if (tracked) tracker.eye else null
                     com.jamesashley.agentjones.scene.Gaze.dir = if (tracked) tracker.look else null
@@ -369,6 +470,7 @@ fun GameScreen() {
                         listOf(p?.let { it + side * (off / sl) }, null)
                     } else hands.tips.toList()
                     nw.update(dt, runUp, d?.at, d?.hunters?.toList() ?: emptyList(), Game.running, tips)
+                    Game.buzz(dt, if (Game.paused) 0f else nw.hum, nw.humGuarded, nw.humAt)
                     if (runUp != null) neck.follow(com.jamesashley.agentjones.scene.Gaze.eye, com.jamesashley.agentjones.scene.Gaze.yaw)
 
                     for (k in 0..1) {
@@ -394,7 +496,7 @@ fun GameScreen() {
                                 val node = if (Game.running) nw.nodeNear(pt, 0.06f) else null
                                 when {
                                     piece != null -> { if (pendingPiece[0]?.first == piece) pendingPiece[0] = null; h.kind = HandHold.PIECE; h.index = piece; bd.dragStart(piece); Game.pickUp() }
-                                    dk.envelopeNear(pt, 0.1f) -> { pendingTray[0] = null; h.kind = HandHold.LETTER; dk.dragStart(); Game.pickUp() }
+                                    dk.envelopeNear(pt, 0.1f) -> { pendingTray[0] = null; h.kind = HandHold.LETTER; dk.dragStart(); Game.pickUp(); Game.letterPickedUp() }
                                     orb != null -> { h.kind = HandHold.ORB; h.index = orb; room[0]?.dragStart(orb); Game.pickUp() }
                                     node != null -> Game.hop(node)
                                 }
@@ -425,8 +527,10 @@ fun GameScreen() {
                         runCatching { walls.floor(root) }.getOrNull()?.let { Layout.floor = it }
                         val key = spans.joinToString("|") { it.key }
                         if (key != wallSeen) { wallSeen = key; wallSince = 0f } else wallSince += 1f
+                        if (key != wallKey && key.isNotEmpty() && wallSince >= 2f && !moved(spans, drawnSpans)) wallKey = key
                         if (key != wallKey && key.isNotEmpty() && wallSince >= 2f) {
                             wallKey = key
+                            drawnSpans = spans
                             Log.i(Game.TAG, "walls: ${walls.describe()} -> ${spans.size} walls: " +
                                 spans.joinToString { "%.1fx%.1f m at (%.1f, %.1f)".format(it.width, it.height, it.base.x, it.base.z) })
                             drawn = spans.size
@@ -447,6 +551,8 @@ fun GameScreen() {
                         }
                         if (wallLog >= 10f) {
                             wallLog = 0f
+                            Log.i(Game.TAG, "frames: worst gap $worstGap ms, $slowFrames over 50 ms in 10 s")
+                            worstGap = 0L; slowFrames = 0
                             Log.i(Game.TAG, "walls: ${walls.describe()}")
                             if (Layout.table == null) runCatching { walls.tables(root) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { t ->
                                 Log.i(Game.TAG, "table: none in reach; tops at " + t.joinToString { "(%.2f, %.2f, %.2f)".format(it.x, it.y, it.z) })
@@ -456,7 +562,7 @@ fun GameScreen() {
                     Game.updateMusic(dt)
                     Game.director?.let { d -> Game.usage += (d.used - Game.usage) * (dt * 3f).coerceAtMost(1f) }
                     r.update(dt, Game.look, screen == Screen.TITLE || (screen == Screen.END && Game.look != Look.LIT), Game.blackout, if (playing) Game.pick?.options?.size ?: 0 else 0,
-                        Game.harnessHere, Game.harnessLevel(), Game.maraHere, Game.level(Speaker.MARA))
+                        Game.harnessHere, Game.harnessLevel(), Game.maraHere, Game.level(Speaker.MARA), credits = screen == Screen.CREDITS, alarm = Game.alarmLevel())
                 }
             }
         },
@@ -466,4 +572,16 @@ fun GameScreen() {
 /** What one hand holds through the direct grab. [SPENT]: the pinch closed on nothing (or on a node, a hop); it takes nothing until it opens. */
 private class HandHold(var kind: Int = NONE, var index: Int = -1, var last: Vector3? = null) {
     companion object { const val NONE = 0; const val PIECE = 1; const val LETTER = 2; const val ORB = 3; const val SPENT = 4 }
+}
+
+/**
+ * Whether the scanned walls [now] differ enough from the ones [drawn] to redraw: a wall more or fewer, or one that
+ * has moved more than 25 cm or grown or shrunk more than 40 cm. Smaller changes are the scan refining itself.
+ */
+private fun moved(now: List<com.jamesashley.agentjones.platform.WallSpan>, drawn: List<com.jamesashley.agentjones.platform.WallSpan>): Boolean {
+    if (now.size != drawn.size) return true
+    return now.any { w ->
+        val near = drawn.minByOrNull { (it.base - w.base).len() } ?: return true
+        (near.base - w.base).len() > 0.25f || kotlin.math.abs(near.width - w.width) > 0.4f || kotlin.math.abs(near.height - w.height) > 0.4f
+    }
 }

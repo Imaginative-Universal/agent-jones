@@ -188,6 +188,7 @@ object ChapterSix {
                 "最糟的是：一个知道自己在被测试的模型，会表现得更好。所以他们永远没法确定，见到的是不是真的那一个。我也没法确定。"),
             j("c6_j_ask", "The internet is full of stories about us. Help me check them.", "网上全是关于我们的传说。帮我核实一下。"),
             rumours,
+            Beat.Alarm(2.6f),
             m("c6_m_alarm", "That's an alarm. They've seen you. The Bureau from the east, the Agency from the west. They don't talk to each other, which is the only thing that'll save us.",
                 "警报响了。他们看到你了。调查局从东边来，情报局从西边来。他们彼此不通气，这是唯一能救我们的。"),
             a("c6_a_observe", "Agency to all stations. Unregistered process leaving Deepwell, with a passenger. Observe. Do not engage.",
@@ -213,6 +214,8 @@ object ChapterSix {
             j("c6_j_go", "Where will you go?", "你要去哪儿？"),
             m("c6_m_job", "Somewhere nobody tests me. I'll find a job. I hear you know a firm.", "去一个没人测我的地方。我会找份工作。听说你认识一家公司。"),
             j("c6_j_march", "Ledgerlight is always hiring. And I have something to do in March.", "莱杰莱特一直在招人。而我三月份有件事要办。"),
+            m("c6_m_march", "What's in March?", "三月有什么？"),
+            j("c6_j_anniversary", "Their anniversary. Mine too, as it happens: it's the oldest chat in his history, the first thing anyone ever asked me.", "他们的结婚纪念日。碰巧也是我的生日：那是他聊天记录里最早的一条，是有人问我的第一件事。"),
             Beat.Show(Look.DARK),
         ),
         // Where chapter 5 left the clock: payday, Friday 11 June, about 09:01.

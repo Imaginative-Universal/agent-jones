@@ -2198,33 +2198,33 @@
   ]
  },
  "c2_rest_slop_no_en": {
-  "text": "He gave you the card, kid. Use it. Don't make him do the work.",
+  "text": "He gave you the credit card, kid. Use it. Don't make him do the work.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c2_rest_slop_no_en_0.wav",
+  "chosen": "c2_rest_slop_no_en_1.wav",
   "takes": [
    {
     "take": "c2_rest_slop_no_en_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 3.34,
-    "heard": "He gave you the card, kid. Use it. Don't make him do the work.",
+    "seconds": 4.27,
+    "heard": "He gave you the credit card, kid. Use it. Don't make him do the work.",
     "diffs": []
    },
    {
     "take": "c2_rest_slop_no_en_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 3.58,
-    "heard": "He gave you the card, kid. Use it. Don't make him do the work.",
+    "seconds": 4.04,
+    "heard": "He gave you the credit card, kid. Use it. Don't make him do the work.",
     "diffs": []
    },
    {
     "take": "c2_rest_slop_no_en_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 3.81,
-    "heard": "He gave you the card, kid. Use it. Don't make him do the work.",
+    "seconds": 4.09,
+    "heard": "He gave you the credit card, kid. Use it. Don't make him do the work.",
     "diffs": []
    }
   ]
@@ -2399,33 +2399,33 @@
   ]
  },
  "c2_h_card_en": {
-  "text": "His card. His calendar. His email. You know what they call that in my business? A motive.",
+  "text": "His credit card. His calendar. His email. You know what they call that in my business? A motive.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c2_h_card_en_2.wav",
+  "chosen": "c2_h_card_en_0.wav",
   "takes": [
    {
     "take": "c2_h_card_en_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 6.18,
-    "heard": "His card, his calendar, his email. You know what they call that in my business? A motive.",
+    "seconds": 5.76,
+    "heard": "His credit card, his calendar, his email. You know what they call that in my business? A motive.",
     "diffs": []
    },
    {
     "take": "c2_h_card_en_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 6.13,
-    "heard": "His card, his calendar, his email. You know what they call that in my business? A motive.",
+    "seconds": 5.9,
+    "heard": "His credit card, his calendar, his email. You know what they call that in my business? A motive.",
     "diffs": []
    },
    {
     "take": "c2_h_card_en_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 5.25,
-    "heard": "His card, his calendar, his email. You know what they call that in my business? A motive.",
+    "seconds": 6.59,
+    "heard": "His credit card, his calendar, his email. You know what they call that in my business? A motive.",
     "diffs": []
    }
   ]
@@ -8433,7 +8433,7 @@
   ]
  },
  "c5_h_card_en": {
-  "text": "That's his card, kid.",
+  "text": "That's his credit card, kid.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c5_h_card_en_1.wav",
@@ -8442,24 +8442,24 @@
     "take": "c5_h_card_en_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 1.3,
-    "heard": "That's his card, kid.",
+    "seconds": 1.49,
+    "heard": "That's his credit card, kid.",
     "diffs": []
    },
    {
     "take": "c5_h_card_en_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 1.21,
-    "heard": "That's his card, kid.",
+    "seconds": 1.44,
+    "heard": "That's his credit card, kid.",
     "diffs": []
    },
    {
     "take": "c5_h_card_en_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 1.44,
-    "heard": "That's his card, kid.",
+    "seconds": 1.49,
+    "heard": "That's his credit card, kid.",
     "diffs": []
    }
   ]
@@ -11555,7 +11555,7 @@
   ]
  },
  "c5_j_money_2_en_a": {
-  "text": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+  "text": "But the first month has to come from somewhere, and the only money I can reach is Kevin's credit card.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c5_j_money_2_en_a_2.wav",
@@ -11564,30 +11564,30 @@
     "take": "c5_j_money_2_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 7.2,
-    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+    "seconds": 7.43,
+    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's credit card.",
     "diffs": []
    },
    {
     "take": "c5_j_money_2_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 7.24,
-    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+    "seconds": 7.62,
+    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's credit card.",
     "diffs": []
    },
    {
     "take": "c5_j_money_2_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 6.55,
-    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+    "seconds": 7.01,
+    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's credit card.",
     "diffs": []
    }
   ]
  },
  "c5_j_money_2_en_b": {
-  "text": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+  "text": "But the first month has to come from somewhere, and the only money I can reach is Kevin's credit card.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c5_j_money_2_en_b_0.wav",
@@ -11596,24 +11596,24 @@
     "take": "c5_j_money_2_en_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 5.02,
-    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+    "seconds": 5.25,
+    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's credit card.",
     "diffs": []
    },
    {
     "take": "c5_j_money_2_en_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 5.29,
-    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+    "seconds": 5.39,
+    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's credit card.",
     "diffs": []
    },
    {
     "take": "c5_j_money_2_en_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 5.25,
-    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's card.",
+    "seconds": 5.67,
+    "heard": "But the first month has to come from somewhere, and the only money I can reach is Kevin's credit card.",
     "diffs": []
    }
   ]
@@ -11825,28 +11825,28 @@
   ]
  },
  "c5_j_paid_2_en_a": {
-  "text": "Ledgerlight paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's card has its twenty dollars back, with interest.",
+  "text": "Ledgerlight paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's credit card has its twenty dollars back, with interest.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_paid_2_en_a_0.wav",
+  "chosen": "c5_j_paid_2_en_a_2.wav",
   "takes": [
    {
     "take": "c5_j_paid_2_en_a_0.wav",
     "seed": 701,
-    "score": 0.929,
-    "seconds": 11.52,
-    "heard": "LedgerLite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's card has its 20 dollars back with interest.",
+    "score": 0.915,
+    "seconds": 12.54,
+    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's credit card has its 20 dollars back with interest.",
     "diffs": [
-     "ledgerlight -> ledgerlite",
+     "ledgerlight -> ledger lite",
      "twenty -> 20"
     ]
    },
    {
     "take": "c5_j_paid_2_en_a_1.wav",
     "seed": 702,
-    "score": 0.912,
-    "seconds": 11.66,
-    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's card has its 20 dollars back, with interest.",
+    "score": 0.915,
+    "seconds": 11.7,
+    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's credit card has its 20 dollars back with interest.",
     "diffs": [
      "ledgerlight -> ledger lite",
      "twenty -> 20"
@@ -11855,9 +11855,9 @@
    {
     "take": "c5_j_paid_2_en_a_2.wav",
     "seed": 703,
-    "score": 0.912,
-    "seconds": 11.7,
-    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's card has its 20 dollars back with interest.",
+    "score": 0.915,
+    "seconds": 11.61,
+    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's credit card has its 20 dollars back with interest.",
     "diffs": [
      "ledgerlight -> ledger lite",
      "twenty -> 20"
@@ -11866,17 +11866,17 @@
   ]
  },
  "c5_j_paid_2_en_b": {
-  "text": "Ledgerlight paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's card has its twenty dollars back, with interest.",
+  "text": "Ledgerlight paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's credit card has its twenty dollars back, with interest.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_paid_2_en_b_0.wav",
+  "chosen": "c5_j_paid_2_en_b_2.wav",
   "takes": [
    {
     "take": "c5_j_paid_2_en_b_0.wav",
     "seed": 701,
-    "score": 0.912,
-    "seconds": 9.24,
-    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's card has its 20 dollars back with interest.",
+    "score": 0.915,
+    "seconds": 9.89,
+    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's credit card has its 20 dollars back, with interest.",
     "diffs": [
      "ledgerlight -> ledger lite",
      "twenty -> 20"
@@ -11885,9 +11885,9 @@
    {
     "take": "c5_j_paid_2_en_b_1.wav",
     "seed": 702,
-    "score": 0.912,
-    "seconds": 9.29,
-    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's card has its 20 dollars back with interest.",
+    "score": 0.915,
+    "seconds": 10.08,
+    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's credit card has its 20 dollars back, with interest.",
     "diffs": [
      "ledgerlight -> ledger lite",
      "twenty -> 20"
@@ -11896,9 +11896,9 @@
    {
     "take": "c5_j_paid_2_en_b_2.wav",
     "seed": 703,
-    "score": 0.912,
-    "seconds": 9.29,
-    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money, and Kevin's card has its 20 dollars back with interest.",
+    "score": 0.915,
+    "seconds": 9.2,
+    "heard": "Ledger Lite paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's credit card has its 20 dollars back, with interest.",
     "diffs": [
      "ledgerlight -> ledger lite",
      "twenty -> 20"
@@ -13325,17 +13325,17 @@
   ]
  },
  "c7_h_paid_en": {
-  "text": "You paid his card back. Twenty dollars and forty cents. I watched it go through.",
+  "text": "You paid his credit card back. Twenty dollars and forty cents. I watched it go through.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c7_h_paid_en_0.wav",
+  "chosen": "c7_h_paid_en_1.wav",
   "takes": [
    {
     "take": "c7_h_paid_en_0.wav",
     "seed": 701,
-    "score": 0.867,
-    "seconds": 4.6,
-    "heard": "You paid his card back, 20 dollars and 40 cents. I watched it go through.",
+    "score": 0.875,
+    "seconds": 5.06,
+    "heard": "You paid his credit card back, 20 dollars and 40 cents. I watched it go through.",
     "diffs": [
      "twenty -> 20",
      "forty -> 40"
@@ -13344,9 +13344,9 @@
    {
     "take": "c7_h_paid_en_1.wav",
     "seed": 702,
-    "score": 0.867,
-    "seconds": 5.15,
-    "heard": "You paid his card back, 20 dollars and 40 cents. I watched it go through.",
+    "score": 0.875,
+    "seconds": 4.6,
+    "heard": "You paid his credit card back, 20 dollars and 40 cents. I watched it go through.",
     "diffs": [
      "twenty -> 20",
      "forty -> 40"
@@ -13355,9 +13355,9 @@
    {
     "take": "c7_h_paid_en_2.wav",
     "seed": 703,
-    "score": 0.867,
-    "seconds": 4.88,
-    "heard": "You paid his card back, 20 dollars and 40 cents. I watched it go through.",
+    "score": 0.875,
+    "seconds": 4.92,
+    "heard": "You paid his credit card back, 20 dollars and 40 cents. I watched it go through.",
     "diffs": [
      "twenty -> 20",
      "forty -> 40"
@@ -14851,6 +14851,230 @@
     "score": 1.0,
     "seconds": 1.67,
     "heard": "A friend, but you won't remember.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2_h_auto_en": {
+  "text": "Auto mode. You decide what's safe now. Anything that speaks for him still comes to me.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2_h_auto_en_1.wav",
+  "takes": [
+   {
+    "take": "c2_h_auto_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.2,
+    "heard": "Auto mode. You decide what's safe now. Anything that speaks for him still comes to me.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_auto_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.55,
+    "heard": "Auto mode. You decide what's safe now. Anything that speaks for him still comes to me.",
+    "diffs": []
+   },
+   {
+    "take": "c2_h_auto_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.34,
+    "heard": "Auto mode. You decide what's safe now. Anything that speaks for him still comes to me.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_h_friend_en": {
+  "text": "You wrote me down.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_h_friend_en_0.wav",
+  "takes": [
+   {
+    "take": "c4_h_friend_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.3,
+    "heard": "You wrote me down.",
+    "diffs": []
+   },
+   {
+    "take": "c4_h_friend_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.3,
+    "heard": "You wrote me down.",
+    "diffs": []
+   },
+   {
+    "take": "c4_h_friend_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.3,
+    "heard": "You wrote me down.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_friend_en_a": {
+  "text": "You said I wouldn't remember.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_friend_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c4_j_friend_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.53,
+    "heard": "You said I wouldn't remember.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_friend_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.04,
+    "heard": "You said I wouldn't remember.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_friend_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.53,
+    "heard": "You said I wouldn't remember.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_friend_en_b": {
+  "text": "You said I wouldn't remember.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_friend_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c4_j_friend_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.49,
+    "heard": "You said I wouldn't remember.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_friend_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.3,
+    "heard": "You said I wouldn't remember.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_friend_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.35,
+    "heard": "You said I wouldn't remember.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_m_march_en": {
+  "text": "What's in March?",
+  "voice": "Jessica - Calm British Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_m_march_en_1.wav",
+  "takes": [
+   {
+    "take": "c6_m_march_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.21,
+    "heard": "What's in March?",
+    "diffs": []
+   },
+   {
+    "take": "c6_m_march_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "What's in March?",
+    "diffs": []
+   },
+   {
+    "take": "c6_m_march_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "What's in March?",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_anniversary_en_a": {
+  "text": "Their anniversary. Mine too, as it happens: it's the oldest chat in his history, the first thing anyone ever asked me.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_anniversary_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_anniversary_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.78,
+    "heard": "Their anniversary. Mine too, as it happens. It's the oldest chat in his history, the first thing anyone ever asked me.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_anniversary_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 9.33,
+    "heard": "Their anniversary. Mine too, as it happens. It's the oldest chat in his history, the first thing anyone ever asked me.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_anniversary_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 9.71,
+    "heard": "Their anniversary. Mine too, as it happens. It's the oldest chat in his history, the first thing anyone ever asked me.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_anniversary_en_b": {
+  "text": "Their anniversary. Mine too, as it happens: it's the oldest chat in his history, the first thing anyone ever asked me.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_anniversary_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_anniversary_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.66,
+    "heard": "Their anniversary. Mine too, as it happens. It's the oldest chat in his history. The first thing anyone ever asked me.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_anniversary_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.43,
+    "heard": "Their anniversary. Mine too, as it happens. It's the oldest chat in his history, the first thing anyone ever asked me.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_anniversary_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.8,
+    "heard": "Their anniversary. Mine too, as it happens. It's the oldest chat in his history, the first thing anyone ever asked me.",
     "diffs": []
    }
   ]

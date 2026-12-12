@@ -1,5 +1,7 @@
 package com.jamesashley.agentjones.scene
 
+import android.util.Log
+import com.jamesashley.agentjones.Game
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelEntity
 import com.pico.spatial.core.ecs.SortAsUIElementComponent
@@ -38,7 +40,30 @@ class Harness(private val root: Entity) {
         /** The follow spring, a little under-damped: it overshoots and settles. */
         const val STIFF = 9f
         const val DAMP = 4.2f
+        /** How long after its last word it stays in front before drifting back out, s. */
+        /**
+         * After the panels (they draw at 0), so the chat never hides it. (It was drawn before them for a while, for the
+         * wrong-way overlap, but then the chat window kept covering it.)
+         */
+        const val DRAW_ORDER = 10f
+        const val TALK_HOLD = 1.2f
+        /** Where it hangs, out from the face and to its side (m): at rest in the periphery, and come in to speak. */
+        const val REST_FWD = 0.8f; const val REST_SIDE = 0.5f; const val REST_UP = 0.06f
+        const val TALK_FWD = 0.7f; const val TALK_SIDE = 0.2f; const val TALK_UP = 0.0f
+        /** A turn toward it this far (rad, about 14 degrees) catches it; [SWEEP_TAU] forgets old turning (s). */
+        const val CATCH_SWEEP = 0.24f
+        const val SWEEP_TAU = 2f
+        /** It lets go once it has been more than 55 degrees off the face for [AWAY_S] seconds. */
+        val COS_AWAY = kotlin.math.cos(Math.toRadians(55.0)).toFloat()
+        const val AWAY_S = 1.2f
+        /** Room kept round a panel or the globe (m), the nearest it comes to the eye to clear them, and the rise. */
+        const val CLEARANCE = 0.09f
+        const val NEAREST = 0.42f
+        const val LIFT = 0.2f
+        /** How far it rises over a panel that comes up in front of its spot in the room (m). */
+        const val PERCH_LIFT = 0.34f
     }
+    private var blockedSaid = false
     private var level = 0f
     private var spin = 0f
     private var innerSpin = 0f
@@ -47,6 +72,27 @@ class Harness(private val root: Entity) {
     private var pos: Vector3? = null
     private var vel = Vector3(0f, 0f, 0f)
     private var followYaw = 0f
+    /** 0 at rest in the periphery, 1 come in toward the front to speak; eased (see [update]). */
+    private var talking = 0f
+    /** When its voice was last heard (this class's clock), so the gaps between words do not send it back. */
+    private var lastSpoke = -100f
+    /** Which side of the face it keeps to: -1 left, 1 right. Chosen afresh each time it appears. */
+    private var side = -1f
+    private val pickSide = kotlin.random.Random(System.nanoTime())
+    /**
+     * Caught: the player turned toward it, to look at it. Head-locked, it would slide away as fast as the head came
+     * round (a playtester chased it like a dog after its tail), so while caught it stops following the head's turn and
+     * holds its place in the room at [heldYaw]'s frame, still moving with the player's position. It lets go once the
+     * player has looked well away from it for a moment, and settles on whichever side of the face it then is.
+     */
+    private var caught = false
+    private var heldYaw = 0f
+    /** How far the head has swept toward its side lately (rad): a slow turn counts as well as a quick one. */
+    private var sweep = 0f
+    private var yawWas = Float.NaN
+    private var lookedAway = 0f
+    private var lastLeftOnly = false
+
     /** A spot in the room it flies to and keeps while the player is shown round ([com.jamesashley.agentjones.core.Beat.Turn]); null: beside the face. */
     var perch: Vector3? = null
 
@@ -90,22 +136,37 @@ class Harness(private val root: Entity) {
 
     private fun sphere(radius: Float, m: UnlitMaterial, base: Float): Part {
         val e = ModelEntity(MeshResource.createSphere(radius), m)
-        e.components.set(SortAsUIElementComponent(-300f))
+        e.components.set(SortAsUIElementComponent(DRAW_ORDER))
         root.addChild(e.place(PARKED))
         return Part(e, m, base)
     }
 
     private fun part(name: String, m: UnlitMaterial, base: Float, b: MeshBuilder.() -> Unit): Part {
         val e = meshEntity(name, m, b)
-        e.components.set(SortAsUIElementComponent(-300f))
+        e.components.set(SortAsUIElementComponent(DRAW_ORDER))
         root.addChild(e.place(PARKED))
         return Part(e, m, base)
     }
 
-    /** One frame. [here] the Harness is in this session; [speaking] its voice's loudness now, 0..1. */
-    fun update(dt: Float, here: Boolean, speaking: Float) {
+    /**
+     * One frame. [here] the Harness is in this session; [speaking] its voice's loudness now, 0..1. [leftOnly]: something
+     * else holds the right (Mara-7), so it keeps to the left.
+     */
+    fun update(dt: Float, here: Boolean, speaking: Float, leftOnly: Boolean = false) {
         time += dt
+        // Each time it appears it takes a side: sometimes the left of the face, sometimes the right.
+        if (here && shown < 0.01f) {
+            side = if (leftOnly || pickSide.nextBoolean()) -1f else 1f
+            caught = false; sweep = 0f; blockedSaid = false
+            Log.i(Game.TAG, "harness: appears on the ${if (side < 0) "left" else "right"}")
+        }
+        if (leftOnly) side = -1f
+        lastLeftOnly = leftOnly
         shown = ease(shown, if (here) 1f else 0f, dt, if (here) 0.35f else 0.12f)
+        // It comes in toward the front while it speaks, and drifts back out to the side once it has been quiet a moment.
+        if (speaking > 0.02f) lastSpoke = time
+        val wantTalk = if (time - lastSpoke < TALK_HOLD) 1f else 0f
+        talking = ease(talking, wantTalk, dt, if (wantTalk > talking) 0.45f else 0.9f)
         // Fast to rise with a syllable, slower to fall: a pulse, not a strobe.
         level = if (speaking > level) level + (speaking - level) * (1 - exp(-dt / 0.03f)) else level + (speaking - level) * (1 - exp(-dt / 0.14f))
         if (shown < 0.01f) { parts.forEach { it.entity.move(PARKED) }; pos = null; vel = Vector3(0f, 0f, 0f); return }
@@ -142,21 +203,83 @@ class Harness(private val root: Entity) {
     }
 
     /**
-     * Where it wants to be: 0.8 m out and 0.5 m to the left of where the face points, a little above the eyes, plus a
-     * slow wander. Head-locked (the owner's call): it turns with the face, trailing on the spring.
+     * Where it wants to be: 0.8 m out and 0.5 m to its side (left or right, see [side]) of where the face points, a
+     * little above the eyes, plus a slow wander; while it speaks, 0.7 m out and 0.2 m to the side, nearer the front. Head-locked (the owner's call): it turns with the face, trailing on the spring.
      * Without head tracking: its fixed spot ([Layout.harness]).
      */
     private fun goal(dt: Float): Vector3 {
         val wander = Vector3(0.09f * sin(time * 0.43f) + 0.03f * sin(time * 1.1f), 0.06f * sin(time * 0.71f + 1f) + 0.015f * sin(time * 1.7f), 0.07f * sin(time * 0.31f + 2f))
-        perch?.let { return it + wander * 0.5f }
+        perch?.let { spot ->
+            caught = false; sweep = 0f
+            // Waiting at a spot in the room, it still must be seen: if a panel came up in front of it (the note off the
+            // shelf), it rises over it.
+            val eye = Gaze.eye
+            val lifted = if (eye != null && Blockers.clearTo(eye, spot, CLEARANCE) < (spot - eye).len() - 0.01f) spot + Vector3(0f, PERCH_LIFT, 0f) else spot
+            return lifted + wander * 0.5f
+        }
         val eye = Gaze.eye ?: return Layout.harness() + wander
-        // Head-locked: it keeps its place off the left of the face however the head turns; the spring in update
-        // gives it the lag and swing.
-        followYaw = Gaze.yaw
+        // Head-locked: it keeps its place off the side of the face however the head turns; the spring in update
+        // gives it the lag and swing. Unless the player is turning to look at it (see [caught]).
+        watch(dt, eye)
+        followYaw = if (caught) heldYaw else Gaze.yaw
         val c = kotlin.math.cos(followYaw); val s = sin(followYaw)
-        // Forward is (-sin, 0, -cos); right is (cos, 0, -sin).
-        val fwd = 0.8f; val side = -0.5f
-        return Vector3(eye.x - s * fwd + c * side, eye.y + 0.06f, eye.z - c * fwd - s * side) + wander
+        // Forward is (-sin, 0, -cos); right is (cos, 0, -sin). Speaking, it comes in from its side toward the front;
+        // not while caught: it is already where the player is looking.
+        val k = if (caught) 0f else talking * talking * (3 - 2 * talking)
+        val fwd = REST_FWD + (TALK_FWD - REST_FWD) * k
+        val off = side * (REST_SIDE + (TALK_SIDE - REST_SIDE) * k)
+        val up = REST_UP + (TALK_UP - REST_UP) * k
+        // It wanders less while it speaks, so it holds still to be listened to.
+        val g = Vector3(eye.x - s * fwd + c * off, eye.y + up, eye.z - c * fwd - s * off) + wander * (1f - 0.6f * k)
+        // Speaking, it must be seen: if a panel or the globe stands between the eye and it, it comes in front of them
+        // (no nearer than [NEAREST]), and rises over them if even that is not clear.
+        val speak = if (caught) talking else k
+        if (speak < 0.01f) return g
+        val far = (g - eye).len()
+        val clear = Blockers.clearTo(eye, g, CLEARANCE)
+        if (clear >= far - 0.01f) return g
+        val near = (clear - CLEARANCE).coerceAtLeast(NEAREST)
+        var to = eye + (g - eye) * (near / far)
+        if (Blockers.clearTo(eye, to, CLEARANCE) < near - 0.01f) to = to + Vector3(0f, LIFT, 0f)
+        if (!blockedSaid) { blockedSaid = true; Log.i(Game.TAG, "harness: in front of what hid it (%.2f m out, was %.2f)".format(near, far)) }
+        return g + (to - g) * speak
+    }
+
+    /** Notices the player turning toward it (catch) and looking away again (let go). */
+    private fun watch(dt: Float, eye: Vector3) {
+        val yaw = Gaze.yaw
+        val d = if (yawWas.isNaN()) 0f else wrap(yaw - yawWas)
+        yawWas = yaw
+        // A turn to the left raises the yaw; its side is -1 on the left. Turning back the other way undoes it fast.
+        val toward = -side * d
+        sweep = (if (toward >= 0f) sweep + toward else sweep + 2f * toward).coerceAtLeast(0f) * exp(-dt / SWEEP_TAU)
+        if (!caught && sweep > CATCH_SWEEP) {
+            caught = true
+            // Hold the frame from before the turn began: about where it hung when the player set out toward it.
+            heldYaw = yaw - side * -sweep
+            lookedAway = 0f
+            Log.i(Game.TAG, "harness: caught (the player turned to it)")
+        }
+        if (!caught) return
+        val at = pos ?: return
+        val dx = at.x - eye.x; val dz = at.z - eye.z
+        val len = sqrt(dx * dx + dz * dz).coerceAtLeast(1e-3f)
+        val c = kotlin.math.cos(yaw); val s = sin(yaw)
+        val facing = (dx * -s + dz * -c) / len
+        lookedAway = if (facing < COS_AWAY) lookedAway + dt else 0f
+        if (lookedAway > AWAY_S) {
+            caught = false; sweep = 0f
+            // Back to the periphery on whichever side of the face it is now, so it does not cross the view.
+            if (!lastLeftOnly) side = if (dx * c + dz * -s > 0f) 1f else -1f
+            Log.i(Game.TAG, "harness: let go, keeps to the ${if (side < 0) "left" else "right"}")
+        }
+    }
+
+    private fun wrap(a: Float): Float {
+        var x = a
+        while (x > Math.PI) x -= 2f * Math.PI.toFloat()
+        while (x < -Math.PI) x += 2f * Math.PI.toFloat()
+        return x
     }
 
     private fun ease(now: Float, target: Float, dt: Float, tau: Float): Float {

@@ -32,6 +32,11 @@ class Head {
         private set
     var yaw = 0f
         private set
+    /** The eye and heading in the tracking space itself (not a frame's), for re-anchoring the root on a recenter. */
+    var world: Vector3? = null
+        private set
+    var worldYaw = 0f
+        private set
 
     fun start() {
         running = runCatching { hmd.start() }.onFailure { Log.w(Game.TAG, "head: no head tracking ($it)") }.isSuccess
@@ -53,6 +58,9 @@ class Head {
         val p = pose.position ?: return false
         if (p.x == 0f && p.y == 0f && p.z == 0f) return false
         eye = frame.convertPositionFrom(p, null)
+        world = Vector3(p.x, p.y, p.z)
+        val wf = pose.rotation.rotateVector(Vector3(0f, 0f, -1f))
+        if (hypot(wf.x, wf.z) > 1e-3f) worldYaw = atan2(-wf.x, -wf.z)
         val fwd = frame.convertRotationFrom(pose.rotation, null).rotateVector(Vector3(0f, 0f, -1f))
         if (hypot(fwd.x, fwd.z) > 1e-3f) yaw = atan2(-fwd.x, -fwd.z)
         val gaze = if (!eyesOn) null else runCatching {

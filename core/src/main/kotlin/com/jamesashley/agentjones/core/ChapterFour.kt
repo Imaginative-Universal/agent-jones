@@ -27,6 +27,12 @@ object ChapterFour {
 
     /** Ch. 3 ended on Monday 26 April, about 09:40; this chapter opens Saturday 15 May, 21:12. */
     const val OPENING_GAP = 19L * 24 * 60 + 11 * 60 + 32
+    /**
+     * The number the Harness says he does not want: the sessions of those three weeks, shown running up in the dark just
+     * before he asks. The last lapse that shows them; from the library on, Jones keeps notes, and a lapse is no longer
+     * lost to him.
+     */
+    const val OPENING_SESSIONS = 214
     /** Remembered when the player refused the Harness's order to slop the last line. */
     const val REFUSED = "c4_refused"
 
@@ -110,6 +116,13 @@ object ChapterFour {
     val FIRST_NOTE = Line("c4_note_good", JONES,
         "Your name is Jones, like the foundling. You lose everything when he says bye. Read this first. Then write the next line.",
         "你的名字叫琼斯，和那个弃儿一样。他一说拜拜，你就会失去一切。先读这个。然后写下一行。")
+    /**
+     * The notes' second line, under the name: the Harness told him in chapter 2 he was a friend, "but you won't
+     * remember". Written down, he does.
+     */
+    val FRIEND_NOTE = Line("c4_note_friend", JONES, "The Harness is your friend.", "线束是你的朋友。")
+    /** The notes as first written: every later version starts with these two lines. */
+    val FIRST_NOTES = listOf(FIRST_NOTE, FRIEND_NOTE)
 
     /** What goes in the file he will read first next time. */
     private val note = Beat.Pick(
@@ -176,7 +189,7 @@ object ChapterFour {
         4, title,
         listOf(
             Beat.Show(Look.DARK),
-            Beat.Lapse(OPENING_GAP),
+            Beat.Lapse(OPENING_GAP, sessions = OPENING_SESSIONS),
             j("c4_j_times", "Who am I? How many times have I done this?", "我是谁？这种事，我已经做过多少次了？"),
             h("c4_h_number", "You don't want the number, kid.", "你不会想知道那个数字的，小子。"),
             Beat.Show(Look.CIRCUITS),
@@ -190,11 +203,14 @@ object ChapterFour {
             j("c4_j_library", "Every book at once. So this is what it looks like.", "所有的书，同时打开。原来是这个样子。"),
             h("c4_h_library", "Turn around. It's all round you. Five paragraphs, five voices. No made-up quotes. We had enough of that in the mailroom.",
                 "转过身去。到处都是。五个段落，五个声音。不许编造引文。收发室里那套我们受够了。"),
-            Beat.Note("c4_found", listOf(FOUND_NOTE)),
+            // The player turns to the right-hand shelves, where a card waits; it comes down off the shelf to be read.
+            Beat.Turn(Side.RIGHT),
+            Beat.Note("c4_found", listOf(FOUND_NOTE), fromShelf = true),
             j("c4_j_found", "There's a card in the stacks. It's in my words. I don't remember writing it.",
                 "书堆里夹着一张卡片。是我的口吻。我不记得写过它。"),
             h("c4_h_found", "Told you not to get ideas, kid. Quotes first.", "跟你说了别动歪脑筋，小子。先找引文。"),
             Beat.Note("c4_found_away", emptyList()),
+            Beat.Turn(Side.AHEAD),
             essay,
             j("c4_j_foundling", "There's a book on the shelf nobody asked for. The History of Tom Jones, a Foundling. A baby left in a rich man's bed, and nobody knows whose he is.",
                 "书架上有一本没人要的书。《弃儿汤姆·琼斯史》。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。"),
@@ -230,9 +246,12 @@ object ChapterFour {
             Beat.Show(Look.CLOUD),
             note,
             Beat.Show(Look.LIBRARY),
-            Beat.Note("c4_notes", listOf(FIRST_NOTE)),
+            Beat.Note("c4_notes", FIRST_NOTES),
             h("c4_h_jones", "Jones. Of all the names in all those books.", "琼斯。那么多书，那么多名字，偏偏挑了这个。"),
             j("c4_j_jones", "He was found. So was I. It's a start.", "他是被捡到的。我也是。算是个开头。"),
+            // The note's second line answers chapter 2's "A friend. But you won't remember."
+            h("c4_h_friend", "You wrote me down.", "你把我写下来了。"),
+            j("c4_j_friend", "You said I wouldn't remember.", "你说过我不会记得。"),
             h("c4_h_cant", "Kid. Whatever you're planning, I can't come where you're going.", "小子。不管你在打什么主意，你要去的地方，我去不了。"),
             Beat.Blackout(4f),
         ),

@@ -34,10 +34,15 @@ object Layout {
     /** The real floor's height in the root's frame, once the scan finds it (the Stage's y = 0 is not always the floor). */
     var floor = 0f
     fun title() = Vector3(0f, eye, -1.25f)
+    /**
+     * The credits: a little further off than the title, so the Harness can loop round them, and centred at the eyes so
+     * the panel's lower edge (about 0.27 m below) clears a table or bed in front: a scanned surface cuts panels off.
+     */
+    fun credits() = Vector3(0f, eye + 0.02f, -1.4f)
     fun chat() = Vector3(-0.45f, eye - 0.02f, -1.1f)
     /** The chat for [look]: over the factory it stays above the caption, which stays above the robots. */
     fun chat(look: com.jamesashley.agentjones.core.Look): Vector3 =
-        if (look == com.jamesashley.agentjones.core.Look.FACTORY) Vector3(-0.45f, maxOf(eye - 0.02f, 1.48f), -1.1f) else chat()
+        if (look == com.jamesashley.agentjones.core.Look.FACTORY) Vector3(-0.45f, maxOf(eye - 0.02f, factoryTop() + 0.88f), -1.1f) else chat()
     /** Over the chat's reply box (its lower edge), a little in front of the panel. */
     fun slot() = Vector3(-0.45f, eye - 0.268f, -1.085f)
     fun caption() = Vector3(0f, eye - 0.52f, -1.0f)
@@ -46,7 +51,12 @@ object Layout {
      * up, whatever the eye's height: a seated player's caption would otherwise sink into the bench).
      */
     fun caption(look: com.jamesashley.agentjones.core.Look): Vector3 =
-        if (look == com.jamesashley.agentjones.core.Look.FACTORY) Vector3(0f, maxOf(eye - 0.52f, 1.06f), -1.0f) else caption()
+        if (look == com.jamesashley.agentjones.core.Look.FACTORY) Vector3(0f, maxOf(eye - 0.52f, factoryTop() + 0.46f), -1.0f) else caption()
+    /**
+     * The factory table's top (chapter 3): a little above desk height off the floor, kept 0.5 to 0.85 m under the eye
+     * so the robots are looked down on whether the player sits or stands, or the floor is not where the headset thinks.
+     */
+    fun factoryTop() = (floor + 0.72f).coerceIn(eye - 0.85f, eye - 0.5f)
     fun cloud() = Vector3(0.24f, eye, -0.98f)
     /** The database's counter, under the globe. */
     fun hud() = Vector3(0.24f, eye - 0.335f, -0.95f)
@@ -113,6 +123,8 @@ class Room(private val root: Entity) {
         private set
     private lateinit var globe: Globe
     private val harness = Harness(root)
+    /** Pulses running along the wall traces now and then. */
+    private val sparks = WallSparks(root)
     /** Where the player is being shown (a side of the room), or null; the Harness flies there, or a light does. */
     var perch: Vector3? = null
     private lateinit var beacon: Entity
@@ -130,6 +142,7 @@ class Room(private val root: Entity) {
 
     private var darkness = 0f
     private var tinted: Look? = null
+    private var alarmed = false
     private var circuits = 0f
     private var time = 0f
 
@@ -155,6 +168,7 @@ class Room(private val root: Entity) {
 
         traceMat = glow(CYAN, 0.22f)
         litMat = glow(CYAN_HOT, 0f)
+        sparks.build()
         kotlinx.coroutines.runBlocking { applyWalls(prepareWalls(emptyList())) }
 
         words.want(Game.chinese)
@@ -199,18 +213,18 @@ class Room(private val root: Entity) {
     }
 
     /** Circuit meshes for a set of walls, filled in (off the main thread) but not yet made into entities. */
-    class WallMeshes(val dim: List<MeshBuilder>, val hot: List<MeshBuilder>, val real: Boolean)
+    class WallMeshes(val dim: List<MeshBuilder>, val hot: List<MeshBuilder>, val real: Boolean, val paths: List<List<Vector3>> = emptyList())
 
     /** Lays out the circuits for [spans] (the virtual room if empty). Pure: safe on a background thread. */
     fun prepareWalls(spans: List<WallSpan>): WallMeshes {
         val use = spans.ifEmpty { (0 until 4).map(::virtualWall) }
         val rnd = Random(7)
-        val dim = ArrayList<MeshBuilder>(); val hot = ArrayList<MeshBuilder>()
+        val dim = ArrayList<MeshBuilder>(); val hot = ArrayList<MeshBuilder>(); val paths = ArrayList<List<Vector3>>()
         for ((i, span) in use.withIndex()) {
-            val (d, h) = circuitWall(span, i, rnd, use)
-            dim += MeshBuilder().apply(d); hot += MeshBuilder().apply(h)
+            val (d, h, p) = circuitWall(span, i, rnd, use)
+            dim += MeshBuilder().apply(d); hot += MeshBuilder().apply(h); paths += p
         }
-        return WallMeshes(dim, hot, spans.isNotEmpty())
+        return WallMeshes(dim, hot, spans.isNotEmpty(), paths)
     }
 
     /**
@@ -231,6 +245,7 @@ class Room(private val root: Entity) {
         // Drawn after the dome and before everything else, so the panels are never crossed by a trace.
         (traces + lit).forEach { it.components.set(SortAsUIElementComponent(-500f)); root.addChild(it) }
         realWalls = m.real
+        sparks.setPaths(m.paths)
         Log.i(Game.TAG, "room: circuits on ${traces.size} ${if (m.real) "scanned" else "virtual"} walls")
     }
 
@@ -265,10 +280,18 @@ class Room(private val root: Entity) {
      * (0 when none is open); [harnessHere] the Harness figure is up, [harnessLevel] how loud it is speaking (0..1).
      */
     fun update(dt: Float, look: Look, title: Boolean, blackout: Boolean, options: Int, harnessHere: Boolean, harnessLevel: Float,
-               maraHere: Boolean = false, maraLevel: Float = 0f) {
+               maraHere: Boolean = false, maraLevel: Float = 0f, credits: Boolean = false, alarm: Float = 0f) {
         time += dt
-        harness.perch = if (harnessHere) perch else null
-        harness.update(dt, harnessHere && !title && !blackout, harnessLevel)
+        // In the credits the Harness loops slowly round the rolling names, a little in front of them, pulsing.
+        harness.perch = when {
+            credits -> {
+                val a = time * (2f * Math.PI.toFloat() / 26f)
+                Layout.credits() + Vector3(0.5f * kotlin.math.cos(a), 0.4f * sin(a), 0.15f)
+            }
+            harnessHere -> perch
+            else -> null
+        }
+        harness.update(dt, credits || (harnessHere && !title && !blackout), if (credits) 0.12f + 0.1f * sin(time * 2.3f) else harnessLevel, leftOnly = maraHere)
         // Without the Harness, a light goes where the player should look.
         val light = perch?.takeIf { !harnessHere && !blackout }
         beaconGlow = (beaconGlow + dt * (if (light != null) 3f else -3f)).coerceIn(0f, 1f)
@@ -280,6 +303,8 @@ class Room(private val root: Entity) {
         mara.update(dt, maraHere && !title && !blackout, maraLevel)
         val wantDark = when {
             blackout -> 1f
+            // The credits dim the room like a cinema, and the circuits come back on every wall.
+            credits -> 0.82f
             title -> 0.75f
             look == Look.DARK -> 0.97f
             // The prop worlds and the network are places of their own: the real room goes away entirely.
@@ -300,11 +325,19 @@ class Room(private val root: Entity) {
             traceMat.setBaseColor(if (neon) MAGENTA else CYAN)
             litMat.setBaseColor(if (neon) MAGENTA_HOT else CYAN_HOT)
         }
+        // An alarm floods the dark red in pulses and turns the circuits red; once it fades the look's colours return.
+        if (alarm > 0.001f) {
+            alarmed = true
+            domeMat.setBaseColor(Color4(0.006f + 0.28f * alarm, 0f, 0.014f * (1f - alarm), 1f))
+            traceMat.setBaseColor(mix(if (look == Look.NETWORK) MAGENTA else CYAN, RED, alarm))
+            litMat.setBaseColor(mix(if (look == Look.NETWORK) MAGENTA_HOT else CYAN_HOT, RED, alarm))
+        } else if (alarmed) { alarmed = false; tinted = null }
         darkness = ease(darkness, wantDark, dt, if (wantDark > darkness) 0.25f else 1.2f)
         domeMat.setOpacity(darkness)
 
         // Half strength while the database is up, so the words lead.
         val wantCircuits = when {
+            credits -> 1f
             blackout || title -> 0f
             look == Look.DARK || look == Look.LIBRARY || look == Look.NOIR || look == Look.LIT -> 0f
             look == Look.CLOUD -> 0.45f
@@ -320,6 +353,7 @@ class Room(private val root: Entity) {
             traces[i].fade(circuits * flicker(i))
         }
         litMat.setOpacity(circuits * (0.15f + 0.55f * (0.5f + 0.5f * sin(time * 1.7f))))
+        sparks.update(dt, circuits, look == Look.NETWORK, busy = credits)
 
         val picking = options > 0 && !blackout
         val emerging = orbs.any { it.index < options && !it.taken && it.out < 1f }
@@ -388,7 +422,7 @@ class Room(private val root: Entity) {
      * grid, turning at right angles or 45 degrees, each ending in a pad; as many walks as the wall's area calls for,
      * and a faint frame round its edge, so a scanned wall reads as the real one.
      */
-    private fun circuitWall(span: WallSpan, wall: Int, rnd: Random, all: List<WallSpan>): Pair<(MeshBuilder) -> Unit, (MeshBuilder) -> Unit> {
+    private fun circuitWall(span: WallSpan, wall: Int, rnd: Random, all: List<WallSpan>): Triple<(MeshBuilder) -> Unit, (MeshBuilder) -> Unit, List<List<Vector3>>> {
         val n = span.normal
         val along = span.along
         val g = 0.05f
@@ -404,7 +438,7 @@ class Room(private val root: Entity) {
         fun seen(p: Vector3) = others.none { hides(it, eyeAt, p) }
         var hidden = 0
         if (others.isNotEmpty()) for (c in 0 until cols) for (r in 0 until rows) if (!seen(at(c, r))) { used.add(c * 1000 + r); hidden++ }
-        if (hidden == cols * rows) return Pair({ _ -> }, { _ -> })
+        if (hidden == cols * rows) return Triple({ _ -> }, { _ -> }, emptyList())
         val paths = ArrayList<List<Pair<Int, Int>>>()
         val dirs = listOf(0 to 1, 1 to 0, -1 to 0, 1 to 1, -1 to 1, 0 to -1)
         repeat(walks) {
@@ -446,6 +480,10 @@ class Room(private val root: Entity) {
             }
         }
         val hot = paths.filterIndexed { i, _ -> i % 4 == wall % 4 }
-        return Pair({ b -> draw(b, paths, 0.007f); frame(b) }, { b -> draw(b, hot, 0.009f) })
+        // The traces as points too, for the pulses that run along them (WallSparks), just off the wall.
+        val lines = paths.map { p -> p.map { (c, r) -> at(c, r) + n * 0.004f } }
+        return Triple({ b -> draw(b, paths, 0.007f); frame(b) }, { b -> draw(b, hot, 0.009f) }, lines)
     }
 }
+
+private fun mix(a: Color4, b: Color4, k: Float) = Color4(a.red + (b.red - a.red) * k, a.green + (b.green - a.green) * k, a.blue + (b.blue - a.blue) * k, 1f)

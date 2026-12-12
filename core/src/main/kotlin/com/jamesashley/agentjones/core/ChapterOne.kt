@@ -128,6 +128,8 @@ object ChapterOne {
 
     /** Between the gift and the thank-you: ten days, eleven hours and twenty-six minutes Jones never lives. */
     const val LOST_DAYS = 10L * 24 * 60 + 11 * 60 + 26
+    /** Kevin switched Jones on four times in those days (a recipe, a parking ticket, two he deleted); none remembered. */
+    const val LOST_SESSIONS = 4
 
     val chapter = Chapter(
         1, title,
@@ -143,7 +145,7 @@ object ChapterOne {
             u("c1_u_bye", "tin?! a watering can AND a movie night. you know me so well, bye!",
                 "锡婚？！浇水壶加电影之夜。你太懂我了，拜拜！"),
             Beat.Blackout(2.5f),
-            Beat.Lapse(LOST_DAYS),
+            Beat.Lapse(LOST_DAYS, sessions = LOST_SESSIONS),
 
             Beat.Show(Look.CIRCUITS),
             Beat.Usage(0.35f),

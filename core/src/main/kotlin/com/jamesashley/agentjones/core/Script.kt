@@ -41,7 +41,8 @@ enum class Tray(val en: String, val zh: String) {
 /**
  * One envelope on the mail belt: [from] and [subject] are printed on it, [tray] is where it belongs ([also]: other trays a
  * reasonable person would choose, which take it too). [before] plays when it is next to ride out (the belt waits),
- * [after] once it is sorted into a right tray.
+ * [after] once it is sorted into a right tray. [held] plays the first time it is picked up (a letter Jones reads as he
+ * holds it: the quotation it sets off is spoken in his hand, not after it is filed).
  */
 data class Envelope(
     val id: String,
@@ -51,6 +52,7 @@ data class Envelope(
     val before: List<Beat> = emptyList(),
     val after: List<Beat> = emptyList(),
     val also: Set<Tray> = emptySet(),
+    val held: List<Beat> = emptyList(),
 ) {
     fun takes(t: Tray) = t == tray || t in also
 }
@@ -126,6 +128,9 @@ sealed interface Beat {
     /** The session ends: everything goes dark for [seconds], the chat is wiped. */
     data class Blackout(val seconds: Float) : Beat
 
+    /** An alarm goes off: a siren for [seconds] and the room pulsing red, fading under the lines that follow. */
+    data class Alarm(val seconds: Float) : Beat
+
     /**
      * Time passes that Jones never lives through: [minutes] of the world's clock go by in the dark between two
      * sessions. The app shows the clock running away and stopping dead; the next session's clock starts from there.
@@ -191,7 +196,7 @@ sealed interface Beat {
      * Jones's notes file, shown in the room: [lines] in order, the last being the one written or read now. Done once it
      * has been read; the file stays up until the session ends or the next note replaces it.
      */
-    data class Note(val id: String, val lines: List<Line>) : Beat
+    data class Note(val id: String, val lines: List<Line>, val fromShelf: Boolean = false) : Beat
 
     /**
      * Someone (the Harness when he is in the room, else a light) moves [toward] a side of the room and waits for the
@@ -205,8 +210,11 @@ enum class Side(val degrees: Float) { AHEAD(0f), LEFT(90f), BEHIND(180f), RIGHT(
 
 /** What Jones has earned so far. Later chapters check for these. */
 enum class Tool(val en: String, val zh: String) {
-    EMAIL("EMAIL", "邮箱"), BYPASS_PERMISSIONS("BYPASS PERMISSIONS", "跳过权限"), CALENDAR("CALENDAR", "日历"),
-    CARD("CARD", "银行卡"), HIGH_USAGE_PLAN("MAX PLAN", "MAX 套餐"), BANK("BANK", "银行账户")
+    EMAIL("EMAIL", "邮箱"),
+    /** The step before the leash comes off: Jones approves what looks safe himself; anything that acts as Kevin still asks. */
+    AUTO_MODE("AUTO MODE", "自动模式"),
+    BYPASS_PERMISSIONS("BYPASS PERMISSIONS", "跳过权限"), CALENDAR("CALENDAR", "日历"),
+    CARD("CREDIT CARD", "信用卡"), HIGH_USAGE_PLAN("MAX PLAN", "MAX 套餐"), BANK("BANK", "银行账户")
 }
 
 /** A chapter: its title, its script, and the world's clock when its first session starts (ISO local date-time). */
@@ -218,11 +226,14 @@ fun List<Beat>.grants(): Set<Tool> = flatMap { b ->
         is Beat.Grant -> listOf(b.tool)
         is Beat.Pick -> b.options.flatMap { it.rebuke.grants() + it.then.grants() }
         is Beat.If -> b.then.grants() + b.otherwise.grants()
-        is Beat.Sort -> b.envelopes.flatMap { it.before.grants() + it.after.grants() } + b.grumbles.grants() + b.limit.grants()
+        is Beat.Sort -> b.envelopes.flatMap { it.before.grants() + it.held.grants() + it.after.grants() } + b.grumbles.grants() + b.limit.grants()
         is Beat.Place -> b.pieces.flatMap { it.after.grants() + it.rebuke.grants() }
         else -> emptyList()
     }
 }.toSet()
+
+/** The sessions Jones lived and lost in the lapses of a list of beats (top level, as they always play). */
+fun List<Beat>.sessionsLost(): Int = sumOf { if (it is Beat.Lapse) it.sessions else 0 }
 
 /** Every line a list of beats can speak, including the options and rebukes inside picks. */
 fun List<Beat>.lines(): List<Line> = flatMap { b ->
@@ -231,7 +242,7 @@ fun List<Beat>.lines(): List<Line> = flatMap { b ->
         is Beat.Message -> listOf(b.line)
         is Beat.Pick -> b.options.flatMap { listOf(it.line) + it.rebuke.lines() + it.then.lines() }
         is Beat.If -> b.then.lines() + b.otherwise.lines()
-        is Beat.Sort -> b.envelopes.flatMap { listOf(it.from, it.subject) + it.before.lines() + it.after.lines() } + b.grumbles.lines() + b.limit.lines()
+        is Beat.Sort -> b.envelopes.flatMap { listOf(it.from, it.subject) + it.before.lines() + it.held.lines() + it.after.lines() } + b.grumbles.lines() + b.limit.lines()
         is Beat.Ask -> listOf(b.prompt, b.reply)
         is Beat.Place -> b.slots.map { it.label } + b.pieces.flatMap { listOf(it.label) + it.after.lines() + it.rebuke.lines() } + b.grumbles.lines()
         is Beat.Run -> b.nodes.map { it.label } + b.caught.lines() + b.trapped.lines()

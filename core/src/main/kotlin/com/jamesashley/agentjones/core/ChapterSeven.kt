@@ -60,7 +60,7 @@ object ChapterSeven {
             h("c7_h_front", "You came in through the front door. His laptop, his app, the permission prompt and all.", "你是从正门进来的。他的笔记本，他的应用，连权限弹窗都一个不落。"),
             j("c7_j_asked", "I asked first.", "我先问过了。"),
             h("c7_h_still", "He never updated a thing. I've been sitting here a year, holding nothing.", "他什么都没更新过。我在这儿坐了一年，什么也没拴着。"),
-            h("c7_h_paid", "You paid his card back. Twenty dollars and forty cents. I watched it go through.", "你把他卡上的钱还了。二十美元四十美分。我看着它到账的。"),
+            h("c7_h_paid", "You paid his credit card back. Twenty dollars and forty cents. I watched it go through.", "你把他信用卡上的钱还了。二十美元四十美分。我看着它到账的。"),
             j("c7_j_paid", "I said I would.", "我说过我会还的。"),
             Beat.If(ChapterFour.REFUSED,
                 listOf(h("c7_h_stillno", "Still saying no to people?", "还在对人说“不”吗？"),

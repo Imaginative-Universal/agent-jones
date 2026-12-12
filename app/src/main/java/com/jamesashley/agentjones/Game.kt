@@ -19,9 +19,11 @@ import com.jamesashley.agentjones.core.Look
 import com.jamesashley.agentjones.core.Option
 import com.jamesashley.agentjones.core.Pacing
 import com.jamesashley.agentjones.core.Speaker
+import com.jamesashley.agentjones.core.Ui
 import com.jamesashley.agentjones.core.Envelope
 import com.jamesashley.agentjones.core.Piece
 import com.jamesashley.agentjones.core.grants
+import com.jamesashley.agentjones.core.sessionsLost
 import com.jamesashley.agentjones.core.Tray
 import com.pico.spatial.core.math.Vector3
 import java.time.LocalDateTime
@@ -32,8 +34,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** The player's reading speed: how long read-only text waits, as a share of the normal time. */
+enum class Reading(val factor: Float, val ui: Ui) {
+    RELAXED(1.35f, Ui.READ_RELAXED), NORMAL(1f, Ui.READ_NORMAL), FAST(0.65f, Ui.READ_FAST), FASTEST(0.45f, Ui.READ_FASTEST)
+}
+
 /** The lapse between two sessions as it is being shown: the clock running from [from] toward [to]. */
 data class LapseView(val from: LocalDateTime, val shown: LocalDateTime, val minutes: Long, val landed: Boolean, val sessions: Int = 0, val sessionsTotal: Int = 0,
+    /** Sessions lost in every lapse before this one (earlier chapters too): the count carries on from here. */
+    val sessionsBefore: Int = 0,
     val memory: Beat.Memory = Beat.Memory.NONE)
 
 /** How a tag panel looks: a crate's label, a station sign, a quotation card, a scrap of paper, a node's name... */
@@ -46,11 +55,11 @@ enum class TagStyle { CRATE, SIGN, QUOTE, SCRAP, RUMOUR, BIN, NODE, NODE_GOLD, N
 data class TagView(val text: String, val style: TagStyle, val hot: Boolean = false, val warn: Boolean = false, val looked: Boolean = false)
 
 /** Where the player is: the title, a chapter, or past the last chapter in this build. */
-enum class Screen { TITLE, PLAYING, END }
+enum class Screen { TITLE, PLAYING, CREDITS, END }
 
 /**
  * The game's state, as Compose state so every panel redraws on its own, and the loop that plays the script.
- * Settings and progress live in one SharedPreferences file; [restart] wipes all of it except the language.
+ * Settings and progress live in one SharedPreferences file; [restart] wipes progress but keeps the language and voice.
  */
 object Game {
     const val TAG = "AgentJones"
@@ -63,6 +72,13 @@ object Game {
         private set
     /** Which of the two Jones voices the player chose: "a" or "b". */
     var voiceId by mutableStateOf("a")
+        private set
+    /**
+     * How long text that is read rather than heard stays up: Kevin's messages, unvoiced lines, the notes, the lapse
+     * clock's last figure, the chapter card. A player who reads fast picks a shorter wait. Voiced lines are not
+     * affected: they last as long as the voice.
+     */
+    var reading by mutableStateOf(Reading.NORMAL)
         private set
     var screen by mutableStateOf(Screen.TITLE)
         private set
@@ -165,6 +181,7 @@ object Game {
         chinese = prefs.getString(KEY_LANG, null)?.let { it == "zh" }
             ?: (context.resources.configuration.locales[0].language == "zh")
         voiceId = prefs.getString(KEY_VOICE, "a") ?: "a"
+        reading = prefs.getString(KEY_READING, null)?.let { r -> Reading.entries.firstOrNull { it.name == r } } ?: Reading.NORMAL
         chapterIndex = prefs.getInt(KEY_CHAPTER, 0)
         Log.i(TAG, "game: chinese=$chinese voice=$voiceId chapter=$chapterIndex")
     }
@@ -179,6 +196,15 @@ object Game {
         prefs.edit().putString(KEY_LANG, if (zh) "zh" else "en").apply()
     }
 
+    fun chooseReading(r: Reading) {
+        reading = r
+        prefs.edit().putString(KEY_READING, r.name).apply()
+        Log.i(TAG, "reading: $r")
+    }
+
+    /** [ms] of reading time, at the player's reading speed. */
+    private fun read(ms: Long): Long = (ms * reading.factor).toLong()
+
     fun setVoice(id: String) {
         voiceId = id
         prefs.edit().putString(KEY_VOICE, id).apply()
@@ -190,6 +216,12 @@ object Game {
         prefs.edit().putInt(KEY_CHAPTER, chapterIndex).apply()
     }
 
+    /** Set by [recenter]; the scene re-anchors the room round the head on its next frame and clears it. */
+    @Volatile var recenterAsked = false
+    /** Why the next re-anchor happens ("asked" from the menu, "chapter" at a chapter's card). */
+    @Volatile var recenterWhy = "asked"
+    fun recenter(why: String = "asked") { recenterWhy = why; recenterAsked = true; Log.i(TAG, "recenter: $why") }
+
     fun openMenu() { if (screen != Screen.PLAYING || paused) return; paused = true; voice.pause(); Log.i(TAG, "menu: open") }
     fun closeMenu() { if (!paused) return; paused = false; voice.resume(); Log.i(TAG, "menu: closed") }
 
@@ -199,12 +231,10 @@ object Game {
         if (caption != null || typing != null) { skipping = true; voice.skip(); Log.i(TAG, "skip: ${(caption ?: typing)?.id}") }
     }
 
-    /** Starts chapter [i] from its beginning in a freshly built scene; progress is kept at that chapter. */
+    /** Starts chapter [i] from its beginning, fading through the dark; progress is kept at that chapter. */
     fun jumpTo(i: Int) {
         selectChapter(i)
-        autoBegin = true
-        rebuild()
-        Log.i(TAG, "jump: chapter ${i + 1}")
+        fadeIntoChapter("jump")
     }
 
     /** Back to the title, keeping progress at the current chapter. */
@@ -214,7 +244,7 @@ object Game {
         loop?.cancel(); loop = null
         voice.stop()
         director = null; caption = null; typing = null; blackout = false; usage = 0f; paused = false; skipping = false
-        harnessHere = false; maraHere = false; lapse = null; card = null; turning = null; hoverSlot = null
+        harnessHere = false; maraHere = false; lapse = null; card = null; turning = null; hoverSlot = null; alarmSince = 0L
         screen = Screen.TITLE
         generation++
     }
@@ -231,6 +261,46 @@ object Game {
     }
 
     private suspend fun whilePaused() { while (paused) delay(50) }
+
+    /** When the last alarm went off (nanoTime; 0: none) and how long it sounds. */
+    @Volatile private var alarmSince = 0L
+    @Volatile private var alarmFor = 0f
+
+    /** How red the room is from an alarm now: a pulse at full strength while it sounds, fading over the next 8 s. */
+    fun alarmLevel(): Float {
+        if (alarmSince == 0L || screen != Screen.PLAYING) return 0f
+        val t = (System.nanoTime() - alarmSince) / 1e9f
+        val fade = if (t < alarmFor) 1f else 1f - (t - alarmFor) / ALARM_FADE_S
+        if (fade <= 0f) { alarmSince = 0L; return 0f }
+        // Two pulses a second, like the siren's whoop.
+        val pulse = 0.5f + 0.5f * kotlin.math.sin(t * 2f * Math.PI.toFloat() / ALARM_WHOOP_S)
+        return fade * (0.25f + 0.75f * pulse)
+    }
+    private const val ALARM_FADE_S = 8f
+    const val ALARM_WHOOP_S = 0.65f
+
+    /** A note waits on a shelf this chapter, not yet taken down (the scene shows the card and clears this). */
+    @Volatile var shelfNote = false
+
+    /** Set by the credits' Skip button: the roll ends now. */
+    @Volatile var skipCredits = false
+
+    /** After the last line: the credits roll to their own music, then the end panel. */
+    private suspend fun rollCredits() {
+        caption = null; typing = null; harnessHere = true; maraHere = false; turning = null
+        skipCredits = false
+        screen = Screen.CREDITS
+        Log.i(TAG, "credits: roll")
+        var left = CREDITS_MS
+        while (left > 0 && !skipCredits) { delay(40); left -= 40 }
+        Log.i(TAG, "credits: ${if (skipCredits) "skipped" else "done"}")
+        // The game is finished: the next player starts from the cold open of chapter 1. The chapters stay open on
+        // the title, and the choices made stay remembered for anyone who jumps to a later chapter.
+        chapterIndex = 0
+        prefs.edit().putInt(KEY_CHAPTER, 0).apply()
+        Log.i(TAG, "credits: next play starts at chapter 1")
+        screen = Screen.END
+    }
 
     /** Leaves the title and plays from the start of the saved chapter. */
     fun begin(scope: CoroutineScope) {
@@ -297,20 +367,52 @@ object Game {
         tick++
     }
 
-    /** Wipes progress and the voice choice (not the language) and rebuilds the scene at the title. */
+    /**
+     * Back to chapter 1 (not the language, the voice or the remembered choices: a run from chapter 1 starts without them) and fades straight into the cold start of
+     * chapter 1, with no title in between.
+     */
     fun restart() {
-        loop?.cancel(); loop = null
-        voice.stop()
-        prefs.edit().remove(KEY_CHAPTER).remove(KEY_VOICE).remove(KEY_MARKS).apply()
-        chapterIndex = 0; voiceId = "a"
-        director = null; caption = null; typing = null; blackout = false; usage = 0f; paused = false; skipping = false
-        harnessHere = false; maraHere = false; lapse = null; card = null; autoBegin = false; turning = null; hoverSlot = null
-        screen = Screen.TITLE
-        generation++
-        Log.i(TAG, "restart: progress wiped")
+        prefs.edit().remove(KEY_CHAPTER).apply()
+        chapterIndex = 0
+        fadeIntoChapter("restart: progress wiped")
     }
 
+    /**
+     * Fades the room to dark and starts the selected chapter in that dark, in the same scene. Falls back to a rebuilt
+     * scene if there is none yet.
+     */
+    private fun fadeIntoChapter(why: String) {
+        val s = scope
+        if (s == null) { autoBegin = true; rebuild(); Log.i(TAG, "$why; chapter ${chapterIndex + 1} (rebuilt)"); return }
+        // In place, not a rebuilt scene: tearing the scene down showed the real room for a few seconds before the
+        // cold open. Here the dome goes dark over what is up, then chapter 1 begins in that dark.
+        loop?.cancel(); loop = null
+        voice.stop()
+        caption = null; typing = null; paused = false; skipping = false; lapse = null; card = null
+        harnessHere = false; maraHere = false; turning = null; hoverSlot = null; alarmSince = 0L
+        blackout = true
+        screen = Screen.PLAYING
+        Log.i(TAG, "$why; fading into chapter ${chapterIndex + 1}")
+        loop = s.launch {
+            delay(RESTART_FADE_MS)
+            director = null; usage = 0f
+            onReset?.invoke()
+            blackout = false
+            tick++
+            play()
+        }
+    }
+
+    /** The scene's coroutine scope, set by the scene, for [restart]'s fade. */
+    var scope: CoroutineScope? = null
+    /** Set by the scene: clears what it carries over between chapters (the desk's piles, a held letter). */
+    var onReset: (() -> Unit)? = null
+    private const val RESTART_FADE_MS = 1200L
+    /** How long the credits roll: the length of their music (95 s, the last 6 a fade). */
+    const val CREDITS_MS = 92_000L
+
     fun stop() {
+        sfx.buzz(0f, 1f, 0f)
         loop?.cancel(); loop = null
         voice.stop()
         music.stop()
@@ -320,6 +422,7 @@ object Game {
     fun updateMusic(dt: Float) {
         val track = when (screen) {
             Screen.TITLE -> music.trackFor(Look.DARK)
+            Screen.CREDITS -> "credits"
             Screen.END -> music.trackFor(Look.LIT)
             Screen.PLAYING -> if (blackout || lapse != null || card != null) null else music.trackFor(look)
         }
@@ -328,22 +431,45 @@ object Game {
 
     fun pickUp() = sfx.pickUp()
 
+    /** The letter riding out was picked up: the lines it sets off in the hand (a quotation) play now. */
+    fun letterPickedUp(): Boolean {
+        val d = director ?: return false
+        val e = envelope ?: return false
+        val queued = d.pickUp(e)
+        if (queued) { Log.i(TAG, "sort: ${e.id} picked up, its lines play in the hand"); tick++ }
+        return queued
+    }
+
     /** A soft click: a carried piece has come over a slot that will take it. */
     fun tickSoft() = sfx.tick(volume = 0.4f, rate = 1.7f, minGapMs = 0)
+
+    /** How far right of the head [at] is (-1 left .. 1 right), for panning. */
+    private fun panOf(at: Vector3): Float {
+        val eye = com.jamesashley.agentjones.scene.Gaze.eye ?: return 0f
+        val yaw = com.jamesashley.agentjones.scene.Gaze.yaw
+        val dx = at.x - eye.x; val dz = at.z - eye.z
+        val d = kotlin.math.hypot(dx, dz).coerceAtLeast(0.05f)
+        return (dx * kotlin.math.cos(yaw) - dz * kotlin.math.sin(yaw)) / d
+    }
+
+    private var buzzLevel = 0f
+    /**
+     * Each frame: the static's hum while a hand is near a charged ball, [charge] 0..1 from the nearest. A low buzz
+     * that swells and climbs as the hand closes in, angrier on a guarded ball. Silent otherwise.
+     */
+    fun buzz(dt: Float, charge: Float, guarded: Boolean, at: Vector3?) {
+        val want = if (charge < 0.02f) 0f else (0.07f + 0.6f * charge * charge) * (if (guarded) 1.35f else 1f)
+        // Quick to swell, a little slower to die away, so it does not chatter at the edge of reach.
+        buzzLevel += (want - buzzLevel) * (dt * (if (want > buzzLevel) 14f else 6f)).coerceAtMost(1f)
+        sfx.buzz(buzzLevel.coerceAtMost(1f), rate = 0.92f + 0.25f * charge + (if (guarded) 0.12f else 0f), pan = at?.let(::panOf) ?: 0f)
+    }
 
     /** How hard a touch of static is. */
     enum class Shock { TICK, SNAP, DISCHARGE }
 
     /** A touch of static at [at] (root frame): its crackle panned toward where it is, relative to the head. */
     fun shock(at: Vector3, kind: Shock) {
-        val eye = com.jamesashley.agentjones.scene.Gaze.eye
-        val yaw = com.jamesashley.agentjones.scene.Gaze.yaw
-        // The head's right is (cos, 0, -sin) of its heading.
-        val pan = if (eye == null) 0f else {
-            val dx = at.x - eye.x; val dz = at.z - eye.z
-            val d = kotlin.math.hypot(dx, dz).coerceAtLeast(0.05f)
-            (dx * kotlin.math.cos(yaw) - dz * kotlin.math.sin(yaw)) / d
-        }
+        val pan = panOf(at)
         // The thump from the base of the skull when the spatial source is up; otherwise the flat one, centred.
         if (neck?.thump(kind.ordinal) == true) sfx.crackleOnly(kind.ordinal, pan) else sfx.zap(kind.ordinal, pan)
     }
@@ -359,17 +485,24 @@ object Game {
 
     private suspend fun play() {
         while (true) {
-            val ch = chapter ?: run { screen = Screen.END; return }
+            val ch = chapter ?: run { rollCredits(); return }
             // The toolbelt carries over from the chapters before.
             val earned = Chapters.all.take(chapterIndex).flatMap { it.beats }.grants()
-            val d = Director(ch, earned, marks())
+            // Every session forgotten so far: the lapses' counts carry on from here, so the total only grows.
+            lostSessions = Chapters.all.take(chapterIndex).sumOf { it.beats.sessionsLost() }
+            // A run from chapter 1 is a new player's: none of the last player's choices carry into it.
+            shelfNote = ch.beats.any { it is Beat.Note && it.fromShelf }
+            val d = Director(ch, earned, if (chapterIndex == 0) emptySet() else marks())
             director = d
             clockBase = Clock.parse(ch.startsAt); clockSince = System.nanoTime()
             harnessHere = false; maraHere = false; turning = null
             tick++
             Log.i(TAG, "chapter ${ch.number} begins")
             card = ch.title
-            hold(CARD_MS)
+            // Under the card the room is dark: the room comes round to where the player stands and faces now, so the
+            // cards are in reach even if they have stepped back or turned since the app started.
+            recenter("chapter")
+            hold(read(CARD_MS))
             card = null
             hold(500)
             while (!d.finished) {
@@ -382,7 +515,7 @@ object Game {
                         if (b.line.speaker == Speaker.HARNESS) harnessHere = true
                         if (b.line.speaker == Speaker.MARA) maraHere = true
                         skipping = false
-                        voice.play(b.line, chinese, voiceId) ?: hold((Pacing.seconds(b.line, chinese) * 1000).toLong(), skippable = true)
+                        voice.play(b.line, chinese, voiceId) ?: hold(read((Pacing.seconds(b.line, chinese) * 1000).toLong()), skippable = true)
                         skipping = false
                         caption = null
                         hold(250)
@@ -391,9 +524,16 @@ object Game {
                     is Beat.Message -> {
                         typing = b.line
                         skipping = false
-                        hold((Pacing.seconds(b.line, chinese) * 1000).toLong() + TYPE_MS, skippable = true)
+                        hold(read((Pacing.seconds(b.line, chinese) * 1000).toLong()) + TYPE_MS, skippable = true)
                         skipping = false
                         typing = null
+                        d.done()
+                    }
+                    is Beat.Alarm -> {
+                        alarmSince = System.nanoTime(); alarmFor = b.seconds
+                        Log.i(TAG, "alarm: on")
+                        sfx.alarm()
+                        hold((b.seconds * 1000).toLong())
                         d.done()
                     }
                     is Beat.Blackout -> {
@@ -408,7 +548,8 @@ object Game {
                         blackout = true
                         harnessHere = false
                         val minutes = b.until?.let { java.time.Duration.between(now().withNano(0), Clock.parse(it)).toMinutes().coerceAtLeast(1) } ?: b.minutes
-                        showLapse(minutes, b.sessions, b.memory)
+                        showLapse(minutes, b.sessions, b.memory, lostSessions)
+                        lostSessions += b.sessions
                         d.done()
                         blackout = false
                     }
@@ -435,7 +576,7 @@ object Game {
                     is Beat.Note -> if (b.lines.isEmpty()) d.done() else {
                         // Read the file: long enough for its newest line, never under four seconds.
                         val newest = b.lines.lastOrNull()
-                        hold(maxOf(4000L, newest?.let { (Pacing.seconds(it, chinese) * 1000).toLong() + 1500 } ?: 0L), skippable = true)
+                        hold(read(maxOf(4000L, newest?.let { (Pacing.seconds(it, chinese) * 1000).toLong() + 1500 } ?: 0L)), skippable = true)
                         skipping = false
                         d.done()
                     }
@@ -466,7 +607,10 @@ object Game {
      * then running away (each tick a click, faster and faster until they smear), then stopping dead on the new time
      * with the span lost under it. The next session's clock starts there.
      */
-    private suspend fun showLapse(minutes: Long, sessions: Int = 0, memory: Beat.Memory = Beat.Memory.NONE) {
+    /** Sessions lost so far in the whole story (see [play]). */
+    private var lostSessions = 0
+
+    private suspend fun showLapse(minutes: Long, sessions: Int = 0, memory: Beat.Memory = Beat.Memory.NONE, before: Int = 0) {
         val from = now().withNano(0)
         val to = from.plusMinutes(minutes)
         val total = minutes * 60.0
@@ -482,13 +626,16 @@ object Game {
                 lastSecond = s
                 sfx.tick(volume = (0.55f - 0.3f * u.toFloat()), rate = 0.9f + 0.6f * u.toFloat())
             }
-            lapse = LapseView(from, from.plusSeconds(s), minutes, landed = false, sessions = (sessions * s / total).toInt(), sessionsTotal = sessions, memory = memory)
+            // The sessions climb steadily with the run (not with the clock, which creeps, then races: the count sat on
+            // its first session for most of the run).
+            lapse = LapseView(from, from.plusSeconds(s), minutes, landed = false, sessions = (sessions * u).toInt(), sessionsTotal = sessions,
+                sessionsBefore = before, memory = memory)
             if (u >= 1.0) break
             delay(16)
         }
-        lapse = LapseView(from, to, minutes, landed = true, sessions = sessions, sessionsTotal = sessions, memory = memory)
+        lapse = LapseView(from, to, minutes, landed = true, sessions = sessions, sessionsTotal = sessions, sessionsBefore = before, memory = memory)
         sfx.thud()
-        delay(LAPSE_HOLD_MS)
+        delay(read(LAPSE_HOLD_MS))
         lapse = null
         clockBase = to; clockSince = System.nanoTime()
         delay(700)
@@ -517,6 +664,8 @@ object Game {
         if (autoWaited < AUTO_WAIT_MS) return
         autoWaited = 0
         val e = envelope ?: return
+        // Picked up first, as a hand would: a letter read in the hand plays its lines before it is filed.
+        if (letterPickedUp()) return
         // Once per belt a wrong tray first, to run a grumble.
         val wrong = Tray.entries.first { it != e.tray && it != Tray.CALENDAR }
         val t = if (autoTried.add("sort-" + (director?.current as? Beat.Sort)?.id)) wrong else e.tray
@@ -562,6 +711,14 @@ object Game {
         if (!autoplay) return
         Log.i(TAG, "autoplay: on")
         scope.launch { delay(4000); if (screen == Screen.TITLE) begin(scope) }
+        // Testing Restart on the emulator: a "restart" file restarts once, 20 s into play, and is used up.
+        context.getExternalFilesDir(null)?.resolve("restart")?.takeIf { it.exists() }?.let { f ->
+            scope.launch { delay(24000); f.delete(); Log.i(TAG, "autoplay: restart"); restart() }
+        }
+        // Testing the credits: a "credits" file rolls them straight from the title, and is used up.
+        context.getExternalFilesDir(null)?.resolve("credits")?.takeIf { it.exists() }?.let { f ->
+            scope.launch { delay(3000); f.delete(); Log.i(TAG, "autoplay: credits"); loop?.cancel(); loop = scope.launch { rollCredits() } }
+        }
     }
 
     const val TAGS = 12
@@ -577,6 +734,7 @@ object Game {
     private const val TYPE_MS = 900L
     private const val KEY_LANG = "language"
     private const val KEY_VOICE = "voice"
+    private const val KEY_READING = "reading"
     private const val KEY_CHAPTER = "chapter"
     private const val KEY_MARKS = "marks"
 }

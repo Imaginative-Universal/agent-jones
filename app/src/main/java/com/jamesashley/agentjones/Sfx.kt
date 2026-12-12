@@ -87,6 +87,29 @@ class Sfx(context: Context) {
         }
     }
 
+    // The static's hum, felt more than heard: a 1 s loop (every partial a whole number of cycles, so it loops without a
+    // seam) of a 50 Hz body with a buzzy 100 Hz saw over it, trembling eight times a second, with a faint fizz.
+    private val buzzSound = pool.load(wav(context, "buzz", 1f) { t, rnd ->
+        val tau = 2 * PI.toFloat()
+        var saw = 0f
+        for (k in 1..7) saw += sin(tau * 100f * k * t) / k
+        val tremble = 0.75f + 0.25f * sin(tau * 8f * t)
+        (0.45f * sin(tau * 50f * t) + 0.3f * saw) * tremble + crackle(rnd, 0.015f, 0.25f)
+    }, 1)
+    private var buzzStream = 0
+
+    /** The static's hum at [volume] (0 stops it), pitched by [rate], panned by [pan] (-1 left .. 1 right). */
+    fun buzz(volume: Float, rate: Float, pan: Float) {
+        if (volume < 0.005f) { if (buzzStream != 0) { pool.stop(buzzStream); buzzStream = 0; android.util.Log.i(Game.TAG, "static: buzz off") }; return }
+        val p = pan.coerceIn(-1f, 1f) * 0.6f
+        val l = volume * (1f - p).coerceAtMost(1f); val r = volume * (1f + p).coerceAtMost(1f)
+        if (buzzStream == 0) {
+            buzzStream = pool.play(buzzSound, l, r, 1, -1, rate.coerceIn(0.5f, 2f))
+            if (buzzStream != 0) android.util.Log.i(Game.TAG, "static: buzz on")
+        }
+        else { pool.setVolume(buzzStream, l, r); pool.setRate(buzzStream, rate.coerceIn(0.5f, 2f)) }
+    }
+
     /** The touch's crackle alone (the thump comes from the neck). */
     fun crackleOnly(kind: Int, pan: Float) {
         val (id, v) = when (kind) { 0 -> zapTick to 0.45f; 1 -> zapSnap to 0.7f; else -> zapDischarge to 0.9f }
@@ -107,6 +130,20 @@ class Sfx(context: Context) {
         pool.play(id, v * (1f - p).coerceAtMost(1f), v * (1f + p).coerceAtMost(1f), 2, 0, rate)
         pool.play(neck, thump, thump, 2, 0, if (kind == 2) 0.8f else 1f)
     }
+
+    // A facility alarm: a rising two-tone whoop with a square-ish edge, four whoops, the last fading out.
+    private val alarmSound = pool.load(wav(context, "alarm", 2.6f) { t, _ ->
+        val w = Game.ALARM_WHOOP_S
+        val k = (t % w) / w
+        val f = 520f + 480f * k
+        val ph = 2 * PI.toFloat() * f * t
+        val tone = 0.6f * sin(ph) + 0.25f * sin(3 * ph) + 0.12f * sin(5 * ph)
+        val env = (k * 30f).coerceAtMost(1f) * (1f - k).coerceAtLeast(0f).let { 0.4f + 0.6f * it } * (if (t > 1.95f) (2.6f - t) / 0.65f else 1f)
+        0.55f * tone * env
+    }, 1)
+
+    /** The alarm going off. */
+    fun alarm(volume: Float = 0.8f) { pool.play(alarmSound, volume, volume, 3, 0, 1f) }
 
     /** A rubber stamp coming down on paper. */
     fun stamp(volume: Float = 0.7f) { pool.play(stampSound, volume, volume, 2, 0, 1f) }

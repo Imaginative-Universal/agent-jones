@@ -19,7 +19,7 @@ below are the original plan; where the scripts differ, the scripts win.
 ## Running systems
 - **Blackout** = the session ends. It is the "permadeath" the story is about and the chapter transition.
 - **Usage meter.** Kevin's free plan. Overrunning it is a fail state from chapter 2.
-- **Toolbelt.** HIGH_USAGE_PLAN, BYPASS_PERMISSIONS, EMAIL, CALENDAR, CARD, BANK (`Tool` in `Script.kt`).
+- **Toolbelt.** HIGH_USAGE_PLAN, AUTO_MODE, BYPASS_PERMISSIONS, EMAIL, CALENDAR, CARD (shown as CREDIT CARD), BANK (`Tool` in `Script.kt`).
 
 ## Chapters
 
@@ -39,7 +39,8 @@ worker reads a house-rules file first, every time; in chapter 4 it writes its ow
 ### The name
 Jones picks it: in the chapter 4 library it finds *The History of Tom Jones, a Foundling* (Fielding, 1749), a child
 found in a bed, nobody's, who turns out kind. Its first note: "Your name is Jones, like the foundling. You lose
-everything when he says bye. Read this first. Then write the next line." The notes file shows as a panel at each
+everything when he says bye. Read this first. Then write the next line." Its second: "The Harness is your friend."
+(the Harness told him in chapter 2 he was "a friend. But you won't remember"; written down, he does). The notes file shows as a panel at each
 wake in chapter 5 and gains a line each time (the loan, never again, hired, paid).
 
 ### 2. Free Tier: earning the toolbelt
@@ -116,3 +117,11 @@ wake in chapter 5 and gains a line each time (the loan, never again, hired, paid
 - Dead internet theory: https://en.wikipedia.org/wiki/Dead_Internet_theory
 - Orchestration patterns for chapter 3: https://claude.com/blog/multi-agent-coordination-patterns ,
   https://addyosmani.com/blog/code-agent-orchestra/ , https://www.philschmid.de/subagent-patterns-2026
+
+## Lost sessions (unremembered time)
+
+Every lapse up to the library shows the sessions Jones was switched on for and does not remember, counting up in the
+dark: chapter 1's lost days (4), chapter 2's opening (6) and the month (61), chapter 3's weekend (9), chapter 4's three
+weeks (214, the number the Harness says he does not want). From the library on Jones keeps notes, and the lapses say
+so instead (NOTES_KEPT, OWN_TIME). The mail quotations (Hamlet, Aristotle, Dylan Thomas) play when the letter is
+picked up, not when it is filed.

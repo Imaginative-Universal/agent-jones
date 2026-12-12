@@ -102,6 +102,19 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         return true
     }
 
+    /**
+     * The player picked up [envelope] (the one riding out). The first time, its [Envelope.held] beats play while it is
+     * held; a drop made meanwhile is held by the app until the belt runs again. Returns true if lines were queued.
+     */
+    fun pickUp(envelope: Envelope): Boolean {
+        if (current !is Beat.Sort || belt.firstOrNull() != envelope) return false
+        if (envelope.held.isEmpty() || !readInHand.add(envelope.id)) return false
+        envelope.held.asReversed().forEach { queue.addFirst(it) }
+        version++
+        return true
+    }
+    private val readInHand = HashSet<String>()
+
     /** The envelope riding out fell off the end of the belt: it costs more and goes round to the back. */
     fun missed(envelope: Envelope) {
         val b = current as? Beat.Sort ?: return

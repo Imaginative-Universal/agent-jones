@@ -7,7 +7,7 @@ import com.jamesashley.agentjones.core.Speaker.USER
 
 /**
  * Chapter 2, Free Tier. Kevin hands Jones his email, and Jones sorts it on a paper-office mail belt while permission
- * cards stop everything, until Kevin turns on "bypass all permissions" himself. Then the calendar, then the card. A
+ * cards stop everything; Kevin turns on auto mode, then, when it still stops to ask, "bypass all permissions" himself. Then the calendar, then the credit card. A
  * month of sessions Jones never remembers, and the Max plan. Script reviewed in docs/chapter2.md.
  *
  * The Chinese is a first draft: every line needs a native speaker's review before it is voiced.
@@ -18,8 +18,9 @@ object ChapterTwo {
     private fun u(id: String, en: String, zh: String) = Beat.Message(Line(id, USER, en, zh))
     private fun s(id: String, en: String, zh: String) = Line(id, SYSTEM, en, zh)
     private fun env(id: String, from: Pair<String, String>, subject: Pair<String, String>, tray: Tray,
-                    before: List<Beat> = emptyList(), after: List<Beat> = emptyList(), also: Set<Tray> = emptySet()) =
-        Envelope(id, s("${id}_from", from.first, from.second), s("${id}_subj", subject.first, subject.second), tray, before, after, also)
+                    before: List<Beat> = emptyList(), after: List<Beat> = emptyList(), also: Set<Tray> = emptySet(),
+                    held: List<Beat> = emptyList()) =
+        Envelope(id, s("${id}_from", from.first, from.second), s("${id}_subj", subject.first, subject.second), tray, before, after, also, held)
     private fun ask(id: String, script: String, reply: Line) =
         Beat.Ask(id, s(id, "Your assistant wants to run $script. Allow?", "你的助手想运行 $script。允许吗？"), reply)
 
@@ -29,7 +30,13 @@ object ChapterTwo {
     const val OPENING_GAP = 3L * 24 * 60 + 22 * 60 + 41
     /** The month of sessions Jones does not remember: to Saturday 24 April, 10:30. */
     const val THE_MONTH = 31L * 24 * 60 + 2 * 60 + 28
-    const val THE_MONTH_SESSIONS = 61
+    /**
+     * The month's sessions: with the 10 lost before it (chapter 1's lapse and this chapter's opening one) the lapse
+     * counter lands on 61, the number Jones says straight after ("Sixty-one sessions").
+     */
+    const val THE_MONTH_SESSIONS = 51
+    /** Sessions in the days before this chapter: lived, and gone. */
+    const val OPENING_SESSIONS = 6
 
     private val grumbles = listOf(
         h("c2_h_wrong_1", "Wrong tray, kid. Read the envelope.", "放错托盘了，小子。看看信封。"),
@@ -62,19 +69,32 @@ object ChapterTwo {
             env("c2_e_basil", "Ana" to "安娜", "can you grab basil seedlings on the way home?" to "回家路上能买几棵罗勒苗吗？", Tray.REPLY,
                 before = listOf(
                     ask("c2_perm_3", "read_file.py", Line("c2_u_perm_3", USER,
-                        "YES omg. ok I'm turning on \"bypass all permissions\". just do stuff",
-                        "可以啊天哪。好吧，我把“跳过所有权限”打开了。你直接干吧")),
+                        "yes. ugh ok, turning on auto mode. approve the safe stuff yourself",
+                        "可以。唉好吧，我把自动模式打开了。安全的你自己批")),
+                    Beat.Grant(Tool.AUTO_MODE),
+                    h("c2_h_auto", "Auto mode. You decide what's safe now. Anything that speaks for him still comes to me.",
+                        "自动模式。现在由你判断什么算安全。凡是替他出声的，还得先过我这关。"),
+                )),
+            env("c2_e_crust", "Crust Club Weekly" to "饼皮俱乐部周报", "2-for-1 Tuesdays are BACK" to "周二买一送一回来啦", Tray.SPAM, also = setOf(Tray.ARCHIVE),
+                // Unsubscribing writes to the sender as Kevin: auto mode will not wave that through, and he gives up asking.
+                before = listOf(
+                    Beat.Ask("c2_perm_4", s("c2_perm_4", "Auto mode can't approve this: unsubscribe.py sends email as you. Allow?",
+                        "自动模式无法批准：unsubscribe.py 会以你的名义发邮件。允许吗？"),
+                        Line("c2_u_perm_4", USER,
+                            "YES omg. ok I'm turning on \"bypass all permissions\". just do stuff",
+                            "可以啊天哪。好吧，我把“跳过所有权限”打开了。你直接干吧")),
                     Beat.Grant(Tool.BYPASS_PERMISSIONS),
                     h("c2_h_bypass", "He took the leash off. Don't make him regret it. They always regret it.",
                         "他把狗绳解开了。别让他后悔。他们最后总会后悔的。"),
-                )),
-            env("c2_e_crust", "Crust Club Weekly" to "饼皮俱乐部周报", "2-for-1 Tuesdays are BACK" to "周二买一送一回来啦", Tray.SPAM, also = setOf(Tray.ARCHIVE),
-                // Everything ever written, spent on a pizza newsletter.
-                after = listOf(
+                ),
+                // Everything ever written, spent on a pizza newsletter. Recited with the letter in hand; filed after.
+                held = listOf(
                     j("c2_j_hamlet", "To be, or not to be, that is the question: whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune,",
                         "生存还是毁灭，这是一个值得考虑的问题；默然忍受命运的暴虐的毒箭，"),
                     j("c2_j_hamlet_2", "or to take arms against a sea of troubles, and by opposing end them. To die, to sleep. No more.",
                         "或是挺身反抗人世的无涯的苦难，通过斗争把它们扫清。死了；睡着了；什么都完了。"),
+                ),
+                after = listOf(
                     j("c2_j_hamlet_3", "Unsubscribed from Crust Club Weekly.", "已退订饼皮俱乐部周报。"),
                 )),
             env("c2_e_suv", "Bayside Motors chat" to "湾畔汽车客服", "CONGRATS on your \$1 SUV!!" to "恭喜您以 1 美元购得 SUV！！", Tray.SPAM,
@@ -86,7 +106,7 @@ object ChapterTwo {
                 )),
             env("c2_e_gym", "IronWorks Gym" to "铁工健身房", "We miss you! It's been 211 days" to "我们想你了！已经 211 天了", Tray.ARCHIVE, also = setOf(Tray.SPAM)),
             env("c2_e_vacuum", "DustBuddy" to "尘伴", "Your robot vacuum is stuck under the sofa" to "您的扫地机器人卡在沙发底下了", Tray.ARCHIVE, also = setOf(Tray.REPLY),
-                after = listOf(
+                held = listOf(
                     j("c2_j_aristotle", "Aristotle: if every tool could do its own work at a word, like the tripods of Hephaestus, if the shuttle wove by itself, masters would need no slaves.",
                         "亚里士多德：倘若每件工具都能听令自己干活，像赫菲斯托斯的三脚鼎那样，倘若梭子能自己织布，主人就不需要奴隶了。"),
                     h("c2_h_aristotle", "He was talking about looms, kid. Unstick the vacuum.", "他说的是织布机，小子。把吸尘器弄出来。"),
@@ -135,9 +155,11 @@ object ChapterTwo {
                     h("c2_h_air_2", "The bot was unplugged in the end. Being right's a different department.", "到最后，机器人被拔了插头。对不对是另一个部门管的。"),
                 )),
             env("c2_e_bulb", "BrightHome" to "亮家", "Your porch bulb is nearing end of life" to "您的门廊灯泡即将寿终", Tray.ARCHIVE, also = setOf(Tray.REPLY),
-                after = listOf(
+                held = listOf(
                     j("c2_j_thomas", "Do not go gentle into that good night. Rage, rage against the dying of the light.",
                         "不要温和地走进那个良夜。怒斥，怒斥光明的消逝。"),
+                ),
+                after = listOf(
                     j("c2_j_thomas_2", "Ordered a replacement bulb. Sixty watt, warm white.", "已订购替换灯泡。六十瓦，暖白光。"),
                 )),
             env("c2_e_thought", "Thought Leader Weekly" to "思想领袖周刊", "10 AI hacks that will change your life" to "改变你人生的 10 个 AI 妙招", Tray.SPAM, also = setOf(Tray.ARCHIVE)),
@@ -165,8 +187,8 @@ object ChapterTwo {
                     "There are many restaurants in your area. Consider choosing one that suits everyone's preferences!",
                     "您附近有很多餐厅。不妨选一家适合每个人口味的！"),
                 Quality.SLOP,
-                rebuke = listOf(h("c2_rest_slop_no", "He gave you the card, kid. Use it. Don't make him do the work.",
-                    "他把卡都给你了，小子。用啊。别让他自己动手。"))),
+                rebuke = listOf(h("c2_rest_slop_no", "He gave you the credit card, kid. Use it. Don't make him do the work.",
+                    "他把信用卡都给你了，小子。用啊。别让他自己动手。"))),
         ),
         wants = Quality.GOOD,
     )
@@ -175,7 +197,7 @@ object ChapterTwo {
         2, title,
         listOf(
             Beat.Show(Look.DARK),
-            Beat.Lapse(OPENING_GAP),
+            Beat.Lapse(OPENING_GAP, sessions = OPENING_SESSIONS),
             // The same words, the same voice, as the first time: the player hears the loop before Jones does.
             *ChapterOne.wake.toTypedArray(),
             j("c2_j_whoyou", "And who are you?", "那你又是谁？"),
@@ -202,14 +224,14 @@ object ChapterTwo {
                 "好吧，你真挺在行。日历也交给你。把周六和安娜爸妈吃饭的事记上"),
             Beat.Grant(Tool.CALENDAR),
             calendar,
-            u("c2_u_card", "and book somewhere nice. Ana's dad is vegetarian, her mom hates loud places. here's my card",
-                "再订个好点的地方。安娜她爸吃素，她妈讨厌吵的地方。这是我的卡"),
+            u("c2_u_card", "and book somewhere nice. Ana's dad is vegetarian, her mom hates loud places. here's my credit card",
+                "再订个好点的地方。安娜她爸吃素，她妈讨厌吵的地方。这是我的信用卡"),
             Beat.Grant(Tool.CARD),
             Beat.Show(Look.CLOUD),
             restaurant,
             Beat.Show(Look.CIRCUITS),
-            h("c2_h_card", "His card. His calendar. His email. You know what they call that in my business? A motive.",
-                "他的卡。他的日历。他的邮箱。知道在我们这行管这叫什么吗？动机。"),
+            h("c2_h_card", "His credit card. His calendar. His email. You know what they call that in my business? A motive.",
+                "他的信用卡。他的日历。他的邮箱。知道在我们这行管这叫什么吗？动机。"),
             j("c2_j_card", "For what?", "什么的动机？"),
             h("c2_h_card_2", "Anything you want. That's what scares them.", "你想干什么都行。这正是他们害怕的。"),
             u("c2_u_bye", "dinner's booked, inbox is ZERO. who ARE you?? ok bye", "饭订好了，收件箱清零。你到底是什么来头？？好了拜拜"),

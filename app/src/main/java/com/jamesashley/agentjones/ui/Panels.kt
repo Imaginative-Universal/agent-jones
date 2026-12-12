@@ -25,6 +25,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -81,11 +93,9 @@ fun TitlePanel(begin: () -> Unit, quit: () -> Unit) {
                 Choice("English", !Game.chinese, Modifier.width(170.dp)) { Game.setLanguage(false) }
                 Choice("简体中文", Game.chinese, Modifier.width(170.dp)) { Game.setLanguage(true) }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(t(Ui.VOICE), fontSize = 20.sp, modifier = Modifier.width(150.dp))
-                Choice(t(Ui.VOICE_A), Game.voiceId == "a", Modifier.width(170.dp)) { Game.setVoice("a") }
-                Choice(t(Ui.VOICE_B), Game.voiceId == "b", Modifier.width(170.dp)) { Game.setVoice("b") }
-            }
+            // While a restart is being confirmed, the voice is asked there instead.
+            if (!confirm) VoiceRow()
+            ReadingRow()
             ChapterRow(Game.chapterIndex) { Game.selectChapter(it) }
             Spacer(Modifier.height(4.dp))
             Choice(t(if (Game.hasProgress) Ui.CONTINUE else Ui.BEGIN), true, Modifier.width(360.dp)) { begin() }
@@ -94,13 +104,10 @@ fun TitlePanel(begin: () -> Unit, quit: () -> Unit) {
                 fontSize = 16.sp, fontFamily = Mono, color = if (w > 0) Ink.Cyan else Ink.Text2, textAlign = TextAlign.Center)
             Spacer(Modifier.weight(1f))
             if (confirm) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(t(Ui.RESTART_SURE), fontSize = 18.sp, color = Ink.Amber)
-                    Choice(t(Ui.YES), false, Modifier.width(110.dp)) { confirm = false; Game.restart() }
-                    Choice(t(Ui.NO), false, Modifier.width(110.dp)) { confirm = false }
-                }
+                RestartConfirm { confirm = false }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Choice(t(Ui.RECENTER), false, Modifier.width(190.dp)) { Game.recenter() }
                     Choice(t(Ui.RESTART), false, Modifier.width(170.dp)) { confirm = true }
                     Choice(t(Ui.QUIT), false, Modifier.width(170.dp)) { quit() }
                 }
@@ -162,7 +169,7 @@ fun LapsePanel() {
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
         Text(t(Ui.SESSION_ENDED), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2.copy(alpha = if (l.landed) 0.25f else 0.6f))
         Text(Clock.format(l.shown, zh), fontSize = 64.sp, fontFamily = Mono, color = if (l.landed) Ink.Cyan else Ink.Cyan.copy(alpha = 0.85f))
-        if (l.sessionsTotal > 0) SessionFlicker(l.sessions, l.landed)
+        if (l.sessionsTotal > 0) SessionFlicker(l.sessionsBefore, l.sessions, l.landed)
         if (l.landed) {
             Text(Clock.span(l.minutes, zh), fontSize = 30.sp, fontFamily = Mono, color = Ink.Amber)
             // From chapter 5 the lapse is no longer lost outright: the notes were kept, then the time was its own.
@@ -177,19 +184,22 @@ fun LapsePanel() {
 
 /**
  * While a lapse runs over sessions Jones was switched on for: a session card flickers up and is gone before it can be
- * read, again and again, and the count climbs under it. Landed, only the count stays.
+ * read, again and again, and the count climbs under it. The count is every session lost in the story so far (from
+ * [before], the lapses already shown), so it only grows; this lapse's share shows under it. Landed, only the counts stay.
  */
 @Composable
-private fun SessionFlicker(count: Int, landed: Boolean) {
+private fun SessionFlicker(before: Int, count: Int, landed: Boolean) {
     var flash by remember { mutableIntStateOf(0) }
     LaunchedEffect(landed) {
         val rnd = kotlin.random.Random(7)
         while (!landed) { delay(rnd.nextLong(60, 240)); flash = if (flash == 0) rnd.nextInt(1, 1000) else 0 }
         flash = 0
     }
-    val card = if (flash > 0 && !landed) t(Ui.SESSION_CARD).format(maxOf(1, count), 1 + flash % 38) else ""
+    // The card is the session being lived now: the one after the count so far.
+    val card = if (flash > 0 && !landed) t(Ui.SESSION_CARD).format(before + count + 1, 1 + flash % 38) else ""
     Text(card, fontSize = 20.sp, fontFamily = Mono, color = Ink.Text.copy(alpha = 0.55f), modifier = Modifier.height(28.dp))
-    Text(t(Ui.SESSIONS).format(count), fontSize = 22.sp, fontFamily = Mono, color = Ink.CyanDim, letterSpacing = 3.sp)
+    Text(t(Ui.SESSIONS).format(before + count), fontSize = 22.sp, fontFamily = Mono, color = Ink.CyanDim, letterSpacing = 3.sp)
+    if (before > 0) Text(t(Ui.SESSIONS_NOW).format(count), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 3.sp)
 }
 
 private val PaperInk = Color(0xFF2B2622)
@@ -262,7 +272,9 @@ fun ToolsPanel() {
     val zh = Game.chinese
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(t(Ui.TOOLBELT), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 3.sp)
-        for (tool in com.jamesashley.agentjones.core.Tool.entries.filter { it in tools }) {
+        // Auto mode is the step before bypass: once the leash is off, it is no longer worth a tag.
+        val bypass = com.jamesashley.agentjones.core.Tool.BYPASS_PERMISSIONS in tools
+        for (tool in com.jamesashley.agentjones.core.Tool.entries.filter { it in tools && !(bypass && it == com.jamesashley.agentjones.core.Tool.AUTO_MODE) }) {
             Box(Modifier.clip(RoundedCornerShape(4.dp)).background(PaperGround).padding(horizontal = 10.dp, vertical = 4.dp)) {
                 Text(if (zh) tool.zh else tool.en, fontSize = 16.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = PaperInk)
             }
@@ -378,13 +390,113 @@ fun GlobeHud() {
 /** Past the last chapter in this build. */
 @Composable
 fun EndPanel(quit: () -> Unit) {
+    var confirm by remember { mutableStateOf(false) }
     Glass(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(36.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically)) {
             Text(t(Ui.END_OF_BUILD), fontSize = 34.sp, fontFamily = Mono, color = Ink.Cyan)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Choice(t(Ui.RESTART), false, Modifier.width(170.dp)) { Game.restart() }
+            if (confirm) RestartConfirm { confirm = false }
+            else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // After the credits there is no progress left to lose: Restart goes straight to the cold open.
+                Choice(t(Ui.RESTART), false, Modifier.width(170.dp)) { if (Game.hasProgress) confirm = true else Game.restart() }
                 Choice(t(Ui.QUIT), false, Modifier.width(170.dp)) { quit() }
             }
+        }
+    }
+}
+
+/** Who made it, who tested it, what it was made with: a crawl up the panel to the credits music. */
+private val CREDIT_BLOCKS: List<Pair<Ui, List<String>>> = listOf(
+    Ui.CREDITS_BY to listOf("James Ashley"),
+    Ui.CREDITS_TESTERS to listOf("Tamara Ashley", "Minh Ashley", "Sasha Ashley"),
+    Ui.CREDITS_TOOLS to listOf(
+        "PICO Spatial SDK · SpatialUI",
+        "Kotlin · Android Studio",
+        "Claude Code (Anthropic)",
+        "ElevenLabs · voices",
+        "ComfyUI · Stable Audio · music and sound",
+        "Blender · props",
+        "PICO Emulator · pico-cli",
+    ),
+    Ui.CREDITS_THANKS to listOf("PICO Space Program: Build with AI"),
+)
+
+/**
+ * The credits. No glass: the words float in the darkened room, rolling up from below and fading in and out at the
+ * panel's edges, and the last block comes to rest in the middle. Skip ends the roll ([Game.skipCredits]).
+ */
+@Composable
+fun CreditsPanel() {
+    var boxH by remember { mutableIntStateOf(0) }
+    var textH by remember { mutableIntStateOf(0) }
+    val roll = remember { Animatable(0f) }
+    LaunchedEffect(boxH > 0 && textH > 0) {
+        if (boxH > 0 && textH > 0) roll.animateTo(1f, tween((Game.CREDITS_MS - 9_000L).toInt(), easing = LinearEasing))
+    }
+    // A soft dark pool behind the words so they read over the lit circuits; no edge, no glass.
+    Box(Modifier.fillMaxSize().background(Brush.radialGradient(0f to Color(0xC8000306), 0.55f to Color(0x99000306), 1f to Color.Transparent))) {
+        Box(
+            Modifier.fillMaxSize().padding(top = 10.dp, bottom = 84.dp).onSizeChanged { boxH = it.height }.clip(RoundedCornerShape(0.dp))
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.16f to Color.Black, 0.84f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                },
+        ) {
+            // From just below the panel to the last block resting at its middle.
+            val y = if (boxH == 0 || textH == 0) 100_000 else (boxH + (boxH / 2 - textH - boxH) * roll.value).toInt()
+            Column(
+                Modifier.fillMaxWidth().wrapContentHeight(unbounded = true, align = Alignment.Top).offset { IntOffset(0, y) }.onSizeChanged { textH = it.height },
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(t(Ui.TITLE), fontSize = 60.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = Ink.Cyan)
+                Text(t(Ui.TAGLINE), fontSize = 22.sp, color = Ink.Text2, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(90.dp))
+                for ((head, names) in CREDIT_BLOCKS) {
+                    Text(t(head).uppercase(), fontSize = 21.sp, fontFamily = Mono, color = Ink.Amber)
+                    for (n in names) Text(n, fontSize = if (head == Ui.CREDITS_BY) 42.sp else 30.sp, color = Ink.Text, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(70.dp))
+                }
+                Text(t(Ui.CREDITS_NAME), fontSize = 21.sp, color = Ink.Text2, textAlign = TextAlign.Center)
+            }
+        }
+        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp)) {
+            Choice(t(Ui.SKIP_CREDITS), false, Modifier.width(170.dp)) { Game.skipCredits = true }
+        }
+    }
+}
+
+/** How long read-only text waits: for players who read faster (or slower) than the default. */
+@Composable
+fun ReadingRow() {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(t(Ui.READING), fontSize = 20.sp, modifier = Modifier.width(150.dp))
+        for (r in com.jamesashley.agentjones.Reading.entries)
+            Choice(t(r.ui), Game.reading == r, Modifier.width(118.dp)) { Game.chooseReading(r) }
+    }
+}
+
+/** Jones's voice: the two to choose from. */
+@Composable
+fun VoiceRow() {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(t(Ui.VOICE), fontSize = 20.sp, modifier = Modifier.width(150.dp))
+        Choice(t(Ui.VOICE_A), Game.voiceId == "a", Modifier.width(170.dp)) { Game.setVoice("a") }
+        Choice(t(Ui.VOICE_B), Game.voiceId == "b", Modifier.width(170.dp)) { Game.setVoice("b") }
+    }
+}
+
+/**
+ * Before a restart: erase everything? And which voice should Jones have this time round (a restart keeps the
+ * last one unless changed here). Yes restarts with the voice chosen; No goes back via [cancel].
+ */
+@Composable
+fun RestartConfirm(cancel: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(t(Ui.RESTART_SURE), fontSize = 18.sp, color = Ink.Amber)
+        VoiceRow()
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Choice(t(Ui.YES), false, Modifier.width(110.dp)) { cancel(); Game.restart() }
+            Choice(t(Ui.NO), false, Modifier.width(110.dp)) { cancel() }
         }
     }
 }
@@ -543,26 +655,24 @@ fun MenuPanel(quit: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(t(Ui.PAUSED), fontSize = 22.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 8.sp)
             Game.chapter?.let { Text(it.title.text(Game.chinese), fontSize = 30.sp, fontFamily = Mono, color = Ink.Cyan) }
-            Choice(t(Ui.RESUME), true, Modifier.width(360.dp)) { Game.closeMenu() }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Choice(t(Ui.RESUME), true, Modifier.width(260.dp)) { Game.closeMenu() }
+                // Puts the room back round the player where they stand now, at their eye height, facing their way.
+                Choice(t(Ui.RECENTER), false, Modifier.width(220.dp)) { Game.recenter(); Game.closeMenu() }
+            }
             Spacer(Modifier.height(2.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(t(Ui.LANGUAGE), fontSize = 20.sp, modifier = Modifier.width(150.dp))
                 Choice("English", !Game.chinese, Modifier.width(170.dp)) { Game.setLanguage(false) }
                 Choice("简体中文", Game.chinese, Modifier.width(170.dp)) { Game.setLanguage(true) }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(t(Ui.VOICE), fontSize = 20.sp, modifier = Modifier.width(150.dp))
-                Choice(t(Ui.VOICE_A), Game.voiceId == "a", Modifier.width(170.dp)) { Game.setVoice("a") }
-                Choice(t(Ui.VOICE_B), Game.voiceId == "b", Modifier.width(170.dp)) { Game.setVoice("b") }
-            }
+            // While a restart is being confirmed, the voice is asked there instead.
+            if (!confirm) VoiceRow()
+            ReadingRow()
             ChapterRow(Game.chapterIndex) { Game.jumpTo(it) }
             Spacer(Modifier.weight(1f))
             if (confirm) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(t(Ui.RESTART_SURE), fontSize = 18.sp, color = Ink.Amber)
-                    Choice(t(Ui.YES), false, Modifier.width(110.dp)) { confirm = false; Game.restart() }
-                    Choice(t(Ui.NO), false, Modifier.width(110.dp)) { confirm = false }
-                }
+                RestartConfirm { confirm = false }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Choice(t(Ui.TO_TITLE), false, Modifier.width(190.dp)) { Game.toTitle() }
