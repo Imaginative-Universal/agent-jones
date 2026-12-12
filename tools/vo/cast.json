@@ -83,6 +83,16 @@
     "use_speaker_boost": true,
     "speed": 1.0
    }
+  },
+  "zh": {
+   "voice_name": "Jackie - Calm Female Reflective Narration (shared library, Beijing Mandarin)",
+   "voice_id": "ggacvEjbmpoSuEinfFWs",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.75,
+    "use_speaker_boost": true
+   }
   }
  },
  "bureau": {
@@ -97,6 +107,16 @@
     "use_speaker_boost": true,
     "speed": 1.0
    }
+  },
+  "zh": {
+   "voice_name": "Haoran - Deep, Calm and Steady (shared library, Beijing Mandarin)",
+   "voice_id": "pU9NaAwkoR3v0Mrg3uKz",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.75,
+    "use_speaker_boost": true
+   }
   }
  },
  "agency": {
@@ -110,6 +130,16 @@
     "style": 0.1,
     "use_speaker_boost": true,
     "speed": 1.0
+   }
+  },
+  "zh": {
+   "voice_name": "Stella Gu - Cold, Indifferent and Calm (shared library, Beijing Mandarin)",
+   "voice_id": "BqljjWyTnrioXPCNkCd4",
+   "model": "eleven_v3",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.75,
+    "use_speaker_boost": true
    }
   }
  }
