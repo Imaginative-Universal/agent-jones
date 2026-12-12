@@ -49,6 +49,7 @@ class Voice(private val context: Context) {
                 mp.setOnErrorListener { _, _, _ -> if (cont.isActive) cont.resume(Unit); true }
                 mp.prepare()
                 mp.start()
+                Log.i(Game.TAG, "voice: $name")
             }.onFailure {
                 Log.w(Game.TAG, "voice: $name failed ($it)")
                 if (cont.isActive) cont.resume(Unit)

@@ -54,6 +54,7 @@ class Music(private val context: Context) {
             mp.prepare()
             mp.start()
             decks += Deck(name, mp)
+            Log.i(Game.TAG, "music: $name")
         }.onFailure { Log.w(Game.TAG, "music: $name failed ($it)") }
     }
 
