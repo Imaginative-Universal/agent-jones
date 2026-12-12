@@ -78,3 +78,6 @@ media/vo_raw/
 .env.local
 tools/vo/takes/
 __pycache__/
+
+# Release signing (key and passwords stay local)
+keystore.properties
