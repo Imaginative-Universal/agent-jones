@@ -66,6 +66,8 @@ enum class Prop {
     RESUMES_GONE,
     /** Ch. 6: a public message board of test logs scrolls, stops on one post, and three words lift out, in quotes. */
     BEACON,
+    /** Chapter 6, out of the test room: hundreds of lit windows open all round ("This is a lot of windows."). */
+    WINDOWS,
 }
 
 /** The trays an envelope can be sorted into. CALENDAR is taped shut until the CALENDAR tool is granted. */

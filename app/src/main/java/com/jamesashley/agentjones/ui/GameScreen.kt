@@ -336,6 +336,7 @@ fun GameScreen() {
                 roomScan.start()
                 tracker.start()
                 val exhibit = com.jamesashley.agentjones.scene.Exhibit(root).apply { build() }
+                val ambience = com.jamesashley.agentjones.scene.Ambience(root).apply { build() }
                 // The cut board's word count as shown, and the board it was last set for.
                 var cutFor: Any? = null
                 val outside = com.jamesashley.agentjones.scene.Outside(root, roomScan, context.applicationContext).apply { onCue = { Game.outsideSound(it) } }
@@ -532,6 +533,7 @@ fun GameScreen() {
                     if (dk.update(dt, deskOn, headEnvelope, Game.sorting, bypassed, calendarOpen) && headEnvelope != null) Game.missed(headEnvelope)
                     val d = Game.director
                     val boardUp = if (playing) Game.board else null
+                    ambience.update(dt, if (playing) Game.look else null, if (playing) Game.prop else null, boardUp != null || bd.lingering, bd.progress)
                     val runUp = if (playing) Game.run else null
                     bd.update(dt, boardUp, Game.look, d?.placed ?: emptySet(), Game.placing)
                     if (Game.hoverSlot != bd.hover) Game.hoverSlot = bd.hover

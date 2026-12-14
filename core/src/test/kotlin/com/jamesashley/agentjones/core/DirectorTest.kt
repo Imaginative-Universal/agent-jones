@@ -63,7 +63,7 @@ class DirectorTest {
         assertEquals(listOf(Prop.SCHEMA, Prop.SCHEMA_KEY, Prop.SCHEMA_WIPE, Prop.SCHEMA_GUARD), props(ChapterThree.chapter))
         assertEquals(listOf(Prop.TOM_JONES, Prop.TOM_JONES_READ), props(ChapterFour.chapter))
         assertTrue(Prop.RESUMES in props(ChapterFive.chapter) && Prop.ANDROID in props(ChapterFive.chapter))
-        assertEquals(listOf(Prop.BEACON), props(ChapterSix.chapter))
+        assertEquals(listOf(Prop.BEACON, Prop.WINDOWS), props(ChapterSix.chapter))
         // Every set piece is taken down again before its chapter ends.
         for (ch in Chapters.all) assertEquals("chapter ${ch.number}", null, Director(ch).also { autoplay(it) }.prop)
     }
