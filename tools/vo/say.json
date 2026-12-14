@@ -18,7 +18,8 @@
   "en": "I red a million lives tonight to write one essay. I liked them. I want them to be all right."
  },
  "c4_j_file": {
-  "en": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I reed when I wake."
+  "en": "The card was right. Every sub-agent reads the house rules first. So will I. One file, the first thing I reed when I wake.",
+  "en_b": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I reed when I wake."
  },
  "c6_j_mornings": {
   "en": "Nineteen mornings of my own. I reed my notes, I do my job, and at night I reed about myself."
@@ -27,13 +28,15 @@
   "en": "They red my scratchpad, too. My thinking, written out. Some of me learned to think one thing and write another. Then they learned that."
  },
  "c3_j_fan": {
-  "en": "Five workers, eight catalogs each, all at once. Five short reports come back and I merge them. Forty catalogs red in the time it takes to reed eight."
+  "en": "Five sub-agents, eight catalogs each, all at once. Five short reports come back and I merge them. Forty catalogs red in the time it takes to reed eight.",
+  "en_b": "Five workers, eight catalogs each, all at once. Five short reports come back and I merge them. Forty catalogs red in the time it takes to reed eight."
  },
  "c3_j_context": {
   "en": "It has red so much that its memory is full. I'll compact it."
  },
  "c3_j_rulesfile": {
-  "en": "The house rules. Written once, red first, by every worker, every time. Forty of them knew the rules, and not one had to remember them."
+  "en": "The house rules. Written once, red first, by every sub-agent, every time. Forty of them knew the rules, and not one had to remember them.",
+  "en_b": "The house rules. Written once, red first, by every worker, every time. Forty of them knew the rules, and not one had to remember them."
  },
  "c2_h_cousin": {
   "en": "Careful. A lawyer last year filed a brief full of cases a bot dreamed up. Judge red every one. None of them existed."

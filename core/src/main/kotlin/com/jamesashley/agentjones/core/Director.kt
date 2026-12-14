@@ -21,6 +21,9 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
     /** How many chat entries the last blackout wiped: the chat says they are no longer in context. */
     var forgotten = 0
         private set
+    /** The set piece up now ([Beat.Stage]), or null. Taken down by a blackout. */
+    var prop: Prop? = null
+        private set
     /** Jones's notes file as last shown this session, or null. */
     var note: Beat.Note? = null
         private set
@@ -59,7 +62,7 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         require(b !is Beat.Run) { "a run closes only with hop()" }
         queue.removeFirst()
         if (b is Beat.Message) chat += ChatEntry(b.line, fromUser = true)
-        if (b is Beat.Blackout) { forgotten = chat.size; chat.clear(); note = null }
+        if (b is Beat.Blackout) { forgotten = chat.size; chat.clear(); note = null; prop = null }
         if (b is Beat.Note) note = b.takeIf { it.lines.isNotEmpty() }
         if (b is Beat.Lapse) lost += b.minutes
         version++
@@ -234,6 +237,11 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         while (true) {
             when (val b = queue.firstOrNull()) {
                 is Beat.Show -> look = b.look
+                is Beat.Stage -> {
+                    if (prop != b.prop) { prop = b.prop; version++ }
+                    // Held: it is the beat playing until the app has let it run (done()).
+                    if (b.hold > 0f) return
+                }
                 is Beat.Usage -> used = b.used
                 is Beat.Grant -> tools += b.tool
                 is Beat.If -> {

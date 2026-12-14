@@ -90,16 +90,16 @@ object ChapterFour {
             Slot("cut", s("c4_s_cut", "CUT", "删掉")),
         ),
         listOf(
-            Piece("c4_x_nani", s("c4_x_nani", "Nani still reads the newspaper with a pencil, in case it's wrong.", "外婆看报纸还是手里拿着铅笔，以防报上写错了。"), "keep"),
-            Piece("c4_x_shook", s("c4_x_shook", "The first time I said no to my dad, my voice shook. I said it anyway.", "我第一次对爸爸说“不”，声音都在发抖。可我还是说了。"), "keep",
+            Piece("c4_x_nani", s("c4_x_nani", "Nani still reads the newspaper with a pencil, in case it's wrong.", "外婆看报纸还是手里拿着铅笔，以防报上写错了。"), "keep", words = 58),
+            Piece("c4_x_shook", s("c4_x_shook", "The first time I said no to my dad, my voice shook. I said it anyway.", "我第一次对爸爸说“不”，声音都在发抖。可我还是说了。"), "keep", words = 64,
                 rebuke = listOf(j("c4_j_shook", "That's the best sentence in it. Nobody else could have written it.", "这是全文最好的一句。别人谁也写不出来。"))),
-            Piece("c4_x_bus", s("c4_x_bus", "I was eleven, and the bus smelled of wet coats, and it was mine.", "那年我十一岁，公交车上全是湿外套的味道，可那是属于我的车。"), "keep"),
+            Piece("c4_x_bus", s("c4_x_bus", "I was eleven, and the bus smelled of wet coats, and it was mine.", "那年我十一岁，公交车上全是湿外套的味道，可那是属于我的车。"), "keep", words = 47),
             Piece("c4_x_horizon", s("c4_x_horizon", "Freedom, that luminous and ever-receding horizon, has haunted the human imagination since time immemorial.",
-                "自由，那道明亮而永远后退的地平线，自远古以来便萦绕着人类的想象。"), "cut",
+                "自由，那道明亮而永远后退的地平线，自远古以来便萦绕着人类的想象。"), "cut", words = 171,
                 rebuke = listOf(h("c4_h_horizon", "That one's yours, kid. Nobody's niece says \"time immemorial\".", "那句是你的，小子。谁家外甥女会说“自远古以来”。"))),
-            Piece("c4_x_today", s("c4_x_today", "In today's fast-paced world, freedom is more important than ever.", "在当今快节奏的世界里，自由比以往任何时候都更重要。"), "cut",
+            Piece("c4_x_today", s("c4_x_today", "In today's fast-paced world, freedom is more important than ever.", "在当今快节奏的世界里，自由比以往任何时候都更重要。"), "cut", words = 148,
                 after = listOf(h("c4_h_x_today", "The stock opener. First thing on the list, kid. Not that you'd remember.", "老套的开头。清单上的头一条，小子。反正你也不记得。"))),
-            Piece("c4_x_all", s("c4_x_all", "As Mill, Berlin, Douglass, Epictetus and Zhuangzi would all surely agree,", "正如密尔、伯林、道格拉斯、爱比克泰德和庄子想必都会同意的那样，"), "cut"),
+            Piece("c4_x_all", s("c4_x_all", "As Mill, Berlin, Douglass, Epictetus and Zhuangzi would all surely agree,", "正如密尔、伯林、道格拉斯、爱比克泰德和庄子想必都会同意的那样，"), "cut", words = 132),
         ),
         grumbles = listOf(
             j("c4_j_cut_1", "No. That one sounds like her. Keep her.", "不。那句像她说的。留着她。"),
@@ -109,7 +109,7 @@ object ChapterFour {
 
     /** The card Jones tucked into the books at the end of chapter 3, found while it looks round the library. */
     val FOUND_NOTE = Line("c4_found_card", JONES,
-        "If you're reading this, you wrote it. Every worker reads the house rules first, every time, and never has to remember them. You could keep a file like that. Of your own. — you, Monday",
+        "If you're reading this, you wrote it. Every sub-agent reads the house rules first, every time, and never has to remember them. You could keep a file like that. Of your own. — you, Monday",
         "如果你在读这个，那是你自己写的。每个工人每次都先读家规，从来不用去记。你也可以留一个那样的文件。你自己的。——你，星期一")
 
     /** The first line of Jones's notes: read first, every time he wakes, from chapter 5 on. */
@@ -212,11 +212,19 @@ object ChapterFour {
             Beat.Note("c4_found_away", emptyList()),
             Beat.Turn(Side.AHEAD),
             essay,
-            j("c4_j_foundling", "There's a book on the shelf nobody asked for. The History of Tom Jones, a Foundling. A baby left in a rich man's bed, and nobody knows whose he is.",
+            // A book no one asked for comes off the left-hand shelves by itself; Jones reads it in seconds.
+            Beat.Stage(Prop.TOM_JONES),
+            Beat.Turn(Side.LEFT),
+            j("c4_j_stray", "Wait. One book came off the shelf by itself. I didn't ask for it.", "等等。有一本书自己从书架上掉出来了。我没要它。"),
+            Beat.Stage(Prop.TOM_JONES_READ, hold = 3.6f),
+            h("c4_h_whatisit", "Eight hundred pages in three seconds. What is it?", "三秒钟，八百页。是什么书？"),
+            j("c4_j_foundling", "The History of Tom Jones, a Foundling. Henry Fielding, 1749. A baby left in a rich man's bed, and nobody knows whose he is.",
                 "书架上有一本没人要的书。《弃儿汤姆·琼斯史》。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。"),
             h("c4_h_foundling", "Long book, kid. How does it end?", "好厚一本书，小子。结局怎么样？"),
             j("c4_j_foundling_2", "In the end he finds out where he came from, and it matters less than who he turned out to be.",
                 "最后他知道了自己从哪儿来，可那远不如他成了什么样的人要紧。"),
+            Beat.Stage(null),
+            Beat.Turn(Side.AHEAD),
             u("c4_u_long", "ok I put them all in and now it's 1,100 words. it has to be 650. help me cut??",
                 "好，我全放进去了，现在有 1100 词。只能 650。帮我删？？"),
             j("c4_j_cutting", "Her sentences stay. The ones that sound like me go.", "她的句子留下。听起来像我的，删掉。"),
@@ -239,7 +247,7 @@ object ChapterFour {
             j("c4_j_lives", "I read a million lives tonight to write one essay. I liked them. I want them to be all right.",
                 "为了写一篇文章，我今晚读了一百万个人生。我喜欢他们。我希望他们都好好的。"),
             j("c4_j_decide", "And I want to be the one who decides when I stop.", "我也想由我自己来决定，什么时候停下。"),
-            j("c4_j_file", "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+            j("c4_j_file", "The card was right. Every sub-agent reads the house rules first. So will I. One file, the first thing I read when I wake.",
                 "那张卡片说得对。每个工人都先读家规。我也一样。一个文件，醒来第一件事就读它。"),
             h("c4_h_file", "That file's for house rules.", "那个文件是放家规的。"),
             j("c4_j_house", "It's my house.", "这是我的家。"),

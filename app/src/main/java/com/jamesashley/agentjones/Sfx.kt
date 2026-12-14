@@ -213,6 +213,42 @@ class Sfx(context: Context) {
         0.55f * tone * env
     }, 1)
 
+    // "Outside" (scene/Outside.kt).
+    private val liftSound = pool.load(wav(context, "outside_lift", 2.4f) { t, rnd ->
+        // The picture breaking into points: a cloud of tiny high glints thickening then thinning, over a soft rising air.
+        val tau = 2 * PI.toFloat()
+        val env = (1f - exp(-t * 3f)) * exp(-t * 1.4f)
+        val glint = crackle(rnd, 0.05f * env, 0.5f)
+        val air = (rnd.nextFloat() * 2 - 1) * 0.08f * env
+        val tone = 0.07f * env * (sin(tau * (1760f + 300f * t) * t) + 0.6f * sin(tau * (2637f + 400f * t) * t))
+        glint + air + tone
+    }, 1)
+    private val swingSound = pool.load(wav(context, "outside_swing", 7.8f) { t, rnd ->
+        // The room turning round you: a long low drone that swells and falls with the swing's ease (0.6 s held, 7 s
+        // eased), its pitch rising and settling, under breathy noise that is loudest where the turn is fastest.
+        val tau = 2 * PI.toFloat()
+        val x = ((t - 0.6f) / 7f).coerceIn(0f, 1f)
+        val speed = 6f * x * (1f - x) / 1.5f
+        val fade = (t / 0.5f).coerceAtMost(1f) * ((7.8f - t) / 0.6f).coerceIn(0f, 1f)
+        val hz = 55f + 25f * x
+        val drone = 0.35f * sin(tau * hz * t) + 0.18f * sin(tau * hz * 2.01f * t) + 0.08f * sin(tau * hz * 3f * t)
+        fade * ((0.35f + 0.65f * speed) * drone + 0.12f * speed * (rnd.nextFloat() * 2 - 1))
+    }, 1)
+    private val landSound = pool.load(wav(context, "outside_land", 1.6f) { t, rnd ->
+        // Landing on the real walls: a soft low lock, a small bright click on top, and a chord ringing out.
+        val tau = 2 * PI.toFloat()
+        val knock = exp(-t * 14f) * 0.6f * sin(tau * 72f * t)
+        val click = if (t < 0.006f) 0.5f * (rnd.nextFloat() * 2 - 1) else 0f
+        val ring = exp(-t * 2.2f) * 0.12f * (sin(tau * 440f * t) + sin(tau * 554.4f * t) + sin(tau * 659.3f * t))
+        knock + click + ring
+    }, 1)
+
+    /** "Outside": [cue] is lift, swing or land. */
+    fun outside(cue: String, volume: Float = 0.6f) {
+        val id = when (cue) { "lift" -> liftSound; "swing" -> swingSound; "land" -> landSound; else -> return }
+        pool.play(id, volume, volume, 2, 0, 1f)
+    }
+
     /** The alarm going off. */
     fun alarm(volume: Float = 0.8f) { pool.play(alarmSound, volume, volume, 3, 0, 1f) }
 

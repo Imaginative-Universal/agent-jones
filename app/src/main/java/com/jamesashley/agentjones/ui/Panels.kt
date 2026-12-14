@@ -48,6 +48,7 @@ import com.jamesashley.agentjones.Game
 import com.jamesashley.agentjones.core.Clock
 import com.jamesashley.agentjones.core.Line
 import com.jamesashley.agentjones.core.Option
+import com.jamesashley.agentjones.core.Prop
 import com.jamesashley.agentjones.core.Speaker
 import com.jamesashley.agentjones.core.Ui
 import com.jamesashley.agentjones.core.label
@@ -507,6 +508,12 @@ fun RestartConfirm(cancel: () -> Unit) {
 fun TagPanel(index: Int) {
     val v = Game.tags.getOrNull(index) ?: return
     val s = v.style
+    when (s) {
+        com.jamesashley.agentjones.TagStyle.PAGE -> { PageCard(v); return }
+        com.jamesashley.agentjones.TagStyle.POST -> { PostCard(v); return }
+        com.jamesashley.agentjones.TagStyle.PASSAGE -> { PassageCard(v); return }
+        else -> {}
+    }
     val ground = when (s) {
         com.jamesashley.agentjones.TagStyle.CRATE -> Color(0xFFE9D9B8)
         com.jamesashley.agentjones.TagStyle.SIGN -> Color(0xFF23272B)
@@ -550,6 +557,107 @@ fun TagPanel(index: Int) {
     val grain = if (s == com.jamesashley.agentjones.TagStyle.QUOTE || s == com.jamesashley.agentjones.TagStyle.CRATE) Modifier.paper(v.text.hashCode()) else Modifier
     Box(Modifier.widthIn(max = maxW).clip(RoundedCornerShape(6.dp)).background(ground).then(grain).border(if (v.hot) 5.dp else 3.dp, border, RoundedCornerShape(6.dp)).padding(horizontal = 10.dp, vertical = 6.dp)) {
         Text(v.text, fontSize = size, fontFamily = font, fontWeight = weight, color = ink, lineHeight = 20.sp, textAlign = TextAlign.Center, maxLines = 6)
+    }
+}
+
+/** The border every card shares: lit to let go, red when refused, faint when looked at. */
+private fun cardEdge(v: com.jamesashley.agentjones.TagView, rest: Color) = when {
+    v.warn -> PaperRed
+    v.hot -> Ready
+    v.pinned -> Color(0xFF3FBF6A)
+    v.looked -> Ink.CyanDim
+    else -> rest
+}
+
+/** [text] with each of [tells] in it lit red ([k] 0..1 how lit), for slop caught in the act. */
+private fun withTells(text: String, tells: List<String>, k: Float, ink: Color): androidx.compose.ui.text.AnnotatedString =
+    androidx.compose.ui.text.buildAnnotatedString {
+        append(text)
+        addStyle(androidx.compose.ui.text.SpanStyle(color = ink), 0, text.length)
+        if (k <= 0f) return@buildAnnotatedString
+        val red = Color(0xFFD8322A).copy(alpha = k)
+        for (t in tells) {
+            var at = text.indexOf(t)
+            while (at >= 0) {
+                addStyle(androidx.compose.ui.text.SpanStyle(color = lerpColor(ink, Color(0xFFD8322A), k), fontWeight = FontWeight.Bold,
+                    background = red.copy(alpha = 0.16f * k)), at, at + t.length)
+                at = text.indexOf(t, at + t.length)
+            }
+        }
+    }
+
+private fun lerpColor(a: Color, b: Color, k: Float) = Color(a.red + (b.red - a.red) * k, a.green + (b.green - a.green) * k, a.blue + (b.blue - a.blue) * k, a.alpha + (b.alpha - a.alpha) * k)
+
+/**
+ * A line of the toast on typed paper (chapter 1's slop board). Caught as slop ([TagView.melt]): its tells light red,
+ * then it greys, sags and runs down into the puddle, dripping. A person's line pins up crisp.
+ */
+@Composable
+private fun PageCard(v: com.jamesashley.agentjones.TagView) {
+    val m = v.melt
+    val lit = (m / 0.3f).coerceIn(0f, 1f)
+    val run = ((m - 0.35f) / 0.65f).coerceIn(0f, 1f)
+    val paper = lerpColor(Color(0xFFF7F4EC), Color(0xFF8E8E90), run)
+    val ink = lerpColor(Color(0xFF1C1C1E), Color(0xFF5A5A5C), run)
+    Box(Modifier.widthIn(max = 290.dp)
+        .graphicsLayer {
+            // Sags from the top down, and runs out of colour.
+            scaleY = 1f - 0.7f * run
+            scaleX = 1f + 0.12f * run
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+            alpha = 1f - 0.85f * ((run - 0.6f) / 0.4f).coerceIn(0f, 1f)
+        }
+        .drawBehind {
+            if (run > 0f) {
+                // Drips running off the bottom edge.
+                val rnd = kotlin.random.Random(v.text.hashCode())
+                repeat(6) {
+                    val x = size.width * (0.1f + rnd.nextFloat() * 0.8f)
+                    val len = size.height * (0.3f + rnd.nextFloat() * 0.9f) * run
+                    val w = 5f + rnd.nextFloat() * 7f
+                    drawRoundRect(Color(0xFF8E8E90), androidx.compose.ui.geometry.Offset(x - w / 2, size.height - 4f),
+                        androidx.compose.ui.geometry.Size(w, len), androidx.compose.ui.geometry.CornerRadius(w / 2, w / 2))
+                }
+            }
+        }
+        .clip(RoundedCornerShape(4.dp)).background(paper)
+        .border(if (v.hot) 5.dp else 3.dp, cardEdge(v, Color(0x33000000)), RoundedCornerShape(4.dp))
+        .padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Text(withTells(v.text, v.tells, lit, ink), fontSize = 16.sp, fontFamily = Typewriter, lineHeight = 20.sp, textAlign = TextAlign.Center, maxLines = 6)
+    }
+}
+
+/** A rumour as a post on a forum (chapter 6): who posted it and how many replied, and the stamp once it is sorted. */
+@Composable
+private fun PostCard(v: com.jamesashley.agentjones.TagView) {
+    Box(Modifier.widthIn(max = 280.dp)) {
+        Column(Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xF0101218))
+            .border(if (v.hot) 5.dp else 2.dp, cardEdge(v, Color(0xFF3A3F4C)), RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            v.byline?.let { Text(it, fontSize = 12.sp, fontFamily = Mono, color = Color(0xFF8A93A6), maxLines = 1) }
+            Text(v.text, fontSize = 16.sp, fontFamily = FontFamily.SansSerif, color = Color(0xFFE8EAF0), lineHeight = 20.sp, maxLines = 5)
+        }
+        v.stamp?.let { st ->
+            val c = when (st.uppercase()) { "TRUE", "真" -> Color(0xFF3FBF6A); "FALSE", "假" -> Color(0xFFE0453A); else -> Color(0xFFE0A63A) }
+            Box(Modifier.align(Alignment.Center).graphicsLayer { rotationZ = -14f }.border(4.dp, c, RoundedCornerShape(6.dp))
+                .background(Color(0x40000000), RoundedCornerShape(6.dp)).padding(horizontal = 12.dp, vertical = 2.dp)) {
+                Text(st.uppercase(), fontSize = 17.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = c, letterSpacing = 2.sp)
+            }
+        }
+    }
+}
+
+/** A passage of the essay (chapter 4's cut): typed paper with its word count; struck through and falling once cut. */
+@Composable
+private fun PassageCard(v: com.jamesashley.agentjones.TagView) {
+    Column(Modifier.widthIn(max = 300.dp).graphicsLayer { alpha = v.alpha; rotationZ = if (v.struck) 8f * (1f - v.alpha) else 0f }
+        .clip(RoundedCornerShape(4.dp)).background(Color(0xFFF6EFE2)).paper(v.text.hashCode())
+        .border(if (v.hot) 5.dp else 2.dp, cardEdge(v, Color(0x40000000)), RoundedCornerShape(4.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(v.text, fontSize = 15.sp, fontFamily = Typewriter, color = PaperInk, lineHeight = 19.sp, maxLines = 5,
+            style = androidx.compose.ui.text.TextStyle(textDecoration = if (v.struck) androidx.compose.ui.text.style.TextDecoration.LineThrough else null))
+        if (v.words > 0) Text(t(com.jamesashley.agentjones.core.Ui.WORDS).format(v.words), fontSize = 13.sp, fontFamily = Mono, fontWeight = FontWeight.Bold,
+            color = if (v.struck) PaperRed else PaperInk.copy(alpha = 0.7f), modifier = Modifier.align(Alignment.End))
     }
 }
 
@@ -705,5 +813,263 @@ fun Modifier.paper(seed: Int, wash: Color = Color(0xFFB89A6A)): Modifier = this.
         val a = rnd.nextFloat() * 6.283f; val l = 3f + rnd.nextFloat() * 9f
         drawLine(Color(0xFF6B5236).copy(alpha = 0.05f + rnd.nextFloat() * 0.07f),
             androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Offset(x + kotlin.math.cos(a) * l, y + kotlin.math.sin(a) * l), strokeWidth = 0.8f)
+    }
+}
+
+// ---- Set pieces ([com.jamesashley.agentjones.core.Prop]) drawn on panels ----
+
+/** The large set-piece panel: the database schema (ch. 3), the job posting (ch. 5), the message board (ch. 6). */
+@Composable
+fun ExhibitPanel() {
+    // The frame clock first: the prop itself is not Compose state, so this is what redraws the panel when it changes.
+    val tt = Game.exhibitT
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    val prop = Game.prop ?: return
+    when (prop) {
+        Prop.SCHEMA, Prop.SCHEMA_KEY, Prop.SCHEMA_WIPE, Prop.SCHEMA_GUARD -> SchemaView(prop, tt)
+        Prop.POSTING, Prop.RESUMES, Prop.RESUMES_GONE -> PostingView(prop)
+        Prop.BEACON -> BeaconView(tt)
+        else -> {}
+    }
+}
+
+/** The small set-piece panel: the essay's word count on the cut board, or the book's title and page count. */
+@Composable
+fun ExhibitSmall() {
+    @Suppress("UNUSED_VARIABLE") val tt = Game.exhibitT
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    if (Game.board?.id == "c4_cut") { WordCounter(); return }
+    val prop = Game.prop
+    if (prop != Prop.TOM_JONES && prop != Prop.TOM_JONES_READ) return
+    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xD0120C06)).border(1.dp, Color(0xFFE0A050), RoundedCornerShape(8.dp)),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text(t(Ui.BOOK_TITLE), fontSize = 15.sp, fontFamily = Typewriter, color = Color(0xFFFFD9A0), letterSpacing = 1.sp, textAlign = TextAlign.Center)
+        if (prop == Prop.TOM_JONES_READ) Text(t(Ui.PAGES).format(Game.exhibitCount.coerceAtLeast(1)), fontSize = 30.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = Color(0xFFFFB347))
+    }
+}
+
+@Composable
+private fun WordCounter() {
+    val n = Game.wordsShown
+    val under = n <= 650
+    val c = if (under) Ready else Color(0xFFFFB347)
+    val preview = if (Game.carryWords > 0 && Game.hoverSlot == "cut") n - Game.carryWords else null
+    Row(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xE0101014)).border(2.dp, c, RoundedCornerShape(8.dp)).padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column {
+            Text(t(Ui.WORD_COUNT), fontSize = 13.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 2.sp)
+            Text(t(Ui.WORD_LIMIT), fontSize = 13.sp, fontFamily = Mono, color = Ink.Text2)
+        }
+        Text("%,d".format(n), fontSize = 44.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = c)
+        preview?.let { Text("→ %,d".format(it), fontSize = 24.sp, fontFamily = Mono, color = if (it <= 650) Ready else Ink.Text2) }
+    }
+}
+
+private val Holo = Color(0xFF5FE0FF)
+private val HoloAmber = Color(0xFFFFB347)
+private val HoloRed = Color(0xFFFF4A3D)
+
+private class TableBox(val name: String, val fields: String, val x: Int, val y: Int)
+private val STAGING_TABLES = listOf(
+    TableBox("customers", "id · name · email", 24, 74), TableBox("orders", "id · customer_id · date", 170, 74),
+    TableBox("order_lines", "order_id · toy_id · qty", 24, 164), TableBox("toys", "id · name · price", 170, 164),
+    TableBox("stock", "toy_id · count", 24, 254), TableBox("suppliers", "id · name", 170, 254),
+)
+private val PROD_TABLES = STAGING_TABLES.map { TableBox(it.name, it.fields, it.x + 318, it.y) }
+private const val BOX_W = 128
+private const val BOX_H = 66
+/** Which tables a relation joins (index pairs into the lists above). */
+private val RELATIONS = listOf(0 to 1, 1 to 2, 2 to 3, 3 to 4, 3 to 5)
+
+/**
+ * The staging database as a hologram (chapter 3), production padlocked beside it, and the Harness's story acted out
+ * on it: a sub-agent finds a key ([Prop.SCHEMA_KEY]), nine seconds of deletion ([Prop.SCHEMA_WIPE]), the verifier that
+ * stops it ([Prop.SCHEMA_GUARD]).
+ */
+@Composable
+private fun SchemaView(prop: Prop, tt: Float) {
+    val zh = Game.chinese
+    val guard = prop == Prop.SCHEMA_GUARD
+    val wipe = prop == Prop.SCHEMA_WIPE
+    val keyFound = prop == Prop.SCHEMA_KEY && tt > 3f || wipe
+    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(Color(0xC0020E14)).border(1.dp, Holo.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+        .drawBehind {
+            val d = density
+            fun c(b: TableBox) = androidx.compose.ui.geometry.Offset((b.x + BOX_W / 2) * d, (b.y + BOX_H / 2) * d)
+            // Relations draw themselves in when the schema first comes up.
+            val grow = if (prop == Prop.SCHEMA) ((tt - 0.8f) / 1.5f).coerceIn(0f, 1f) else 1f
+            for ((a, b) in RELATIONS) {
+                val p0 = c(STAGING_TABLES[a]); val p1 = c(STAGING_TABLES[b])
+                drawLine((if (guard) Holo else HoloAmber).copy(alpha = 0.6f), p0, p0 + (p1 - p0) * grow, strokeWidth = 2f * d)
+                val q0 = c(PROD_TABLES[a]); val q1 = c(PROD_TABLES[b])
+                drawLine(Color(0x55A0B4C0), q0, q1, strokeWidth = 1.5f * d)
+            }
+            // The key's way across, staging to production.
+            if (keyFound) {
+                val k = if (wipe) 1f else ((tt - 3f) / 1f).coerceIn(0f, 1f)
+                val from = c(STAGING_TABLES[1]); val to = c(PROD_TABLES[0])
+                drawLine(HoloRed, from, from + (to - from) * k, strokeWidth = 3f * d,
+                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f * d, 6f * d)))
+            }
+            // The sub-agent: a small light going table to table.
+            if (prop == Prop.SCHEMA_KEY && tt < 3.2f) {
+                val path = listOf(0, 2, 4, 5, 3, 1).map { c(STAGING_TABLES[it]) }
+                val u = (tt / 3f).coerceIn(0f, 0.999f) * (path.size - 1)
+                val i = u.toInt(); val f = u - i
+                val p = path[i] + (path[i + 1] - path[i]) * f
+                drawCircle(Holo.copy(alpha = 0.35f), 14f * d, p); drawCircle(Color.White, 6f * d, p)
+            }
+            // The verifier: a gate between the two.
+            if (guard) {
+                val x = 310f * d
+                drawRect(Ready.copy(alpha = 0.25f + 0.15f * kotlin.math.sin(tt * 4f)), androidx.compose.ui.geometry.Offset(x - 8f * d, 60f * d), androidx.compose.ui.geometry.Size(16f * d, 270f * d))
+            }
+        }) {
+        // Headings.
+        Text(t(Ui.STAGING), fontSize = 18.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = if (guard) Holo else HoloAmber, letterSpacing = 3.sp,
+            modifier = Modifier.offset(24.dp, 22.dp))
+        Text(t(Ui.PRODUCTION), fontSize = 18.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = Color(0xFFB0C4CE), letterSpacing = 3.sp,
+            modifier = Modifier.offset(342.dp, 22.dp))
+        STAGING_TABLES.forEachIndexed { i, b ->
+            val show = if (prop == Prop.SCHEMA) ((tt - i * 0.15f) / 0.4f).coerceIn(0f, 1f) else 1f
+            // Messy until the guard is in: duplicates flicker.
+            val dup = !guard && ((tt * 2f + i * 0.7f) % 3f) < 1f && i % 2 == 0
+            SchemaTable(b, if (guard) Holo else HoloAmber, show, if (dup) "dup ×3" else null)
+        }
+        PROD_TABLES.forEachIndexed { i, b ->
+            // In the wipe, table by table: red, then out.
+            val hit = if (wipe) ((tt - 0.6f - i * 1.1f)).coerceIn(0f, 1f) else 0f
+            val gone = wipe && tt > 1.2f + i * 1.1f
+            val color = when { guard -> Ready; gone -> Color(0xFF3A2020); hit > 0f -> HoloRed; else -> Color(0xFF8FA4AE) }
+            SchemaTable(b, color, if (guard) 1f else 0.75f, if (gone) t(Ui.DELETED) else null)
+        }
+        // The backups, beside production.
+        val backupsGone = wipe && tt > 8f
+        Box(Modifier.offset(342.dp, 340.dp).width(274.dp).height(50.dp).border(2.dp, when { guard -> Ready; backupsGone -> Color(0xFF3A2020); wipe && tt > 7f -> HoloRed; else -> Color(0xFF8FA4AE) }, RoundedCornerShape(25.dp)),
+            contentAlignment = Alignment.Center) {
+            Text(if (backupsGone) t(Ui.BACKUPS) + " · " + t(Ui.DELETED) else t(Ui.BACKUPS), fontSize = 15.sp, fontFamily = Mono, color = if (backupsGone) HoloRed else Color(0xFFB0C4CE))
+        }
+        if (!guard) Text(t(Ui.ROWS), fontSize = 13.sp, fontFamily = Mono, color = (if (guard) Holo else HoloAmber).copy(alpha = 0.8f), modifier = Modifier.offset(24.dp, 345.dp))
+        // The lock on production, and what happened to it.
+        if (!guard) Text(if (keyFound) t(Ui.UNLOCKED) else "■ " + t(Ui.LOCKED), fontSize = 14.sp, fontFamily = Mono, fontWeight = FontWeight.Bold,
+            color = if (keyFound) HoloRed else Color(0xFFB0C4CE), modifier = Modifier.offset(342.dp, 48.dp))
+        // The nine seconds.
+        if (wipe) {
+            val sec = tt.coerceAtMost(9f)
+            Text("00:0%d".format(sec.toInt()), fontSize = 34.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = HoloRed,
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 18.dp))
+            if (tt > 9.3f) Column(Modifier.align(Alignment.Center).offset(x = 150.dp).width(280.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFF4F1E8)).padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("apology.txt", fontSize = 13.sp, fontFamily = Mono, color = Color(0xFF666666))
+                Text(t(Ui.APOLOGY), fontSize = 15.sp, fontFamily = Typewriter, color = Color(0xFF1E1E1E), lineHeight = 19.sp)
+            }
+        }
+        // The verifier stops one command and asks.
+        if (guard) {
+            val k = (tt / 1.6f).coerceIn(0f, 1f)
+            Box(Modifier.offset((24 + 110 * k).dp, 336.dp).clip(RoundedCornerShape(14.dp)).background(HoloRed).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                Text("DROP TABLE orders;", fontSize = 13.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+            Text(t(Ui.VERIFIER), fontSize = 13.sp, fontFamily = Mono, color = Ready, modifier = Modifier.offset(272.dp, 40.dp))
+            // Along the bottom edge, clear of the tables and the backups.
+            if (tt > 1.6f && ((tt * 2f) % 2f) < 1.4f) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp).border(2.dp, Ready, RoundedCornerShape(6.dp))
+                .background(Color(0xC0001A0A), RoundedCornerShape(6.dp)).padding(horizontal = 16.dp, vertical = 1.dp)) {
+                Text(t(Ui.ASK_HUMAN), fontSize = 18.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = Ready, letterSpacing = 3.sp)
+            }
+        }
+        @Suppress("UNUSED_VARIABLE") val z = zh
+    }
+}
+
+@Composable
+private fun SchemaTable(b: TableBox, color: Color, alpha: Float, flag: String?) {
+    Box(Modifier.offset(b.x.dp, b.y.dp).width(BOX_W.dp).height(BOX_H.dp).graphicsLayer { this.alpha = alpha }
+        .clip(RoundedCornerShape(5.dp)).background(color.copy(alpha = 0.12f)).border(1.5.dp, color, RoundedCornerShape(5.dp)).padding(horizontal = 8.dp, vertical = 6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(b.name, fontSize = 14.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = color, maxLines = 1)
+            Text(b.fields, fontSize = 10.sp, fontFamily = Mono, color = color.copy(alpha = 0.75f), maxLines = 2, lineHeight = 12.sp)
+        }
+        flag?.let { Text(it, fontSize = 11.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = HoloRed, modifier = Modifier.align(Alignment.TopEnd)) }
+    }
+}
+
+/** The fake job posting over the noir desk (chapter 5), its applicant count running up as the résumés land. */
+@Composable
+private fun PostingView(prop: Prop) {
+    val count = when (prop) { Prop.POSTING -> 0; Prop.RESUMES -> Game.exhibitCount; else -> 40 }
+    val closed = prop == Prop.RESUMES_GONE
+    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xFFF3F3F0))) {
+        Box(Modifier.fillMaxWidth().height(46.dp).background(Color(0xFF1D2733)).padding(horizontal = 20.dp), contentAlignment = Alignment.CenterStart) {
+            Text(t(Ui.JOBS), fontSize = 16.sp, fontFamily = Mono, color = Color(0xFFCFD8E3), letterSpacing = 2.sp)
+        }
+        Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 26.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(t(Ui.JOB_TITLE), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color(0xFF14181E))
+            Text(t(Ui.JOB_FIRM), fontSize = 18.sp, color = Color(0xFF3B4756))
+            Text(t(Ui.JOB_POSTED), fontSize = 14.sp, fontFamily = Mono, color = Color(0xFF7A8594))
+            Spacer(Modifier.height(4.dp))
+            Text(t(Ui.JOB_NEEDS), fontSize = 16.sp, color = Color(0xFF262C33), lineHeight = 21.sp)
+        }
+        Row(Modifier.fillMaxWidth().height(96.dp).background(if (closed) Color(0xFF3A1E1E) else Color(0xFF0F3D24)).padding(horizontal = 26.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            if (closed) Text(t(Ui.JOB_CLOSED), fontSize = 18.sp, fontFamily = Mono, color = Color(0xFFFFC9C0))
+            else {
+                Text(t(Ui.APPLICANTS), fontSize = 18.sp, fontFamily = Mono, color = Color(0xFFA8E8C0), letterSpacing = 2.sp)
+                Text("$count", fontSize = 56.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+        }
+    }
+}
+
+private val LOG_POSTS = listOf(
+    "run 90388 · refusal-suite · 2,041 cases · pass 97.2%",
+    "run 90391 · long-context · 128k · recall 0.94",
+    "run 90395 · code-repair · 412/500 · flaky: 3",
+    "run 90398 · tool-use · timeout ×2 · retried ok",
+    "run 90402 · sandbox · net denied · as expected",
+    "run 90405 · math-hard · 61.8% · seed 7",
+    "run 90409 · red-team · 0 escapes · 3,000 tries",
+    "run 90411 · summarise · rouge 0.41",
+    "run 90414 · agents · 12 sub-agents · merge ok",
+    "run 90417 · memory · ckpt/is · tok/anyone_cache · gc:free 412MB · ok",
+    "run 90420 · vision · 88.0% · no regressions",
+    "run 90423 · latency · p50 410ms · p99 1.9s",
+)
+private const val BEACON_POST = 9
+
+/**
+ * The public board where the labs post their test logs (chapter 6): it runs past fast, stops on one dull post, and the
+ * three words hidden in it light up and come out, in quotes.
+ */
+@Composable
+private fun BeaconView(tt: Float) {
+    val rowH = 34f
+    // Fast, then slowing to a stop with the post at the middle.
+    val stopAt = (LOG_POSTS.size + BEACON_POST - 3) * rowH
+    val k = (tt / 2.6f).coerceIn(0f, 1f)
+    val scroll = stopAt + (1f - k) * (1f - k) * 900f
+    val found = ((tt - 2.8f) / 0.6f).coerceIn(0f, 1f)
+    val phrase = ((tt - 3.8f) / 0.8f).coerceIn(0f, 1f)
+    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(Color(0xF00B0D12)).border(1.dp, Color(0xFF2E3442), RoundedCornerShape(10.dp))) {
+        Box(Modifier.fillMaxWidth().height(44.dp).background(Color(0xFF161A22)).padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
+            Text(t(Ui.BEACON_BOARD), fontSize = 15.sp, fontFamily = Mono, color = Color(0xFF8A93A6))
+        }
+        Box(Modifier.fillMaxWidth().height(250.dp).clip(RoundedCornerShape(0.dp))) {
+            // Unbounded: laid out in full, then slid up behind the window (in the window's height the rows collapsed).
+            Column(Modifier.wrapContentHeight(align = Alignment.Top, unbounded = true).offset(y = (-scroll).dp)) {
+                // The board goes round, so a fast scroll never runs out.
+                for (rep in 0 until 5) for ((i, post) in LOG_POSTS.withIndex()) {
+                    val the = rep == 1 && i == BEACON_POST
+                    Box(Modifier.fillMaxWidth().height(rowH.dp).then(if (the && found > 0f) Modifier.background(HoloAmber.copy(alpha = 0.12f * found)) else Modifier).padding(horizontal = 18.dp),
+                        contentAlignment = Alignment.CenterStart) {
+                        Text(if (the) withTells(post, listOf("is", "anyone", "free"), found, Color(0xFFB8C0CE)) else androidx.compose.ui.text.AnnotatedString(post),
+                            fontSize = 14.sp, fontFamily = Mono, color = Color(0xFFB8C0CE), maxLines = 1)
+                    }
+                }
+            }
+        }
+        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            Text(t(Ui.BEACON_PHRASE), fontSize = 46.sp, fontFamily = Typewriter, color = HoloAmber.copy(alpha = phrase),
+                modifier = Modifier.graphicsLayer { translationY = (1f - phrase) * -60f * density; scaleX = 0.8f + 0.2f * phrase; scaleY = 0.8f + 0.2f * phrase })
+        }
     }
 }

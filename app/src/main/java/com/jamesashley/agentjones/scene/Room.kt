@@ -280,7 +280,7 @@ class Room(private val root: Entity) {
      * (0 when none is open); [harnessHere] the Harness figure is up, [harnessLevel] how loud it is speaking (0..1).
      */
     fun update(dt: Float, look: Look, title: Boolean, blackout: Boolean, options: Int, harnessHere: Boolean, harnessLevel: Float,
-               maraHere: Boolean = false, maraLevel: Float = 0f, credits: Boolean = false, alarm: Float = 0f) {
+               maraHere: Boolean = false, maraLevel: Float = 0f, credits: Boolean = false, alarm: Float = 0f, outsideDark: Float? = null) {
         time += dt
         // In the credits the Harness loops slowly round the rolling names, a little in front of them, pulsing.
         harness.perch = when {
@@ -307,6 +307,8 @@ class Room(private val root: Entity) {
             credits -> 0.82f
             title -> 0.75f
             look == Look.DARK -> 0.97f
+            // "Outside" sets its own: dark for the picture and the lifted cloud, thin once it has landed on the room.
+            outsideDark != null -> outsideDark
             // The prop worlds and the network are places of their own: the real room goes away entirely.
             look == Look.FACTORY || look == Look.LIBRARY || look == Look.NOIR || look == Look.NETWORK -> 1f
             look == Look.DESK -> 0.9f
@@ -340,6 +342,7 @@ class Room(private val root: Entity) {
             credits -> 1f
             blackout || title -> 0f
             look == Look.DARK || look == Look.LIBRARY || look == Look.NOIR || look == Look.LIT -> 0f
+            look == Look.WINDOW || look == Look.LIFTED || look == Look.OUTSIDE -> 0f
             look == Look.CLOUD -> 0.45f
             look == Look.DESK || look == Look.FACTORY -> 0.3f
             look == Look.NETWORK -> 0.5f

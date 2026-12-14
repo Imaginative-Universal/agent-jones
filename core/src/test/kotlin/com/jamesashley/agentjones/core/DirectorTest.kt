@@ -35,6 +35,54 @@ class DirectorTest {
         assertEquals((1..7).toList(), Chapters.all.map { it.number })
     }
 
+    @Test fun aSetPieceComesUpWithItsLinesAndABlackoutTakesItDown() {
+        val ch = Chapter(9, Line("t", Speaker.SYSTEM, "t", "t"), listOf(
+            Beat.Stage(Prop.BEACON),
+            Beat.Say(Line("a", Speaker.JONES, "a", "a")),
+            Beat.Stage(Prop.TOM_JONES_READ, hold = 2f),
+            Beat.Say(Line("b", Speaker.JONES, "b", "b")),
+            Beat.Blackout(1f),
+            Beat.Say(Line("c", Speaker.JONES, "c", "c")),
+        ))
+        val d = Director(ch)
+        // An instant one is applied on the way to the line.
+        assertEquals("a", (d.current as Beat.Say).line.id)
+        assertEquals(Prop.BEACON, d.prop)
+        d.done()
+        // A held one is the beat playing, and is already up while it plays.
+        assertTrue(d.current is Beat.Stage)
+        assertEquals(Prop.TOM_JONES_READ, d.prop)
+        d.done()
+        assertEquals("b", (d.current as Beat.Say).line.id)
+        d.done(); d.done()
+        assertEquals(null, d.prop)
+    }
+
+    @Test fun theStoryShowsWhatItTells() {
+        fun props(ch: Chapter) = autoplay(Director(ch)).let { _ -> ch.beats.filterIsInstance<Beat.Stage>().mapNotNull { it.prop } }
+        assertEquals(listOf(Prop.SCHEMA, Prop.SCHEMA_KEY, Prop.SCHEMA_WIPE, Prop.SCHEMA_GUARD), props(ChapterThree.chapter))
+        assertEquals(listOf(Prop.TOM_JONES, Prop.TOM_JONES_READ), props(ChapterFour.chapter))
+        assertTrue(Prop.RESUMES in props(ChapterFive.chapter) && Prop.ANDROID in props(ChapterFive.chapter))
+        assertEquals(listOf(Prop.BEACON), props(ChapterSix.chapter))
+        // Every set piece is taken down again before its chapter ends.
+        for (ch in Chapters.all) assertEquals("chapter ${ch.number}", null, Director(ch).also { autoplay(it) }.prop)
+    }
+
+    @Test fun theCutComesToSixHundredAndFortyNine() {
+        val cut = ChapterFour.chapter.beats.filterIsInstance<Beat.Place>().single { it.id == "c4_cut" }
+        assertEquals(649, 1100 - cut.pieces.filter { it.slot == "cut" }.sumOf { it.words })
+        assertTrue(cut.pieces.all { it.words > 0 })
+    }
+
+    @Test fun everySlopCardKnowsItsTells() {
+        val slop = ChapterOne.chapter.beats.filterIsInstance<Beat.Place>().single()
+        for (p in slop.pieces.filter { it.slot == "slop" }) {
+            val t = p.tell ?: error("${p.id} has no tells")
+            for (w in t.en.split("|")) assertTrue("${p.id}: $w", p.label.en.contains(w))
+            for (w in t.zh.split("|")) assertTrue("${p.id}: $w", p.label.zh.contains(w))
+        }
+    }
+
     @Test fun chapterThreeTeachesEveryStation() {
         val d = Director(ChapterThree.chapter)
         val seen = autoplay(d)
@@ -221,7 +269,9 @@ class DirectorTest {
         val seen = autoplay(d)
         assertTrue(d.finished)
         assertEquals(15, d.sorted)
-        assertEquals(4, seen.count { it is Beat.Ask })
+        assertEquals(4, seen.count { it is Beat.Ask && it.id.startsWith("c2_perm") })
+        // And the camera, in "Outside".
+        assertEquals(1, seen.count { it is Beat.Ask && it.id == "c2o_perm" })
         assertEquals(Tool.entries.toSet() - Tool.BANK, d.tools)
         // Sorting fifteen letters right never runs the plan out.
         assertEquals(0, seen.count { it is Beat.Message && it.line.id == "c2_u_limit" })

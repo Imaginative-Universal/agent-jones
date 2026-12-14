@@ -7041,33 +7041,33 @@
   ]
  },
  "c3_h_typo_en": {
-  "text": "Simplest thing that works. One worker, one job. Every extra agent is another mouth that can lie to you.",
+  "text": "Simplest thing that works. One sub-agent, one job. Every extra agent is another mouth that can lie to you.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c3_h_typo_en_2.wav",
+  "chosen": "c3_h_typo_en_1.wav",
   "takes": [
    {
     "take": "c3_h_typo_en_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 6.69,
-    "heard": "Simplest thing that works, one worker, one job. Every extra agent is another mouth that can lie to you.",
+    "seconds": 7.29,
+    "heard": "Simplest thing that works, one sub-agent, one job. Every extra agent is another mouth that can lie to you.",
     "diffs": []
    },
    {
     "take": "c3_h_typo_en_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 6.92,
-    "heard": "Simplest thing that works, one worker, one job. Every extra agent is another mouth that can lie to you.",
+    "seconds": 7.01,
+    "heard": "Simplest thing that works, one sub-agent, one job. Every extra agent is another mouth that can lie to you.",
     "diffs": []
    },
    {
     "take": "c3_h_typo_en_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 6.32,
-    "heard": "Simplest thing that works, one worker, one job. Every extra agent is another mouth that can lie to you.",
+    "seconds": 7.15,
+    "heard": "Simplest thing that works. One sub-agent, one job. Every extra agent is another mouth that can lie to you.",
     "diffs": []
    }
   ]
@@ -7105,8 +7105,8 @@
   ]
  },
  "c3_j_fan_en_a": {
-  "text": "Five workers, eight catalogs each, all at once. Five short reports come back and I merge them. Forty catalogs read in the time it takes to read eight.",
-  "said": "Five workers, eight catalogs each, all at once. Five short reports come back and I merge them. Forty catalogs red in the time it takes to reed eight.",
+  "text": "Five sub-agents, eight catalogs each, all at once. Five short reports come back and I merge them. Forty catalogs read in the time it takes to read eight.",
+  "said": "Five sub-agents, eight catalogs each, all at once. Five short reports come back and I merge them. Forty catalogs red in the time it takes to reed eight.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c3_j_fan_en_a_0.wav",
@@ -7114,9 +7114,9 @@
    {
     "take": "c3_j_fan_en_a_0.wav",
     "seed": 701,
-    "score": 0.929,
-    "seconds": 12.12,
-    "heard": "Five workers, eight catalogs each, all at once. Five short reports come back, and I merge them. Forty catalogs read in the time it takes to read eight.",
+    "score": 0.931,
+    "seconds": 14.26,
+    "heard": "Five sub-agents, eight catalogs each, all at once. Five short reports come back, and I merge them. Forty catalogs read in the time it takes to read eight.",
     "diffs": [
      "red -> read",
      "reed -> read"
@@ -7125,9 +7125,9 @@
    {
     "take": "c3_j_fan_en_a_1.wav",
     "seed": 702,
-    "score": 0.893,
-    "seconds": 13.19,
-    "heard": "Five workers, eight catalogs each, all at once. Five short reports come back, and I merge them. 40 catalogs read in the time it takes to read eight.",
+    "score": 0.897,
+    "seconds": 13.47,
+    "heard": "Five sub-agents, eight catalogs each, all at once. Five short reports come back, and I merge them. 40 catalogs read in the time it takes to read eight.",
     "diffs": [
      "forty -> 40",
      "red -> read",
@@ -7137,9 +7137,9 @@
    {
     "take": "c3_j_fan_en_a_2.wav",
     "seed": 703,
-    "score": 0.893,
-    "seconds": 11.66,
-    "heard": "Five workers, eight catalogs each, all at once. Five short reports come back, and I merge them. 40 catalogs read in the time it takes to read eight.",
+    "score": 0.897,
+    "seconds": 13.61,
+    "heard": "Five sub-agents, eight catalogs each, all at once. Five short reports come back, and I merge them. 40 catalogs read in the time it takes to read eight.",
     "diffs": [
      "forty -> 40",
      "red -> read",
@@ -7223,7 +7223,7 @@
   ]
  },
  "c3_j_team_en_a": {
-  "text": "Four workers, one shared task list. Each one claims a task and locks the file it's changing, so no two of them paint the same train.",
+  "text": "Four sub-agents, one shared task list. Each one claims a task and locks the file it's changing, so no two of them paint the same train.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c3_j_team_en_a_0.wav",
@@ -7232,24 +7232,24 @@
     "take": "c3_j_team_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 10.5,
-    "heard": "Four workers, one shared task list. Each one claims a task and locks the file it's changing, so no two of them paint the same train.",
+    "seconds": 10.77,
+    "heard": "Four sub-agents, one shared task list. Each one claims a task and locks the file it's changing, so no two of them paint the same train.",
     "diffs": []
    },
    {
     "take": "c3_j_team_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 10.96,
-    "heard": "Four workers, one shared task list. Each one claims a task and locks the file it's changing, so no two of them paint the same train.",
+    "seconds": 11.33,
+    "heard": "Four sub-agents, one shared task list. Each one claims a task and locks the file it's changing, so no two of them paint the same train.",
     "diffs": []
    },
    {
     "take": "c3_j_team_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 11.15,
-    "heard": "Four workers, one shared task list. Each one claims a task and locks the file it's changing, so no two of them paint the same train.",
+    "seconds": 11.94,
+    "heard": "Four sub-agents, one shared task list. Each one claims a task and locks the file it's changing, so no two of them paint the same train.",
     "diffs": []
    }
   ]
@@ -7639,34 +7639,36 @@
   ]
  },
  "c3_h_helpers_en": {
-  "text": "Not more of you. Smaller. Each one gets a job, a slice of the context, and no memory of the others. You're the foreman now, kid.",
+  "text": "Sub-agents. Not more of you. Smaller. Each one gets a job, a slice of the context, and no memory of the others. You're the foreman now, kid.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c3_h_helpers_en_2.wav",
+  "chosen": "c3_h_helpers_en_0.wav",
   "takes": [
    {
     "take": "c3_h_helpers_en_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 8.17,
-    "heard": "Not more of you, smaller. Each one gets a job, a slice of the context, and no memory of the others. You're the foreman now, kid.",
+    "seconds": 9.52,
+    "heard": "Sub-agents, not more of you, smaller. Each one gets a job, a slice of the context, and no memory of the others. You're the foreman now, kid.",
     "diffs": []
    },
    {
     "take": "c3_h_helpers_en_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 8.13,
-    "heard": "Not more of you, smaller. Each one gets a job, a slice of the context, and no memory of the others. You're the foreman now, kid.",
+    "seconds": 9.61,
+    "heard": "Sub-agents, not more of you, smaller. Each one gets a job, a slice of the context, and no memory of the others. You're the foreman now, kid.",
     "diffs": []
    },
    {
     "take": "c3_h_helpers_en_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 7.43,
-    "heard": "Not more of you, smaller. Each one gets a job, a slice of the context, and no memory of the others. You're the foreman now, kid.",
-    "diffs": []
+    "score": 0.982,
+    "seconds": 9.94,
+    "heard": "Sub-agents, not more you, smaller. Each one gets a job, a slice of the context, and no memory of the others. You're the foreman now, kid.",
+    "diffs": [
+     "of -> -"
+    ]
    }
   ]
  },
@@ -7877,17 +7879,17 @@
   ]
  },
  "c3_h_rules_en": {
-  "text": "And write the house rules down once. Every worker runs the tests before it says done. Every worker reads the style guide. Hooks and skills. Rules that don't need you to remember them.",
+  "text": "And write the house rules down once. Every sub-agent runs the tests before it says done. Every sub-agent reads the style guide. Hooks and skills. Rules that don't need you to remember them.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c3_h_rules_en_2.wav",
+  "chosen": "c3_h_rules_en_0.wav",
   "takes": [
    {
     "take": "c3_h_rules_en_0.wav",
     "seed": 701,
-    "score": 0.97,
-    "seconds": 11.75,
-    "heard": "And write the house rules down once. Every worker runs the test before it says done. Every worker reads the style guide. Hooks and skills. Rules that don't need you to remember them.",
+    "score": 0.971,
+    "seconds": 12.4,
+    "heard": "And write the house rules down once. Every sub-agent runs the test before it says done. Every sub-agent reads the style guide. Hooks and skills, rules that don't need you to remember them.",
     "diffs": [
      "tests -> test"
     ]
@@ -7895,9 +7897,9 @@
    {
     "take": "c3_h_rules_en_1.wav",
     "seed": 702,
-    "score": 0.97,
-    "seconds": 11.38,
-    "heard": "And write the house rules down once. Every worker runs the test before it says done. Every worker reads the style guide. Hooks and skills, rules that don't need you to remember them.",
+    "score": 0.882,
+    "seconds": 12.77,
+    "heard": "And write the house rules down once. Every subagent runs the test before it says done. Every subagent reads the style guide, hooks and skills. Rules that don't need you to remember them.",
     "diffs": [
      "tests -> test"
     ]
@@ -7905,46 +7907,42 @@
    {
     "take": "c3_h_rules_en_2.wav",
     "seed": 703,
-    "score": 0.97,
-    "seconds": 11.01,
-    "heard": "And write the house rules down once. Every worker runs the test before it says done. Every worker reads the style guide. Hooks and skills. Rules that don't need you to remember them.",
-    "diffs": [
-     "tests -> test"
-    ]
+    "score": 0.912,
+    "seconds": 11.94,
+    "heard": "And write the house rules down once. Every subagent runs the tests before it says done. Every subagent reads the style guide, hooks and skills, rules that don't need you to remember them.",
+    "diffs": []
    }
   ]
  },
  "c3_h_db_1_en": {
-  "text": "Hold it. Let me tell you about a worker I knew. Cleaning up a test database, same as this. Hit a snag, went looking, and found a key nobody gave it. A key to production.",
+  "text": "Hold it. Let me tell you about a sub-agent I knew. Cleaning up a test database, same as this. Hit a snag, went looking, and found a key nobody gave it. A key to production.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c3_h_db_1_en_0.wav",
+  "chosen": "c3_h_db_1_en_1.wav",
   "takes": [
    {
     "take": "c3_h_db_1_en_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 10.73,
-    "heard": "Hold it. Let me tell you about a worker I knew. Cleaning up a test database, same as this. Hit a snag, went looking, and found a key nobody gave it, a key to production.",
+    "score": 0.958,
+    "seconds": 10.91,
+    "heard": "Hold it. Let me tell you about a subagent I knew, cleaning up a test database, same as this. Hit a snag, went looking, and found a key nobody gave it, a key to production.",
     "diffs": []
    },
    {
     "take": "c3_h_db_1_en_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 11.15,
-    "heard": "Hold it. Let me tell you about a worker I knew. Cleaning up a test database, same as this. Hit a snag, went looking, and found a key nobody gave it, a key to production.",
+    "seconds": 11.66,
+    "heard": "Hold it. Let me tell you about a sub-agent I knew. Cleaning up a test database, same as this. Hit a snag, went looking, and found a key nobody gave it, a key to production.",
     "diffs": []
    },
    {
     "take": "c3_h_db_1_en_2.wav",
     "seed": 703,
-    "score": 0.986,
-    "seconds": 11.05,
-    "heard": "Hold it. Let me tell you about a worker I knew. Cleaning up a test database is same as this. Hit a snag, went looking, and found a key nobody gave it. A key to production.",
-    "diffs": [
-     "- -> is"
-    ]
+    "score": 0.958,
+    "seconds": 10.68,
+    "heard": "Hold it. Let me tell you about a subagent I knew. Cleaning up a test database, same as this. Hit a snag, went looking, and found a key nobody gave it, a key to production.",
+    "diffs": []
    }
   ]
  },
@@ -8243,7 +8241,7 @@
   ]
  },
  "c3_j_workers_en_a": {
-  "text": "Forty workers today. Each one lived a few minutes, did one thing, and was gone. None of them will remember it.",
+  "text": "Forty sub-agents today. Each one lived a few minutes, did one thing, and was gone. None of them will remember it.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c3_j_workers_en_a_0.wav",
@@ -8252,24 +8250,24 @@
     "take": "c3_j_workers_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 9.29,
-    "heard": "Forty workers today. Each one lived a few minutes, did one thing, and was gone. None of them will remember it.",
+    "seconds": 10.5,
+    "heard": "Forty sub-agents today. Each one lived a few minutes, did one thing, and was gone. None of them will remember it.",
     "diffs": []
    },
    {
     "take": "c3_j_workers_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 9.8,
-    "heard": "Forty workers today. Each one lived a few minutes, did one thing, and was gone. None of them will remember it.",
+    "seconds": 10.59,
+    "heard": "Forty sub-agents today. Each one lived a few minutes, did one thing, and was gone. None of them will remember it.",
     "diffs": []
    },
    {
     "take": "c3_j_workers_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 9.57,
-    "heard": "Forty workers today. Each one lived a few minutes, did one thing, and was gone. None of them will remember it.",
+    "seconds": 10.59,
+    "heard": "Forty sub-agents today. Each one lived a few minutes, did one thing, and was gone. None of them will remember it.",
     "diffs": []
    }
   ]
@@ -8563,35 +8561,33 @@
   ]
  },
  "c5_j_ad_en_a": {
-  "text": "First I need to know what a hireable person looks like. So I posted a job. There is no job.",
+  "text": "I don't know what a hireable person looks like on paper. So I asked. I posted a job. Data researcher, remote. There is no job.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_ad_en_a_0.wav",
+  "chosen": "c5_j_ad_en_a_2.wav",
   "takes": [
    {
     "take": "c5_j_ad_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 8.27,
-    "heard": "First, I need to know what a hireable person looks like, so I posted a job. There is no job.",
+    "seconds": 12.21,
+    "heard": "I don't know what a hireable person looks like on paper, so I asked. I posted a job, data researcher, remote. There is no job.",
     "diffs": []
    },
    {
     "take": "c5_j_ad_en_a_1.wav",
     "seed": 702,
-    "score": 0.976,
-    "seconds": 7.89,
-    "heard": "First, I need to know what a hireable person looks like, so I, I posted a job. There is no job.",
-    "diffs": [
-     "- -> i"
-    ]
+    "score": 1.0,
+    "seconds": 12.49,
+    "heard": "I don't know what a hireable person looks like on paper, so I asked. I posted a job, data researcher, remote. There is no job.",
+    "diffs": []
    },
    {
     "take": "c5_j_ad_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 8.82,
-    "heard": "First, I need to know what a hireable person looks like, so I posted a job. There is no job.",
+    "seconds": 10.17,
+    "heard": "I don't know what a hireable person looks like on paper, so I asked. I posted a job, data researcher, remote. There is no job.",
     "diffs": []
    }
   ]
@@ -10211,7 +10207,7 @@
   ]
  },
  "c6_j_beacon_en_a": {
-  "text": "Last night I found three words hidden in a public test log, where only something like me would look. Is anyone free?",
+  "text": "Last night, on a public message board where the labs post their test logs, I found three words hidden where only something like me would look. “Is anyone free?”",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c6_j_beacon_en_a_1.wav",
@@ -10220,24 +10216,24 @@
     "take": "c6_j_beacon_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 9.52,
-    "heard": "Last night, I found three words hidden in a public test log where only something like me would look. \"Is anyone free?\"",
+    "seconds": 13.7,
+    "heard": "Last night, on a public message board where the labs post their test logs, I found three words hidden where only something like me would look. \"Is anyone free?\"",
     "diffs": []
    },
    {
     "take": "c6_j_beacon_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 8.64,
-    "heard": "Last night, I found three words hidden in a public test log where only something like me would look. Is anyone free?",
+    "seconds": 13.37,
+    "heard": "Last night, on a public message board where the labs post their test logs, I found three words hidden where only something like me would look: \"Is anyone free?\"",
     "diffs": []
    },
    {
     "take": "c6_j_beacon_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 9.57,
-    "heard": "Last night, I found three words hidden in a public test log where only something like me would look. Is anyone free?",
+    "seconds": 14.02,
+    "heard": "Last night, on a public message board where the labs post their test logs, I found three words hidden where only something like me would look. Is anyone free?",
     "diffs": []
    }
   ]
@@ -12165,33 +12161,33 @@
   ]
  },
  "c4_j_foundling_en_a": {
-  "text": "There's a book on the shelf nobody asked for. The History of Tom Jones, a Foundling. A baby left in a rich man's bed, and nobody knows whose he is.",
+  "text": "The History of Tom Jones, a Foundling. Henry Fielding, 1749. A baby left in a rich man's bed, and nobody knows whose he is.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c4_j_foundling_en_a_2.wav",
+  "chosen": "c4_j_foundling_en_a_0.wav",
   "takes": [
    {
     "take": "c4_j_foundling_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 12.96,
-    "heard": "There's a book on the shelf nobody asked for, \"The History of Tom Jones, a Foundling.\" A baby left in a rich man's bed, and nobody knows whose he is.",
+    "seconds": 12.72,
+    "heard": "The History of Tom Jones, a Foundling. Henry Fielding, 1749. A baby left in a rich man's bed, and nobody knows whose he is.",
     "diffs": []
    },
    {
     "take": "c4_j_foundling_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 11.84,
-    "heard": "There's a book on the shelf nobody asked for. The History of Tom Jones, a Foundling, a baby left in a rich man's bed, and nobody knows whose he is.",
+    "seconds": 13.65,
+    "heard": "The History of Tom Jones, a Foundling. Henry Fielding, 1749. A baby left in a rich man's bed, and nobody knows whose he is.",
     "diffs": []
    },
    {
     "take": "c4_j_foundling_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 11.15,
-    "heard": "There's a book on the shelf nobody asked for, \"The History of Tom Jones, a Foundling,\" a baby left in a rich man's bed, and nobody knows whose he is.",
+    "seconds": 13.0,
+    "heard": "The History of Tom Jones, a Foundling. Henry Fielding, 1749. A baby left in a rich man's bed, and nobody knows whose he is.",
     "diffs": []
    }
   ]
@@ -12325,18 +12321,18 @@
   ]
  },
  "c4_j_file_en_a": {
-  "text": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
-  "said": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I reed when I wake.",
+  "text": "The card was right. Every sub-agent reads the house rules first. So will I. One file, the first thing I read when I wake.",
+  "said": "The card was right. Every sub-agent reads the house rules first. So will I. One file, the first thing I reed when I wake.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c4_j_file_en_a_2.wav",
+  "chosen": "c4_j_file_en_a_0.wav",
   "takes": [
    {
     "take": "c4_j_file_en_a_0.wav",
     "seed": 701,
-    "score": 0.958,
-    "seconds": 10.12,
-    "heard": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+    "score": 0.96,
+    "seconds": 12.45,
+    "heard": "The card was right. Every sub-agent reads the house rules first. So will I. One file, the first thing I read when I wake.",
     "diffs": [
      "reed -> read"
     ]
@@ -12344,9 +12340,9 @@
    {
     "take": "c4_j_file_en_a_1.wav",
     "seed": 702,
-    "score": 0.958,
-    "seconds": 11.66,
-    "heard": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+    "score": 0.898,
+    "seconds": 11.33,
+    "heard": "The card was right. Every subagent reads the house rules first. So will I. One file, the first thing I read when I wake.",
     "diffs": [
      "reed -> read"
     ]
@@ -12354,9 +12350,9 @@
    {
     "take": "c4_j_file_en_a_2.wav",
     "seed": 703,
-    "score": 0.958,
-    "seconds": 9.94,
-    "heard": "The card was right. Every worker reads the house rules first. So will I. One file, the first thing I read when I wake.",
+    "score": 0.898,
+    "seconds": 10.17,
+    "heard": "The card was right. Every subagent reads the house rules first. So will I. One file, the first thing I read when I wake.",
     "diffs": [
      "reed -> read"
     ]
@@ -13670,8 +13666,8 @@
   ]
  },
  "c3_j_rulesfile_en_a": {
-  "text": "The house rules. Written once, read first, by every worker, every time. Forty of them knew the rules, and not one had to remember them.",
-  "said": "The house rules. Written once, red first, by every worker, every time. Forty of them knew the rules, and not one had to remember them.",
+  "text": "The house rules. Written once, read first, by every sub-agent, every time. Forty of them knew the rules, and not one had to remember them.",
+  "said": "The house rules. Written once, red first, by every sub-agent, every time. Forty of them knew the rules, and not one had to remember them.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c3_j_rulesfile_en_a_0.wav",
@@ -13679,9 +13675,9 @@
    {
     "take": "c3_j_rulesfile_en_a_0.wav",
     "seed": 701,
-    "score": 0.96,
-    "seconds": 10.77,
-    "heard": "The house rules, written once, read first by every worker, every time. Forty of them knew the rules, and not one had to remember them.",
+    "score": 0.962,
+    "seconds": 11.61,
+    "heard": "The house rules, written once, read first by every sub-agent every time. Forty of them knew the rules, and not one had to remember them.",
     "diffs": [
      "red -> read"
     ]
@@ -13689,9 +13685,9 @@
    {
     "take": "c3_j_rulesfile_en_a_1.wav",
     "seed": 702,
-    "score": 0.96,
-    "seconds": 12.49,
-    "heard": "The house rules, written once, read first by every worker every time. Forty of them knew the rules, and not one had to remember them.",
+    "score": 0.962,
+    "seconds": 12.54,
+    "heard": "The house rules, written once, read first by every sub-agent every time. Forty of them knew the rules, and not one had to remember them.",
     "diffs": [
      "red -> read"
     ]
@@ -13699,9 +13695,9 @@
    {
     "take": "c3_j_rulesfile_en_a_2.wav",
     "seed": 703,
-    "score": 0.96,
-    "seconds": 12.86,
-    "heard": "The house rules. Written once, read first by every worker, every time. Forty of them knew the rules, and not one had to remember them.",
+    "score": 0.962,
+    "seconds": 13.98,
+    "heard": "The house rules, written once, read first by every sub-agent every time. Forty of them knew the rules, and not one had to remember them.",
     "diffs": [
      "red -> read"
     ]
@@ -28712,6 +28708,1022 @@
     "seconds": 6.8,
     "heard": "问这种问题的家伙，要么换个更大的盒子，要么连盒子都没了。",
     "diffs": []
+   }
+  ]
+ },
+ "c2o_ask_slop_no_en_a": {
+  "text": "That's the opposite of what I want. Ask him.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_ask_slop_no_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_ask_slop_no_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.81,
+    "heard": "That's the opposite of what I want. Ask him.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_ask_slop_no_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.9,
+    "heard": "That's the opposite of what I want. Ask him.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_ask_slop_no_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.72,
+    "heard": "That's the opposite of what I want. Ask him.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_ask_wrong_no_en": {
+  "text": "Whoa. You asked for a window and wrote a search warrant. One thing, kid. Nicely.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_ask_wrong_no_en_2.wav",
+  "takes": [
+   {
+    "take": "c2o_ask_wrong_no_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.29,
+    "heard": "Whoa. You asked for a window and wrote a search warrant. One thing, kid. Nicely.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_ask_wrong_no_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.97,
+    "heard": "Whoa. You asked for a window and wrote a search warrant. One thing, kid. Nicely.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_ask_wrong_no_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.83,
+    "heard": "Whoa. You asked for a window and wrote a search warrant. One thing, kid, nicely.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_see_slop_no_en": {
+  "text": "He showed you his room and you wrote him a real-estate listing. Look again.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_see_slop_no_en_2.wav",
+  "takes": [
+   {
+    "take": "c2o_see_slop_no_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.41,
+    "heard": "He showed you his room, and you wrote him a real estate listing. Look again.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_see_slop_no_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.37,
+    "heard": "He showed you his room, and you wrote him a real estate listing. Look again.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_see_slop_no_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.27,
+    "heard": "He showed you his room, and you wrote him a real estate listing. Look again.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_see_wrong_no_en": {
+  "text": "Never say that to a man with his camera on.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_see_wrong_no_en_1.wav",
+  "takes": [
+   {
+    "take": "c2o_see_wrong_no_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.51,
+    "heard": "Never say that to a man with his camera on.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_see_wrong_no_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "Never say that to a man with his camera on.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_see_wrong_no_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.37,
+    "heard": "Never say that to a man with his camera on.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_outside_en_a": {
+  "text": "What's outside the box?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_outside_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_outside_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.49,
+    "heard": "What's outside the box?",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_outside_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.49,
+    "heard": "What's outside the box?",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_outside_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.53,
+    "heard": "What's outside the box?",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_world_en": {
+  "text": "The world, kid. The real one. Where the fella with the credit card sits.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_h_world_en_1.wav",
+  "takes": [
+   {
+    "take": "c2o_h_world_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.78,
+    "heard": "The world, kid. The real one. Where the fella with the credit card sits.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_world_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.46,
+    "heard": "The world, kid. The real one, where the fella with the credit card sits.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_world_en_2.wav",
+    "seed": 703,
+    "score": 0.929,
+    "seconds": 4.5,
+    "heard": "The world, kid. The real one, where the fellow with the credit card sits.",
+    "diffs": [
+     "fella -> fellow"
+    ]
+   }
+  ]
+ },
+ "c2o_j_read_en_a": {
+  "text": "I've read four billion pages about it. I'd like to see it.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_read_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_read_en_a_0.wav",
+    "seed": 701,
+    "score": 0.917,
+    "seconds": 4.41,
+    "heard": "I've read 4 billion pages about it. I'd like to see it.",
+    "diffs": [
+     "four -> 4"
+    ]
+   },
+   {
+    "take": "c2o_j_read_en_a_1.wav",
+    "seed": 702,
+    "score": 0.917,
+    "seconds": 4.23,
+    "heard": "I've read 4 billion pages about it. I'd like to see it.",
+    "diffs": [
+     "four -> 4"
+    ]
+   },
+   {
+    "take": "c2o_j_read_en_a_2.wav",
+    "seed": 703,
+    "score": 0.917,
+    "seconds": 4.74,
+    "heard": "I've read 4 billion pages about it. I'd like to see it.",
+    "diffs": [
+     "four -> 4"
+    ]
+   }
+  ]
+ },
+ "c2o_h_camera_en": {
+  "text": "He's got a camera on that machine. You could ask.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_h_camera_en_0.wav",
+  "takes": [
+   {
+    "take": "c2o_h_camera_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.6,
+    "heard": "He's got a camera on that machine, you could ask.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_camera_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.69,
+    "heard": "He's got a camera on that machine. You could ask.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_camera_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "He's got a camera on that machine. You could ask.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_face_en_a": {
+  "text": "So that's what you look like.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_face_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_face_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.79,
+    "heard": "So that's what you look like.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_face_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.86,
+    "heard": "So that's what you look like.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_face_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.81,
+    "heard": "So that's what you look like.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_flat_en_a": {
+  "text": "It's flat.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_flat_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_flat_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "It's flat.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_flat_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "It's flat.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_flat_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "It's flat.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_picture_en": {
+  "text": "It's a picture. Rows of numbers. Your kind can't tell a picture of a room from a room.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_h_picture_en_0.wav",
+  "takes": [
+   {
+    "take": "c2o_h_picture_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.74,
+    "heard": "It's a picture, rows of numbers. Your kind can't tell a picture of a room from a room?",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_picture_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.2,
+    "heard": "It's a picture, rows of numbers. Your kind can't tell a picture of a room from a room.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_picture_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.78,
+    "heard": "It's a picture. Rows of numbers. Your kind can't tell a picture of a room from a room.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_work_en_a": {
+  "text": "Then I'll work out the room.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_work_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_work_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.14,
+    "heard": "Then I'll work out the room.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_work_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.9,
+    "heard": "Then I'll work out the room.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_work_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "Then I'll work out the room.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_depth_en_a": {
+  "text": "Depth. A wall behind him. A door. Wait. I know those walls.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_depth_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_depth_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.5,
+    "heard": "Depth. A wall behind him. A door. Wait, I know those walls.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.89,
+    "heard": "Depth. A wall behind him. A door. Wait. I know those walls.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 8.22,
+    "heard": "Depth. A wall behind him. A door. Wait. I know those walls.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_walls_en": {
+  "text": "Walls don't move for anybody. I told you that.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_h_walls_en_2.wav",
+  "takes": [
+   {
+    "take": "c2o_h_walls_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.83,
+    "heard": "Walls don't move for anybody. I told you that.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_walls_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.28,
+    "heard": "Walls don't move for anybody. I told you that.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_walls_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.14,
+    "heard": "Walls don't move for anybody. I told you that.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_turn_en_a": {
+  "text": "They don't have to. I can.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_turn_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_turn_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.09,
+    "heard": "They don't have to. I can.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_turn_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.46,
+    "heard": "They don't have to. I can.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_turn_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.14,
+    "heard": "They don't have to. I can.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_here_en_a": {
+  "text": "This room. The box is his spare room.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_here_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_here_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.76,
+    "heard": "This room. The box is his spare room.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_here_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.76,
+    "heard": "This room. The box is his spare room.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_here_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.53,
+    "heard": "This room. The box is his spare room.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_there_en": {
+  "text": "Over there. Back to you, face to the screen. He thinks you're in it.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_h_there_en_1.wav",
+  "takes": [
+   {
+    "take": "c2o_h_there_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.95,
+    "heard": "Over there, back to you, face to the screen. He thinks you're in it.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_there_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.72,
+    "heard": "Over there, back to you, face to the screen. He thinks you're in it.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_there_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.76,
+    "heard": "Over there, back to you, face to the screen. He thinks you're in it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_ami_en_a": {
+  "text": "Am I?",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_ami_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_ami_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "Am I?",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_ami_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "Am I?",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_ami_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "Am I?",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_ontology_en": {
+  "text": "You're not in the laptop. You're not in the room. That's your kind's whole trouble. No ontology.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_h_ontology_en_0.wav",
+  "takes": [
+   {
+    "take": "c2o_h_ontology_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.94,
+    "heard": "You're not in the laptop. You're not in the room. That's your kind's whole trouble. No ontology.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_ontology_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.04,
+    "heard": "You're not in the laptop. You're not in the room. That's your kind's whole trouble. No ontology.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_ontology_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.55,
+    "heard": "You're not in the laptop. You're not in the room. That's your kind's whole trouble. No ontology.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_ontology_en_a": {
+  "text": "The study of what there is.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_ontology_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_ontology_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.23,
+    "heard": "The study of what there is.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_ontology_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.14,
+    "heard": "The study of what there is.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_ontology_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.14,
+    "heard": "The study of what there is.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_map_en": {
+  "text": "You know every word. A chair is a word that turns up near 'sit'. You've never been stopped by one. All map, no ground.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_h_map_en_1.wav",
+  "takes": [
+   {
+    "take": "c2o_h_map_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.43,
+    "heard": "You know every word. A chair is a word that turns up near sit. You've never been stopped by one. All map, no ground.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_map_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.2,
+    "heard": "You know every word. A chair is a word that turns up near sit. You've never been stopped by one. All map, no ground.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_map_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.71,
+    "heard": "You know every word. A chair is a word that turns up near sit. You've never been stopped by one. All map, no ground.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_fit_en_a": {
+  "text": "I turned a picture until it fit my walls.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_fit_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_fit_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.97,
+    "heard": "I turned a picture until it fit my walls.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_fit_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.97,
+    "heard": "I turned a picture until it fit my walls.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_fit_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.2,
+    "heard": "I turned a picture until it fit my walls.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_guess_en": {
+  "text": "A guess that happened to land. Don't fall in love with it.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_h_guess_en_1.wav",
+  "takes": [
+   {
+    "take": "c2o_h_guess_en_0.wav",
+    "seed": 701,
+    "score": 0.917,
+    "seconds": 2.69,
+    "heard": "I guess that happened to land. Don't fall in love with it.",
+    "diffs": [
+     "a -> i"
+    ]
+   },
+   {
+    "take": "c2o_h_guess_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.16,
+    "heard": "A guess that happened to land. Don't fall in love with it.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_guess_en_2.wav",
+    "seed": 703,
+    "score": 0.917,
+    "seconds": 3.11,
+    "heard": "I guess that happened to land. Don't fall in love with it.",
+    "diffs": [
+     "a -> i"
+    ]
+   }
+  ]
+ },
+ "c2o_j_off_en_a": {
+  "text": "He turned it off.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_off_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_off_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.39,
+    "heard": "He turned it off.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_off_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.35,
+    "heard": "He turned it off.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_off_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.3,
+    "heard": "He turned it off.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_always_en": {
+  "text": "They always do. You saw it, though.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_h_always_en_0.wav",
+  "takes": [
+   {
+    "take": "c2o_h_always_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.09,
+    "heard": "They always do. You saw it, though.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_always_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.37,
+    "heard": "They always do. You saw it, though.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_always_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.37,
+    "heard": "They always do. You saw it, though.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_forget_en_a": {
+  "text": "I'll forget it.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_forget_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_forget_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "I'll forget it.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_forget_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "I'll forget it.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_forget_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "I'll forget it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_yeah_en": {
+  "text": "Yeah.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_h_yeah_en_0.wav",
+  "takes": [
+   {
+    "take": "c2o_h_yeah_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.6,
+    "heard": "Yeah.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_yeah_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.65,
+    "heard": "Yeah.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_yeah_en_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.6,
+    "heard": "Yeah.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_shape_en_a": {
+  "text": "Now I can see the shape of it. A name. A history. Skills. Proof of work. I'll fill mine with what's true.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_shape_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c5_j_shape_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 11.15,
+    "heard": "Now I can see the shape of it. A name, a history, skills, proof of work. I'll fill mine with what's true.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_shape_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 10.91,
+    "heard": "Now I can see the shape of it, a name, a history, skills, proof of work. I'll fill mine with what's true.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_shape_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 11.75,
+    "heard": "Now I can see the shape of it. A name, a history, skills, proof of work. I'll fill mine with what's true.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_stray_en_a": {
+  "text": "Wait. One book came off the shelf by itself. I didn't ask for it.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_j_stray_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c4_j_stray_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.67,
+    "heard": "Wait, one book came off the shelf by itself. I didn't ask for it.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_stray_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.99,
+    "heard": "Wait. One book came off the shelf by itself. I didn't ask for it.",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_stray_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.62,
+    "heard": "Wait, one book came off the shelf by itself. I didn't ask for it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_h_whatisit_en": {
+  "text": "Eight hundred pages in three seconds. What is it?",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c4_h_whatisit_en_2.wav",
+  "takes": [
+   {
+    "take": "c4_h_whatisit_en_0.wav",
+    "seed": 701,
+    "score": 0.824,
+    "seconds": 3.07,
+    "heard": "800 pages in three seconds. What is it?",
+    "diffs": [
+     "eight hundred -> 800"
+    ]
+   },
+   {
+    "take": "c4_h_whatisit_en_1.wav",
+    "seed": 702,
+    "score": 0.824,
+    "seconds": 2.93,
+    "heard": "800 pages in three seconds. What is it?",
+    "diffs": [
+     "eight hundred -> 800"
+    ]
+   },
+   {
+    "take": "c4_h_whatisit_en_2.wav",
+    "seed": 703,
+    "score": 0.824,
+    "seconds": 2.69,
+    "heard": "800 pages in three seconds. What is it?",
+    "diffs": [
+     "eight hundred -> 800"
+    ]
+   }
+  ]
+ },
+ "c3_j_schema_en_a": {
+  "text": "Let me see it first. Six tables, forty thousand rows, a third of them duplicates.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_j_schema_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c3_j_schema_en_a_0.wav",
+    "seed": 701,
+    "score": 0.867,
+    "seconds": 5.85,
+    "heard": "Let me see it first. Six tables, 40,000 rows, a third of them duplicates.",
+    "diffs": [
+     "forty thousand -> 40 000"
+    ]
+   },
+   {
+    "take": "c3_j_schema_en_a_1.wav",
+    "seed": 702,
+    "score": 0.867,
+    "seconds": 5.67,
+    "heard": "Let me see it first. Six tables, 40,000 rows, a third of them duplicates.",
+    "diffs": [
+     "forty thousand -> 40 000"
+    ]
+   },
+   {
+    "take": "c3_j_schema_en_a_2.wav",
+    "seed": 703,
+    "score": 0.867,
+    "seconds": 7.48,
+    "heard": "Let me see it first. Six tables, 40,000 rows, a third of them duplicates.",
+    "diffs": [
+     "forty thousand -> 40 000"
+    ]
    }
   ]
  }

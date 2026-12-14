@@ -57,6 +57,12 @@ class Board(private val root: Entity) {
         var placeT = 0f
         var flash = 0f
         var gone = false
+        /** Sorted and still in view (the slop, rumour and cut boards): the slot it went to, and for how long. */
+        var kept: String? = null
+        var keptT = 0f
+        /** Its place in its slot's column. */
+        var rank = 0
+        var fellFrom = PARKED
     }
 
     private val pieces = ArrayList<PieceView>()
@@ -96,6 +102,11 @@ class Board(private val root: Entity) {
     private val bins = ArrayList<Entity>()
     private val binMats = ArrayList<UnlitMaterial>()
     private val sparks = Sparks(root)
+    private lateinit var puddle: Entity
+    private lateinit var puddleMat: UnlitMaterial
+    /** The words on the card being carried on the cut board (0 none). */
+    var carriedWords = 0
+        private set
 
     fun build() {
         // Factory: the table, five robots, seven crates.
@@ -160,9 +171,9 @@ class Board(private val root: Entity) {
             val boards = MeshBuilder()
             for (edge in listOf(c0, c1)) {
                 val along = UP.cross(inward(edge)).normalized()
-                boards.label(at(edge, 1.1f), along, UP, 0.035f, 2.0f, floatArrayOf(0f, 0f, 1f, 1f))
+                boards.label(at(edge, SHELF_ROWS * 0.36f / 2f), along, UP, 0.035f, SHELF_ROWS * 0.36f + 0.2f, floatArrayOf(0f, 0f, 1f, 1f))
             }
-            for (row in 0 until 6) {
+            for (row in 0 until SHELF_ROWS) {
                 val y0 = 0.16f + row * 0.36f
                 // The board's front edge, in short straight pieces round the arc.
                 var a = c0
@@ -238,6 +249,19 @@ class Board(private val root: Entity) {
             }.sorted(-440f)
         }
 
+        // The slop board's puddle: a grey pool in the SLOP ring that grows as the slop runs into it.
+        puddleMat = glow(PUDDLE, 0.85f)
+        puddle = meshEntity("puddle", puddleMat) {
+            val seg = 28; val rr = 0.085f; val c = Vector3(0f, 0f, 0f)
+            for (k in 0 until seg) {
+                val a0 = k * 2 * Math.PI.toFloat() / seg; val a1 = (k + 1) * 2 * Math.PI.toFloat() / seg
+                // A rough edge, as where something ran.
+                val w0 = 1f + 0.12f * sin(a0 * 5f); val w1 = 1f + 0.12f * sin(a1 * 5f)
+                quad(c, c, Vector3(cos(a1) * rr * w1, sin(a1) * rr * w1, 0f), Vector3(cos(a0) * rr * w0, sin(a0) * rr * w0, 0f))
+            }
+        }.sorted(-441f)
+        root.addChild(puddle.place(PARKED))
+
         (factory + robots + crates + shelves + noir + bins).forEach { root.addChild(it.place(PARKED)) }
         sparks.build()
 
@@ -289,7 +313,7 @@ class Board(private val root: Entity) {
     fun pieceNear(p: Vector3, reach: Float): Int? {
         var best: Int? = null; var bd = reach
         for ((i, v) in pieces.withIndex()) {
-            if (v.id == null || v.gone || v.placing != null) continue
+            if (v.id == null || v.gone || v.placing != null || v.kept != null) continue
             val d = dist(v.pos, p); if (d < bd) { bd = d; best = i }
         }
         return best
@@ -300,7 +324,7 @@ class Board(private val root: Entity) {
         if (e == null) return null
         val i = pieces.indexOfFirst { it.grab.id == e.id }
         val p = pieces.getOrNull(i) ?: return null
-        return if (p.id != null && !p.gone && p.placing == null) i else null
+        return if (p.id != null && !p.gone && p.placing == null && p.kept == null) i else null
     }
 
     fun dragStart(i: Int) { pieces.getOrNull(i)?.let { it.dragging = true; it.held = false; it.hand = it.pos } }
@@ -388,6 +412,29 @@ class Board(private val root: Entity) {
         }
     }
 
+    /** Boards whose cards stay in view once sorted. */
+    private fun keeps(b: Beat.Place) = b.id == SLOP || b.id == RUMOURS || b.id == CUT
+    private var puddleK = 0f
+
+    /**
+     * Where a sorted card goes ([PieceView.kept]), or null once it has gone. Slop runs into its ring and is gone; a
+     * person's sentence pins up in a column on the right; a rumour is stamped at its bin, then pinned under it; a cut
+     * passage drops away; a kept one pins up in a column on the left.
+     */
+    private fun keptPoint(b: Beat.Place, p: PieceView): Vector3? {
+        val slot = p.kept ?: return null
+        val n = b.slots.size
+        val si = b.slots.indexOfFirst { it.id == slot }.coerceAtLeast(0)
+        val bin = binPoint(si, n)
+        return when {
+            b.id == SLOP && slot == "slop" -> if (p.keptT > MELT_S) null else bin + Vector3(0f, -0.04f * (p.keptT / MELT_S), 0.01f)
+            b.id == CUT && slot == "cut" -> if (p.keptT > 1.8f) null else if (p.keptT < 0.6f) bin else
+                Vector3(bin.x, bin.y - 0.5f * ((p.keptT - 0.6f) / 1.2f).let { it * it }, bin.z + 0.02f)
+            b.id == RUMOURS -> if (p.keptT < 0.7f) bin + Vector3(0f, 0f, 0.02f) else bin + Vector3(0f, -0.15f - p.rank * 0.075f, 0.01f)
+            else -> Vector3(if (si == 0) -0.6f else 0.6f, Layout.eye + 0.08f - p.rank * 0.075f, -0.95f)
+        }
+    }
+
     private fun stationX(i: Int, n: Int) = (i - (n - 1) / 2f) * 0.25f
     private fun binPoint(i: Int, n: Int) = Vector3((i - (n - 1) / 2f) * 0.36f, Layout.eye - 0.14f, -0.85f)
     /** The middle of document row [i]: under a header, rows of [ROW_H]. */
@@ -437,7 +484,19 @@ class Board(private val root: Entity) {
     private var tableY = TABLE_Y
     private var tableFloor = 0f
 
-    fun update(dt: Float, b: Beat.Place?, look: Look, placed: Set<String>, open: Boolean) {
+    /** A sorting board stays up a moment after its last card, so that card's melt, pin or fall is seen. */
+    private var lingerT = 0f
+    private var lingered = false
+    val lingering get() = lingerT > 0f
+
+    fun update(dt: Float, bNow: Beat.Place?, look: Look, placed: Set<String>, open: Boolean) {
+        var b = bNow
+        val last = board
+        if (bNow != null) lingered = false
+        else if (last != null && shownId != null && keeps(last)) {
+            if (!lingered) { lingered = true; lingerT = LINGER_S }
+            if (lingerT > 0f) { lingerT = (lingerT - dt).coerceAtLeast(0f); b = last }
+        }
         time += dt
         sparks.update(dt)
         // The library's shelves stand all through its scenes, not only while a board is up, so "turn around" shows them.
@@ -461,7 +520,7 @@ class Board(private val root: Entity) {
                 val order = mixed(b)
                 for ((i, p) in pieces.withIndex()) {
                     val piece = b.pieces.getOrNull(i)
-                    p.id = piece?.id; p.dragging = false; p.held = false; p.placing = null; p.flash = 0f
+                    p.id = piece?.id; p.dragging = false; p.held = false; p.placing = null; p.flash = 0f; p.kept = null; p.keptT = 0f
                     p.gone = piece == null || piece.id in placed
                     p.home = if (piece != null) homeOf(order[i], n) else PARKED
                     p.pos = p.home
@@ -477,7 +536,8 @@ class Board(private val root: Entity) {
             showSet(noir, on && style == Look.NOIR, Layout.desk())
             if (!on) {
                 hover = null
-                robots.forEach { it.move(PARKED) }; crates.forEach { it.move(PARKED) }; bins.forEach { it.move(PARKED) }
+                robots.forEach { it.move(PARKED) }; crates.forEach { it.move(PARKED) }; bins.forEach { it.move(PARKED) }; puddle.move(PARKED)
+                carriedWords = 0
                 pieces.forEach { it.grab.move(PARKED); it.id = null }
                 doc?.move(PARKED)
                 progress = 0f
@@ -496,6 +556,7 @@ class Board(private val root: Entity) {
         // The slot under the piece being carried lights up, with a tick as it lights.
         val carried = pieces.firstOrNull { (it.dragging || it.held) && it.id != null && !it.gone }
         val over = if (carried != null) slotAt(carried.pos) else null
+        carriedWords = carried?.let { c -> b.pieces.getOrNull(pieces.indexOf(c))?.words } ?: 0
         if (over != hover) { hover = over; if (over != null) Game.tickSoft() }
         // Slots.
         for (i in 0 until MAX_SLOTS) {
@@ -519,6 +580,15 @@ class Board(private val root: Entity) {
             } else bin.move(PARKED)
         }
 
+        // The slop's puddle grows with each card that has run into it.
+        val slopAt = b.slots.indexOfFirst { it.id == "slop" }
+        if (b.id == SLOP && slopAt >= 0) {
+            val ran = pieces.count { it.kept == "slop" && it.keptT > MELT_S * 0.5f } + pieces.count { it.kept == null && it.gone && it.id != null && b.pieces.firstOrNull { pc -> pc.id == it.id }?.slot == "slop" }
+            puddleK += ((ran / 7f).coerceAtMost(1f) - puddleK) * (dt * 2f).coerceAtMost(1f)
+            val at = binPoint(slopAt, nSlots) + Vector3(0f, 0f, -0.004f)
+            puddle.move(if (puddleK > 0.01f) at else PARKED, Layout.facing(at), 0.25f + 0.75f * puddleK)
+        } else puddle.move(PARKED)
+
         // Pieces.
         for ((i, p) in pieces.withIndex()) {
             val piece = b.pieces.getOrNull(i)
@@ -533,14 +603,19 @@ class Board(private val root: Entity) {
                 slotPoint(slot)?.let { p.pos = lerp(p.pos, it, (dt * 9f).coerceAtMost(1f)) }
                 scale = (1f - p.placeT / 0.45f).coerceAtLeast(0f)
                 if (p.placeT > 0.45f) {
-                    p.gone = true; p.placing = null
+                    p.placing = null
+                    if (keeps(b)) { p.rank = pieces.count { it.kept == slot }; p.kept = slot; p.keptT = 0f; p.fellFrom = p.pos }
+                    else p.gone = true
                     val si = b.slots.indexOfFirst { it.id == slot }
                     if (si >= 0) busy[si] = 2.5f
                 }
+            } else if (p.kept != null) {
+                p.keptT += dt
+                keptPoint(b, p)?.let { p.pos = lerp(p.pos, it, (dt * 4f).coerceAtMost(1f)) } ?: run { p.gone = true }
             } else if (!p.dragging && !p.held) {
                 p.pos = lerp(p.pos, p.home, (dt * 6f).coerceAtMost(1f))
             }
-            if (piece.id in placed && slot == null && !p.gone) p.gone = true
+            if (piece.id in placed && slot == null && p.kept == null && !p.gone) p.gone = true
             val rot = face(p.pos)
             p.grab.move(if (p.gone) PARKED else p.pos, rot)
             if (style == Look.FACTORY) crates[i].move(if (p.gone) PARKED else p.pos, Layout.facing(p.pos), 0.0001f + scale)
@@ -549,7 +624,10 @@ class Board(private val root: Entity) {
 
         // Tags: each piece's face, then the station signs (factory) or bin labels (rumours).
         val zh = Game.chinese
-        val pieceStyle = when (style) { Look.FACTORY -> TagStyle.CRATE; Look.LIBRARY -> TagStyle.QUOTE; Look.NOIR -> TagStyle.SCRAP; else -> TagStyle.RUMOUR }
+        val pieceStyle = when (style) {
+            Look.FACTORY -> TagStyle.CRATE; Look.LIBRARY -> TagStyle.QUOTE; Look.NOIR -> TagStyle.SCRAP
+            else -> when (b.id) { SLOP -> TagStyle.PAGE; RUMOURS -> TagStyle.POST; CUT -> TagStyle.PASSAGE; else -> TagStyle.RUMOUR }
+        }
         var used = 0
         // The card being looked at lights up (none while one is being carried).
         val looked = if (pieces.any { it.dragging }) -1 else Gaze.pick(pieces.mapIndexed { i, p -> if (p.gone || b.pieces.getOrNull(i) == null) null else p.pos })
@@ -558,10 +636,20 @@ class Board(private val root: Entity) {
             val piece = b.pieces.getOrNull(i) ?: continue
             if (p.gone || used >= tags.size) continue
             val ready = (p.dragging || p.held) && hover != null
-            Game.setTag(used, TagView(piece.label.text(zh), pieceStyle, hot = ready, warn = p.flash > 0f, looked = looked == i && !ready))
+            val k = p.kept
+            val slotName = k?.let { id -> b.slots.firstOrNull { it.id == id }?.label?.text(zh) }
+            val melt = if (b.id == SLOP && k == "slop") (p.keptT / MELT_S).coerceIn(0f, 1f) else 0f
+            val falling = if (b.id == CUT && k == "cut") ((p.keptT - 0.6f) / 1.2f).coerceIn(0f, 1f) else 0f
+            Game.setTag(used, TagView(piece.label.text(zh), pieceStyle, hot = ready, warn = p.flash > 0f, looked = looked == i && !ready && k == null,
+                tells = piece.tell?.text(zh)?.split("|") ?: emptyList(), melt = melt,
+                pinned = k != null && melt == 0f && !(b.id == CUT && k == "cut"),
+                stamp = if (b.id == RUMOURS && k != null) slotName else null,
+                byline = piece.byline?.text(zh), words = piece.words,
+                struck = b.id == CUT && k == "cut", alpha = 1f - falling))
             val rot = face(p.pos)
             val at = if (style == Look.FACTORY) p.pos + Vector3(0f, 0.085f, 0f) else p.pos + rot.rotateVector(Vector3(0f, 0f, -0.016f))
-            tags[used]?.move(at, if (style == Look.FACTORY) face(at) else rot, if (ready) 1.1f else 1f)
+            val keptScale = if (k == null) 1f else if (melt > 0f) 0.85f else if (b.id == CUT && k == "cut") 0.9f else 0.62f
+            tags[used]?.move(at, if (style == Look.FACTORY) face(at) else rot, keptScale * if (ready) 1.1f else 1f)
             used++
         }
         if (style == Look.FACTORY || style == Look.NETWORK) {
@@ -590,6 +678,16 @@ class Board(private val root: Entity) {
     private fun mix(a: FloatArray, b: FloatArray, t: Float) = Color4(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, 1f)
 
     companion object {
+        const val SLOP = "c1_slop"
+        const val RUMOURS = "c6_rumours"
+        const val CUT = "c4_cut"
+        /** How long a slop card takes to run into its puddle, s. */
+        const val MELT_S = 2.2f
+        /** How long a sorting board stays up after its last card, s. */
+        const val LINGER_S = 1.8f
+        /** Shelves per bookcase: they rise past a room's ceiling. */
+        const val SHELF_ROWS = 9
+        private val PUDDLE = Color4(0.42f, 0.42f, 0.44f, 1f)
         const val MAX_PIECES = 10
         const val MAX_SLOTS = 6
         /** The factory table's height: a low table on the floor, low enough to look down on. */

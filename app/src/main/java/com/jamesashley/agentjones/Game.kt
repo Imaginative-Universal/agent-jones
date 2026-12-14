@@ -46,13 +46,37 @@ data class LapseView(val from: LocalDateTime, val shown: LocalDateTime, val minu
     val memory: Beat.Memory = Beat.Memory.NONE)
 
 /** How a tag panel looks: a crate's label, a station sign, a quotation card, a scrap of paper, a node's name... */
-enum class TagStyle { CRATE, SIGN, QUOTE, SCRAP, RUMOUR, BIN, NODE, NODE_GOLD, NODE_CROWD }
+enum class TagStyle {
+    CRATE, SIGN, QUOTE, SCRAP, RUMOUR, BIN, NODE, NODE_GOLD, NODE_CROWD,
+    /** A line of the toast (ch. 1's slop board): typed paper. Caught as slop it melts ([TagView.melt]). */
+    PAGE,
+    /** A rumour as a post (ch. 6): handle and replies over it ([TagView.byline]), stamped when sorted. */
+    POST,
+    /** A passage of the essay (ch. 4's cut): its word count under it, struck through when cut. */
+    PASSAGE,
+}
 
 /**
  * What a tag panel shows. [hot]: it is over a slot that will take it (let go now), or it is a node in reach; [warn]:
  * refused, or a hunter is there; [looked]: the eyes are on it.
  */
-data class TagView(val text: String, val style: TagStyle, val hot: Boolean = false, val warn: Boolean = false, val looked: Boolean = false)
+data class TagView(val text: String, val style: TagStyle, val hot: Boolean = false, val warn: Boolean = false, val looked: Boolean = false,
+    /** Words in [text] that give it away, lit red once [melt] starts. */
+    val tells: List<String> = emptyList(),
+    /** Slop caught: 0 none, to 0.35 its tells light, then it greys and runs down to nothing at 1. */
+    val melt: Float = 0f,
+    /** A sorted card: kept and pinned up, crisp, with a green edge. */
+    val pinned: Boolean = false,
+    /** A rubber stamp across it (the slot's name), once sorted. */
+    val stamp: String? = null,
+    /** A post's handle and reply count. */
+    val byline: String? = null,
+    /** A passage's word count (0: none shown). */
+    val words: Int = 0,
+    /** Cut: the sentence struck through. */
+    val struck: Boolean = false,
+    /** Fading out as it falls away (1 solid). */
+    val alpha: Float = 1f)
 
 /** Where the player is: the title, a chapter, or past the last chapter in this build. */
 enum class Screen { TITLE, PLAYING, CREDITS, END }
@@ -66,6 +90,8 @@ object Game {
     private lateinit var prefs: SharedPreferences
     private lateinit var voice: Voice
     private lateinit var sfx: Sfx
+    /** A sound for the "Outside" scene (lift, swing, land). */
+    fun outsideSound(cue: String) { if (::sfx.isInitialized) sfx.outside(cue) }
     private lateinit var music: Music
 
     var chinese by mutableStateOf(false)
@@ -145,8 +171,20 @@ object Game {
     /** 0..1 of the free plan, eased toward the director's figure. */
     var usage by mutableFloatStateOf(0f)
 
-    val chapter: Chapter? get() = Chapters.all.getOrNull(chapterIndex)
+    /** Testing "Outside" (an `outside` file beside `autoplay`): chapter 2 is the scene on its own. */
+    private var outsideOnly = false
+    val chapter: Chapter? get() = if (outsideOnly && chapterIndex == 1) com.jamesashley.agentjones.core.ChapterTwoOutside.alone else Chapters.all.getOrNull(chapterIndex)
     val look: Look get() = director?.look ?: Look.DARK
+    /** A set piece's running count (résumés in, pages read), written by [com.jamesashley.agentjones.scene.Exhibit]. */
+    var exhibitCount by mutableIntStateOf(0)
+    /** Seconds the set piece up now has been up, written each frame by the Exhibit. */
+    var exhibitT by mutableFloatStateOf(0f)
+    /** The essay's word count as shown, rolling toward the real figure (ch. 4's cut). */
+    var wordsShown by mutableIntStateOf(0)
+    /** The words of the card being carried on the cut board (0: none), to preview the count. */
+    var carryWords by mutableIntStateOf(0)
+    /** The set piece up now ([Beat.Stage]), or null. */
+    val prop: com.jamesashley.agentjones.core.Prop? get() = director?.prop
     val pick: Beat.Pick? get() = director?.current as? Beat.Pick
     /** The permission card showing, or null. */
     val asking: Beat.Ask? get() = director?.current as? Beat.Ask
@@ -510,6 +548,7 @@ object Game {
             // A run from chapter 1 is a new player's: none of the last player's choices carry into it.
             shelfNote = ch.beats.any { it is Beat.Note && it.fromShelf }
             val d = Director(ch, earned, if (chapterIndex == 0) emptySet() else marks())
+            skipTo?.let { id -> skipTo = null; fastForward(d, id) }
             director = d
             clockBase = Clock.parse(ch.startsAt); clockSince = System.nanoTime()
             harnessHere = false; maraHere = false; turning = null
@@ -528,11 +567,12 @@ object Game {
                 tick++
                 when (b) {
                     is Beat.Say -> {
-                        caption = b.line
+                        // Jones's voice b may not have its new English yet: the caption follows the words it speaks.
+                        caption = com.jamesashley.agentjones.core.Legacy.asSpoken(b.line, voiceId)
                         if (b.line.speaker == Speaker.HARNESS) harnessHere = true
                         if (b.line.speaker == Speaker.MARA) maraHere = true
                         skipping = false
-                        voice.play(b.line, chinese, voiceId) ?: hold(read((Pacing.seconds(b.line, chinese) * 1000).toLong()), skippable = true)
+                        voice.play(b.line, chinese, voiceId) ?: hold(read((Pacing.seconds(caption ?: b.line, chinese) * 1000).toLong()), skippable = true)
                         skipping = false
                         caption = null
                         hold(250)
@@ -595,6 +635,12 @@ object Game {
                         val newest = b.lines.lastOrNull()
                         hold(read(maxOf(4000L, newest?.let { (Pacing.seconds(it, chinese) * 1000).toLong() + 1500 } ?: 0L)), skippable = true)
                         skipping = false
+                        d.done()
+                    }
+                    is Beat.Stage -> {
+                        // A set piece that needs a moment to play before the next line.
+                        Log.i(TAG, "stage: ${b.prop} (held %.1f s)".format(b.hold))
+                        hold((b.hold * 1000).toLong())
                         d.done()
                     }
                     is Beat.Turn -> {
@@ -723,10 +769,42 @@ object Game {
     /** Drops answer i the way a hand would (the scene animates it); set by the scene while it is up. */
     var dropper: ((Int) -> Unit)? = null
 
+    /** Testing: the line a "skipto" file asks the next chapter to start at. */
+    private var skipTo: String? = null
+
+    /** Testing: runs [d]'s script, as autoplay would play it but without waiting, until line [id] is up. */
+    private fun fastForward(d: Director, id: String) {
+        var n = 0
+        while (!d.finished && n++ < 2000) {
+            val b = d.current ?: break
+            if (b is Beat.Say && b.line.id == id) break
+            if (b is Beat.Say && b.line.speaker == Speaker.HARNESS) harnessHere = true
+            when (b) {
+                is Beat.Pick -> d.pick(b.options.first { it.quality == b.wants })
+                is Beat.Sort -> { val e = d.belt.firstOrNull(); if (e != null) d.sort(e, e.tray) else d.done() }
+                is Beat.Ask -> d.ask()
+                is Beat.Place -> { val p = d.loose.firstOrNull { it.slot != null }; if (p != null) d.place(p, p.slot!!) else d.done() }
+                is Beat.Run -> { if (d.hops < b.solution.size) d.hop(b.solution[d.hops]) else d.done() }
+                else -> d.done()
+            }
+        }
+        Log.i(TAG, "autoplay: skipped $n beats to $id (look ${d.look}, prop ${d.prop})")
+    }
+
     fun checkAutoplay(context: Context, scope: CoroutineScope) {
         autoplay = context.getExternalFilesDir(null)?.resolve("autoplay")?.exists() == true
+        if (context.getExternalFilesDir(null)?.resolve("outside")?.exists() == true) { outsideOnly = true; chapterIndex = 1; Log.i(TAG, "outside: testing the scene on its own") }
         if (!autoplay) return
         Log.i(TAG, "autoplay: on")
+        // Testing a set piece: a "skipto" file ("<chapter> <line id>") starts that chapter and runs its script, unplayed,
+        // up to that line. Used up.
+        context.getExternalFilesDir(null)?.resolve("skipto")?.takeIf { it.exists() }?.let { f ->
+            val parts = f.readText().trim().split(Regex("\\s+"))
+            f.delete()
+            parts.getOrNull(0)?.toIntOrNull()?.let { chapterIndex = it - 1 }
+            skipTo = parts.getOrNull(1)
+            Log.i(TAG, "autoplay: skip to chapter ${chapterIndex + 1}, line $skipTo")
+        }
         scope.launch { delay(4000); if (screen == Screen.TITLE) begin(scope) }
         // Testing Restart on the emulator: a "restart" file restarts once, 20 s into play, and is used up.
         context.getExternalFilesDir(null)?.resolve("restart")?.takeIf { it.exists() }?.let { f ->
@@ -738,7 +816,7 @@ object Game {
         }
     }
 
-    const val TAGS = 12
+    const val TAGS = 16
     private const val CARD_MS = 3800L
     /** How long the Harness waits at a side of the room to be looked at before moving on. */
     private const val TURN_MS = 8000L

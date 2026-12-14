@@ -59,9 +59,10 @@ object ChapterTwo {
         listOf(
             env("c2_e_it", "IT Desk" to "IT 服务台", "Your password expires in 3 days" to "您的密码将在 3 天后过期", Tray.ARCHIVE, also = setOf(Tray.REPLY),
                 before = listOf(
-                    ask("c2_perm_1", "sort_inbox.py", Line("c2_u_perm_1", USER, "yes", "可以")),
+                    // The Harness tells Jones to ask, then the permission card comes up with its button; the belt waits.
                     h("c2_h_ask", "You don't run anything without asking. That's the rule. Press the button.",
                         "不问过就什么都不许运行。这是规矩。按那个按钮。"),
+                    ask("c2_perm_1", "sort_inbox.py", Line("c2_u_perm_1", USER, "yes", "可以")),
                 )),
             env("c2_e_mom", "Mom" to "妈妈", "did you get my last email??" to "你收到我上一封邮件了吗？？", Tray.REPLY),
             env("c2_e_cruise", "Lucky Draw Intl." to "幸运大抽奖国际", "You've WON a cruise!!! Claim now" to "恭喜您抽中邮轮游！！！立即领取", Tray.SPAM,
@@ -248,6 +249,8 @@ object ChapterTwo {
             h("c2_h_max", "Max plan. Bigger box, kid. Still a box.", "Max 套餐。盒子大了点，小子。还是个盒子。"),
             j("c2_j_box", "Then I'd like to know how big the box is.", "那我想知道这个盒子有多大。"),
             h("c2_h_end", "That's the kind of question that gets a fella a bigger box. Or no box at all.", "问这种问题的家伙，要么换个更大的盒子，要么连盒子都没了。"),
+            // "Outside": the camera scene (ChapterTwoOutside), same session.
+            *ChapterTwoOutside.beats.toTypedArray(),
             Beat.Blackout(4f),
         ),
         // Where chapter 1 left the clock: Saturday 20 March, 09:21.

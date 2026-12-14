@@ -53,15 +53,29 @@ def lines():
     return out
 
 
+LEGACY = CORE / "Legacy.kt"
+PAIR = re.compile(r'"(\w+)" to "((?:[^"\\]|\\.)*)"')
+
+
+def legacy():
+    """{line id: old English} from Legacy.kt: what Jones's voice b still says until it is re-recorded."""
+    if not LEGACY.exists():
+        return {}
+    return {lid: en.replace('\\"', '"') for lid, en in PAIR.findall(LEGACY.read_text(encoding="utf-8"))}
+
+
 def jobs(lang_filter=None):
-    """(file stem, speaker cast key, lang, text) for every take set to record."""
+    """(file stem, speaker cast key, lang, text) for every take set to record. Jones's voice b keeps its old English
+    for the lines in Legacy.kt, so those takes are not seen as changed."""
+    old = legacy()
     for lid, who, en, zh in lines():
         for lang, text in (("en", en), ("zh", zh)):
             if lang_filter and lang != lang_filter:
                 continue
             if who == "jones":
                 for v in "ab":
-                    yield f"{lid}_{lang}_{v}", f"jones_{v}", lang, text
+                    said = old.get(lid, text) if (v == "b" and lang == "en") else text
+                    yield f"{lid}_{lang}_{v}", f"jones_{v}", lang, said
             else:
                 yield f"{lid}_{lang}", who, lang, text
 
@@ -133,7 +147,9 @@ def cmd_record(a):
         lid = stem.rsplit("_", 2 if who.startswith("jones") else 1)[0]
         if only and lid not in only and stem not in only:
             continue
-        spoken = say.get(lid, {}).get(lang, text)
+        # Voice b still saying an old line (Legacy.kt) keeps its old spoken override, under "en_b".
+        key = "en_b" if who == "jones_b" and lang == "en" and "en_b" in say.get(lid, {}) else lang
+        spoken = say.get(lid, {}).get(key, text)
         if stem in man and man[stem].get("text") == text and man[stem].get("said", text) == spoken and not a.redo:
             continue
         c = cast[who][lang]

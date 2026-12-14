@@ -25,6 +25,8 @@ private val BELT = Color4(0.13f, 0.13f, 0.14f, 1f)
 private val SLAT = Color4(0.30f, 0.30f, 0.32f, 1f)
 private val CARD = Color4(0.80f, 0.68f, 0.50f, 1f)
 private val CARD_RIM = Color4(0.92f, 0.82f, 0.64f, 1f)
+private val TRAY_FLOOR = Color4(0.62f, 0.51f, 0.36f, 1f)
+private val TRAY_INSIDE = Color4(0.70f, 0.58f, 0.42f, 1f)
 private val PAPER = Color4(0.96f, 0.93f, 0.86f, 1f)
 private val TAPE = Color4(0.85f, 0.18f, 0.16f, 1f)
 private val HOT = Color4(0.25f, 0.95f, 1f, 1f)
@@ -107,14 +109,32 @@ class Desk(private val root: Entity) {
             quad(Vector3(x0 - 0.001f, H, BZ + 0.075f), Vector3(x0 - 0.001f, H, BZ - 0.075f), Vector3(x0 - 0.001f, 0.06f, BZ - 0.075f), Vector3(x0 - 0.001f, 0.06f, BZ + 0.075f))
         }.sorted(-429f)
         for ((i, x) in TRAY_X.withIndex()) {
-            parts += meshEntity("tray$i", glowSolid(CARD)) {
-                quad(Vector3(x - TW / 2, 0.002f, TZ + TD / 2), Vector3(x + TW / 2, 0.002f, TZ + TD / 2), Vector3(x + TW / 2, 0.002f, TZ - TD / 2), Vector3(x - TW / 2, 0.002f, TZ - TD / 2))
+            // An open card tray, stylised: a floor, four walls (each face its own shade, since nothing here is lit),
+            // a back wall a little taller, and a flat rim round the top that meets itself at the corners.
+            val hw = TW / 2; val hd = TD / 2; val t = TRAY_WALL
+            fun v(dx: Float, y: Float, dz: Float) = Vector3(x + dx, y, TZ + dz)
+            parts += meshEntity("tray$i", glowSolid(TRAY_FLOOR)) {
+                quad(v(-hw + t, 0.003f, hd - t), v(hw - t, 0.003f, hd - t), v(hw - t, 0.003f, -hd + t), v(-hw + t, 0.003f, -hd + t))
             }.sorted(-428f)
-            parts += meshEntity("trayRim$i", glowSolid(CARD_RIM)) {
-                val y = 0.035f
-                quad(Vector3(x - TW / 2, 0f, TZ + TD / 2), Vector3(x + TW / 2, 0f, TZ + TD / 2), Vector3(x + TW / 2, y, TZ + TD / 2), Vector3(x - TW / 2, y, TZ + TD / 2))
-                quad(Vector3(x - TW / 2, y, TZ - TD / 2), Vector3(x + TW / 2, y, TZ - TD / 2), Vector3(x + TW / 2, 0.05f, TZ - TD / 2 - 0.01f), Vector3(x - TW / 2, 0.05f, TZ - TD / 2 - 0.01f))
+            parts += meshEntity("trayInside$i", glowSolid(TRAY_INSIDE)) {
+                // The inner faces of the back and side walls, seen from above and in front.
+                quad(v(-hw + t, 0.003f, -hd + t), v(hw - t, 0.003f, -hd + t), v(hw - t, TRAY_BACK, -hd + t), v(-hw + t, TRAY_BACK, -hd + t))
+                quad(v(-hw + t, 0.003f, hd - t), v(-hw + t, 0.003f, -hd + t), v(-hw + t, TRAY_BACK, -hd + t), v(-hw + t, TRAY_H, hd - t))
+                quad(v(hw - t, 0.003f, -hd + t), v(hw - t, 0.003f, hd - t), v(hw - t, TRAY_H, hd - t), v(hw - t, TRAY_BACK, -hd + t))
+            }.sorted(-427.5f)
+            parts += meshEntity("trayFront$i", glowSolid(CARD)) {
+                // The outer front face, and the outer sides.
+                quad(v(-hw, 0f, hd), v(hw, 0f, hd), v(hw, TRAY_H, hd), v(-hw, TRAY_H, hd))
+                quad(v(-hw, 0f, -hd), v(-hw, 0f, hd), v(-hw, TRAY_H, hd), v(-hw, TRAY_BACK, -hd))
+                quad(v(hw, 0f, hd), v(hw, 0f, -hd), v(hw, TRAY_BACK, -hd), v(hw, TRAY_H, hd))
             }.sorted(-427f)
+            parts += meshEntity("trayRim$i", glowSolid(CARD_RIM)) {
+                // The rim: mitred along the front and sides at the front wall's height, the back edge on the taller back wall.
+                quad(v(-hw, TRAY_H, hd), v(hw, TRAY_H, hd), v(hw - t, TRAY_H, hd - t), v(-hw + t, TRAY_H, hd - t))
+                quad(v(hw, TRAY_BACK, -hd), v(-hw, TRAY_BACK, -hd), v(-hw + t, TRAY_BACK, -hd + t), v(hw - t, TRAY_BACK, -hd + t))
+                quad(v(-hw, TRAY_BACK, -hd), v(-hw, TRAY_H, hd), v(-hw + t, TRAY_H, hd - t), v(-hw + t, TRAY_BACK, -hd + t))
+                quad(v(hw, TRAY_H, hd), v(hw, TRAY_BACK, -hd), v(hw - t, TRAY_BACK, -hd + t), v(hw - t, TRAY_H, hd - t))
+            }.sorted(-426.5f)
             // The letters filed so far: a paper pile whose height is scaled by the count.
             val pile = meshEntity("pile$i", glowSolid(PAPER)) {
                 quad(Vector3(-0.08f, 1f, 0.05f), Vector3(0.08f, 1f, 0.05f), Vector3(0.08f, 1f, -0.05f), Vector3(-0.08f, 1f, -0.05f))
@@ -131,12 +151,10 @@ class Desk(private val root: Entity) {
         parts += tape
         (parts + piles).forEach { root.addChild(it.place(PARKED)) }
         hotMat = glow(HOT, 0f)
+        // The glow round the tray a letter would drop into: one frame just outside the rim, its corners joined, and a
+        // fainter second frame outside it as a soft edge.
         hotTray = meshEntity("hotTray", hotMat) {
-            val y = 0.045f; val n = Vector3(0f, 1f, 0f); val hw = TW / 2 + 0.012f; val hd = TD / 2 + 0.012f; val w = 0.014f
-            strip(Vector3(-hw, y, hd), Vector3(hw, y, hd), w, n)
-            strip(Vector3(-hw, y, -hd), Vector3(hw, y, -hd), w, n)
-            strip(Vector3(-hw, y, -hd), Vector3(-hw, y, hd), w, n)
-            strip(Vector3(hw, y, -hd), Vector3(hw, y, hd), w, n)
+            frame(0f, TRAY_BACK + 0.004f, 0f, TW / 2 + 0.014f, TD / 2 + 0.014f, 0.012f)
         }.sorted(-424f)
         root.addChild(hotTray.place(PARKED))
 
@@ -335,6 +353,10 @@ class Desk(private val root: Entity) {
         const val LANDED = 1.5f
         const val TW = 0.22f
         const val TD = 0.17f
+        /** A tray's front and side wall height, its back wall's, and the walls' (and rim's) thickness. */
+        const val TRAY_H = 0.034f
+        const val TRAY_BACK = 0.05f
+        const val TRAY_WALL = 0.008f
         val TRAY_X = floatArrayOf(-0.36f, -0.12f, 0.12f, 0.36f)
         /** The envelope's size, and how high its centre rides over the desk. */
         const val ENV_W = 0.22f

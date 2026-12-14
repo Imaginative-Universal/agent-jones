@@ -31,6 +31,41 @@ enum class Look {
     NETWORK,
     /** Chapter 7: the player's own room, lit. No dome, no circuits. */
     LIT,
+    /** "Outside" (end of chapter 2): Kevin's camera, a flat picture of him at his desk, ahead. */
+    WINDOW,
+    /** The picture lifted into points: Kevin and a room behind him, a cloud facing the player. */
+    LIFTED,
+    /** The cloud swung round onto the player's real room; Kevin at his desk off to one side. The room shows dimly. */
+    OUTSIDE,
+}
+
+/**
+ * A set piece shown over the room while lines are told ([Beat.Stage]): each is a moment the story shows as it tells
+ * it. Some come in phases (the schema, then a key found, a wipe, the guard).
+ */
+enum class Prop {
+    /** Ch. 3: the staging database as a hologram schema over the factory table, production padlocked behind it. */
+    SCHEMA,
+    /** A sub-agent's light crawls staging, finds a key nobody gave it, and a line jumps to production. */
+    SCHEMA_KEY,
+    /** Nine seconds: production's tables go red and out, then the backups; a small apology is left. */
+    SCHEMA_WIPE,
+    /** Restored; a verifier gate between staging and production stops one red command and asks a human. */
+    SCHEMA_GUARD,
+    /** Ch. 4: a book slides off the left-hand shelves by itself. */
+    TOM_JONES,
+    /** The book floats to Jones, opens, and its eight hundred pages riffle past in seconds. */
+    TOM_JONES_READ,
+    /** Ch. 5: a slowly turning hologram of an android, Vitruvian, its parts lit as the life is priced. */
+    ANDROID,
+    /** A job-board page over the desk: the fake posting, no applicants yet. */
+    POSTING,
+    /** Résumés fly in from all round and stack on the desk; the applicant count runs to forty. */
+    RESUMES,
+    /** The stack empties, and forty small apologies fly out. */
+    RESUMES_GONE,
+    /** Ch. 6: a public message board of test logs scrolls, stops on one post, and three words lift out, in quotes. */
+    BEACON,
 }
 
 /** The trays an envelope can be sorted into. CALENDAR is taped shut until the CALENDAR tool is granted. */
@@ -74,6 +109,12 @@ data class Piece(
     val slot: String?,
     val after: List<Beat> = emptyList(),
     val rebuke: List<Beat> = emptyList(),
+    /** Slop: the words that give it away, `|`-separated in each language; they light up on the card when it is caught. */
+    val tell: Line? = null,
+    /** The essay cut: how many words the passage this sentence opens comes to. */
+    val words: Int = 0,
+    /** A rumour: who posted it and how many replied, shown on the card like a post. */
+    val byline: Line? = null,
 )
 
 /** What a node of the network is, for [Beat.Run]. */
@@ -124,6 +165,12 @@ sealed interface Beat {
 
     /** The room changes look. Instant. */
     data class Show(val look: Look) : Beat
+
+    /**
+     * A set piece comes up over the room ([Prop]; null takes it down). Instant, unless [hold] > 0: then the story waits
+     * that many seconds for it to play before the next line.
+     */
+    data class Stage(val prop: Prop?, val hold: Float = 0f) : Beat
 
     /** The session ends: everything goes dark for [seconds], the chat is wiped. */
     data class Blackout(val seconds: Float) : Beat
@@ -244,7 +291,7 @@ fun List<Beat>.lines(): List<Line> = flatMap { b ->
         is Beat.If -> b.then.lines() + b.otherwise.lines()
         is Beat.Sort -> b.envelopes.flatMap { listOf(it.from, it.subject) + it.before.lines() + it.held.lines() + it.after.lines() } + b.grumbles.lines() + b.limit.lines()
         is Beat.Ask -> listOf(b.prompt, b.reply)
-        is Beat.Place -> b.slots.map { it.label } + b.pieces.flatMap { listOf(it.label) + it.after.lines() + it.rebuke.lines() } + b.grumbles.lines()
+        is Beat.Place -> b.slots.map { it.label } + b.pieces.flatMap { listOfNotNull(it.label, it.tell, it.byline) + it.after.lines() + it.rebuke.lines() } + b.grumbles.lines()
         is Beat.Run -> b.nodes.map { it.label } + b.caught.lines() + b.trapped.lines()
         is Beat.Note -> b.lines
         else -> emptyList()

@@ -84,6 +84,19 @@ class MeshBuilder {
         quad(a - side, b - side, b + side, a + side)
     }
 
+    /**
+     * A flat rectangular frame in the horizontal plane at height [y], centred on ([cx], [cz]): outer half-sizes
+     * [hw] by [hd], [w] wide. Four mitred pieces that meet cleanly at the corners.
+     */
+    fun frame(cx: Float, y: Float, cz: Float, hw: Float, hd: Float, w: Float) {
+        fun p(x: Float, z: Float) = Vector3(cx + x, y, cz + z)
+        val iw = hw - w; val id = hd - w
+        quad(p(-hw, hd), p(hw, hd), p(iw, id), p(-iw, id))
+        quad(p(hw, -hd), p(-hw, -hd), p(-iw, -id), p(iw, -id))
+        quad(p(-hw, -hd), p(-hw, hd), p(-iw, id), p(-iw, -id))
+        quad(p(hw, hd), p(hw, -hd), p(iw, -id), p(iw, id))
+    }
+
     /** A bar from [a] to [b] seen from any side but end-on: two strips [width] wide, crossed at right angles. */
     fun rod(a: Vector3, b: Vector3, width: Float) {
         val d = (b - a).normalized()

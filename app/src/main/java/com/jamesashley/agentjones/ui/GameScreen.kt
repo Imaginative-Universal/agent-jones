@@ -62,6 +62,8 @@ private const val CARD = "card"
 private const val MENU_BTN = "menubtn"
 private const val MENU = "menu"
 private const val NOTE = "note"
+private const val EXHIBIT_A = "exhibitA"
+private const val EXHIBIT_B = "exhibitB"
 private fun option(i: Int) = "option$i"
 private fun tag(i: Int) = "tag$i"
 
@@ -81,11 +83,16 @@ private val DOC_DP = 600 to 640
 private val MENU_BTN_DP = 180 to 70
 private val MENU_DP = 720 to 680
 private val NOTE_DP = 460 to 470
+private val EXHIBIT_A_DP = 640 to 420
+private val EXHIBIT_B_DP = 420 to 110
+/** The essay's length before the cut (chapter 4): the cards' word counts take it to 649. */
+private const val ESSAY_WORDS = 1100
 /** How long a note takes to come down off its shelf, s. */
 private const val SHELF_S = 1.8f
 /** Panel sizes by id, for [com.jamesashley.agentjones.scene.Blockers]. */
 private val DP = mapOf(TITLE to TITLE_DP, END to TITLE_DP, CREDITS to CREDITS_DP, CHAT to CHAT_DP, CAPTION to CAPTION_DP, HUD to HUD_DP,
-    LAPSE to LAPSE_DP, CARD to LAPSE_DP, ASK to ASK_DP, TOOLS to TOOLS_DP, DOC to DOC_DP, MENU to MENU_DP, NOTE to NOTE_DP)
+    LAPSE to LAPSE_DP, CARD to LAPSE_DP, ASK to ASK_DP, TOOLS to TOOLS_DP, DOC to DOC_DP, MENU to MENU_DP, NOTE to NOTE_DP,
+    EXHIBIT_A to EXHIBIT_A_DP, EXHIBIT_B to EXHIBIT_B_DP)
 
 /**
  * The one Stage: the room (dome, circuits, cloud, answer orbs) and the panels (title, chat, caption, answer labels),
@@ -117,11 +124,12 @@ fun GameScreen() {
     fun px(dp: Pair<Int, Int>) = IntSize((dp.first * density).toInt(), (dp.second * density).toInt())
 
     val walls = remember { Walls(context) }
+    val roomScan = remember { com.jamesashley.agentjones.platform.RoomScan(context) }
     val tracker = remember { com.jamesashley.agentjones.platform.Head() }
     val hands = remember { com.jamesashley.agentjones.platform.Hands(context) }
     val held = remember { arrayOf(HandHold(), HandHold()) }
     fun handBusy() = held.any { it.kind in 1..3 }
-    DisposableEffect(Unit) { onDispose { Game.scope = null; Game.onReset = null; Game.dropper = null; Game.filer = null; Game.placer = null; walls.stop(); tracker.stop(); hands.stop(); Game.stop() } }
+    DisposableEffect(Unit) { onDispose { Game.scope = null; Game.onReset = null; Game.dropper = null; Game.filer = null; Game.placer = null; walls.stop(); roomScan.stop(); tracker.stop(); hands.stop(); Game.stop() } }
 
     fun quit() {
         Log.i(Game.TAG, "quit")
@@ -246,6 +254,8 @@ fun GameScreen() {
             AttachmentPanel(MENU_BTN, size = px(MENU_BTN_DP)) { JonesTheme { MenuButton() } }
             AttachmentPanel(MENU, size = px(MENU_DP)) { JonesTheme { MenuPanel(::quit) } }
             AttachmentPanel(NOTE, size = px(NOTE_DP)) { JonesTheme { NotePanel() } }
+            AttachmentPanel(EXHIBIT_A, size = px(EXHIBIT_A_DP)) { JonesTheme { ExhibitPanel() } }
+            AttachmentPanel(EXHIBIT_B, size = px(EXHIBIT_B_DP)) { JonesTheme { ExhibitSmall() } }
         },
         initial = { content, attachments ->
             val root = Entity().apply {
@@ -282,7 +292,7 @@ fun GameScreen() {
                 }
                 val r = Room(root)
                 r.build()
-                val panels = (listOf(TITLE, CHAT, CAPTION, END, CREDITS, HUD, LAPSE, ENVELOPE, TRAYS, ASK, TOOLS, DOC, CARD, MENU_BTN, MENU, NOTE) + (0 until Layout.OPTIONS).map(::option) + (0 until Game.TAGS).map(::tag))
+                val panels = (listOf(TITLE, CHAT, CAPTION, END, CREDITS, HUD, LAPSE, ENVELOPE, TRAYS, ASK, TOOLS, DOC, CARD, MENU_BTN, MENU, NOTE, EXHIBIT_A, EXHIBIT_B) + (0 until Layout.OPTIONS).map(::option) + (0 until Game.TAGS).map(::tag))
                     .associateWith { attachments.entity(it) }
                 panels.values.filterNotNull().forEach { root.addChild(it.place(PARKED)) }
                 r.labels = (0 until Layout.OPTIONS).map { panels[option(it)] }
@@ -323,7 +333,12 @@ fun GameScreen() {
                 Game.checkAutoplay(context, scope)
                 if (Game.autoBegin) { Game.autoBegin = false; Game.begin(scope) }
                 walls.start()
+                roomScan.start()
                 tracker.start()
+                val exhibit = com.jamesashley.agentjones.scene.Exhibit(root).apply { build() }
+                // The cut board's word count as shown, and the board it was last set for.
+                var cutFor: Any? = null
+                val outside = com.jamesashley.agentjones.scene.Outside(root, roomScan, context.applicationContext).apply { onCue = { Game.outsideSound(it) } }
                 // The menu button keeps to the lower left of where the player faces, following lazily; the open menu
                 // stays where it opened.
                 var menuYaw = 0f; var menuWasOpen = false
@@ -358,7 +373,10 @@ fun GameScreen() {
                     show(END, screen == Screen.END, Layout.title())
                     show(CREDITS, screen == Screen.CREDITS, Layout.credits())
                     // Bins and network runs fill the space in front: the chat and the toolbelt step aside for them.
-                    val crowded = Game.run != null || (Game.board != null && Game.look != Look.LIBRARY && Game.look != Look.NOIR && Game.look != Look.FACTORY)
+                    // "Outside": the chat comes up only for Kevin's messages and the replies, so the picture and the cloud are clear.
+                    val outsideLook = Game.look == Look.WINDOW || Game.look == Look.LIFTED || Game.look == Look.OUTSIDE
+                    val crowded = Game.run != null || (Game.board != null && Game.look != Look.LIBRARY && Game.look != Look.NOIR && Game.look != Look.FACTORY) ||
+                        (outsideLook && Game.typing == null && Game.pick == null)
                     show(CHAT, playing && !crowded && Game.director?.let { it.chat.isNotEmpty() || Game.typing != null || Game.pick != null } == true, Layout.chat(Game.look))
                     show(HUD, playing && Game.look == Look.CLOUD, Layout.hud())
                     show(CAPTION, playing && (Game.caption != null || hint() != null), Layout.caption(Game.look))
@@ -382,7 +400,41 @@ fun GameScreen() {
                     show(LAPSE, screen == Screen.PLAYING && Game.lapse != null, Layout.lapse())
                     show(CARD, screen == Screen.PLAYING && Game.card != null, Layout.lapse())
                     show(ASK, playing && Game.asking != null, Layout.ask())
-                    show(TOOLS, playing && !crowded && Game.director?.tools?.isNotEmpty() == true, Layout.tools())
+                    // Set pieces on panels: each where its scene is, and only while its room is up.
+                    val prop = if (playing) Game.prop else null
+                    val exhibitAt: Vector3? = when (prop) {
+                        com.jamesashley.agentjones.core.Prop.SCHEMA, com.jamesashley.agentjones.core.Prop.SCHEMA_KEY, com.jamesashley.agentjones.core.Prop.SCHEMA_WIPE,
+                        com.jamesashley.agentjones.core.Prop.SCHEMA_GUARD -> if (Game.look == Look.FACTORY) Vector3(0.42f, Layout.eye + 0.12f, -1.12f) else null
+                        com.jamesashley.agentjones.core.Prop.POSTING, com.jamesashley.agentjones.core.Prop.RESUMES, com.jamesashley.agentjones.core.Prop.RESUMES_GONE ->
+                            if (Game.look == Look.NOIR && Game.board == null) Vector3(0.06f, Layout.eye + 0.02f, -0.98f) else null
+                        com.jamesashley.agentjones.core.Prop.BEACON -> if (Game.look != Look.NETWORK) Vector3(0.12f, Layout.eye + 0.06f, -1.2f) else null
+                        else -> null
+                    }
+                    show(EXHIBIT_A, exhibitAt != null, exhibitAt ?: PARKED)
+                    val cutUp = playing && Game.board?.id == "c4_cut"
+                    val bookUp = prop == com.jamesashley.agentjones.core.Prop.TOM_JONES || prop == com.jamesashley.agentjones.core.Prop.TOM_JONES_READ
+                    val smallAt = when {
+                        cutUp -> Vector3(0f, Layout.eye + 0.06f, -0.9f)
+                        bookUp && exhibit.bookAt != PARKED -> exhibit.bookAt + Vector3(0f, 0.2f, 0f)
+                        else -> null
+                    }
+                    show(EXHIBIT_B, smallAt != null, smallAt ?: PARKED)
+                    // The essay's word count rolls down toward what is left, with a tick for every ten words.
+                    val cb = Game.board
+                    if (cutUp && cb != null) {
+                        if (cutFor !== cb) { cutFor = cb; Game.wordsShown = ESSAY_WORDS }
+                        val placedNow = Game.director?.placed ?: emptySet()
+                        val target = ESSAY_WORDS - cb.pieces.filter { it.slot == "cut" && it.id in placedNow }.sumOf { it.words }
+                        val shown = Game.wordsShown
+                        if (shown != target) {
+                            val step = maxOf(1, (kotlin.math.abs(target - shown) * dt * 2.5f).toInt())
+                            val next = if (target < shown) maxOf(target, shown - step) else minOf(target, shown + step)
+                            if (next / 10 != shown / 10) Game.tickSoft()
+                            Game.wordsShown = next
+                        }
+                        Game.carryWords = bd.carriedWords
+                    } else if (cutFor != null && cb == null) { cutFor = null; Game.carryWords = 0 }
+                    show(TOOLS, playing && !crowded && exhibitAt == null && Game.director?.tools?.isNotEmpty() == true, Layout.tools())
                     var tracked = tracker.read(root)
                     val w = tracker.world
                     if (tracked && w != null) {
@@ -473,7 +525,9 @@ fun GameScreen() {
                             Log.i(Game.TAG, "turn: $turnSide faced; ${com.jamesashley.agentjones.scene.RoomFit.walls.size} walls known, ${walls.describe()}")
                         }
                     }
-                    r.perch = turnAt
+                    exhibit.update(dt, if (playing) Game.prop else null, if (screen == Screen.PLAYING) Game.look else Look.DARK, Game.blackout, if (tracked) tracker.eye else null)
+                    outside.update(dt, if (screen == Screen.PLAYING) Game.look else Look.DARK, Game.blackout, if (tracked) tracker.eye else null, faced, scope)
+                    r.perch = outside.perch ?: turnAt
                     val headEnvelope = Game.envelope
                     if (dk.update(dt, deskOn, headEnvelope, Game.sorting, bypassed, calendarOpen) && headEnvelope != null) Game.missed(headEnvelope)
                     val d = Game.director
@@ -541,7 +595,7 @@ fun GameScreen() {
                         }
                         h.last = pt
                     }
-                    if (boardUp == null && runUp == null) {
+                    if (boardUp == null && runUp == null && !bd.lingering) {
                         if (!tagsClear) { tagsClear = true; for (k in 0 until Game.TAGS) { Game.setTag(k, null); tagPanels[k]?.move(PARKED) } }
                     } else tagsClear = false
                     wallClock += dt; wallLog += dt
@@ -587,7 +641,7 @@ fun GameScreen() {
                     Game.updateMusic(dt)
                     Game.director?.let { d -> Game.usage += (d.used - Game.usage) * (dt * 3f).coerceAtMost(1f) }
                     r.update(dt, Game.look, screen == Screen.TITLE || (screen == Screen.END && Game.look != Look.LIT), Game.blackout, if (playing) Game.pick?.options?.size ?: 0 else 0,
-                        Game.harnessHere, Game.harnessLevel(), Game.maraHere, Game.level(Speaker.MARA), credits = screen == Screen.CREDITS, alarm = Game.alarmLevel())
+                        Game.harnessHere, Game.harnessLevel(), Game.maraHere, Game.level(Speaker.MARA), credits = screen == Screen.CREDITS, alarm = Game.alarmLevel(), outsideDark = outside.darkness)
                 }
             }
         },

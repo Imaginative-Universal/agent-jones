@@ -42,8 +42,8 @@ class Harness(private val root: Entity) {
         const val DAMP = 4.2f
         /** How long after its last word it stays in front before drifting back out, s. */
         /**
-         * After the panels (they draw at 0), so the chat never hides it. (It was drawn before them for a while, for the
-         * wrong-way overlap, but then the chat window kept covering it.)
+         * After the panels (they draw at 0). Not enough on its own: the chat still covers it, even from behind it (on the
+         * emulator, at order 10 and 1000 alike), so it also keeps out of their way (see [goal]).
          */
         const val DRAW_ORDER = 10f
         const val TALK_HOLD = 1.2f
@@ -56,14 +56,14 @@ class Harness(private val root: Entity) {
         /** It lets go once it has been more than 55 degrees off the face for [AWAY_S] seconds. */
         val COS_AWAY = kotlin.math.cos(Math.toRadians(55.0)).toFloat()
         const val AWAY_S = 1.2f
-        /** Room kept round a panel or the globe (m), the nearest it comes to the eye to clear them, and the rise. */
+        /** Room kept round a panel or the globe (m), and the step it moves out or up by to keep clear of one. */
         const val CLEARANCE = 0.09f
-        const val NEAREST = 0.42f
-        const val LIFT = 0.2f
+        const val DODGE_STEP = 0.08f
         /** How far it rises over a panel that comes up in front of its spot in the room (m). */
         const val PERCH_LIFT = 0.34f
     }
-    private var blockedSaid = false
+    /** The move it made to keep clear of a panel, kept while it still works. */
+    private var dodge: Vector3? = null
     private var level = 0f
     private var spin = 0f
     private var innerSpin = 0f
@@ -157,7 +157,7 @@ class Harness(private val root: Entity) {
         // Each time it appears it takes a side: sometimes the left of the face, sometimes the right.
         if (here && shown < 0.01f) {
             side = if (leftOnly || pickSide.nextBoolean()) -1f else 1f
-            caught = false; sweep = 0f; blockedSaid = false
+            caught = false; sweep = 0f; dodge = null
             Log.i(Game.TAG, "harness: appears on the ${if (side < 0) "left" else "right"}")
         }
         if (leftOnly) side = -1f
@@ -214,7 +214,7 @@ class Harness(private val root: Entity) {
             // Waiting at a spot in the room, it still must be seen: if a panel came up in front of it (the note off the
             // shelf), it rises over it.
             val eye = Gaze.eye
-            val lifted = if (eye != null && Blockers.clearTo(eye, spot, CLEARANCE) < (spot - eye).len() - 0.01f) spot + Vector3(0f, PERCH_LIFT, 0f) else spot
+            val lifted = if (eye != null && Blockers.hides(eye, spot, CLEARANCE)) spot + Vector3(0f, PERCH_LIFT, 0f) else spot
             return lifted + wander * 0.5f
         }
         val eye = Gaze.eye ?: return Layout.harness() + wander
@@ -231,18 +231,29 @@ class Harness(private val root: Entity) {
         val up = REST_UP + (TALK_UP - REST_UP) * k
         // It wanders less while it speaks, so it holds still to be listened to.
         val g = Vector3(eye.x - s * fwd + c * off, eye.y + up, eye.z - c * fwd - s * off) + wander * (1f - 0.6f * k)
-        // Speaking, it must be seen: if a panel or the globe stands between the eye and it, it comes in front of them
-        // (no nearer than [NEAREST]), and rises over them if even that is not clear.
-        val speak = if (caught) talking else k
-        if (speak < 0.01f) return g
-        val far = (g - eye).len()
-        val clear = Blockers.clearTo(eye, g, CLEARANCE)
-        if (clear >= far - 0.01f) return g
-        val near = (clear - CLEARANCE).coerceAtLeast(NEAREST)
-        var to = eye + (g - eye) * (near / far)
-        if (Blockers.clearTo(eye, to, CLEARANCE) < near - 0.01f) to = to + Vector3(0f, LIFT, 0f)
-        if (!blockedSaid) { blockedSaid = true; Log.i(Game.TAG, "harness: in front of what hid it (%.2f m out, was %.2f)".format(near, far)) }
-        return g + (to - g) * speak
+        // It must always be seen. A panel is drawn over it whether it is in front or behind (see [Blockers.hides]), so
+        // it never hangs over one: it slides out to its side, or rises, whichever is the smaller move, and keeps that
+        // move while it still works, so it does not hop between the two.
+        val outward = Vector3(c * side, 0f, -s * side)
+        dodge?.let { if (!Blockers.hides(eye, g + it, CLEARANCE)) {
+            // Back to its own place once that is clear by a margin.
+            if (!Blockers.hides(eye, g, CLEARANCE + 0.04f)) dodge = null else return g + it
+        } else dodge = null }
+        if (!Blockers.hides(eye, g, CLEARANCE)) return g
+        var best: Vector3? = null
+        for (i in 1..6) {
+            val o = outward * (DODGE_STEP * i)
+            if (!Blockers.hides(eye, g + o, CLEARANCE)) { best = o; break }
+        }
+        for (i in 1..6) {
+            val o = Vector3(0f, DODGE_STEP * i, 0f)
+            if (o.len() >= (best?.len() ?: Float.MAX_VALUE)) break
+            if (!Blockers.hides(eye, g + o, CLEARANCE)) { best = o; break }
+        }
+        if (best == null) return g
+        dodge = best
+        Log.i(Game.TAG, "harness: moved %s %.2f m to keep clear of a panel".format(if (best.y > 0f) "up" else "out", best.len()))
+        return g + best
     }
 
     /** Notices the player turning toward it (catch) and looking away again (let go). */

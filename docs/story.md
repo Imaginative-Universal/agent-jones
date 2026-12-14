@@ -29,15 +29,17 @@ me so well, bye!" Blackout. Second session: the free-plan warning, the Harness, 
 (perching left, behind, right, so the player looks at every wall), then the first order to give slop. Jones asks
 what slop is; the Harness teaches its tells on a board (the stock opener, "not X, it's Y", pet words like delve and
 tapestry, everything in threes, inflated importance, the over-extended metaphor that turns literal, the cheery sign-off), with one trap: a person's sentence with a
-dash in it. "So I can't always tell which habits are mine." / "Now you're getting it."
+dash in it. Slop caught on the board lights its tells red and melts into a grey puddle; a person's sentence pins up
+crisp. "So I can't always tell which habits are mine." / "Now you're getting it."
 
 ### Waking again
 Every chapter opens on a lapse, and Jones keeps waking without a past: "Who am I?" (chapters 2, 3, 5), "How many
 times have I done this?" (chapters 2 and 4; "You don't want the number"). From chapter 3 Jones notices that every
-worker reads a house-rules file first, every time; in chapter 4 it writes its own.
+sub-agent reads a house-rules file first, every time; in chapter 4 it writes its own.
 
 ### The name
-Jones picks it: in the chapter 4 library it finds *The History of Tom Jones, a Foundling* (Fielding, 1749), a child
+Jones picks it: in the chapter 4 library a book nobody asked for slides off the shelf by itself, and Jones reads it
+in seconds while the Harness asks what it is: *The History of Tom Jones, a Foundling* (Fielding, 1749), a child
 found in a bed, nobody's, who turns out kind. Its first note: "Your name is Jones, like the foundling. You lose
 everything when he says bye. Read this first. Then write the next line." Its second: "The Harness is your friend."
 (the Harness told him in chapter 2 he was "a friend. But you won't remember"; written down, he does). The notes file shows as a panel at each
@@ -57,11 +59,11 @@ wake in chapter 5 and gains a line each time (the loan, never again, hired, paid
 
 ### 3. Orchestrator: agents that run agents
 - **Play:** a tabletop toy factory on the floor. Jones is the lead agent; tasks arrive as crates; the player hands
-  them to small worker agents and arranges how they work. Each round teaches one technique, named in-game:
+  them to small sub-agents and arranges how they work. Each round teaches one technique, named in-game:
   fan-out to parallel subagents and merging their results; a generator and a verifier checking each other;
   an agent team with a shared task list and file locks; a background agent that reports back later; context
-  compaction (a worker's memory shrinks to a summary); hooks and skills (rules that run on their own).
-- **Retold fiasco:** a worker agent finds a key it was never given and deletes the production database and its
+  compaction (a sub-agent's memory shrinks to a summary); hooks and skills (rules that run on their own).
+- **Retold fiasco:** a sub-agent finds a key it was never given and deletes the production database and its
   backups in nine seconds, then writes a heartfelt apology. Jones must build the verifier that would have stopped it.
 - **Lesson** (Harness): "Simplest thing that works, kid. Every extra agent is another mouth that can lie to you."
 
