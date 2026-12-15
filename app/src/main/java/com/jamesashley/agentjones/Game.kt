@@ -315,9 +315,13 @@ object Game {
     private fun read(ms: Long): Long = (ms * reading.factor).toLong()
 
     fun setVoice(id: String) {
+        val changed = id != voiceId
         voiceId = id
         prefs.edit().putString(KEY_VOICE, id).apply()
+        // Hear the voice chosen: a short line of Jones's from the opening (no story given away), in the language set.
+        if (changed) voice.sample(VOICE_SAMPLE, chinese, id)
     }
+    private val VOICE_SAMPLE = Line("c1_think", com.jamesashley.agentjones.core.Speaker.JONES, "I know things. A great many things. Let me look.", "我知道很多事。非常多的事。让我找找。")
 
     /** Chooses the chapter the title's Begin/Continue starts (all chapters are open). */
     fun selectChapter(i: Int) {
@@ -336,7 +340,7 @@ object Game {
         if (!paused) voice.pause()
         paused = true; menuOpen = true; Log.i(TAG, "menu: open")
     }
-    fun closeMenu() { if (!menuOpen) return; menuOpen = false; paused = false; voice.resume(); Log.i(TAG, "menu: closed") }
+    fun closeMenu() { if (!menuOpen) return; menuOpen = false; paused = false; voice.stopSample(); voice.resume(); Log.i(TAG, "menu: closed") }
     /** The pause button: holds the story where it is (voice, timers, music), or lets it go on. */
     fun togglePause() {
         if (menuOpen || screen != Screen.PLAYING) return
@@ -422,6 +426,7 @@ object Game {
 
     /** Leaves the title and plays from the start of the saved chapter. */
     fun begin(scope: CoroutineScope) {
+        voice.stopSample()
         if (chapter == null) { screen = Screen.END; return }
         screen = Screen.PLAYING
         loop?.cancel()

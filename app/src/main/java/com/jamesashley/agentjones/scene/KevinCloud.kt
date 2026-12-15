@@ -111,14 +111,18 @@ class BodyMesh(private val n: Int, private val rgb: FloatArray, centre: Vector3,
         }
     }
 
-    /** Rewrites the points at [xyz] (root frame, three floats each), each a triangle facing [facing]. */
-    fun update(xyz: FloatArray, facing: Vector3): Boolean {
+    /**
+     * Rewrites the points at [xyz] (root frame, three floats each), each a triangle facing [facing]; with [colours]
+     * (three floats a point) their colours too.
+     */
+    fun update(xyz: FloatArray, facing: Vector3, colours: FloatArray? = null): Boolean {
         val any = if (kotlin.math.abs(facing.y) < 0.95f) UP else Vector3(1f, 0f, 0f)
         val u = facing.cross(any).normalized(); val v = facing.cross(u).normalized()
         val corner = Array(3) { k -> val a = Math.PI / 2 + k * 2 * Math.PI / 3; u * (r * cos(a).toFloat()) + v * (r * sin(a).toFloat()) }
         for (i in 0 until n) for (k in 0 until 3) {
             val o = (i * 3 + k) * STRIDE
             buf[o] = xyz[i * 3] + corner[k].x; buf[o + 1] = xyz[i * 3 + 1] + corner[k].y; buf[o + 2] = xyz[i * 3 + 2] + corner[k].z
+            if (colours != null) { buf[o + 3] = colours[i * 3]; buf[o + 4] = colours[i * 3 + 1]; buf[o + 5] = colours[i * 3 + 2] }
         }
         return runCatching { mesh.updateRawMeshVertexBuffer(0) { bb -> bb.asFloatBuffer().put(buf); true } }.getOrDefault(false)
     }

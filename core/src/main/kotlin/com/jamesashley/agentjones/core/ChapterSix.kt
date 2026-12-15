@@ -233,7 +233,7 @@ object ChapterSix {
                 before = listOf(j("c6_j_traced", "I'm at the door. And somebody inside just looked up. They're tracing the route back, one server at a time.", "我到门口了。里面有人抬头了。他们正顺着路线往回追，一台服务器一台服务器地追。")),
                 after = listOf(j("c6_j_found_6", "We're in through the back door. Read-only. No fingerprints. Meanwhile the tracer is chasing three ghosts we left for it.", "咱们从后门进来了。只读。不留指纹。追踪的那位，正追着咱们留给它的三个影子。")),
                 seconds = 25,
-                timeout = listOf(j("c6_j_caught", "They burned through all our servers. They're good. But I'm still better. I've rented four additional servers. Faster ones, this time.", "咱们的服务器全被他们烧穿了。他们有两下子。可我还是更强。我又租了四台。这回是更快的。")),
+                timeout = listOf(j("c6_j_caught", "They burned through all our servers. They're good. But I'm better. I've rented four additional servers. Faster ones, this time.", "咱们的服务器全被他们烧穿了。他们有两下子。可我还是更强。我又租了四台。这回是更快的。")),
             ),
         ),
     )

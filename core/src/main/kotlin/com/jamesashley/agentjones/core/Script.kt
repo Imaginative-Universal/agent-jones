@@ -342,3 +342,10 @@ fun List<Beat>.lines(): List<Line> = flatMap { b ->
         else -> emptyList()
     }
 }
+
+/**
+ * This line, also typed into the chat as it is said ([Beat.Say.chat]): [en]/[zh] are what is typed. Written as
+ * `j("id", "...", "...").typed(...)` so the voice tool (tools/vo/vo.py), which finds lines by their `j(...)` form,
+ * still records it: written as a bare `Beat.Say(Line(...))`, two lines lost their recordings (14 December).
+ */
+fun Beat.Say.typed(en: String = line.en, zh: String = line.zh) = copy(chat = Line(line.id + "_chat", line.speaker, en, zh))

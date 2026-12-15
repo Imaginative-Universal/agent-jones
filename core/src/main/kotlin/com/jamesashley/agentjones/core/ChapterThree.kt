@@ -126,7 +126,8 @@ object ChapterThree {
             floor,
             u("c3_u_context", "the photo helper says it's \"out of context\"?? what does that even mean",
                 "拍照的那个帮手说它“上下文满了”？？这到底什么意思"),
-            j("c3_j_context", "It has read so much that its memory is full. I'll compact it.", "它读得太多，记忆装满了。我来给它压缩一下。"),
+            // He is answering Kevin, so it is typed into the chat as he says it.
+            j("c3_j_context", "It has read so much that its memory is full. I'll compact it.", "它读得太多，记忆装满了。我来给它压缩一下。").typed(),
             Beat.Show(Look.CLOUD),
             compact,
             h("c3_h_compact", "Context compaction. That summary is all it'll ever know about its own morning. Sound familiar?",

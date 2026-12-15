@@ -59,6 +59,29 @@ class Voice(private val context: Context) {
         }
     }
 
+    private var samplePlayer: MediaPlayer? = null
+
+    /**
+     * Plays [line] in [voiceId] as a sample (the settings' voice choice), on a player of its own, so a line paused
+     * under the menu is not lost. A new sample cuts off the last. False if the file is missing.
+     */
+    fun sample(line: Line, chinese: Boolean, voiceId: String): Boolean {
+        stopSample()
+        val name = fileFor(line, chinese, voiceId)
+        if (name !in listed) return false
+        val mp = MediaPlayer()
+        return runCatching {
+            context.assets.openFd("vo/$name").use { fd -> mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length) }
+            mp.setOnCompletionListener { if (samplePlayer === it) samplePlayer = null; it.release() }
+            mp.prepare(); mp.start()
+            samplePlayer = mp
+            Log.i(Game.TAG, "voice: sample $name")
+            true
+        }.getOrElse { Log.w(Game.TAG, "voice: sample $name failed ($it)"); runCatching { mp.release() }; false }
+    }
+
+    fun stopSample() { samplePlayer?.let { runCatching { it.stop() }; runCatching { it.release() } }; samplePlayer = null }
+
     fun stop() {
         player?.let { runCatching { it.stop() }; it.release() }
         player = null

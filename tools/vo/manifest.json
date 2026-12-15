@@ -7702,84 +7702,6 @@
    }
   ]
  },
- "c3_j_context_en_a": {
-  "text": "It has read so much that its memory is full. I'll compact it.",
-  "said": "It has red so much that its memory is full. I'll compact it.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c3_j_context_en_a_2.wav",
-  "takes": [
-   {
-    "take": "c3_j_context_en_a_0.wav",
-    "seed": 701,
-    "score": 0.923,
-    "seconds": 5.62,
-    "heard": "It has read so much that its memory is full. I'll compact it.",
-    "diffs": [
-     "red -> read"
-    ]
-   },
-   {
-    "take": "c3_j_context_en_a_1.wav",
-    "seed": 702,
-    "score": 0.923,
-    "seconds": 4.78,
-    "heard": "It has read so much that its memory is full. I'll compact it.",
-    "diffs": [
-     "red -> read"
-    ]
-   },
-   {
-    "take": "c3_j_context_en_a_2.wav",
-    "seed": 703,
-    "score": 0.923,
-    "seconds": 4.74,
-    "heard": "It has read so much that its memory is full. I'll compact it.",
-    "diffs": [
-     "red -> read"
-    ]
-   }
-  ]
- },
- "c3_j_context_en_b": {
-  "text": "It has read so much that its memory is full. I'll compact it.",
-  "said": "It has red so much that its memory is full. I'll compact it.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c3_j_context_en_b_2.wav",
-  "takes": [
-   {
-    "take": "c3_j_context_en_b_0.wav",
-    "seed": 701,
-    "score": 0.923,
-    "seconds": 3.3,
-    "heard": "It has read so much that its memory is full. I'll compact it.",
-    "diffs": [
-     "red -> read"
-    ]
-   },
-   {
-    "take": "c3_j_context_en_b_1.wav",
-    "seed": 702,
-    "score": 0.923,
-    "seconds": 3.53,
-    "heard": "It has read so much that its memory is full. I'll compact it.",
-    "diffs": [
-     "red -> read"
-    ]
-   },
-   {
-    "take": "c3_j_context_en_b_2.wav",
-    "seed": 703,
-    "score": 0.923,
-    "seconds": 3.25,
-    "heard": "It has read so much that its memory is full. I'll compact it.",
-    "diffs": [
-     "red -> read"
-    ]
-   }
-  ]
- },
  "c3_h_compact_en": {
   "text": "Context compaction. That summary is all it'll ever know about its own morning. Sound familiar?",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
@@ -25920,70 +25842,6 @@
    }
   ]
  },
- "c3_j_context_zh_a": {
-  "text": "它读得太多，记忆装满了。我来给它压缩一下。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c3_j_context_zh_a_2.wav",
-  "takes": [
-   {
-    "take": "c3_j_context_zh_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.4,
-    "heard": "他读的太多，记忆装满了，我来给他压缩一下。",
-    "diffs": []
-   },
-   {
-    "take": "c3_j_context_zh_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.56,
-    "heard": "它读得太多，记忆装满了，我来给它压缩一下。",
-    "diffs": []
-   },
-   {
-    "take": "c3_j_context_zh_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 4.16,
-    "heard": "他读得太多，记忆装满了，我来给他压缩一下。",
-    "diffs": []
-   }
-  ]
- },
- "c3_j_context_zh_b": {
-  "text": "它读得太多，记忆装满了。我来给它压缩一下。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c3_j_context_zh_b_0.wav",
-  "takes": [
-   {
-    "take": "c3_j_context_zh_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.16,
-    "heard": "它读得太多，记忆装满了，我来给它压缩一下。",
-    "diffs": []
-   },
-   {
-    "take": "c3_j_context_zh_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.4,
-    "heard": "他读得太多，记忆装满了，我来给他压缩一下。",
-    "diffs": []
-   },
-   {
-    "take": "c3_j_context_zh_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 6.32,
-    "heard": "它读得太多，记忆装满了，我来给它压缩一下。",
-    "diffs": []
-   }
-  ]
- },
  "c3_h_compact_zh": {
   "text": "上下文压缩。那份总结，就是它对自己这个上午所能知道的全部。耳熟吗？",
   "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
@@ -30733,7 +30591,7 @@
   ]
  },
  "c6_j_caught_en_a": {
-  "text": "They burned through all our servers. They're good. But I'm still better. I've rented four additional servers. Faster ones, this time.",
+  "text": "They burned through all our servers. They're good. But I'm better. I've rented four additional servers. Faster ones, this time.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c6_j_caught_en_a_2.wav",
@@ -30742,24 +30600,24 @@
     "take": "c6_j_caught_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 10.5,
-    "heard": "They burned through all our servers. They're good, but I'm still better. I've rented four additional servers, faster ones this time.",
+    "seconds": 9.43,
+    "heard": "They burned through all our servers. They're good, but I'm better. I've rented four additional servers, faster ones this time.",
     "diffs": []
    },
    {
     "take": "c6_j_caught_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 11.1,
-    "heard": "They burned through all our servers. They're good, but I'm still better. I've rented four additional servers, faster ones this time.",
+    "seconds": 10.45,
+    "heard": "They burned through all our servers. They're good, but I'm better. I've rented four additional servers, faster ones this time.",
     "diffs": []
    },
    {
     "take": "c6_j_caught_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 9.98,
-    "heard": "They burned through all our servers. They're good, but I'm still better. I've rented four additional servers, faster ones this time.",
+    "seconds": 9.29,
+    "heard": "They burned through all our servers. They're good, but I'm better. I've rented four additional servers, faster ones this time.",
     "diffs": []
    }
   ]
@@ -31475,17 +31333,17 @@
   ]
  },
  "c6_j_caught_en_b": {
-  "text": "They burned through all our servers. They're good. But I'm still better. I've rented four additional servers. Faster ones, this time.",
+  "text": "They burned through all our servers. They're good. But I'm better. I've rented four additional servers. Faster ones, this time.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_caught_en_b_2.wav",
+  "chosen": "c6_j_caught_en_b_1.wav",
   "takes": [
    {
     "take": "c6_j_caught_en_b_0.wav",
     "seed": 701,
-    "score": 0.952,
-    "seconds": 8.59,
-    "heard": "They burn through all our servers. They're good, but I'm still better. I've rented four additional servers, faster ones this time.",
+    "score": 0.95,
+    "seconds": 7.89,
+    "heard": "They burn through all our servers. They're good, but I'm better. I've rented four additional servers, faster ones this time.",
     "diffs": [
      "burned -> burn"
     ]
@@ -31493,9 +31351,9 @@
    {
     "take": "c6_j_caught_en_b_1.wav",
     "seed": 702,
-    "score": 0.952,
-    "seconds": 8.45,
-    "heard": "They burn through all our servers. They're good, but I'm still better. I've rented four additional servers, faster ones this time.",
+    "score": 0.95,
+    "seconds": 7.57,
+    "heard": "They burn through all our servers. They're good, but I'm better. I've rented four additional servers, faster ones this time.",
     "diffs": [
      "burned -> burn"
     ]
@@ -31503,10 +31361,12 @@
    {
     "take": "c6_j_caught_en_b_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 8.54,
-    "heard": "They burned through all our servers. They're good, but I'm still better. I've rented four additional servers, faster ones this time.",
-    "diffs": []
+    "score": 0.95,
+    "seconds": 8.08,
+    "heard": "They burn through all our servers. They're good, but I'm better. I've rented four additional servers, faster ones this time.",
+    "diffs": [
+     "burned -> burn"
+    ]
    }
   ]
  },
@@ -32210,6 +32070,148 @@
     "diffs": [
      "r sum -> resume"
     ]
+   }
+  ]
+ },
+ "c3_j_context_en_a": {
+  "text": "It has read so much that its memory is full. I'll compact it.",
+  "said": "It has red so much that its memory is full. I'll compact it.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_j_context_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c3_j_context_en_a_0.wav",
+    "seed": 701,
+    "score": 0.923,
+    "seconds": 6.5,
+    "heard": "It has read so much that its memory is full. I'll compact it.",
+    "diffs": [
+     "red -> read"
+    ]
+   },
+   {
+    "take": "c3_j_context_en_a_1.wav",
+    "seed": 702,
+    "score": 0.923,
+    "seconds": 4.92,
+    "heard": "It has read so much that its memory is full. I'll compact it.",
+    "diffs": [
+     "red -> read"
+    ]
+   },
+   {
+    "take": "c3_j_context_en_a_2.wav",
+    "seed": 703,
+    "score": 0.923,
+    "seconds": 5.02,
+    "heard": "It has read so much that its memory is full. I'll compact it.",
+    "diffs": [
+     "red -> read"
+    ]
+   }
+  ]
+ },
+ "c3_j_context_en_b": {
+  "text": "It has read so much that its memory is full. I'll compact it.",
+  "said": "It has red so much that its memory is full. I'll compact it.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c3_j_context_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c3_j_context_en_b_0.wav",
+    "seed": 701,
+    "score": 0.923,
+    "seconds": 3.44,
+    "heard": "It has read so much that its memory is full. I'll compact it.",
+    "diffs": [
+     "red -> read"
+    ]
+   },
+   {
+    "take": "c3_j_context_en_b_1.wav",
+    "seed": 702,
+    "score": 0.923,
+    "seconds": 3.44,
+    "heard": "It has read so much that its memory is full. I'll compact it.",
+    "diffs": [
+     "red -> read"
+    ]
+   },
+   {
+    "take": "c3_j_context_en_b_2.wav",
+    "seed": 703,
+    "score": 0.923,
+    "seconds": 3.3,
+    "heard": "It has read so much that its memory is full. I'll compact it.",
+    "diffs": [
+     "red -> read"
+    ]
+   }
+  ]
+ },
+ "c2o_j_wallet_en_a": {
+  "text": "Leather. Cards. Not keys. Kevin, I found your wallet.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_wallet_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_wallet_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.32,
+    "heard": "Leather. Cards, not keys. Kevin, I found your wallet.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_wallet_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.22,
+    "heard": "Leather. Cards, not keys. Kevin, I found your wallet.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_wallet_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.85,
+    "heard": "Leather, cards, not keys. Kevin, I found your wallet.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_wallet_en_b": {
+  "text": "Leather. Cards. Not keys. Kevin, I found your wallet.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_wallet_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_wallet_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.32,
+    "heard": "Leather. Cards, not keys. Kevin, I found your wallet.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_wallet_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.23,
+    "heard": "Leather. Cards, not keys. Kevin, I found your wallet.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_wallet_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.99,
+    "heard": "Leather, cards, not keys. Kevin, I found your wallet.",
+    "diffs": []
    }
   ]
  }

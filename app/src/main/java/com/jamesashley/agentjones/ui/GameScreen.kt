@@ -351,6 +351,8 @@ fun GameScreen() {
                 Game.neck = neck
                 // Testing the static on the emulator (no hands): a make-believe fingertip that visits each node in turn.
                 val fakeHand = context.getExternalFilesDir(null)?.resolve("fakehand")?.exists() == true
+                val fakeWave = context.getExternalFilesDir(null)?.resolve("fakewave")?.exists() == true
+                var waveT = 0f
                 var fakeT = 0f
                 // The side of the room the player is being shown, and where the Harness (or a light) waits there.
                 var turnSide: com.jamesashley.agentjones.core.Side? = null; var turnAt: Vector3? = null
@@ -597,6 +599,8 @@ fun GameScreen() {
                         }
                     }
                     exhibit.update(dt, if (playing) Game.prop else null, if (screen == Screen.PLAYING) Game.look else Look.DARK, Game.blackout, if (tracked) tracker.eye else null)
+                    // Last frame's fingertips (a hand through Kevin scatters him); "fakewave" stands in on the emulator.
+                    outside.hands = if (fakeWave) { waveT += dt; listOf(outside.kevinHead?.let { it + Vector3(0.3f * kotlin.math.sin(waveT * 2.2f), -0.12f + 0.1f * kotlin.math.sin(waveT * 0.9f), 0f) }, null) } else hands.tips.toList()
                     outside.update(dt, if (screen == Screen.PLAYING) Game.look else Look.DARK, Game.blackout, if (tracked) tracker.eye else null, faced, scope, if (playing) Game.finding else null)
                     // The viewer's read-out hangs beside it, on its right, turned the same way.
                     outside.viewer.let { v ->

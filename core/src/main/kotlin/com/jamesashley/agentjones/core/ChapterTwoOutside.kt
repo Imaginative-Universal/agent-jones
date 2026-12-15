@@ -127,8 +127,9 @@ object ChapterTwoOutside {
         listOf(
             Option(
                 Line("c2o_see_good", JONES,
-                    "Behind you, where you put them down. And plant the basil seedlings, Kevin. This is a room I'd like to remember.",
-                    "一张书桌。一个买了罗勒苗却还没种下的人。一个我想记住的房间。"),
+                    // Was "plant the basil seedlings" (14 December): that read as Jones remembering the mail, which he can't.
+                    "Behind you, where you put them down. And read the book again, Kevin. You're allowed to digress. This is a room I'd like to remember.",
+                    "就在你身后，你放下它们的地方。还有，把那本书再读一遍吧，凯文。你可以岔开去的。这是一个我想记住的房间。"),
                 Quality.GOOD),
             Option(
                 Line("c2o_see_slop", JONES,
@@ -188,8 +189,8 @@ object ChapterTwoOutside {
             "他的钥匙就在这些点里的某个地方。跟我一起四处看看。"),
         Beat.Find("c2o_find_wallet", Thing.WALLET),
         // He tells Kevin, so it is typed into the chat as he says it.
-        Beat.Say(Line("c2o_j_wallet", JONES, "Leather. Cards. Not keys. Kevin, I found your wallet.", "皮革。卡片。不是钥匙。凯文，我找到你的钱包了。"),
-            chat = Line("c2o_j_wallet_chat", JONES, "Kevin, I found your wallet.", "凯文，我找到你的钱包了。")),
+        j("c2o_j_wallet", "Leather. Cards. Not keys. Kevin, I found your wallet.", "皮革。卡片。不是钥匙。凯文，我找到你的钱包了。")
+            .typed("Kevin, I found your wallet.", "凯文，我找到你的钱包了。"),
         u("c2o_u_wallet", "my WALLET?? i cancelled all my cards on tuesday", "我的钱包？？我周二把卡全挂失了"),
         wallet,
         u("c2o_u_bank", "a week on hold with the bank. for nothing. ok. keys??", "跟银行耗了一个星期。白耗了。好吧。钥匙呢？？"),

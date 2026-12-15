@@ -81,6 +81,21 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
     private var bodyEntity: Entity? = null
     private var bodyXyz = FloatArray(0)
     private var bodyClock = 0f
+    /**
+     * The index fingertips this frame in the root's frame (null: not tracked). A hand passed through Kevin once the
+     * room has landed scatters the points it touches the way it moves and changes their colours; they drift, then
+     * slowly come back ([stir]).
+     */
+    var hands: List<Vector3?> = emptyList()
+    /** Kevin's head where it really is, once planned (for the emulator's make-believe hand). */
+    val kevinHead: Vector3? get() = plan?.head
+    private var stirOff = FloatArray(0)
+    private var stirVel = FloatArray(0)
+    private var stirHeat = FloatArray(0)
+    private var stirRgb = FloatArray(0)
+    private val handWas = arrayOfNulls<Vector3>(2)
+    private var stirred = 0
+    private var stirSaid = 0f
 
     // The search: the three things, the ping's ring and its tap target, the column of light on the keys, the chevrons.
     private val things = ArrayList<ThingView>()
@@ -366,7 +381,8 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
                     bodyXyz[i * 3 + 2] = o.z + r.z * l[0] + f.z * l[2]
                 }
                 val face = ((p.eye - p.head).normalized() + (p.webcam - p.head).normalized()).let { if (it.len() < 0.2f) (p.eye - p.head).normalized() else it.normalized() }
-                bm.update(bodyXyz, face)
+                val coloured = stir(k.n, p.kevinRgb!!, 1f / 30f)
+                bm.update(bodyXyz, face, if (coloured) stirRgb else null)
             }
         }
         // Kevin types: forearms tapping, the head dipping to the keys now and then.
@@ -550,6 +566,64 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         sw.move(at, q)
     }
 
+    /**
+     * A hand through Kevin: the points within [STIR_R] of a fingertip are thrown the way the hand moves (and a little
+     * outward), heat up and take the ramp's colours; they coast, and as the heat goes they are drawn back to where the
+     * flipbook has them. Works on [bodyXyz] in place, [h] seconds on. True while colours need writing.
+     */
+    private fun stir(n: Int, base: FloatArray, h: Float): Boolean {
+        if (stirOff.size != n * 3) { stirOff = FloatArray(n * 3); stirVel = FloatArray(n * 3); stirHeat = FloatArray(n); stirRgb = base.copyOf(); stirred = 0 }
+        val landed = s < 0.02f
+        val tips = arrayOfNulls<Vector3>(2); val vel = arrayOfNulls<Vector3>(2)
+        for (j in 0..1) {
+            val t = if (landed) hands.getOrNull(j) else null
+            val was = handWas[j]
+            if (t != null && was != null) {
+                var v = (t - was) * (1f / h)
+                val sp = v.len(); if (sp > STIR_MAX) v = v * (STIR_MAX / sp)
+                tips[j] = t; vel[j] = v
+            }
+            handWas[j] = t
+        }
+        if (tips[0] == null && tips[1] == null && stirred == 0) return false
+        val drag = kotlin.math.exp(-STIR_DRAG * h); val cool = kotlin.math.exp(-STIR_COOL * h)
+        var live = 0; var hit = 0
+        for (i in 0 until n) {
+            val o = i * 3
+            var heat = stirHeat[i]
+            for (j in 0..1) {
+                val t = tips[j] ?: continue; val v = vel[j]!!
+                val dx = bodyXyz[o] + stirOff[o] - t.x; val dy = bodyXyz[o + 1] + stirOff[o + 1] - t.y; val dz = bodyXyz[o + 2] + stirOff[o + 2] - t.z
+                val d2 = dx * dx + dy * dy + dz * dz
+                if (d2 > STIR_R * STIR_R) continue
+                val d = kotlin.math.sqrt(d2).coerceAtLeast(0.004f); val w = 1f - d / STIR_R
+                val out = (0.12f + 0.35f * v.len()) * w / d
+                stirVel[o] += v.x * 0.8f * w + dx * out; stirVel[o + 1] += v.y * 0.8f * w + dy * out; stirVel[o + 2] += v.z * 0.8f * w + dz * out
+                heat = maxOf(heat, 0.45f + 0.55f * w); hit++
+            }
+            if (heat < 0.004f && stirOff[o] == 0f && stirOff[o + 1] == 0f && stirOff[o + 2] == 0f) { stirHeat[i] = 0f; continue }
+            // Coast while hot; the pull home comes in as the heat goes.
+            val home = kotlin.math.exp(-STIR_HOME * (1f - heat) * (1f - heat) * (1f - heat) * h)
+            for (c in 0 until 3) {
+                stirVel[o + c] *= drag
+                stirOff[o + c] = (stirOff[o + c] + stirVel[o + c] * h) * home
+                bodyXyz[o + c] += stirOff[o + c]
+            }
+            heat *= cool
+            val far = kotlin.math.abs(stirOff[o]) + kotlin.math.abs(stirOff[o + 1]) + kotlin.math.abs(stirOff[o + 2])
+            if (heat < 0.004f && far < 0.0006f) { heat = 0f; for (c in 0 until 3) { stirOff[o + c] = 0f; stirVel[o + c] = 0f } } else live++
+            stirHeat[i] = heat
+            // The colour: the ramp, running with time and differing point to point, over the point's own as the heat goes.
+            val m = (heat * 1.6f).coerceIn(0f, 1f)
+            val (r, g, b) = PointCloud.turbo(((time * 0.35f + (i % 23) / 23f * 0.45f + heat * 0.5f) % 1f))
+            stirRgb[o] = base[o] + (r * 1.5f - base[o]) * m; stirRgb[o + 1] = base[o + 1] + (g * 1.5f - base[o + 1]) * m; stirRgb[o + 2] = base[o + 2] + (b * 1.5f - base[o + 2]) * m
+        }
+        if (hit > 0 && time - stirSaid > 2f) { stirSaid = time; Log.i(Game.TAG, "outside: a hand through Kevin, $hit points pushed, $live adrift") }
+        val was = stirred; stirred = live
+        if (was > 0 && live == 0) Log.i(Game.TAG, "outside: Kevin is whole again")
+        return live > 0 || was > 0
+    }
+
     private fun takeDown(why: String) {
         generation++
         for (c in chunks) { runCatching { c.entity.removeFromParent() }; runCatching { c.mesh.close() } }
@@ -557,7 +631,7 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         cam.stop()
         bodyEntity?.let { runCatching { it.removeFromParent() } }
         body?.let { runCatching { it.mesh.close() } }
-        body = null; bodyEntity = null; bodyTried = false
+        body = null; bodyEntity = null; bodyTried = false; stirOff = FloatArray(0); stirred = 0; handWas[0] = null; handWas[1] = null
         enhance.close()
         for (e in things.map { it.entity } + listOfNotNull(haloEntity, beamEntity, tapEntity, bearingMark) + chevrons) runCatching { e.removeFromParent() }
         for (k in thingMeshes) runCatching { k.close() }
@@ -1023,6 +1097,12 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         const val CHUNK = 5_000
         const val ROOM_POINT = 0.0075f
         const val KEVIN_POINT = 0.0042f
+        /** A hand through Kevin: reach of a fingertip (m), the fastest hand counted (m/s), and the rates (1/s) of drag, cooling and the pull home. */
+        const val STIR_R = 0.11f
+        const val STIR_MAX = 2.5f
+        const val STIR_DRAG = 2.4f
+        const val STIR_COOL = 0.55f
+        const val STIR_HOME = 2.2f
         const val ROOM_GAIN = 0.85f
         /** The ramp runs from the floor to this height. */
         const val RAMP_H = 2.4f
