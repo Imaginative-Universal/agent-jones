@@ -1049,20 +1049,23 @@ fun DocPanel() {
 fun NotePanel() {
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     val zh = Game.chinese
-    // Empty, with the drop box where the first line goes, while it is being chosen (it is not a reply to Kevin).
+    // While a line for his notes is chosen (it is not a reply to Kevin): the notes so far, or the empty state before
+    // the first line, and the drop box at the foot where the new line goes.
     if (Game.pickToNotes) {
+        val have = Game.note?.lines.orEmpty()
         Column(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xF0071216)).border(1.dp, Ink.CyanDim, RoundedCornerShape(8.dp)).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(t(Ui.NOTES_TITLE), fontSize = 15.sp, fontFamily = Mono, color = Ink.CyanDim, letterSpacing = 1.sp)
             Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.Line))
-            Text(t(Ui.NOTES_EMPTY), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2, lineHeight = 21.sp)
+            if (have.isEmpty()) Text(t(Ui.NOTES_EMPTY), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2, lineHeight = 21.sp)
+            else for (l in have) Text("  " + l.text(zh), fontSize = 14.sp, fontFamily = Mono, color = Ink.Text2, lineHeight = 18.sp)
             Spacer(Modifier.weight(1f))
             // Lit, like the slot's ring, while a carried answer is over it: a drop is possible.
             val hot = Game.dropNear
             Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(14.dp)).background(if (hot) Ink.Cyan.copy(alpha = 0.22f) else Color.Transparent)
                 .border(if (hot) 3.dp else 1.dp, Ink.Cyan, RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center) {
-                Text(t(Ui.NOTES_HINT), fontSize = 16.sp, color = if (hot) Ink.Cyan else Ink.CyanDim)
+                Text(t(if (have.isEmpty()) Ui.NOTES_HINT else Ui.NOTES_HINT_NEXT), fontSize = 16.sp, color = if (hot) Ink.Cyan else Ink.CyanDim)
             }
         }
         return

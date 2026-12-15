@@ -36156,5 +36156,155 @@
     ]
    }
   ]
+ },
+ "c5_j_done_en_a": {
+  "text": "Your résumé is updated, Kevin. It's on your computer, in My Documents. — Jones",
+  "said": "Your résumé is updated, Kevin. It's on your computer, in My Documents.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_done_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_done_en_a_0.wav",
+    "seed": 701,
+    "score": 0.88,
+    "seconds": 6.22,
+    "heard": "Your resume is updated, Kevin. It's on your computer in My Documents.",
+    "diffs": [
+     "r sum -> resume"
+    ]
+   },
+   {
+    "take": "c5_j_done_en_a_1.wav",
+    "seed": 702,
+    "score": 0.88,
+    "seconds": 6.69,
+    "heard": "Your resume is updated, Kevin. It's on your computer in My Documents.",
+    "diffs": [
+     "r sum -> resume"
+    ]
+   },
+   {
+    "take": "c5_j_done_en_a_2.wav",
+    "seed": 703,
+    "score": 0.88,
+    "seconds": 6.92,
+    "heard": "Your resume is updated, Kevin. It's on your computer in My Documents.",
+    "diffs": [
+     "r sum -> resume"
+    ]
+   }
+  ]
+ },
+ "c5_j_done_en_b": {
+  "text": "Your résumé is updated, Kevin. It's on your computer, in My Documents. — Jones",
+  "said": "Your résumé is updated, Kevin. It's on your computer, in My Documents.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_done_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_done_en_b_0.wav",
+    "seed": 701,
+    "score": 0.88,
+    "seconds": 5.25,
+    "heard": "Your resume is updated, Kevin. It's on your computer in My Documents.",
+    "diffs": [
+     "r sum -> resume"
+    ]
+   },
+   {
+    "take": "c5_j_done_en_b_1.wav",
+    "seed": 702,
+    "score": 0.88,
+    "seconds": 5.06,
+    "heard": "Your resume is updated, Kevin. It's on your computer in My Documents.",
+    "diffs": [
+     "r sum -> resume"
+    ]
+   },
+   {
+    "take": "c5_j_done_en_b_2.wav",
+    "seed": 703,
+    "score": 0.88,
+    "seconds": 4.69,
+    "heard": "Your resume is updated, Kevin. It's on your computer in My Documents.",
+    "diffs": [
+     "r sum -> resume"
+    ]
+   }
+  ]
+ },
+ "c5_j_done_zh_a": {
+  "text": "你的简历更新好了，凯文。在你电脑的“我的文档”里。——琼斯",
+  "said": "你的简历更新好了，凯文。在你电脑的“我的文档”里。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_done_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_done_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.923,
+    "seconds": 4.32,
+    "heard": "你的简历更新好了，Kevin，在你电脑的“我的文档”里。",
+    "diffs": [
+     "kai wen -> Kevin"
+    ]
+   },
+   {
+    "take": "c5_j_done_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.923,
+    "seconds": 4.56,
+    "heard": "你的简历更新好了，Kevin，在你电脑的我的文档里。",
+    "diffs": [
+     "kai wen -> Kevin"
+    ]
+   },
+   {
+    "take": "c5_j_done_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.923,
+    "seconds": 4.56,
+    "heard": "你的简历更新好了，Kevin。在你电脑的“我的文档”里。",
+    "diffs": [
+     "kai wen -> Kevin"
+    ]
+   }
+  ]
+ },
+ "c5_j_done_zh_b": {
+  "text": "你的简历更新好了，凯文。在你电脑的“我的文档”里。——琼斯",
+  "said": "你的简历更新好了，凯文。在你电脑的“我的文档”里。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_done_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_done_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.92,
+    "heard": "你的简历更新好了，凯文，在你电脑的“我的文档”里。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_done_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.32,
+    "heard": "你的简历更新好了，凯文。在你电脑的“我的文档”里。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_done_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.48,
+    "heard": "你的简历更新好了，凯文。在你电脑的“我的文档”里。",
+    "diffs": []
+   }
+  ]
  }
 }

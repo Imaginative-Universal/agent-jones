@@ -579,9 +579,14 @@ class DirectorTest {
     }
 
     @Test fun aLineForHisNotesDoesNotGoIntoTheChat() {
-        val d = Director(ChapterFour.chapter)
+        notesPickStaysOutOfChat(ChapterFour.chapter, "c4_note")
+        notesPickStaysOutOfChat(ChapterFive.chapter, "c5_wake")
+    }
+
+    private fun notesPickStaysOutOfChat(chapter: Chapter, id: String) {
+        val d = Director(chapter)
         var guard = 0
-        while ((d.current as? Beat.Pick)?.id != "c4_note" && guard++ < 2000) {
+        while ((d.current as? Beat.Pick)?.id != id && guard++ < 2000) {
             when (val b = d.current) {
                 is Beat.Pick -> d.pick(b.options.first { it.quality == b.wants })
                 is Beat.Place -> { val p = d.loose.firstOrNull { it.slot != null }; if (p != null) d.place(p, p.slot!!) else d.done() }
