@@ -369,6 +369,7 @@ fun GameScreen() {
                 roomScan.start()
                 tracker.start()
                 val exhibit = com.jamesashley.agentjones.scene.Exhibit(root).apply { build() }
+                scope.launch { exhibit.loadModels() }
                 val ambience = com.jamesashley.agentjones.scene.Ambience(root).apply { build() }
                 val hackScene = com.jamesashley.agentjones.scene.Hack(root).apply { onSound = { cue, v, pan, rate -> Game.outsideSound(cue, v, pan, rate) } }
                 val termScale = FloatArray(HackText.SLOTS)

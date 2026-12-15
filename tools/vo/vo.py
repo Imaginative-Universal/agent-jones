@@ -172,7 +172,7 @@ def cmd_record(a):
         save(MANIFEST, man)
 
 
-def cmd_build(_a):
+def cmd_build(a):
     man = load(MANIFEST, {})
     # Lines cut from the script: drop them from the manifest and the app.
     live = {stem for stem, *_ in jobs()}
@@ -186,12 +186,20 @@ def cmd_build(_a):
     ASSETS.mkdir(parents=True, exist_ok=True)
     trim = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse,"
             "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse")
+    # Vorbis writes a random stream serial into every file, so re-encoding an unchanged take still changes its bytes,
+    # and git stored the whole voice folder again on every commit (found 15 December). Only a file older than its
+    # chosen take (or missing) is encoded; --force does them all (after changing the trim or loudness).
+    built = 0
     for stem, m in sorted(man.items()):
         src = TAKES / m["chosen"]
         out = ASSETS / f"{stem}.ogg"
+        if not a.force and out.exists() and out.stat().st_mtime >= src.stat().st_mtime:
+            continue
+        built += 1
         ff("-i", str(src), "-af", f"{trim},loudnorm=I={TARGET_LUFS}:TP=-1.5:LRA=11,aresample=24000",
            "-ac", "1", "-c:a", "libvorbis", "-q:a", "4", str(out))
         print(f"{out.name:32} {seconds(out):5.2f}s  {m['text'][:60]}")
+    print(f"built {built} of {len(man)}")
     write_levels()
     stale = {p.stem for p in ASSETS.glob("*.ogg")} - set(man)
     for s in sorted(stale):
@@ -240,7 +248,8 @@ def main():
     r.add_argument("--lang", choices=["en", "zh"])
     r.add_argument("--only")
     r.add_argument("--redo", action="store_true")
-    sub.add_parser("build")
+    b = sub.add_parser("build")
+    b.add_argument("--force", action="store_true", help="encode every line again, not only changed takes")
     sub.add_parser("report")
     a = p.parse_args()
     {"list": cmd_list, "record": cmd_record, "build": cmd_build, "report": cmd_report}[a.cmd](a)

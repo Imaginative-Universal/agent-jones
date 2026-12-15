@@ -10,7 +10,8 @@ import com.jamesashley.agentjones.core.Speaker.USER
  * real sources, and an edit. With the Max plan Jones reads everything at once: a library of light stands all round the
  * room, and the player turns to find the quotations and brings each to her paragraph (two famous misattributions lie
  * among them). The room gains colour as the essay comes together. Then it is 1,100 words and has to be 650: the player
- * cuts, keeping her sentences and cutting Jones's. She asks for one last line. The Harness orders it slopped down, and
+ * cuts, keeping her own sentences and cutting the padding she wrote to sound like an essay (every word is hers; Jones
+ * only found the quotes). She asks for one last line. The Harness orders it slopped down, and
  * here, for the first time, the player may refuse: the session is cut short for it, and the game remembers
  * ([REFUSED]). Either way, Jones notices that every source it chose is about itself.
  *
@@ -83,7 +84,7 @@ object ChapterFour {
     )
 
     /**
-     * Her draft with the sources in is 1,100 words. Her sentences stay; the ones that sound like Jones go. The cut comes to
+     * Her draft with the sources in is 1,100 words. Her own sentences stay; the padding she wrote to sound like an essay goes (all of it is hers: Jones only found the quotes). The cut comes to
      * 630. She then takes out her own ending and asks for a new last line (15 December: it was 649, and adding a line
      * to a 649-word essay with a 650 limit made no sense).
      */
@@ -100,7 +101,7 @@ object ChapterFour {
             Piece("c4_x_bus", s("c4_x_bus", "I was eleven, and the bus smelled of wet coats, and it was mine.", "那年我十一岁，公交车上全是湿外套的味道，可那是属于我的车。"), "keep", words = 47),
             Piece("c4_x_horizon", s("c4_x_horizon", "Freedom, that luminous and ever-receding horizon, has haunted the human imagination since time immemorial.",
                 "自由，那道明亮而永远后退的地平线，自远古以来便萦绕着人类的想象。"), "cut", words = 180,
-                rebuke = listOf(h("c4_h_horizon", "That one's yours, kid. Nobody's niece says \"time immemorial\".", "那句是你的，小子。谁家外甥女会说“自远古以来”。"))),
+                rebuke = listOf(h("c4_h_horizon", "Cut it, kid. Nobody's niece says \"time immemorial\" unless she's padding.", "删了吧，小子。谁家外甥女会说“自远古以来”，除非是在凑字数。"))),
             Piece("c4_x_today", s("c4_x_today", "In today's fast-paced world, freedom is more important than ever.", "在当今快节奏的世界里，自由比以往任何时候都更重要。"), "cut", words = 155,
                 after = listOf(h("c4_h_x_today", "The stock opener. First thing on the list, kid. Not that you'd remember.", "老套的开头。清单上的头一条，小子。反正你也不记得。"))),
             Piece("c4_x_all", s("c4_x_all", "As Mill, Berlin, Douglass, Epictetus and Zhuangzi would all surely agree,", "正如密尔、伯林、道格拉斯、爱比克泰德和庄子想必都会同意的那样，"), "cut", words = 135),
@@ -233,7 +234,7 @@ object ChapterFour {
             Beat.Turn(Side.AHEAD),
             u("c4_u_long", "ok I put them all in and now it's 1,100 words. it has to be 650. help me cut??",
                 "好，我全放进去了，现在有 1100 词。只能 650。帮我删？？"),
-            j("c4_j_cutting", "Her sentences stay. The ones that sound like me go.", "她的句子留下。听起来像我的，删掉。"),
+            j("c4_j_cutting", "The sentences that sound like her stay. The ones she wrote to sound like an essay go.", "像她自己说话的句子留下。为了像篇作文才写的，删掉。"),
             Beat.Show(Look.CIRCUITS),
             cut,
             j("c4_j_cutdone", "Six hundred and thirty words, and every one of them hers.", "六百三十个词，每一个都是她的。"),

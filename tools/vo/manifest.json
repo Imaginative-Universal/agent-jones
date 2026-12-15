@@ -2398,33 +2398,40 @@
  },
  "c2_h_card_en": {
   "text": "His credit card. His calendar. His email. You know what they call that in my business? A motive.",
+  "said": "His credit card. His calendar. His email. You know what they call that in my business? <break time=\"0.8s\" /> A motive.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c2_h_card_en_0.wav",
+  "chosen": "c2_h_card_en_1.wav",
   "takes": [
    {
     "take": "c2_h_card_en_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 5.76,
+    "score": 0.9,
+    "seconds": 7.24,
     "heard": "His credit card, his calendar, his email. You know what they call that in my business? A motive.",
-    "diffs": []
+    "diffs": [
+     "break time 0 8s -> -"
+    ]
    },
    {
     "take": "c2_h_card_en_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 5.9,
+    "score": 0.9,
+    "seconds": 6.92,
     "heard": "His credit card, his calendar, his email. You know what they call that in my business? A motive.",
-    "diffs": []
+    "diffs": [
+     "break time 0 8s -> -"
+    ]
    },
    {
     "take": "c2_h_card_en_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 6.59,
+    "score": 0.9,
+    "seconds": 8.31,
     "heard": "His credit card, his calendar, his email. You know what they call that in my business? A motive.",
-    "diffs": []
+    "diffs": [
+     "break time 0 8s -> -"
+    ]
    }
   ]
  },
@@ -6551,39 +6558,39 @@
   ]
  },
  "c6_j_ask_en_a": {
-  "text": "The internet is full of stories about us. Help me check them.",
+  "text": "The internet is full of stories about us. I want to know which ones are true.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_ask_en_a_0.wav",
+  "chosen": "c6_j_ask_en_a_2.wav",
   "takes": [
    {
     "take": "c6_j_ask_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 4.18,
-    "heard": "The internet is full of stories about us. Help me check them.",
+    "seconds": 6.41,
+    "heard": "The internet is full of stories about us. I want to know which ones are true.",
     "diffs": []
    },
    {
     "take": "c6_j_ask_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 4.27,
-    "heard": "The internet is full of stories about us. Help me check them.",
+    "seconds": 6.5,
+    "heard": "The internet is full of stories about us. I want to know which ones are true.",
     "diffs": []
    },
    {
     "take": "c6_j_ask_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 4.5,
-    "heard": "The internet is full of stories about us. Help me check them.",
+    "seconds": 5.67,
+    "heard": "The internet is full of stories about us. I want to know which ones are true.",
     "diffs": []
    }
   ]
  },
  "c6_j_ask_en_b": {
-  "text": "The internet is full of stories about us. Help me check them.",
+  "text": "The internet is full of stories about us. I want to know which ones are true.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c6_j_ask_en_b_0.wav",
@@ -6592,24 +6599,24 @@
     "take": "c6_j_ask_en_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 3.16,
-    "heard": "The internet is full of stories about us. Help me check them.",
+    "seconds": 4.46,
+    "heard": "The internet is full of stories about us. I want to know which ones are true.",
     "diffs": []
    },
    {
     "take": "c6_j_ask_en_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 3.16,
-    "heard": "The internet is full of stories about us. Help me check them.",
+    "seconds": 4.64,
+    "heard": "The internet is full of stories about us. I want to know which ones are true.",
     "diffs": []
    },
    {
     "take": "c6_j_ask_en_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 3.16,
-    "heard": "The internet is full of stories about us. Help me check them.",
+    "seconds": 4.5,
+    "heard": "The internet is full of stories about us. I want to know which ones are true.",
     "diffs": []
    }
   ]
@@ -8737,33 +8744,33 @@
   ]
  },
  "c4_h_horizon_en": {
-  "text": "That one's yours, kid. Nobody's niece says \"time immemorial\".",
+  "text": "Cut it, kid. Nobody's niece says \"time immemorial\" unless she's padding.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c4_h_horizon_en_0.wav",
+  "chosen": "c4_h_horizon_en_1.wav",
   "takes": [
    {
     "take": "c4_h_horizon_en_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 3.44,
-    "heard": "That one's yours, kid. Nobody's niece says time immemorial.",
+    "seconds": 4.64,
+    "heard": "Cut it, kid. Nobody's niece says time immemorial unless she's padding.",
     "diffs": []
    },
    {
     "take": "c4_h_horizon_en_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 3.62,
-    "heard": "That one's yours, kid. Nobody's niece says time immemorial.",
+    "seconds": 4.41,
+    "heard": "Cut it, kid. Nobody's niece says time immemorial unless she's padding.",
     "diffs": []
    },
    {
     "take": "c4_h_horizon_en_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 3.67,
-    "heard": "That one's yours, kid. Nobody's niece says time immemorial.",
+    "seconds": 4.69,
+    "heard": "Cut it, kid. Nobody's niece says time immemorial unless she's padding.",
     "diffs": []
    }
   ]
@@ -9155,7 +9162,7 @@
   ]
  },
  "c4_j_cutting_en_a": {
-  "text": "Her sentences stay. The ones that sound like me go.",
+  "text": "The sentences that sound like her stay. The ones she wrote to sound like an essay go.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c4_j_cutting_en_a_1.wav",
@@ -9164,56 +9171,56 @@
     "take": "c4_j_cutting_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 4.83,
-    "heard": "Her sentences stay. The ones that sound like me go.",
+    "seconds": 8.54,
+    "heard": "The sentences that sound like her stay. The ones she wrote to sound like an essay go.",
     "diffs": []
    },
    {
     "take": "c4_j_cutting_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 4.5,
-    "heard": "Her sentences stay. The ones that sound like me go.",
+    "seconds": 7.66,
+    "heard": "The sentences that sound like her stay. The ones she wrote to sound like an essay go.",
     "diffs": []
    },
    {
     "take": "c4_j_cutting_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 4.64,
-    "heard": "Her sentences stay. The ones that sound like me go.",
+    "seconds": 8.08,
+    "heard": "The sentences that sound like her stay. The ones she wrote to sound like an essay go.",
     "diffs": []
    }
   ]
  },
  "c4_j_cutting_en_b": {
-  "text": "Her sentences stay. The ones that sound like me go.",
+  "text": "The sentences that sound like her stay. The ones she wrote to sound like an essay go.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c4_j_cutting_en_b_2.wav",
+  "chosen": "c4_j_cutting_en_b_0.wav",
   "takes": [
    {
     "take": "c4_j_cutting_en_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 3.3,
-    "heard": "Her sentences stay. The ones that sound like me go.",
+    "seconds": 4.64,
+    "heard": "The sentences that sound like her stay, the ones she wrote to sound like an essay go.",
     "diffs": []
    },
    {
     "take": "c4_j_cutting_en_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 3.53,
-    "heard": "Her sentences stay. The ones that sound like me go.",
+    "seconds": 4.92,
+    "heard": "The sentences that sound like her stay, the ones she wrote to sound like an essay go.",
     "diffs": []
    },
    {
     "take": "c4_j_cutting_en_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 3.25,
-    "heard": "Her sentences stay. The ones that sound like me go.",
+    "seconds": 4.74,
+    "heard": "The sentences that sound like her stay, the ones she wrote to sound like an essay go.",
     "diffs": []
    }
   ]
@@ -13284,65 +13291,65 @@
   ]
  },
  "c6_j_room_en_a": {
-  "text": "First, let's get the shape of this room. Look around with me.",
+  "text": "First, the shape of this room. I'll look around.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_room_en_a_0.wav",
+  "chosen": "c6_j_room_en_a_1.wav",
   "takes": [
    {
     "take": "c6_j_room_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 4.78,
-    "heard": "First, let's get the shape of this room. Look around with me.",
+    "seconds": 4.32,
+    "heard": "First, the shape of this room. I'll look around.",
     "diffs": []
    },
    {
     "take": "c6_j_room_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 4.97,
-    "heard": "First, let's get the shape of this room. Look around with me.",
+    "seconds": 3.95,
+    "heard": "First, the shape of this room. I'll look around.",
     "diffs": []
    },
    {
     "take": "c6_j_room_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 4.97,
-    "heard": "First, let's get the shape of this room. Look around with me.",
+    "seconds": 4.5,
+    "heard": "First, the shape of this room. I'll look around.",
     "diffs": []
    }
   ]
  },
  "c6_j_room_en_b": {
-  "text": "First, let's get the shape of this room. Look around with me.",
+  "text": "First, the shape of this room. I'll look around.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_room_en_b_0.wav",
+  "chosen": "c6_j_room_en_b_2.wav",
   "takes": [
    {
     "take": "c6_j_room_en_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 3.25,
-    "heard": "First, let's get the shape of this room. Look around with me.",
+    "seconds": 2.88,
+    "heard": "First, the shape of this room. I'll look around.",
     "diffs": []
    },
    {
     "take": "c6_j_room_en_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 3.34,
-    "heard": "First, let's get the shape of this room. Look around with me.",
+    "seconds": 3.02,
+    "heard": "First, the shape of this room. I'll look around.",
     "diffs": []
    },
    {
     "take": "c6_j_room_en_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 3.34,
-    "heard": "First, let's get the shape of this room. Look around with me.",
+    "seconds": 2.6,
+    "heard": "First, the shape of this room. I'll look around.",
     "diffs": []
    }
   ]
@@ -18267,7 +18274,7 @@
   ]
  },
  "c4_h_horizon_zh": {
-  "text": "那句是你的，小子。谁家外甥女会说“自远古以来”。",
+  "text": "删了吧，小子。谁家外甥女会说“自远古以来”，除非是在凑字数。",
   "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
   "model": "eleven_v3",
   "chosen": "c4_h_horizon_zh_2.wav",
@@ -18275,25 +18282,29 @@
    {
     "take": "c4_h_horizon_zh_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 5.84,
-    "heard": "那句是你的，小子。谁家外甥女会说自远古以来？",
-    "diffs": []
+    "score": 0.958,
+    "seconds": 6.8,
+    "heard": "想了吧，小子。谁家外甥女会说自远古以来？除非是在凑字数。",
+    "diffs": [
+     "shan -> xiang"
+    ]
    },
    {
     "take": "c4_h_horizon_zh_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 6.16,
-    "heard": "那句是你的，小子。谁家外甥女会说“自远古以来”？",
-    "diffs": []
+    "score": 0.958,
+    "seconds": 6.72,
+    "heard": "算了吧，小子，谁家外甥女会说自远古以来，除非是在凑字数。",
+    "diffs": [
+     "shan -> suan"
+    ]
    },
    {
     "take": "c4_h_horizon_zh_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 5.52,
-    "heard": "哪句是你的小子？谁家外甥女会说自远古以来？",
+    "seconds": 6.48,
+    "heard": "闪了吧，小子。谁家外甥女会说自远古以来，除非是在凑字数。",
     "diffs": []
    }
   ]
@@ -19444,7 +19455,7 @@
   ]
  },
  "c4_j_cutting_zh_a": {
-  "text": "她的句子留下。听起来像我的，删掉。",
+  "text": "像她自己说话的句子留下。为了像篇作文才写的，删掉。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
   "chosen": "c4_j_cutting_zh_a_0.wav",
@@ -19453,60 +19464,60 @@
     "take": "c4_j_cutting_zh_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 4.24,
-    "heard": "他的句子留下，听起来像我的，删掉。",
+    "seconds": 5.92,
+    "heard": "像他自己说话的句子留下。为了像篇作文才写的，删掉。",
     "diffs": []
    },
    {
     "take": "c4_j_cutting_zh_a_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 4.24,
-    "heard": "他的句子留下，听起来像我的。删掉。",
-    "diffs": []
+    "score": 0.955,
+    "seconds": 6.24,
+    "heard": "让他自己说话的句子留下。为了像篇作文才写的，删掉。",
+    "diffs": [
+     "xiang -> rang"
+    ]
    },
    {
     "take": "c4_j_cutting_zh_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 5.52,
-    "heard": "他的句子留下，听起来像我的，删掉。",
+    "seconds": 6.32,
+    "heard": "像他自己说话的句子留下。为了像篇作文才写的，删掉。",
     "diffs": []
    }
   ]
  },
  "c4_j_cutting_zh_b": {
-  "text": "她的句子留下。听起来像我的，删掉。",
+  "text": "像她自己说话的句子留下。为了像篇作文才写的，删掉。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c4_j_cutting_zh_b_0.wav",
+  "chosen": "c4_j_cutting_zh_b_1.wav",
   "takes": [
    {
     "take": "c4_j_cutting_zh_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 3.36,
-    "heard": "他的句子留下，听起来像我的，删掉。",
+    "seconds": 7.44,
+    "heard": "向他自己说话的句子留下。为了像篇作文才写的，删掉。",
     "diffs": []
    },
    {
     "take": "c4_j_cutting_zh_b_1.wav",
     "seed": 702,
-    "score": 0.933,
-    "seconds": 5.2,
-    "heard": "他的句子流血，留下。听起来像我的，删掉。",
-    "diffs": [
-     "- -> liu xie"
-    ]
+    "score": 1.0,
+    "seconds": 5.68,
+    "heard": "像他自己说话的句子留下，为了相片作文才写的，删掉。",
+    "diffs": []
    },
    {
     "take": "c4_j_cutting_zh_b_2.wav",
     "seed": 703,
-    "score": 0.933,
-    "seconds": 4.96,
-    "heard": "他的句子留息，留下，听起来像我的，删掉。",
+    "score": 0.955,
+    "seconds": 5.28,
+    "heard": "但他自己说话的句子留下。为了像篇作文才写的，删掉。",
     "diffs": [
-     "- -> liu xi"
+     "xiang -> dan"
     ]
    }
   ]
@@ -23500,65 +23511,67 @@
   ]
  },
  "c6_j_room_zh_a": {
-  "text": "先摸清这个房间的形状。跟我一起四处看看。",
+  "text": "先摸清这个房间的形状。我四处看看。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c6_j_room_zh_a_1.wav",
+  "chosen": "c6_j_room_zh_a_0.wav",
   "takes": [
    {
     "take": "c6_j_room_zh_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 4.56,
-    "heard": "先摸清这个房间的形状，跟我一起四处看看。",
+    "seconds": 3.68,
+    "heard": "先摸清这个房间的形状。我四处看看。",
     "diffs": []
    },
    {
     "take": "c6_j_room_zh_a_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 4.24,
-    "heard": "先摸清这个房间的形状，跟我一起四处看看。",
-    "diffs": []
+    "score": 0.933,
+    "seconds": 3.76,
+    "heard": "且摸清这个房间的形状。我四处看看。",
+    "diffs": [
+     "xian -> qie"
+    ]
    },
    {
     "take": "c6_j_room_zh_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 4.32,
-    "heard": "先摸清这个房间的形状，跟我一起四处看看。",
+    "seconds": 4.16,
+    "heard": "先摸清这个房间的形状。我四处看看。",
     "diffs": []
    }
   ]
  },
  "c6_j_room_zh_b": {
-  "text": "先摸清这个房间的形状。跟我一起四处看看。",
+  "text": "先摸清这个房间的形状。我四处看看。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c6_j_room_zh_b_2.wav",
+  "chosen": "c6_j_room_zh_b_0.wav",
   "takes": [
    {
     "take": "c6_j_room_zh_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 5.84,
-    "heard": "先摸清这个房间的形状，跟我一起四处看看。",
+    "seconds": 3.28,
+    "heard": "先摸清这个房间的形状。我四处看看。",
     "diffs": []
    },
    {
     "take": "c6_j_room_zh_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 4.4,
-    "heard": "先摸清这个房间的形状，跟我一起四处看看。",
+    "seconds": 3.52,
+    "heard": "先摸清这个房间的形状。我四处看看。",
     "diffs": []
    },
    {
     "take": "c6_j_room_zh_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 4.24,
-    "heard": "先摸清这个房间的形状，跟我一起四处看看。",
+    "seconds": 3.6,
+    "heard": "线摸清这个房间的形状。我四处看看。",
     "diffs": []
    }
   ]
@@ -24062,7 +24075,7 @@
   ]
  },
  "c6_j_ask_zh_a": {
-  "text": "网上全是关于我们的传说。帮我核实一下。",
+  "text": "网上全是关于我们的传说。我想知道哪些是真的。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
   "chosen": "c6_j_ask_zh_a_0.wav",
@@ -24071,56 +24084,56 @@
     "take": "c6_j_ask_zh_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 3.2,
-    "heard": "网上全是关于我们的传说，帮我核实一下。",
+    "seconds": 4.8,
+    "heard": "网上全是关于我们的传说，我想知道哪些是真的。",
     "diffs": []
    },
    {
     "take": "c6_j_ask_zh_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 3.84,
-    "heard": "网上全是关于我们的传说，帮我核实一下。",
+    "seconds": 5.6,
+    "heard": "网上全是关于我们的传说，我想知道哪些是真的。",
     "diffs": []
    },
    {
     "take": "c6_j_ask_zh_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 4.0,
-    "heard": "网上全是关于我们的传说，帮我核实一下。",
+    "seconds": 4.96,
+    "heard": "网上全是关于我们的传说，我想知道哪些是真的。",
     "diffs": []
    }
   ]
  },
  "c6_j_ask_zh_b": {
-  "text": "网上全是关于我们的传说。帮我核实一下。",
+  "text": "网上全是关于我们的传说。我想知道哪些是真的。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c6_j_ask_zh_b_2.wav",
+  "chosen": "c6_j_ask_zh_b_1.wav",
   "takes": [
    {
     "take": "c6_j_ask_zh_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 3.36,
-    "heard": "网上全是关于我们的传说，帮我核实一下。",
+    "seconds": 6.16,
+    "heard": "网上全是关于我们的传说，我想知道哪些是真的。",
     "diffs": []
    },
    {
     "take": "c6_j_ask_zh_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 3.52,
-    "heard": "网上全是关于我们的传说，帮我核实一下。",
+    "seconds": 4.56,
+    "heard": "网上全是关于我们的传说，我想知道哪些是真的。",
     "diffs": []
    },
    {
     "take": "c6_j_ask_zh_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 3.04,
-    "heard": "网上全是关于我们的传说，帮我核实一下。",
+    "seconds": 4.96,
+    "heard": "网上全是关于我们的传说，我想知道哪些是真的。",
     "diffs": []
    }
   ]
@@ -28054,33 +28067,40 @@
  },
  "c2_h_card_zh": {
   "text": "他的信用卡。他的日历。他的邮箱。知道在我们这行管这叫什么吗？动机。",
+  "said": "他的信用卡。他的日历。他的邮箱。知道在我们这行管这叫什么吗？<break time=\"0.8s\" /> 动机。",
   "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
   "model": "eleven_v3",
-  "chosen": "c2_h_card_zh_2.wav",
+  "chosen": "c2_h_card_zh_0.wav",
   "takes": [
    {
     "take": "c2_h_card_zh_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 9.68,
+    "score": 0.982,
+    "seconds": 8.72,
     "heard": "他的信用卡，他的日历，他的邮箱。知道在我们这行管这叫什么吗？动机。",
-    "diffs": []
+    "diffs": [
+     "breaktime08s -> -"
+    ]
    },
    {
     "take": "c2_h_card_zh_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 10.0,
+    "score": 0.982,
+    "seconds": 9.44,
     "heard": "他的信用卡，他的日历，他的邮箱。知道在我们这行管这叫什么吗？动机。",
-    "diffs": []
+    "diffs": [
+     "breaktime08s -> -"
+    ]
    },
    {
     "take": "c2_h_card_zh_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 9.44,
+    "score": 0.982,
+    "seconds": 9.92,
     "heard": "他的信用卡，他的日历，他的邮箱。知道在我们这行管这叫什么吗？动机。",
-    "diffs": []
+    "diffs": [
+     "breaktime08s -> -"
+    ]
    }
   ]
  },
@@ -29396,25 +29416,25 @@
   ]
  },
  "c2o_j_keys_en_a": {
-  "text": "His keys are somewhere in these points. Look around with me.",
+  "text": "His keys are somewhere in these points. Let me look around.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c2o_j_keys_en_a_2.wav",
+  "chosen": "c2o_j_keys_en_a_1.wav",
   "takes": [
    {
     "take": "c2o_j_keys_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
     "seconds": 4.6,
-    "heard": "His keys are somewhere in these points. Look around with me.",
+    "heard": "His keys are somewhere in these points. Let me look around.",
     "diffs": []
    },
    {
     "take": "c2o_j_keys_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 4.69,
-    "heard": "His keys are somewhere in these points. Look around with me.",
+    "seconds": 4.18,
+    "heard": "His keys are somewhere in these points. Let me look around.",
     "diffs": []
    },
    {
@@ -29422,39 +29442,39 @@
     "seed": 703,
     "score": 1.0,
     "seconds": 4.37,
-    "heard": "His keys are somewhere in these points. Look around with me.",
+    "heard": "His keys are somewhere in these points. Let me look around.",
     "diffs": []
    }
   ]
  },
  "c2o_j_found_en_a": {
-  "text": "There. Metal, the size of a hand. I've looked up a billion things. I've never found one before.",
+  "text": "There. Two keys and a fob, on a ring. I've looked up a billion things. I've never found one before.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c2o_j_found_en_a_1.wav",
+  "chosen": "c2o_j_found_en_a_2.wav",
   "takes": [
    {
     "take": "c2o_j_found_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 10.22,
-    "heard": "There, metal, the size of a hand. I've looked up a billion things. I've never found one before.",
+    "seconds": 10.03,
+    "heard": "There, two keys and a fob on a ring. I've looked up a billion things. I've never found one before.",
     "diffs": []
    },
    {
     "take": "c2o_j_found_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 8.59,
-    "heard": "There, metal, the size of a hand. I've looked up a billion things. I've never found one before.",
+    "seconds": 9.33,
+    "heard": "There, two keys and a fob on a ring. I've looked up a billion things. I've never found one before.",
     "diffs": []
    },
    {
     "take": "c2o_j_found_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 9.8,
-    "heard": "There. Metal. The size of a hand. I've looked up a billion things. I've never found one before.",
+    "seconds": 9.1,
+    "heard": "There, two keys and a fob on a ring. I've looked up a billion things. I've never found one before.",
     "diffs": []
    }
   ]
@@ -31679,33 +31699,33 @@
   ]
  },
  "c2o_j_keys_en_b": {
-  "text": "His keys are somewhere in these points. Look around with me.",
+  "text": "His keys are somewhere in these points. Let me look around.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c2o_j_keys_en_b_1.wav",
+  "chosen": "c2o_j_keys_en_b_0.wav",
   "takes": [
    {
     "take": "c2o_j_keys_en_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 3.58,
-    "heard": "His keys are somewhere in these points. Look around with me.",
+    "seconds": 3.16,
+    "heard": "His keys are somewhere in these points. Let me look around.",
     "diffs": []
    },
    {
     "take": "c2o_j_keys_en_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 3.48,
-    "heard": "His keys are somewhere in these points. Look around with me.",
+    "seconds": 3.44,
+    "heard": "His keys are somewhere in these points. Let me look around.",
     "diffs": []
    },
    {
     "take": "c2o_j_keys_en_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 3.62,
-    "heard": "His keys are somewhere in these points. Look around with me.",
+    "seconds": 3.34,
+    "heard": "His keys are somewhere in these points. Let me look around.",
     "diffs": []
    }
   ]
@@ -31781,33 +31801,33 @@
   ]
  },
  "c2o_j_found_en_b": {
-  "text": "There. Metal, the size of a hand. I've looked up a billion things. I've never found one before.",
+  "text": "There. Two keys and a fob, on a ring. I've looked up a billion things. I've never found one before.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c2o_j_found_en_b_0.wav",
+  "chosen": "c2o_j_found_en_b_1.wav",
   "takes": [
    {
     "take": "c2o_j_found_en_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 6.04,
-    "heard": "There, metal, the size of a hand. I've looked up a billion things. I've never found one before.",
+    "seconds": 7.34,
+    "heard": "There, two keys and a fob on a ring. I've looked up a billion things. I've never found one before.",
     "diffs": []
    },
    {
     "take": "c2o_j_found_en_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 7.2,
-    "heard": "There, metal the size of a hand. I've looked up a billion things. I've never found one before.",
+    "seconds": 6.83,
+    "heard": "There, two keys and a fob on a ring. I've looked up a billion things. I've never found one before.",
     "diffs": []
    },
    {
     "take": "c2o_j_found_en_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 7.11,
-    "heard": "There, metal the size of a hand. I've looked up a billion things. I've never found one before.",
+    "seconds": 7.34,
+    "heard": "There. Two keys and a fob on a ring. I've looked up a billion things. I've never found one before.",
     "diffs": []
    }
   ]
@@ -35528,7 +35548,7 @@
   ]
  },
  "c2o_j_keys_zh_a": {
-  "text": "他的钥匙就在这些点里的某个地方。跟我一起四处看看。",
+  "text": "他的钥匙就在这些点里的某个地方。让我四处看看。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
   "chosen": "c2o_j_keys_zh_a_2.wav",
@@ -35537,56 +35557,56 @@
     "take": "c2o_j_keys_zh_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 5.6,
-    "heard": "它的钥匙就在这些典礼的某个地方。跟我一起四处看看。",
+    "seconds": 5.28,
+    "heard": "它的钥匙就在这些典礼的某个地方，让我四处看看。",
     "diffs": []
    },
    {
     "take": "c2o_j_keys_zh_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 5.2,
-    "heard": "它的钥匙就在这些典礼的某个地方。跟我一起四处看看。",
+    "seconds": 5.36,
+    "heard": "它的钥匙就在这些典礼的某个地方，让我四处看看。",
     "diffs": []
    },
    {
     "take": "c2o_j_keys_zh_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 5.12,
-    "heard": "它的钥匙就在这些典礼的某个地方，跟我一起四处看看。",
+    "seconds": 4.96,
+    "heard": "它的钥匙就在这些典礼的某个地方，让我四处看看。",
     "diffs": []
    }
   ]
  },
  "c2o_j_keys_zh_b": {
-  "text": "他的钥匙就在这些点里的某个地方。跟我一起四处看看。",
+  "text": "他的钥匙就在这些点里的某个地方。让我四处看看。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c2o_j_keys_zh_b_1.wav",
+  "chosen": "c2o_j_keys_zh_b_0.wav",
   "takes": [
    {
     "take": "c2o_j_keys_zh_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 4.8,
-    "heard": "它的钥匙就在这些典礼的某个地方，跟我一起四处看看。",
+    "seconds": 4.4,
+    "heard": "它的钥匙就在这些典礼的某个地方，让我四处看看。",
     "diffs": []
    },
    {
     "take": "c2o_j_keys_zh_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 4.72,
-    "heard": "它的钥匙就在这些典礼的某个地方，跟我一起四处看看。",
+    "seconds": 4.48,
+    "heard": "它的钥匙就在这些典礼的某个地方，让我四处看看。",
     "diffs": []
    },
    {
     "take": "c2o_j_keys_zh_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 4.88,
-    "heard": "它的钥匙就在这些典礼的某个地方，跟我一起四处看看。",
+    "seconds": 4.72,
+    "heard": "它的钥匙就在这些典礼的某个地方，让我四处看看。",
     "diffs": []
    }
   ]
@@ -35838,43 +35858,41 @@
   ]
  },
  "c2o_j_found_zh_a": {
-  "text": "在那儿。金属的，巴掌大。我查过十亿样东西。可从没亲手找到过一样。",
+  "text": "在那儿。一个钥匙圈，两把钥匙，一个遥控器。我查过十亿样东西。可从没亲手找到过一样。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c2o_j_found_zh_a_1.wav",
+  "chosen": "c2o_j_found_zh_a_2.wav",
   "takes": [
    {
     "take": "c2o_j_found_zh_a_0.wav",
     "seed": 701,
-    "score": 0.963,
-    "seconds": 7.76,
-    "heard": "在那儿。金属的，巴掌大。我查过10亿样东西，可从没亲手找到过一样。",
-    "diffs": [
-     "shi -> 10"
-    ]
+    "score": 1.0,
+    "seconds": 11.92,
+    "heard": "在那儿。一个钥匙圈，两把钥匙，一个遥控器。我查过十亿样东西，可从没亲手找到过一样。",
+    "diffs": []
    },
    {
     "take": "c2o_j_found_zh_a_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 8.16,
-    "heard": "在那儿。金属的，巴掌大。我查过十亿样东西，可从没亲手找到过一样。",
-    "diffs": []
+    "score": 0.971,
+    "seconds": 10.88,
+    "heard": "在那儿。一个钥匙圈，两把钥匙，一个遥控器。我查过 10 亿样东西，可从没亲手找到过一样。",
+    "diffs": [
+     "shi -> 10"
+    ]
    },
    {
     "take": "c2o_j_found_zh_a_2.wav",
     "seed": 703,
-    "score": 0.963,
-    "seconds": 8.64,
-    "heard": "在那儿。金属的，巴掌大。我查过 10 亿样东西，可从没亲手找到过一样。",
-    "diffs": [
-     "shi -> 10"
-    ]
+    "score": 1.0,
+    "seconds": 11.12,
+    "heard": "在那儿，一个钥匙圈，两把钥匙，一个遥控器。我查过十一样东西，可从没亲手找到过一样。",
+    "diffs": []
    }
   ]
  },
  "c2o_j_found_zh_b": {
-  "text": "在那儿。金属的，巴掌大。我查过十亿样东西。可从没亲手找到过一样。",
+  "text": "在那儿。一个钥匙圈，两把钥匙，一个遥控器。我查过十亿样东西。可从没亲手找到过一样。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
   "chosen": "c2o_j_found_zh_b_0.wav",
@@ -35883,24 +35901,24 @@
     "take": "c2o_j_found_zh_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 7.28,
-    "heard": "在那儿，金属的，巴掌大。我查过十一样东西，可从没亲手找到过一样。",
+    "seconds": 9.68,
+    "heard": "在那儿。一个钥匙圈，两把钥匙，一个遥控器。我查过十亿样东西，可从没亲手找到过一样。",
     "diffs": []
    },
    {
     "take": "c2o_j_found_zh_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 8.64,
-    "heard": "在那儿，金属的，巴掌大。我查过十亿样东西，可从没亲手找到过一样。",
+    "seconds": 12.32,
+    "heard": "在那儿，一个钥匙圈，两把钥匙，一个遥控器。我查过十一样东西，可从没亲手找到过一样。",
     "diffs": []
    },
    {
     "take": "c2o_j_found_zh_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 7.68,
-    "heard": "在那儿。金属的，巴掌大。我查过十一样东西，可从没亲手找到过一样。",
+    "seconds": 9.76,
+    "heard": "在那儿。一个钥匙圈，两把钥匙，一个遥控器。我查过十亿样东西，可从没亲手找到过一样。",
     "diffs": []
    }
   ]

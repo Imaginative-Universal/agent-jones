@@ -5,7 +5,11 @@ import com.jamesashley.agentjones.Game
 import com.jamesashley.agentjones.core.Look
 import com.jamesashley.agentjones.core.Prop
 import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.ModelComponent
 import com.pico.spatial.core.ecs.ModelEntity
+import com.pico.spatial.core.ecs.resource.ShaderGraphMaterial
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.pico.spatial.core.ecs.SortAsUIElementComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
@@ -61,6 +65,40 @@ class Exhibit(private val root: Entity) {
     private val parts = HashMap<String, Pair<Entity, Entity>>()
     private val lit = HashSet<String>()
     private var litFor: Any? = null
+    /**
+     * The figure itself as a model drawn with the Hologram shader graph (props/vitruvian.glb, made by
+     * tools/models/vitruvian.py; the shader by tools/shaders/make_shaders.py): its "mind" and "body" parts, each with
+     * its own material so each lights on its own, and the gain each is at now. Empty until [loadModels] has run, or if
+     * either failed: the figure is then drawn in points as before.
+     */
+    private var holo: Entity? = null
+    private val holoParts = HashMap<String, ShaderGraphMaterial>()
+    private val holoGain = HashMap<String, Float>()
+
+    /** Loads the hologram figure (the file off the main thread, the materials on it). Called once, after [build]. */
+    suspend fun loadModels() {
+        val model = withContext(Dispatchers.IO) {
+            runCatching { Entity.load(uriString = "asset://props/vitruvian.glb") }.onFailure { Log.w(Game.TAG, "exhibit: vitruvian failed", it) }.getOrNull()
+        } ?: return
+        val found = HashMap<String, ShaderGraphMaterial>()
+        fun walk(e: Entity) {
+            val n = e.getName()
+            if (n == "mind" || n == "body") e.components[ModelComponent::class.java]?.let { mc ->
+                val m = Shaders.load("Hologram") ?: return@let
+                m.setParameter("Gain", HOLO_DIM)
+                e.components.set(ModelComponent(mc.mesh, m))
+                e.components.set(SortAsUIElementComponent(-429f))
+                found[n] = m
+            }
+            e.getChildren().forEach { walk(it) }
+        }
+        walk(model)
+        if (found.size != 2) { Log.w(Game.TAG, "exhibit: vitruvian parts ${found.keys}, keeping the points"); return }
+        holoParts.putAll(found); holo = model
+        // Built already: swap the point figure for the model now.
+        android?.let { a -> listOf("mind", "body").forEach { n -> parts.remove(n)?.let { (d, l) -> a.removeChild(d); a.removeChild(l) } }; a.addChild(model.place(Vector3(0f, 0f, 0f))) }
+        Log.i(Game.TAG, "exhibit: vitruvian hologram ready")
+    }
 
     fun build() {
         moteMat = glow(GOLD, 0.8f)
@@ -242,6 +280,13 @@ class Exhibit(private val root: Entity) {
         }
         val d = Layout.desk()
         a.move(Vector3(ANDROID_X, d.y + 0.02f, ANDROID_Z), yawQuat(t * 2 * PI.toFloat() / TURN_S), ANDROID_SCALE)
+        // The hologram's parts brighten over half a second when lit (a Float parameter per part).
+        for ((name, m) in holoParts) {
+            val want = if (name in lit) 1f else HOLO_DIM
+            val g = holoGain[name] ?: HOLO_DIM
+            val next = if (kotlin.math.abs(want - g) < 0.01f) want else g + (want - g) * (dt * 5f).coerceAtMost(1f)
+            if (next != g || name !in holoGain) { holoGain[name] = next; m.setParameter("Gain", next) }
+        }
         for ((name, pair) in parts) {
             val on2 = name == "frame" || name in lit
             pair.first.move(if (on2) PARKED else Vector3(0f, 0f, 0f))
@@ -254,13 +299,14 @@ class Exhibit(private val root: Entity) {
         val a = Entity().place(PARKED)
         root.addChild(a)
         android = a
+        holo?.let { a.addChild(it.place(Vector3(0f, 0f, 0f))) }
         val mat = UnlitMaterial.create(BlendingMode.ADD).apply {
             setBaseColor(Color4(1f, 1f, 1f, 1f)); setCullingMode(MaterialCullingMode.NONE); setDepthWrite(false)
         }
         val r = Random(41)
         fun shapes(f: PointCloud.Shapes.() -> Unit) = PointCloud.Shapes().apply(f).tris
         val sets = linkedMapOf(
-            // MIND: the head.
+            // MIND: the head (points only if the hologram model did not load).
             "mind" to (PointCloud.sample(shapes { ellipsoid(Vector3(0f, 0.9f, 0f), Vector3(0.062f, 0.078f, 0.068f)); capsule(Vector3(0f, 0.8f, 0f), Vector3(0f, 0.84f, 0f), 0.025f) }, 900, r) to CYAN_WHITE),
             // BODY: the trunk and both poses of the limbs.
             "body" to (PointCloud.sample(shapes {
@@ -277,6 +323,7 @@ class Exhibit(private val root: Entity) {
             "memory" to (column(r) to VIOLET),
             "frame" to (frame(r) to GOLD_DIM),
         )
+        if (holo != null) { sets.remove("mind"); sets.remove("body") }
         for ((name, pair) in sets) {
             val (bag, c) = pair
             fun points(k: Float): PointCloud.Points {
@@ -318,7 +365,9 @@ class Exhibit(private val root: Entity) {
     private fun frame(r: Random): PointCloud.Bag {
         val b = PointCloud.Bag()
         val n = Vector3(0f, 0f, 1f)
-        repeat(700) { val a = r.nextFloat() * 2 * PI.toFloat(); b.add(Vector3(cos(a) * 0.5f, 0.5f + sin(a) * 0.5f, 0f), n) }
+        // The circle on the navel, touching the raised hands and the spread feet; the square as tall as the arms are wide
+        // (tools/models/vitruvian.py prints both).
+        repeat(700) { val a = r.nextFloat() * 2 * PI.toFloat(); b.add(Vector3(cos(a) * 0.56f, 0.54f + sin(a) * 0.56f, 0f), n) }
         repeat(700) {
             val k = r.nextFloat(); val side = it % 4
             b.add(when (side) {
@@ -343,6 +392,8 @@ class Exhibit(private val root: Entity) {
         const val ANDROID_X = 0.88f
         const val ANDROID_Z = -0.55f
         const val ANDROID_SCALE = 0.45f
+        /** The hologram's gain while a part is not yet lit. */
+        const val HOLO_DIM = 0.12f
         const val STACK_X = 0.48f
         const val STACK_Z = -0.78f
         val FULL = floatArrayOf(0f, 0f, 1f, 1f)

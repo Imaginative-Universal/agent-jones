@@ -711,8 +711,9 @@ fun OptionLabel(index: Int) {
     // The card fills its whole panel. A panel's clear margin still hides what is behind it (a dark patch round the card
     // when it is dragged over the chat, 14 December), so there is no clear margin: the panel is the card.
     Box(
-        Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)).background(Color(0xE0061418)).border(1.dp, Ink.CyanDim, RoundedCornerShape(4.dp)).padding(10.dp),
-        contentAlignment = Alignment.CenterStart,
+        Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)).background(Color(0xE0061418)).border(1.dp, Ink.CyanDim, RoundedCornerShape(4.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
+        // Centred: a short phrase hard against the left edge, the right half of the card empty, looked skewed.
+        contentAlignment = Alignment.Center,
     ) {
         Text(o.line.text(Game.chinese), fontSize = 15.sp, fontWeight = bodyWeight, color = Ink.Text, lineHeight = 20.sp, maxLines = 7)
     }
@@ -1054,9 +1055,12 @@ fun NotePanel() {
             Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.Line))
             Text(t(Ui.NOTES_EMPTY), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2, lineHeight = 21.sp)
             Spacer(Modifier.weight(1f))
-            Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, Ink.Cyan, RoundedCornerShape(14.dp)),
+            // Lit, like the slot's ring, while a carried answer is over it: a drop is possible.
+            val hot = Game.dropNear
+            Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(14.dp)).background(if (hot) Ink.Cyan.copy(alpha = 0.22f) else Color.Transparent)
+                .border(if (hot) 3.dp else 1.dp, Ink.Cyan, RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center) {
-                Text(t(Ui.NOTES_HINT), fontSize = 16.sp, color = Ink.CyanDim)
+                Text(t(Ui.NOTES_HINT), fontSize = 16.sp, color = if (hot) Ink.Cyan else Ink.CyanDim)
             }
         }
         return

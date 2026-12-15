@@ -210,6 +210,8 @@ object Game {
     val placing: Boolean get() = director?.current is Beat.Place
     /** Jones's notes file showing now (while it is being read, and after, until the session ends), or null. */
     /** The question open is a line for Jones's own notes ([Beat.Pick.toNotes]): it is dropped on the notes panel. */
+    /** A carried answer is over the drop slot now (set by the room each frame): the drop box lights. */
+    var dropNear = false
     val pickToNotes: Boolean get() {
         val d = director ?: return false
         // Open, or about to be (the database is up for it, or a rebuke is playing in front of it).

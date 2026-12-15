@@ -86,7 +86,8 @@ object Layout {
     /** The document panel of chapters 4 and 5 (the essay, the dossier): ahead, right of the chat. */
     fun doc() = Vector3(0.16f, eye - 0.1f, -0.92f)
     /** Jones's notes file: to the right, a little low, like a page left open beside the work. */
-    fun note() = Vector3(0.62f, eye - 0.12f, -0.95f)
+    // Further right than it was (0.62, -0.95) so the answer cards do not hide it while its first line is chosen.
+    fun note() = Vector3(0.80f, eye - 0.12f, -0.90f)
     /**
      * Where an answer is dropped: the chat's reply slot, or, while the first line of Jones's notes is chosen
      * ([Game.pickToNotes]), the drop box at the foot of the notes panel where it already stands (its 470 dp height,
@@ -401,8 +402,9 @@ class Room(private val root: Entity) {
         sky.update(dt, database)
         // The notes are narrower than the chat: the slot's ring narrows to their drop box while a note line is chosen.
         slot.move(if (picking) Layout.drop() else PARKED, Layout.facing(Layout.drop()))
-        slot.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(if (Game.pickToNotes) 0.62f else 1f, 1f, 1f))
+        slot.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(if (Game.pickToNotes) 0.8f else 1f, 1f, 1f))
         val near = orbs.any { it.dragging && (it.pos - Layout.drop()).len() < Layout.DROP_REACH }
+        Game.dropNear = picking && near
         slotMat.setBaseColor(if (near) CYAN_HOT else CYAN)
         slotMat.setOpacity(if (near) 1f else 0.35f + 0.25f * sin(time * 3f))
 

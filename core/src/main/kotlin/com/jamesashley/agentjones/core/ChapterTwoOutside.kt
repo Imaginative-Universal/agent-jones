@@ -185,8 +185,8 @@ object ChapterTwoOutside {
             "每个词你都认识。椅子是个常跟“坐”一起出现的词。可你从没被一把椅子绊倒过。全是地图，没有地面。"),
         j("c2o_j_fit", "I turned a picture until it fit my walls.", "我把一张图转来转去，直到它对上我的墙。"),
         h("c2o_h_guess", "A lucky guess, kid. Don't fall in love with it.", "碰巧蒙对的，小子。别爱上它。"),
-        j("c2o_j_keys", "His keys are somewhere in these points. Look around with me.",
-            "他的钥匙就在这些点里的某个地方。跟我一起四处看看。"),
+        j("c2o_j_keys", "His keys are somewhere in these points. Let me look around.",
+            "他的钥匙就在这些点里的某个地方。让我四处看看。"),
         Beat.Find("c2o_find_wallet", Thing.WALLET),
         // He tells Kevin, so it is typed into the chat as he says it.
         j("c2o_j_wallet", "Leather. Cards. Not keys. Kevin, I found your wallet.", "皮革。卡片。不是钥匙。凯文，我找到你的钱包了。")
@@ -207,8 +207,8 @@ object ChapterTwoOutside {
         h("c2o_h_dentist", "Leave it there, kid. He's got a dentist.", "到此为止吧，小子。他还要看牙医。"),
         j("c2o_j_onemore", "One more ping.", "还有一个信号点。"),
         Beat.Find("c2o_find_keys", Thing.KEYS),
-        j("c2o_j_found", "There. Metal, the size of a hand. I've looked up a billion things. I've never found one before.",
-            "在那儿。金属的，巴掌大。我查过十亿样东西。可从没亲手找到过一样。"),
+        j("c2o_j_found", "There. Two keys and a fob, on a ring. I've looked up a billion things. I've never found one before.",
+            "在那儿。一个钥匙圈，两把钥匙，一个遥控器。我查过十亿样东西。可从没亲手找到过一样。"),
         h("c2o_h_ground", "Well, I'll be. You found a real thing in a real room, kid. Tell the man.", "嚯，真有你的。你在一个真实的房间里找到了一样真东西，小子。告诉他吧。"),
         u("c2o_u_see", "well? any luck?", "怎么样？找到了吗？"),
         see,

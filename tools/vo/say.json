@@ -43,5 +43,9 @@
  },
  "c2o_j_ami": {
   "en": "He looks like he is in MY room. Wait. Which way is it? Is he in my world, or am I in his?"
+ },
+ "c2_h_card": {
+  "en": "His credit card. His calendar. His email. You know what they call that in my business? <break time=\"0.8s\" /> A motive.",
+  "zh": "他的信用卡。他的日历。他的邮箱。知道在我们这行管这叫什么吗？<break time=\"0.8s\" /> 动机。"
  }
 }
