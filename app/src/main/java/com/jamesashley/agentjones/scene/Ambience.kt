@@ -36,7 +36,8 @@ import kotlin.random.Random
  * of a world and not a stage set. All built once at start from code (no assets) and animated only by turning, fading
  * and revealing prebuilt stages, so a frame costs a few transform and colour writes.
  * - [Look.DARK]: a Thomas strange attractor draws itself far ahead, a thought finding its shape.
- * - [Look.FACTORY]: Kepler's nested Platonic solids hang to the right like a toy mobile, each turning its own way.
+ * - Chapters 3 to 5, every look but the dark: Kepler's nested Platonic solids hang ahead like a toy mobile, taking
+ *   turns with a tesseract (4D rotation projected each frame onto 32 rods), each turning its own way.
  * - [Look.LIBRARY]: ink vines climb the bookcases' uprights as the essay fills ([libraryFill]) and take colour with it.
  * - [Look.NOIR]: an ashtray on the desk, its cigarette's smoke curling up (a looping flipbook), while the desk is up.
  * - [Look.NETWORK]: veins grow over the floor from round the player's feet, pulses running outward along them.
@@ -55,7 +56,15 @@ class Ambience(private val root: Entity) {
     private var darkT = 0f
     private var darkShown = 0f
 
-    // FACTORY: the mobile.
+    // Chapters 3 to 5: the hanging piece, the mobile and the tesseract taking turns.
+    private lateinit var tesseract: Entity
+    private val tessEdges = ArrayList<Entity>()
+    private val tessDots = ArrayList<Entity>()
+    private lateinit var tessMat: UnlitMaterial
+    private lateinit var tessDotMat: UnlitMaterial
+    private lateinit var tessThreadMat: UnlitMaterial
+    private var tessShown = 0f
+    private var hangT = 0f
     private lateinit var mobile: Entity
     private val solids = ArrayList<Pair<Entity, Vector3>>()
     private val solidMats = ArrayList<UnlitMaterial>()
@@ -89,7 +98,7 @@ class Ambience(private val root: Entity) {
 
     fun build() {
         // Pieces are made one a frame in [update] (all at once held the main thread for 6 s on the emulator).
-        pending += listOf("mobile" to ::buildMobile, "attractor" to ::buildAttractor, "noir" to ::buildNoir,
+        pending += listOf("mobile" to ::buildMobile, "tesseract" to ::buildTesseract, "attractor" to ::buildAttractor, "noir" to ::buildNoir,
             "windows" to ::buildWindows, "veins" to ::buildVeins, "vines" to ::buildVines)
     }
 
@@ -139,6 +148,54 @@ class Ambience(private val root: Entity) {
 
     // ---------------------------------------------------------------- FACTORY
 
+    /** The turn that takes +Y onto [d] (a unit vector). */
+    private fun rotateUpTo(d: Vector3): Quat {
+        val c = UP.cross(d)
+        if (c.len() < 1e-5f) return if (d.y > 0f) Quat.identity() else Quat(Vector3(1f, 0f, 0f), Math.PI.toFloat())
+        return Quat(c.normalized(), kotlin.math.acos(d.y.coerceIn(-1f, 1f)))
+    }
+
+    private fun buildTesseract() {
+        tesseract = Entity().place(PARKED)
+        root.addChild(tesseract)
+        tessMat = glow(Color4(0.7f, 0.55f, 1f, 1f), 0f)
+        tessDotMat = glow(Color4(0.85f, 0.95f, 1f, 1f), 0f)
+        val unit = MeshBuilder().apply { rod(Vector3(0f, 0f, 0f), Vector3(0f, 1f, 0f), 0.0035f) }.build("tessEdge")
+        repeat(TESS_EDGES.size) { tessEdges += ModelEntity(unit, tessMat).place(PARKED).sorted(-468f).also { tesseract.addChild(it) } }
+        val dot = MeshResource.createSphere(0.006f)
+        repeat(16) { tessDots += ModelEntity(dot, tessDotMat).place(PARKED).sorted(-467f).also { tesseract.addChild(it) } }
+        // A thread up to the ceiling, as the mobile has: it hangs there as an ornament, and is not somebody like the Harness.
+        tessThreadMat = glow(Color4(0.8f, 0.75f, 0.65f, 1f), 0f)
+        tesseract.addChild(meshEntity("tessThread", tessThreadMat) { rod(Vector3(0f, 0.19f, 0f), Vector3(0f, 1.2f, 0f), 0.0025f) }.place(Vector3(0f, 0f, 0f)).sorted(-461f))
+    }
+
+    /** The tesseract (brought back 14 December; it had been cut from the circuits look as distracting): it takes turns with the mobile. */
+    private fun updateTesseract(dt: Float, on: Boolean) {
+        tessShown = ease(tessShown, if (on) 1f else 0f, dt, 2f)
+        if (tessShown < 0.003f) { tesseract.move(PARKED); return }
+        tesseract.move(HANG_AT(), Quat(UP, time * 0.05f))
+        tessMat.setOpacity(0.55f * tessShown); tessDotMat.setOpacity(0.8f * tessShown); tessThreadMat.setOpacity(0.75f * tessShown)
+        // Turn in two 4D planes (x-w and y-z), then a perspective drop from 4D to 3D.
+        val a = time * 0.23f; val b = time * 0.11f; val c = time * 0.07f
+        val p = Array(16) { i ->
+            var x = if (i and 1 != 0) 1f else -1f; var y = if (i and 2 != 0) 1f else -1f
+            var z = if (i and 4 != 0) 1f else -1f; var w = if (i and 8 != 0) 1f else -1f
+            run { val nx = x * cos(a) - w * sin(a); val nw = x * sin(a) + w * cos(a); x = nx; w = nw }
+            run { val ny = y * cos(b) - z * sin(b); val nz = y * sin(b) + z * cos(b); y = ny; z = nz }
+            run { val nz = z * cos(c) - w * sin(c); val nw = z * sin(c) + w * cos(c); z = nz; w = nw }
+            val f = 0.17f / (2.6f - w)
+            Vector3(x * f, y * f, z * f)
+        }
+        for ((i, e) in tessEdges.withIndex()) {
+            val (u, v) = TESS_EDGES[i]
+            val d = p[v] - p[u]; val l = d.len()
+            if (l < 1e-5f) { e.move(PARKED); continue }
+            e.move(p[u], rotateUpTo(d * (1f / l)), null)
+            e.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(1f, l, 1f))
+        }
+        for ((i, e) in tessDots.withIndex()) e.move(p[i])
+    }
+
     private fun buildMobile() {
         mobile = Entity().place(PARKED)
         root.addChild(mobile)
@@ -182,7 +239,7 @@ class Ambience(private val root: Entity) {
         if (mobileShown < 0.003f) { mobile.move(PARKED); return }
         // A slight swing on its thread.
         val sway = Quat(Vector3(0f, 0f, 1f), 0.05f * sin(time * 0.7f)) * Quat(Vector3(1f, 0f, 0f), 0.04f * sin(time * 0.53f + 1f))
-        mobile.move(Vector3(0.98f, Layout.eye + 0.55f, -1.35f), sway)
+        mobile.move(HANG_AT(), sway)
         for ((i, s) in solids.withIndex()) {
             val (e, axis) = s
             e.move(Vector3(0f, 0f, 0f), Quat(axis, time * (if (i % 2 == 0) 0.25f else -0.18f) * (1f + i * 0.15f)))
@@ -472,14 +529,18 @@ class Ambience(private val root: Entity) {
      * One frame. [look] the room's look while playing (null on the title, credits or in a blackout), [prop] the set
      * piece up, [desk] whether the noir desk is up, [libraryFill] how much of the essay is done (0..1).
      */
-    fun update(dt: Float, look: Look?, prop: Prop?, desk: Boolean, libraryFill: Float) {
+    fun update(dt: Float, look: Look?, prop: Prop?, desk: Boolean, libraryFill: Float, hang: Boolean = false) {
         time += dt
+        // The hanging piece ([hang]: chapters 3 to 5): the mobile and the tesseract, HANG_TURN_S each, one fading as the other comes.
+        if (hang) hangT += dt
+        val mobileTurn = (hangT / HANG_TURN_S).toInt() % 2 == 0
         pending.removeFirstOrNull()?.let { (name, f) ->
             val t1 = System.nanoTime(); f(); ready += name
             Log.i(Game.TAG, "ambience: $name in ${(System.nanoTime() - t1) / 1_000_000} ms")
         }
         if ("attractor" in ready) updateDark(dt, look == Look.DARK)
-        if ("mobile" in ready) updateMobile(dt, look == Look.FACTORY)
+        if ("mobile" in ready) updateMobile(dt, hang && mobileTurn)
+        if ("tesseract" in ready) updateTesseract(dt, hang && !mobileTurn)
         if ("vines" in ready) updateVines(dt, look == Look.LIBRARY, libraryFill)
         if ("noir" in ready) updateNoir(dt, look == Look.NOIR && desk)
         if ("veins" in ready) updateVeins(dt, look == Look.NETWORK)
@@ -499,6 +560,15 @@ class Ambience(private val root: Entity) {
 
 
     companion object {
+        /** A tesseract's 32 edges: vertices (bits x y z w) that differ in one bit. */
+        private val TESS_EDGES: List<Pair<Int, Int>> = (0 until 16).flatMap { i -> (0 until 4).map { b -> i to (i xor (1 shl b)) } }.filter { it.first < it.second }
+        /**
+         * Where the hanging piece hangs: ahead, a little left, about 21 degrees above the eye line. It used to hang at
+         * (0.98, eye + 0.55, -1.35), well to the right and behind the toolbelt's panel, and only over the factory:
+         * the owner never once saw it.
+         */
+        private val HANG_AT = { Vector3(-0.1f, Layout.eye + 0.62f, -1.6f) }
+        private const val HANG_TURN_S = 40f
         const val THOUGHT_STAGES = 12
         const val THOUGHT_STEPS = 650
         const val THOUGHT_DRAW_S = 4f

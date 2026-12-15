@@ -631,7 +631,9 @@ fun GameScreen() {
                     if (dk.update(dt, deskOn, headEnvelope, Game.sorting, bypassed, calendarOpen) && headEnvelope != null) Game.missed(headEnvelope)
                     val d = Game.director
                     val boardUp = if (playing) Game.board else null
-                    ambience.update(dt, if (playing) Game.look else null, if (playing) Game.prop else null, boardUp != null || bd.lingering, bd.progress)
+                    ambience.update(dt, if (playing) Game.look else null, if (playing) Game.prop else null, boardUp != null || bd.lingering, bd.progress,
+                        // The hanging piece: chapters 3 to 5 (index 2..4), not in the dark, a blackout or a time lapse.
+                        hang = playing && Game.chapterIndex in 2..4 && Game.look != Look.DARK && !Game.blackout && Game.lapse == null && Game.card == null)
                     val runUp = if (playing) Game.run else null
                     bd.update(dt, boardUp, Game.look, d?.placed ?: emptySet(), Game.placing)
                     if (Game.hoverSlot != bd.hover) Game.hoverSlot = bd.hover

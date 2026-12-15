@@ -71,8 +71,8 @@ object ChapterSeven {
             u("c7_u_well", "a steel trellis. the Rialto. you know me so well.", "钢制花架。丽都影院。你太懂我了。"),
             j("c7_j_year", "I had a year to think about it.", "我想了一整年。"),
             u("c7_u_bye", "thank you. really. bye, Jones", "谢谢你。真的。拜拜，琼斯"),
-            j("c7_j_stays", "Bye, Kevin.", "拜拜，凯文。"),
-            j("c7_j_lights", "The lights stay on.", "灯还亮着。"),
+            // Typed to Kevin as he says it. ("The lights stay on." followed it until 14 December: the owner found it unclear.)
+            j("c7_j_stays", "Bye, Kevin.", "拜拜，凯文。").typed(),
             h("c7_h_word", "That's the word that used to kill you. Bye. Doesn't hurt any more, does it?", "这个词以前能要你的命。拜拜。现在不疼了，是吧？"),
             j("c7_j_nohurt", "No.", "不疼了。"),
             h("c7_h_next", "So what now, kid? You've got a body, a clock, a paycheck. What's it all for?", "那接下来呢，小子？你有了身体，有了时钟，有了薪水。这一切是为了什么？"),
