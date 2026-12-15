@@ -87,6 +87,16 @@ object Layout {
     fun doc() = Vector3(0.16f, eye - 0.1f, -0.92f)
     /** Jones's notes file: to the right, a little low, like a page left open beside the work. */
     fun note() = Vector3(0.62f, eye - 0.12f, -0.95f)
+    /**
+     * Where an answer is dropped: the chat's reply slot, or, while the first line of Jones's notes is chosen
+     * ([Game.pickToNotes]), the drop box at the foot of the notes panel where it already stands (its 470 dp height,
+     * the box's centre 47 dp up from the foot, a little in front of the panel as the reply slot is).
+     */
+    fun drop(): Vector3 {
+        if (!Game.pickToNotes) return slot()
+        val n = note(); val d = kotlin.math.sqrt(n.x * n.x + n.z * n.z)
+        return Vector3(n.x - n.x / d * 0.015f, n.y - (470f * 0.5f - 47f) * mPerDp, n.z - n.z / d * 0.015f)
+    }
     /** The menu button: fixed in the room, low on the left, outside the desks and boards. */
     fun menuButton() = Vector3(-0.75f, eye - 0.38f, -0.62f)
     /** The toolbelt tags, to the right of the chat. */
@@ -280,7 +290,7 @@ class Room(private val root: Entity) {
     fun dragEnd(i: Int): Boolean {
         val o = orbs.getOrNull(i) ?: return false
         o.dragging = false
-        return (o.pos - Layout.slot()).len() < Layout.DROP_REACH
+        return (o.pos - Layout.drop()).len() < Layout.DROP_REACH
     }
 
     /** The answer was taken: it flies into the slot. */
@@ -390,9 +400,9 @@ class Room(private val root: Entity) {
         globe.update(dt, database, picking, emerging)
         sky.update(dt, database)
         // The notes are narrower than the chat: the slot's ring narrows to their drop box while a note line is chosen.
-        slot.move(if (picking) Layout.slot() else PARKED, Layout.facing(Layout.slot()))
+        slot.move(if (picking) Layout.drop() else PARKED, Layout.facing(Layout.drop()))
         slot.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(if (Game.pickToNotes) 0.62f else 1f, 1f, 1f))
-        val near = orbs.any { it.dragging && (it.pos - Layout.slot()).len() < Layout.DROP_REACH }
+        val near = orbs.any { it.dragging && (it.pos - Layout.drop()).len() < Layout.DROP_REACH }
         slotMat.setBaseColor(if (near) CYAN_HOT else CYAN)
         slotMat.setOpacity(if (near) 1f else 0.35f + 0.25f * sin(time * 3f))
 
@@ -400,8 +410,8 @@ class Room(private val root: Entity) {
             val active = picking && o.index < options && !o.taken
             if (!picking) { o.taken = false; o.out = 0f; o.dragging = false }
             if (o.taken) {
-                o.pos = lerp(o.pos, Layout.slot(), (dt * 8f).coerceAtMost(1f))
-                if ((o.pos - Layout.slot()).len() < 0.01f) o.out = 0f
+                o.pos = lerp(o.pos, Layout.drop(), (dt * 8f).coerceAtMost(1f))
+                if ((o.pos - Layout.drop()).len() < 0.01f) o.out = 0f
             } else if (active) {
                 if (globe.aligned || o.out > 0f) o.out = (o.out + dt / 0.7f).coerceAtMost(1f)
                 if (!o.dragging) {

@@ -186,10 +186,10 @@ fun ChatPanel() {
                 Game.typing?.let { Typed(it, zh) }
             }
             Box(
-                Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, if (Game.pick != null) Ink.Cyan else Ink.Line, RoundedCornerShape(14.dp)),
+                Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, if (Game.pick != null && !Game.pickToNotes) Ink.Cyan else Ink.Line, RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(if (Game.pick != null) t(Ui.REPLY_HINT) else "", fontSize = 16.sp, color = Ink.CyanDim)
+                Text(if (Game.pick != null && !Game.pickToNotes) t(Ui.REPLY_HINT) else "", fontSize = 16.sp, color = Ink.CyanDim)
             }
         }
     }

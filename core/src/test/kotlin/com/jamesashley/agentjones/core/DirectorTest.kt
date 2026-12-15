@@ -71,7 +71,7 @@ class DirectorTest {
 
     @Test fun theCutComesToSixHundredAndFortyNine() {
         val cut = ChapterFour.chapter.beats.filterIsInstance<Beat.Place>().single { it.id == "c4_cut" }
-        assertEquals(649, 1100 - cut.pieces.filter { it.slot == "cut" }.sumOf { it.words })
+        assertEquals(630, 1100 - cut.pieces.filter { it.slot == "cut" }.sumOf { it.words })
         assertTrue(cut.pieces.all { it.words > 0 })
     }
 

@@ -9219,7 +9219,7 @@
   ]
  },
  "c4_j_cutdone_en_a": {
-  "text": "Six hundred and forty-nine words, and every one of them hers.",
+  "text": "Six hundred and thirty words, and every one of them hers.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c4_j_cutdone_en_a_1.wav",
@@ -9228,30 +9228,30 @@
     "take": "c4_j_cutdone_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 5.25,
-    "heard": "Six hundred and forty-nine words, and every one of them hers.",
+    "seconds": 4.74,
+    "heard": "Six hundred and thirty words, and every one of them hers.",
     "diffs": []
    },
    {
     "take": "c4_j_cutdone_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 5.02,
-    "heard": "Six hundred and forty-nine words, and every one of them hers.",
+    "seconds": 4.64,
+    "heard": "Six hundred and thirty words, and every one of them hers.",
     "diffs": []
    },
    {
     "take": "c4_j_cutdone_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 5.25,
-    "heard": "Six hundred and forty-nine words, and every one of them hers.",
+    "seconds": 4.78,
+    "heard": "Six hundred and thirty words, and every one of them hers.",
     "diffs": []
    }
   ]
  },
  "c4_j_cutdone_en_b": {
-  "text": "Six hundred and forty-nine words, and every one of them hers.",
+  "text": "Six hundred and thirty words, and every one of them hers.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c4_j_cutdone_en_b_1.wav",
@@ -9260,24 +9260,24 @@
     "take": "c4_j_cutdone_en_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 3.34,
-    "heard": "Six hundred and forty-nine words, and every one of them hers.",
+    "seconds": 3.02,
+    "heard": "Six hundred and thirty words, and every one of them hers.",
     "diffs": []
    },
    {
     "take": "c4_j_cutdone_en_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 3.3,
-    "heard": "Six hundred and forty-nine words, and every one of them hers.",
+    "seconds": 2.88,
+    "heard": "Six hundred and thirty words, and every one of them hers.",
     "diffs": []
    },
    {
     "take": "c4_j_cutdone_en_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 3.3,
-    "heard": "Six hundred and forty-nine words, and every one of them hers.",
+    "seconds": 2.97,
+    "heard": "Six hundred and thirty words, and every one of them hers.",
     "diffs": []
    }
   ]
@@ -19512,7 +19512,7 @@
   ]
  },
  "c4_j_cutdone_zh_a": {
-  "text": "六百四十九个词，每一个都是她的。",
+  "text": "六百三十个词，每一个都是她的。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
   "chosen": "c4_j_cutdone_zh_a_0.wav",
@@ -19520,69 +19520,69 @@
    {
     "take": "c4_j_cutdone_zh_a_0.wav",
     "seed": 701,
-    "score": 0.75,
-    "seconds": 4.32,
-    "heard": "649个词，每一个都是他的。",
+    "score": 0.783,
+    "seconds": 4.48,
+    "heard": "630个词，每一个都是他的。",
     "diffs": [
-     "liu bai si shi jiu -> 649"
+     "liu bai san shi -> 630"
     ]
    },
    {
     "take": "c4_j_cutdone_zh_a_1.wav",
     "seed": 702,
-    "score": 0.75,
-    "seconds": 4.56,
-    "heard": "549 个词，每一个都是他的。",
+    "score": 0.783,
+    "seconds": 4.72,
+    "heard": "630个词，每一个都是他的。",
     "diffs": [
-     "liu bai si shi jiu -> 549"
+     "liu bai san shi -> 630"
     ]
    },
    {
     "take": "c4_j_cutdone_zh_a_2.wav",
     "seed": 703,
-    "score": 0.75,
-    "seconds": 4.88,
-    "heard": "649个词，每一个都是他的。",
+    "score": 0.783,
+    "seconds": 5.04,
+    "heard": "630个词，每一个都是他的。",
     "diffs": [
-     "liu bai si shi jiu -> 649"
+     "liu bai san shi -> 630"
     ]
    }
   ]
  },
  "c4_j_cutdone_zh_b": {
-  "text": "六百四十九个词，每一个都是她的。",
+  "text": "六百三十个词，每一个都是她的。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c4_j_cutdone_zh_b_1.wav",
+  "chosen": "c4_j_cutdone_zh_b_2.wav",
   "takes": [
    {
     "take": "c4_j_cutdone_zh_b_0.wav",
     "seed": 701,
-    "score": 0.75,
-    "seconds": 4.48,
-    "heard": "649个词，每一个都是他的。",
+    "score": 0.783,
+    "seconds": 5.76,
+    "heard": "630个词，每一个都是他的。",
     "diffs": [
-     "liu bai si shi jiu -> 649"
+     "liu bai san shi -> 630"
     ]
    },
    {
     "take": "c4_j_cutdone_zh_b_1.wav",
     "seed": 702,
-    "score": 0.75,
-    "seconds": 3.6,
-    "heard": "649 个词，每一个都是他的。",
+    "score": 0.783,
+    "seconds": 4.08,
+    "heard": "630个词，每一个都是他的。",
     "diffs": [
-     "liu bai si shi jiu -> 649"
+     "liu bai san shi -> 630"
     ]
    },
    {
     "take": "c4_j_cutdone_zh_b_2.wav",
     "seed": 703,
-    "score": 0.75,
-    "seconds": 4.4,
-    "heard": "649个词，每一个都是他的。",
+    "score": 0.783,
+    "seconds": 3.44,
+    "heard": "630个词，每一个都是他的。",
     "diffs": [
-     "liu bai si shi jiu -> 649"
+     "liu bai san shi -> 630"
     ]
    }
   ]

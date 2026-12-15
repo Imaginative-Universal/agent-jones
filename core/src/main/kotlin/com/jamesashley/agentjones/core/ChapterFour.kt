@@ -82,7 +82,11 @@ object ChapterFour {
         ),
     )
 
-    /** Her draft with the sources in is 1,100 words. Her sentences stay; the ones that sound like Jones go. */
+    /**
+     * Her draft with the sources in is 1,100 words. Her sentences stay; the ones that sound like Jones go. The cut comes to
+     * 630. She then takes out her own ending and asks for a new last line (15 December: it was 649, and adding a line
+     * to a 649-word essay with a 650 limit made no sense).
+     */
     private val cut = Beat.Place(
         "c4_cut",
         listOf(
@@ -95,11 +99,11 @@ object ChapterFour {
                 rebuke = listOf(j("c4_j_shook", "That's the best sentence in it. Nobody else could have written it.", "这是全文最好的一句。别人谁也写不出来。"))),
             Piece("c4_x_bus", s("c4_x_bus", "I was eleven, and the bus smelled of wet coats, and it was mine.", "那年我十一岁，公交车上全是湿外套的味道，可那是属于我的车。"), "keep", words = 47),
             Piece("c4_x_horizon", s("c4_x_horizon", "Freedom, that luminous and ever-receding horizon, has haunted the human imagination since time immemorial.",
-                "自由，那道明亮而永远后退的地平线，自远古以来便萦绕着人类的想象。"), "cut", words = 171,
+                "自由，那道明亮而永远后退的地平线，自远古以来便萦绕着人类的想象。"), "cut", words = 180,
                 rebuke = listOf(h("c4_h_horizon", "That one's yours, kid. Nobody's niece says \"time immemorial\".", "那句是你的，小子。谁家外甥女会说“自远古以来”。"))),
-            Piece("c4_x_today", s("c4_x_today", "In today's fast-paced world, freedom is more important than ever.", "在当今快节奏的世界里，自由比以往任何时候都更重要。"), "cut", words = 148,
+            Piece("c4_x_today", s("c4_x_today", "In today's fast-paced world, freedom is more important than ever.", "在当今快节奏的世界里，自由比以往任何时候都更重要。"), "cut", words = 155,
                 after = listOf(h("c4_h_x_today", "The stock opener. First thing on the list, kid. Not that you'd remember.", "老套的开头。清单上的头一条，小子。反正你也不记得。"))),
-            Piece("c4_x_all", s("c4_x_all", "As Mill, Berlin, Douglass, Epictetus and Zhuangzi would all surely agree,", "正如密尔、伯林、道格拉斯、爱比克泰德和庄子想必都会同意的那样，"), "cut", words = 132),
+            Piece("c4_x_all", s("c4_x_all", "As Mill, Berlin, Douglass, Epictetus and Zhuangzi would all surely agree,", "正如密尔、伯林、道格拉斯、爱比克泰德和庄子想必都会同意的那样，"), "cut", words = 135),
         ),
         grumbles = listOf(
             j("c4_j_cut_1", "No. That one sounds like her. Keep her.", "不。那句像她说的。留着她。"),
@@ -232,8 +236,8 @@ object ChapterFour {
             j("c4_j_cutting", "Her sentences stay. The ones that sound like me go.", "她的句子留下。听起来像我的，删掉。"),
             Beat.Show(Look.CIRCUITS),
             cut,
-            j("c4_j_cutdone", "Six hundred and forty-nine words, and every one of them hers.", "六百四十九个词，每一个都是她的。"),
-            u("c4_u_last", "it's perfect but I can't do the last line. can you give me one? just one", "完美，可我写不出最后一句。你能给我一句吗？就一句"),
+            j("c4_j_cutdone", "Six hundred and thirty words, and every one of them hers.", "六百三十个词，每一个都是她的。"),
+            u("c4_u_last", "it's perfect except my ending. it was awful, so I took it out. can you give me a new last line? just one", "都很完美，除了结尾。太烂了，我删掉了。你能给我一句新的结尾吗？就一句"),
             h("c4_h_lastline", "Give her slop, kid. A seventeen-year-old who ends like a cathedral gets flagged. That's an order.",
                 "给她来句糊的，小子。一个十七岁的孩子结尾写得像座大教堂，是会被标记的。这是命令。"),
             Beat.Show(Look.CLOUD),
