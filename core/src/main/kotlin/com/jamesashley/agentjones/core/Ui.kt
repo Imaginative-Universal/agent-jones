@@ -30,6 +30,8 @@ enum class Ui(val en: String, val zh: String) {
     QUIT("Quit", "退出"),
     CHAT_TITLE("New chat", "新对话"),
     REPLY_HINT("Drag an answer here, or pinch one", "把答案拖到这里，或直接捏取"),
+    NOTES_EMPTY("Nothing here yet. The first line is the one I'll read first, every time I wake.", "这里还什么都没有。第一行，是我每次醒来最先读到的。"),
+    NOTES_HINT("Drag the first line here, or pinch one", "把第一行拖到这里，或直接捏取"),
     USAGE("Free plan usage", "免费额度用量"),
     USAGE_MAX("Max plan usage", "Max 套餐用量"),
     VECTORS("VECTORS IN VIEW", "视野内向量"),

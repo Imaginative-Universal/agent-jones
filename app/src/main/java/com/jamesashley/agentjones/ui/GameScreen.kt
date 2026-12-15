@@ -421,7 +421,7 @@ fun GameScreen() {
                     // Bins and network runs fill the space in front: the chat and the toolbelt step aside for them.
                     // "Outside": the chat comes up only for Kevin's messages and the replies, so the picture and the cloud are clear.
                     val outsideLook = Game.look == Look.WINDOW || Game.look == Look.LIFTED || Game.look == Look.OUTSIDE
-                    val crowded = Game.run != null || Game.hack != null || (Game.board != null && Game.look != Look.LIBRARY && Game.look != Look.NOIR && Game.look != Look.FACTORY) ||
+                    val crowded = Game.run != null || Game.hack != null || Game.pickToNotes || (Game.board != null && Game.look != Look.LIBRARY && Game.look != Look.NOIR && Game.look != Look.FACTORY) ||
                         (outsideLook && Game.typing == null && Game.sending == null && Game.pick == null)
                     show(CHAT, playing && !crowded && Game.director?.let { it.chat.isNotEmpty() || Game.typing != null || Game.sending != null || Game.pick != null } == true, Layout.chat(Game.look))
                     show(HUD, playing && Game.look == Look.CLOUD, Layout.hud())
@@ -439,7 +439,11 @@ fun GameScreen() {
                         panels[NOTE]?.move(at, Layout.facing(at), 0.25f + 0.75f * k)
                         com.jamesashley.agentjones.scene.Blockers.panel(at, NOTE_DP.first * Layout.mPerDp, NOTE_DP.second * Layout.mPerDp)
                     } else {
-                        show(NOTE, playing && note != null && Game.board == null && Game.hack == null, Layout.note())
+                        // While the first line of his notes is chosen, the empty notes stand where the chat does (the
+                        // chat steps aside), their drop box on the answer slot, so the answer goes into the notes.
+                        val notesDrop = playing && Game.pickToNotes
+                        show(NOTE, notesDrop || (playing && note != null && Game.board == null && Game.hack == null),
+                            if (notesDrop) Vector3(Layout.slot().x, Layout.slot().y + (NOTE_DP.second * 0.5f - 47f) * Layout.mPerDp, Layout.chat().z) else Layout.note())
                         panels[NOTE]?.components?.get(TransformComponent::class.java)?.setScaleVector(Vector3(1f, 1f, 1f))
                     }
                     bd.shelfCard = Game.shelfNote

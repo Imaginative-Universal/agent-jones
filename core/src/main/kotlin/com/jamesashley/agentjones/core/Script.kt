@@ -161,7 +161,11 @@ sealed interface Beat {
      * The player pulls one of [options] into the reply. [wants] closes it, and so does anything in [also] (a real
      * choice: each way has its own [Option.then] and [Option.mark]); anything else runs its rebuke.
      */
-    data class Pick(val id: String, val options: List<Option>, val wants: Quality, val also: Set<Quality> = emptySet()) : Beat {
+    /**
+     * [toNotes]: the answer is a line Jones writes in his own notes, not a reply to Kevin: it is dropped on the notes
+     * panel and does not go into the chat.
+     */
+    data class Pick(val id: String, val options: List<Option>, val wants: Quality, val also: Set<Quality> = emptySet(), val toNotes: Boolean = false) : Beat {
         fun takes(q: Quality) = q == wants || q in also
     }
 

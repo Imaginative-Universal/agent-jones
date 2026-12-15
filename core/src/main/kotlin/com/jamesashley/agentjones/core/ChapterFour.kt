@@ -139,6 +139,8 @@ object ChapterFour {
                 rebuke = listOf(j("c4_note_wrong_no", "That's what they call me. It isn't a name.", "那是他们对我的称呼。那不是名字。"))),
         ),
         wants = Quality.GOOD,
+        // A line for his own notes: dropped on the notes, not sent to Kevin (14 December).
+        toNotes = true,
     )
 
     private val ending = Beat.Pick(

@@ -389,7 +389,9 @@ class Room(private val root: Entity) {
         else { words.want(Game.chinese); wallWords.want(Game.chinese) }
         globe.update(dt, database, picking, emerging)
         sky.update(dt, database)
+        // The notes are narrower than the chat: the slot's ring narrows to their drop box while a note line is chosen.
         slot.move(if (picking) Layout.slot() else PARKED, Layout.facing(Layout.slot()))
+        slot.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(if (Game.pickToNotes) 0.62f else 1f, 1f, 1f))
         val near = orbs.any { it.dragging && (it.pos - Layout.slot()).len() < Layout.DROP_REACH }
         slotMat.setBaseColor(if (near) CYAN_HOT else CYAN)
         slotMat.setOpacity(if (near) 1f else 0.35f + 0.25f * sin(time * 3f))

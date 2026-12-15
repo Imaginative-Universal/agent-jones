@@ -577,4 +577,22 @@ class DirectorTest {
         // The first question on the way is what the database shows.
         assertEquals("c1_gift", Director(ChapterOne.chapter).nextPickId)
     }
+
+    @Test fun aLineForHisNotesDoesNotGoIntoTheChat() {
+        val d = Director(ChapterFour.chapter)
+        var guard = 0
+        while ((d.current as? Beat.Pick)?.id != "c4_note" && guard++ < 2000) {
+            when (val b = d.current) {
+                is Beat.Pick -> d.pick(b.options.first { it.quality == b.wants })
+                is Beat.Place -> { val p = d.loose.firstOrNull { it.slot != null }; if (p != null) d.place(p, p.slot!!) else d.done() }
+                null -> break
+                else -> d.done()
+            }
+        }
+        val pick = d.current as Beat.Pick
+        assertTrue(pick.toNotes)
+        val before = d.chat.size
+        assertTrue(d.pick(pick.options.first { it.quality == pick.wants }))
+        assertEquals(before, d.chat.size)
+    }
 }

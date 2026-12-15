@@ -1045,8 +1045,23 @@ fun DocPanel() {
 @Composable
 fun NotePanel() {
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
-    val n = Game.note ?: return
     val zh = Game.chinese
+    // Empty, with the drop box where the first line goes, while it is being chosen (it is not a reply to Kevin).
+    if (Game.pickToNotes) {
+        Column(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xF0071216)).border(1.dp, Ink.CyanDim, RoundedCornerShape(8.dp)).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(t(Ui.NOTES_TITLE), fontSize = 15.sp, fontFamily = Mono, color = Ink.CyanDim, letterSpacing = 1.sp)
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.Line))
+            Text(t(Ui.NOTES_EMPTY), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2, lineHeight = 21.sp)
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, Ink.Cyan, RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center) {
+                Text(t(Ui.NOTES_HINT), fontSize = 16.sp, color = Ink.CyanDim)
+            }
+        }
+        return
+    }
+    val n = Game.note ?: return
     Column(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xF0071216)).border(1.dp, Ink.CyanDim, RoundedCornerShape(8.dp)).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(t(if (n.id == "c4_found") Ui.FOUND_TITLE else Ui.NOTES_TITLE), fontSize = 15.sp, fontFamily = Mono, color = Ink.CyanDim, letterSpacing = 1.sp)

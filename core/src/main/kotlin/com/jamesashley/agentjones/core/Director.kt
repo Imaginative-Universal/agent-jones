@@ -36,7 +36,9 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
 
     val finished get() = queue.isEmpty()
     /** The next question on the way (its [Beat.Pick] id), or null: what the vector database should be showing. */
-    val nextPickId: String? get() = (queue.firstOrNull { it is Beat.Pick } as? Beat.Pick)?.id
+    val nextPickId: String? get() = nextPick?.id
+    /** The next question on the way (the one open, or the one a rebuke is playing in front of), or null. */
+    val nextPick: Beat.Pick? get() = queue.firstOrNull { it is Beat.Pick } as? Beat.Pick
 
     /** The envelopes still to sort on the belt now showing, in order (the first is riding out). */
     val belt = ArrayList<Envelope>()
@@ -80,7 +82,7 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         version++
         if (b.takes(option.quality)) {
             queue.removeFirst()
-            chat += ChatEntry(option.line, fromUser = false)
+            if (!b.toNotes) chat += ChatEntry(option.line, fromUser = false)
             option.mark?.let { marks += it }
             option.then.asReversed().forEach { queue.addFirst(it) }
             return true

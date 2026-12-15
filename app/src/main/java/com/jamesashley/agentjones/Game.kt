@@ -209,6 +209,12 @@ object Game {
     /** The board takes drops: it is the beat playing. */
     val placing: Boolean get() = director?.current is Beat.Place
     /** Jones's notes file showing now (while it is being read, and after, until the session ends), or null. */
+    /** The question open is a line for Jones's own notes ([Beat.Pick.toNotes]): it is dropped on the notes panel. */
+    val pickToNotes: Boolean get() {
+        val d = director ?: return false
+        // Open, or about to be (the database is up for it, or a rebuke is playing in front of it).
+        return d.nextPick?.toNotes == true && (d.current is Beat.Pick || look == com.jamesashley.agentjones.core.Look.CLOUD)
+    }
     val note: Beat.Note? get() = (director?.current as? Beat.Note)?.takeIf { it.lines.isNotEmpty() } ?: director?.note
     /** The slot a carried board piece is over (it lights, so the player knows to let go), or null. */
     var hoverSlot by mutableStateOf<String?>(null)
