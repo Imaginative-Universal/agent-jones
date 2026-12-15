@@ -44,6 +44,8 @@ class Graph:
         # Set by the surface helpers: "ADD" with no depth write, or "OPAQUE" with it.
         self.blending, self.depth_write = "OPAQUE", 1
         self.culling = "NONE"
+        # A vertex-stage node (ND_geometrymodifier_vertexshader) to link to the material's spatial:vertex output.
+        self.vertex = None
 
     def p(self, name): return Param(name, self.params[name][0])
 
@@ -64,7 +66,7 @@ class Graph:
             else:
                 L.append(f"{I}{USD_TYPE[t]} inputs:{p} = {lit(t, v)}")
         L.append(f"{I}token outputs:mtlx:surface.connect = <{self.path}/Surface.outputs:out>")
-        L.append(f"{I}token outputs:spatial:vertex")
+        L.append(f"{I}token outputs:spatial:vertex" + (f".connect = {self.vertex.path()}" if self.vertex else ""))
         for name, ident, inputs, outputs in self.nodes:
             L += ["", f'{I}def Shader "{name}"', f"{I}{{", f'{I}    uniform token info:id = "{ident}"']
             for k, (t, v) in inputs.items():
@@ -77,7 +79,7 @@ class Graph:
                 else:
                     L.append(f"{I}    {uni}{usd} inputs:{k} = {lit(t, v)}")
             for o, t in outputs.items():
-                L.append(f"{I}    {'token' if t == 'surfaceshader' else USD_TYPE[t]} outputs:{o}")
+                L.append(f"{I}    {'token' if t in ('surfaceshader', 'vertexshader') else USD_TYPE[t]} outputs:{o}")
             L.append(f"{I}}}")
         body = "\n".join(L)
         return HEADER + f"""

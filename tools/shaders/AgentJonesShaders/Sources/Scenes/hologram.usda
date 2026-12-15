@@ -44,11 +44,11 @@ def Xform "Root"
         )
         {
             float inputs:Gain = 0.12
-            color3f inputs:Color = (0.31, 0.85, 1.0) (
+            color3f inputs:Color = (0.22, 0.52, 1.0) (
                 colorSpace = "lin_srgb"
             )
             token outputs:mtlx:surface.connect = </Root/HologramCard/Hologram/Surface.outputs:out>
-            token outputs:spatial:vertex
+            token outputs:spatial:vertex.connect = </Root/HologramCard/Hologram/Vertex.outputs:out>
 
             def Shader "n1_time_float"
             {
@@ -56,230 +56,229 @@ def Xform "Root"
                 float outputs:out
             }
 
-            def Shader "n2_position_vector3"
+            def Shader "n2_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n1_time_float.outputs:out>
+                float inputs:in2 = 0.005
+                float outputs:out
+            }
+
+            def Shader "n3_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n2_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n4_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n3_floor_float.outputs:out>
+                float inputs:in2 = 200.0
+                float outputs:out
+            }
+
+            def Shader "n5_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n1_time_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n4_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n6_position_vector3"
             {
                 uniform token info:id = "ND_position_vector3"
                 uniform string inputs:space = "world"
                 float3 outputs:out
             }
 
-            def Shader "n3_cameraposition_vector3"
+            def Shader "n7_cameraposition_vector3"
             {
                 uniform token info:id = "ND__cameraposition_vector3"
                 uniform string inputs:space = "world"
                 float3 outputs:out
             }
 
-            def Shader "n4_subtract_vector3"
+            def Shader "n8_subtract_vector3"
             {
                 uniform token info:id = "ND_subtract_vector3"
-                float3 inputs:in1.connect = </Root/HologramCard/Hologram/n3_cameraposition_vector3.outputs:out>
-                float3 inputs:in2.connect = </Root/HologramCard/Hologram/n2_position_vector3.outputs:out>
+                float3 inputs:in1.connect = </Root/HologramCard/Hologram/n7_cameraposition_vector3.outputs:out>
+                float3 inputs:in2.connect = </Root/HologramCard/Hologram/n6_position_vector3.outputs:out>
                 float3 outputs:out
             }
 
-            def Shader "n5_normalize_vector3"
+            def Shader "n9_normalize_vector3"
             {
                 uniform token info:id = "ND_normalize_vector3"
-                float3 inputs:in.connect = </Root/HologramCard/Hologram/n4_subtract_vector3.outputs:out>
+                float3 inputs:in.connect = </Root/HologramCard/Hologram/n8_subtract_vector3.outputs:out>
                 float3 outputs:out
             }
 
-            def Shader "n6_normal_vector3"
+            def Shader "n10_normal_vector3"
             {
                 uniform token info:id = "ND_normal_vector3"
                 uniform string inputs:space = "world"
                 float3 outputs:out
             }
 
-            def Shader "n7_normalize_vector3"
+            def Shader "n11_normalize_vector3"
             {
                 uniform token info:id = "ND_normalize_vector3"
-                float3 inputs:in.connect = </Root/HologramCard/Hologram/n6_normal_vector3.outputs:out>
+                float3 inputs:in.connect = </Root/HologramCard/Hologram/n10_normal_vector3.outputs:out>
                 float3 outputs:out
             }
 
-            def Shader "n8_dotproduct_vector3"
+            def Shader "n12_dotproduct_vector3"
             {
                 uniform token info:id = "ND_dotproduct_vector3"
-                float3 inputs:in1.connect = </Root/HologramCard/Hologram/n7_normalize_vector3.outputs:out>
-                float3 inputs:in2.connect = </Root/HologramCard/Hologram/n5_normalize_vector3.outputs:out>
+                float3 inputs:in1.connect = </Root/HologramCard/Hologram/n11_normalize_vector3.outputs:out>
+                float3 inputs:in2.connect = </Root/HologramCard/Hologram/n9_normalize_vector3.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n9_clamp_float"
+            def Shader "n13_clamp_float"
             {
                 uniform token info:id = "ND_clamp_float"
-                float inputs:in.connect = </Root/HologramCard/Hologram/n8_dotproduct_vector3.outputs:out>
+                float inputs:in.connect = </Root/HologramCard/Hologram/n12_dotproduct_vector3.outputs:out>
                 float inputs:low = 0.0
                 float inputs:high = 1.0
                 float outputs:out
             }
 
-            def Shader "n10_subtract_float"
+            def Shader "n14_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
                 float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n9_clamp_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n11_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n10_subtract_float.outputs:out>
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n10_subtract_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n12_position_vector3"
-            {
-                uniform token info:id = "ND_position_vector3"
-                uniform string inputs:space = "object"
-                float3 outputs:out
-            }
-
-            def Shader "n13_separate3_vector3"
-            {
-                uniform token info:id = "ND_separate3_vector3"
-                float3 inputs:in.connect = </Root/HologramCard/Hologram/n12_position_vector3.outputs:out>
-                float outputs:outx
-                float outputs:outy
-                float outputs:outz
-            }
-
-            def Shader "n14_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n13_separate3_vector3.outputs:outy>
-                float inputs:in2 = 78.0
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n13_clamp_float.outputs:out>
                 float outputs:out
             }
 
             def Shader "n15_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n1_time_float.outputs:out>
-                float inputs:in2 = 0.6
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n14_subtract_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n14_subtract_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n16_subtract_float"
+            def Shader "n16_position_vector3"
+            {
+                uniform token info:id = "ND_position_vector3"
+                uniform string inputs:space = "object"
+                float3 outputs:out
+            }
+
+            def Shader "n17_separate3_vector3"
+            {
+                uniform token info:id = "ND_separate3_vector3"
+                float3 inputs:in.connect = </Root/HologramCard/Hologram/n16_position_vector3.outputs:out>
+                float outputs:outx
+                float outputs:outy
+                float outputs:outz
+            }
+
+            def Shader "n18_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n17_separate3_vector3.outputs:outy>
+                float inputs:in2 = 66.0
+                float outputs:out
+            }
+
+            def Shader "n19_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n1_time_float.outputs:out>
+                float inputs:in2 = 0.4
+                float outputs:out
+            }
+
+            def Shader "n20_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n14_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n15_multiply_float.outputs:out>
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n18_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n19_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n17_floor_float"
+            def Shader "n21_floor_float"
             {
                 uniform token info:id = "ND_floor_float"
-                float inputs:in.connect = </Root/HologramCard/Hologram/n16_subtract_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n18_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n16_subtract_float.outputs:out>
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n17_floor_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n19_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/HologramCard/Hologram/n18_subtract_float.outputs:out>
-                float inputs:low = 0.72
-                float inputs:high = 1.0
-                float outputs:out
-            }
-
-            def Shader "n20_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n13_separate3_vector3.outputs:outy>
-                float inputs:in2 = 0.9
-                float outputs:out
-            }
-
-            def Shader "n21_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n1_time_float.outputs:out>
-                float inputs:in2 = 0.25
+                float inputs:in.connect = </Root/HologramCard/Hologram/n20_subtract_float.outputs:out>
                 float outputs:out
             }
 
             def Shader "n22_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n20_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n21_multiply_float.outputs:out>
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n20_subtract_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n21_floor_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n23_floor_float"
+            def Shader "n23_smoothstep_float"
             {
-                uniform token info:id = "ND_floor_float"
+                uniform token info:id = "ND_smoothstep_float"
                 float inputs:in.connect = </Root/HologramCard/Hologram/n22_subtract_float.outputs:out>
+                float inputs:low = 0.0
+                float inputs:high = 0.06
                 float outputs:out
             }
 
-            def Shader "n24_subtract_float"
-            {
-                uniform token info:id = "ND_subtract_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n22_subtract_float.outputs:out>
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n23_floor_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n25_smoothstep_float"
+            def Shader "n24_smoothstep_float"
             {
                 uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/HologramCard/Hologram/n24_subtract_float.outputs:out>
-                float inputs:low = 0.78
-                float inputs:high = 0.97
+                float inputs:in.connect = </Root/HologramCard/Hologram/n22_subtract_float.outputs:out>
+                float inputs:low = 0.62
+                float inputs:high = 0.68
                 float outputs:out
             }
 
-            def Shader "n26_smoothstep_float"
-            {
-                uniform token info:id = "ND_smoothstep_float"
-                float inputs:in.connect = </Root/HologramCard/Hologram/n24_subtract_float.outputs:out>
-                float inputs:low = 0.97
-                float inputs:high = 1.0
-                float outputs:out
-            }
-
-            def Shader "n27_subtract_float"
+            def Shader "n25_subtract_float"
             {
                 uniform token info:id = "ND_subtract_float"
                 float inputs:in1 = 1.0
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n26_smoothstep_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n24_smoothstep_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n28_multiply_float"
+            def Shader "n26_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n25_smoothstep_float.outputs:out>
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n27_subtract_float.outputs:out>
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n23_smoothstep_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n25_subtract_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n27_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n26_multiply_float.outputs:out>
+                float inputs:in2 = 0.7
+                float outputs:out
+            }
+
+            def Shader "n28_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1 = 0.3
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n27_multiply_float.outputs:out>
                 float outputs:out
             }
 
             def Shader "n29_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n1_time_float.outputs:out>
-                float inputs:in2 = 41.0
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n5_subtract_float.outputs:out>
+                float inputs:in2 = 12.0
                 float outputs:out
             }
 
-            def Shader "n30_sin_float"
+            def Shader "n30_floor_float"
             {
-                uniform token info:id = "ND_sin_float"
+                uniform token info:id = "ND_floor_float"
                 float inputs:in.connect = </Root/HologramCard/Hologram/n29_multiply_float.outputs:out>
                 float outputs:out
             }
@@ -287,8 +286,8 @@ def Xform "Root"
             def Shader "n31_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n1_time_float.outputs:out>
-                float inputs:in2 = 7.3
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n30_floor_float.outputs:out>
+                float inputs:in2 = 12.9898
                 float outputs:out
             }
 
@@ -302,136 +301,895 @@ def Xform "Root"
             def Shader "n33_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n30_sin_float.outputs:out>
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n32_sin_float.outputs:out>
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n32_sin_float.outputs:out>
+                float inputs:in2 = 43758.5453
                 float outputs:out
             }
 
-            def Shader "n34_multiply_float"
+            def Shader "n34_floor_float"
             {
-                uniform token info:id = "ND_multiply_float"
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n33_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n35_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
                 float inputs:in1.connect = </Root/HologramCard/Hologram/n33_multiply_float.outputs:out>
-                float inputs:in2 = 0.07
-                float outputs:out
-            }
-
-            def Shader "n35_add_float"
-            {
-                uniform token info:id = "ND_add_float"
-                float inputs:in1 = 0.93
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n34_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n34_floor_float.outputs:out>
                 float outputs:out
             }
 
             def Shader "n36_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n11_multiply_float.outputs:out>
-                float inputs:in2 = 1.15
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n35_subtract_float.outputs:out>
+                float inputs:in2 = 0.2
                 float outputs:out
             }
 
             def Shader "n37_add_float"
             {
                 uniform token info:id = "ND_add_float"
-                float inputs:in1 = 0.07
+                float inputs:in1 = 0.8
                 float inputs:in2.connect = </Root/HologramCard/Hologram/n36_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n38_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n19_smoothstep_float.outputs:out>
-                float inputs:in2 = 0.16
-                float outputs:out
-            }
-
-            def Shader "n39_add_float"
+            def Shader "n38_add_float"
             {
                 uniform token info:id = "ND_add_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n37_add_float.outputs:out>
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n38_multiply_float.outputs:out>
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n30_floor_float.outputs:out>
+                float inputs:in2 = 7.13
                 float outputs:out
             }
 
-            def Shader "n40_multiply_float"
+            def Shader "n39_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n28_multiply_float.outputs:out>
-                float inputs:in2 = 0.55
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n38_add_float.outputs:out>
+                float inputs:in2 = 12.9898
                 float outputs:out
             }
 
-            def Shader "n41_add_float"
+            def Shader "n40_sin_float"
             {
-                uniform token info:id = "ND_add_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n39_add_float.outputs:out>
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n40_multiply_float.outputs:out>
+                uniform token info:id = "ND_sin_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n39_multiply_float.outputs:out>
                 float outputs:out
             }
 
-            def Shader "n42_multiply_float"
-            {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n41_add_float.outputs:out>
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n35_add_float.outputs:out>
-                float outputs:out
-            }
-
-            def Shader "n43_multiply_float"
+            def Shader "n41_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n42_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/HologramCard/Hologram.inputs:Gain>
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n40_sin_float.outputs:out>
+                float inputs:in2 = 43758.5453
                 float outputs:out
             }
 
-            def Shader "n44_multiply_float"
+            def Shader "n42_floor_float"
             {
-                uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n11_multiply_float.outputs:out>
-                float inputs:in2 = 0.35
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n41_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n43_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n41_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n42_floor_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n44_smoothstep_float"
+            {
+                uniform token info:id = "ND_smoothstep_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n43_subtract_float.outputs:out>
+                float inputs:low = 0.955
+                float inputs:high = 0.965
                 float outputs:out
             }
 
             def Shader "n45_multiply_float"
             {
                 uniform token info:id = "ND_multiply_float"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n44_multiply_float.outputs:out>
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n44_smoothstep_float.outputs:out>
+                float inputs:in2 = 0.65
+                float outputs:out
+            }
+
+            def Shader "n46_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1 = 1.0
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n45_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n47_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n37_add_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n46_subtract_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n48_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n17_separate3_vector3.outputs:outy>
+                float inputs:in2 = 14.0
+                float outputs:out
+            }
+
+            def Shader "n49_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n48_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n50_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n49_floor_float.outputs:out>
+                float inputs:in2 = 3.71
+                float outputs:out
+            }
+
+            def Shader "n51_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n5_subtract_float.outputs:out>
+                float inputs:in2 = 5.0
+                float outputs:out
+            }
+
+            def Shader "n52_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n51_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n53_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n50_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n52_floor_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n54_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n53_add_float.outputs:out>
+                float inputs:in2 = 12.9898
+                float outputs:out
+            }
+
+            def Shader "n55_sin_float"
+            {
+                uniform token info:id = "ND_sin_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n54_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n56_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n55_sin_float.outputs:out>
+                float inputs:in2 = 43758.5453
+                float outputs:out
+            }
+
+            def Shader "n57_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n56_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n58_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n56_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n57_floor_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n59_smoothstep_float"
+            {
+                uniform token info:id = "ND_smoothstep_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n58_subtract_float.outputs:out>
+                float inputs:low = 0.9
+                float inputs:high = 0.915
+                float outputs:out
+            }
+
+            def Shader "n60_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n17_separate3_vector3.outputs:outy>
+                float inputs:in2 = 0.75
+                float outputs:out
+            }
+
+            def Shader "n61_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n1_time_float.outputs:out>
+                float inputs:in2 = 0.33
+                float outputs:out
+            }
+
+            def Shader "n62_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n60_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n61_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n63_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n62_add_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n64_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n62_add_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n63_floor_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n65_smoothstep_float"
+            {
+                uniform token info:id = "ND_smoothstep_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n64_subtract_float.outputs:out>
+                float inputs:low = 0.0
+                float inputs:high = 0.04
+                float outputs:out
+            }
+
+            def Shader "n66_smoothstep_float"
+            {
+                uniform token info:id = "ND_smoothstep_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n64_subtract_float.outputs:out>
+                float inputs:low = 0.04
+                float inputs:high = 0.2
+                float outputs:out
+            }
+
+            def Shader "n67_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1 = 1.0
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n66_smoothstep_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n68_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n65_smoothstep_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n67_subtract_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n69_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n17_separate3_vector3.outputs:outx>
+                float inputs:in2 = 131.0
+                float outputs:out
+            }
+
+            def Shader "n70_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n17_separate3_vector3.outputs:outy>
+                float inputs:in2 = 173.0
+                float outputs:out
+            }
+
+            def Shader "n71_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n69_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n70_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n72_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n17_separate3_vector3.outputs:outz>
+                float inputs:in2 = 97.0
+                float outputs:out
+            }
+
+            def Shader "n73_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n71_add_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n72_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n74_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n5_subtract_float.outputs:out>
+                float inputs:in2 = 24.0
+                float outputs:out
+            }
+
+            def Shader "n75_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n74_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n76_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n75_floor_float.outputs:out>
+                float inputs:in2 = 1.37
+                float outputs:out
+            }
+
+            def Shader "n77_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n73_add_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n76_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n78_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n77_add_float.outputs:out>
+                float inputs:in2 = 12.9898
+                float outputs:out
+            }
+
+            def Shader "n79_sin_float"
+            {
+                uniform token info:id = "ND_sin_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n78_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n80_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n79_sin_float.outputs:out>
+                float inputs:in2 = 43758.5453
+                float outputs:out
+            }
+
+            def Shader "n81_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n80_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n82_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n80_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n81_floor_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n83_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n82_subtract_float.outputs:out>
+                float inputs:in2 = 0.4
+                float outputs:out
+            }
+
+            def Shader "n84_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1 = 0.8
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n83_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n85_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n15_multiply_float.outputs:out>
+                float inputs:in2 = 1.1
+                float outputs:out
+            }
+
+            def Shader "n86_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1 = 0.2
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n85_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n87_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n86_add_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n28_add_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n88_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n87_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n47_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n89_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n88_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n84_add_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n90_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n59_smoothstep_float.outputs:out>
+                float inputs:in2 = 0.75
+                float outputs:out
+            }
+
+            def Shader "n91_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1 = 1.0
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n90_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n92_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n89_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n91_subtract_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n93_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n68_multiply_float.outputs:out>
+                float inputs:in2 = 0.32
+                float outputs:out
+            }
+
+            def Shader "n94_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n93_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n47_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n95_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n92_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n94_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n96_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n95_add_float.outputs:out>
                 float inputs:in2.connect = </Root/HologramCard/Hologram.inputs:Gain>
                 float outputs:out
             }
 
-            def Shader "n46_multiply_color3FA"
+            def Shader "n97_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n15_multiply_float.outputs:out>
+                float inputs:in2 = 0.14
+                float outputs:out
+            }
+
+            def Shader "n98_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n68_multiply_float.outputs:out>
+                float inputs:in2 = 0.12
+                float outputs:out
+            }
+
+            def Shader "n99_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n97_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n98_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n100_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n99_add_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n47_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n101_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n100_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram.inputs:Gain>
+                float outputs:out
+            }
+
+            def Shader "n102_multiply_color3FA"
             {
                 uniform token info:id = "ND_multiply_color3FA"
                 color3f inputs:in1.connect = </Root/HologramCard/Hologram.inputs:Color>
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n43_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n96_multiply_float.outputs:out>
                 color3f outputs:out
             }
 
-            def Shader "n47_combine3_color3"
+            def Shader "n103_combine3_color3"
             {
                 uniform token info:id = "ND_combine3_color3"
-                float inputs:in1.connect = </Root/HologramCard/Hologram/n45_multiply_float.outputs:out>
-                float inputs:in2.connect = </Root/HologramCard/Hologram/n45_multiply_float.outputs:out>
-                float inputs:in3.connect = </Root/HologramCard/Hologram/n45_multiply_float.outputs:out>
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n101_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n101_multiply_float.outputs:out>
+                float inputs:in3.connect = </Root/HologramCard/Hologram/n101_multiply_float.outputs:out>
                 color3f outputs:out
             }
 
-            def Shader "n48_add_color3"
+            def Shader "n104_add_color3"
             {
                 uniform token info:id = "ND_add_color3"
-                color3f inputs:in1.connect = </Root/HologramCard/Hologram/n46_multiply_color3FA.outputs:out>
-                color3f inputs:in2.connect = </Root/HologramCard/Hologram/n47_combine3_color3.outputs:out>
+                color3f inputs:in1.connect = </Root/HologramCard/Hologram/n102_multiply_color3FA.outputs:out>
+                color3f inputs:in2.connect = </Root/HologramCard/Hologram/n103_combine3_color3.outputs:out>
                 color3f outputs:out
+            }
+
+            def Shader "n105_time_float"
+            {
+                uniform token info:id = "ND_time_float"
+                float outputs:out
+            }
+
+            def Shader "n106_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n105_time_float.outputs:out>
+                float inputs:in2 = 0.005
+                float outputs:out
+            }
+
+            def Shader "n107_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n106_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n108_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n107_floor_float.outputs:out>
+                float inputs:in2 = 200.0
+                float outputs:out
+            }
+
+            def Shader "n109_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n105_time_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n108_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n110_position_vector3"
+            {
+                uniform token info:id = "ND_position_vector3"
+                uniform string inputs:space = "object"
+                float3 outputs:out
+            }
+
+            def Shader "n111_separate3_vector3"
+            {
+                uniform token info:id = "ND_separate3_vector3"
+                float3 inputs:in.connect = </Root/HologramCard/Hologram/n110_position_vector3.outputs:out>
+                float outputs:outx
+                float outputs:outy
+                float outputs:outz
+            }
+
+            def Shader "n112_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n111_separate3_vector3.outputs:outy>
+                float inputs:in2 = 14.0
+                float outputs:out
+            }
+
+            def Shader "n113_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n112_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n114_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n113_floor_float.outputs:out>
+                float inputs:in2 = 3.71
+                float outputs:out
+            }
+
+            def Shader "n115_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n109_subtract_float.outputs:out>
+                float inputs:in2 = 5.0
+                float outputs:out
+            }
+
+            def Shader "n116_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n115_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n117_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n114_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n116_floor_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n118_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n117_add_float.outputs:out>
+                float inputs:in2 = 12.9898
+                float outputs:out
+            }
+
+            def Shader "n119_sin_float"
+            {
+                uniform token info:id = "ND_sin_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n118_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n120_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n119_sin_float.outputs:out>
+                float inputs:in2 = 43758.5453
+                float outputs:out
+            }
+
+            def Shader "n121_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n120_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n122_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n120_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n121_floor_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n123_smoothstep_float"
+            {
+                uniform token info:id = "ND_smoothstep_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n122_subtract_float.outputs:out>
+                float inputs:low = 0.9
+                float inputs:high = 0.915
+                float outputs:out
+            }
+
+            def Shader "n124_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n117_add_float.outputs:out>
+                float inputs:in2 = 5.17
+                float outputs:out
+            }
+
+            def Shader "n125_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n124_add_float.outputs:out>
+                float inputs:in2 = 12.9898
+                float outputs:out
+            }
+
+            def Shader "n126_sin_float"
+            {
+                uniform token info:id = "ND_sin_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n125_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n127_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n126_sin_float.outputs:out>
+                float inputs:in2 = 43758.5453
+                float outputs:out
+            }
+
+            def Shader "n128_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n127_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n129_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n127_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n128_floor_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n130_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n129_subtract_float.outputs:out>
+                float inputs:in2 = 0.5
+                float outputs:out
+            }
+
+            def Shader "n131_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n109_subtract_float.outputs:out>
+                float inputs:in2 = 12.0
+                float outputs:out
+            }
+
+            def Shader "n132_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n131_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n133_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n132_floor_float.outputs:out>
+                float inputs:in2 = 19.7
+                float outputs:out
+            }
+
+            def Shader "n134_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n133_add_float.outputs:out>
+                float inputs:in2 = 12.9898
+                float outputs:out
+            }
+
+            def Shader "n135_sin_float"
+            {
+                uniform token info:id = "ND_sin_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n134_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n136_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n135_sin_float.outputs:out>
+                float inputs:in2 = 43758.5453
+                float outputs:out
+            }
+
+            def Shader "n137_floor_float"
+            {
+                uniform token info:id = "ND_floor_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n136_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n138_subtract_float"
+            {
+                uniform token info:id = "ND_subtract_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n136_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n137_floor_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n139_smoothstep_float"
+            {
+                uniform token info:id = "ND_smoothstep_float"
+                float inputs:in.connect = </Root/HologramCard/Hologram/n138_subtract_float.outputs:out>
+                float inputs:low = 0.975
+                float inputs:high = 0.98
+                float outputs:out
+            }
+
+            def Shader "n140_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n139_smoothstep_float.outputs:out>
+                float inputs:in2 = 0.006
+                float outputs:out
+            }
+
+            def Shader "n141_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n123_smoothstep_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n130_subtract_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n142_multiply_float"
+            {
+                uniform token info:id = "ND_multiply_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n141_multiply_float.outputs:out>
+                float inputs:in2 = 0.03
+                float outputs:out
+            }
+
+            def Shader "n143_add_float"
+            {
+                uniform token info:id = "ND_add_float"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n142_multiply_float.outputs:out>
+                float inputs:in2.connect = </Root/HologramCard/Hologram/n140_multiply_float.outputs:out>
+                float outputs:out
+            }
+
+            def Shader "n144_combine3_vector3"
+            {
+                uniform token info:id = "ND_combine3_vector3"
+                float inputs:in1.connect = </Root/HologramCard/Hologram/n143_add_float.outputs:out>
+                float inputs:in2 = 0.0
+                float inputs:in3 = 0.0
+                float3 outputs:out
+            }
+
+            def Shader "Vertex"
+            {
+                uniform token info:id = "ND_geometrymodifier_vertexshader"
+                float3 inputs:modelPositionOffset.connect = </Root/HologramCard/Hologram/n144_combine3_vector3.outputs:out>
+                token outputs:out
             }
 
             def Shader "Surface"
             {
                 uniform token info:id = "ND__unlit_surfaceshader"
-                color3f inputs:color.connect = </Root/HologramCard/Hologram/n48_add_color3.outputs:out>
+                color3f inputs:color.connect = </Root/HologramCard/Hologram/n104_add_color3.outputs:out>
                 float inputs:opacity = 1.0
                 token outputs:out
             }

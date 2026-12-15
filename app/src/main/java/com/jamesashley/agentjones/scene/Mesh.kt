@@ -119,6 +119,14 @@ class MeshBuilder {
         }
     }
 
+    /** A quad a-b-c-d with its own uv at each corner (for Shader Graph materials that read uv 0). */
+    fun quadUv(a: Vector3, b: Vector3, c: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2) {
+        val n = (b - a).cross(c - a).normalized()
+        val i = vertex(a, n, ua); vertex(b, n, ub); vertex(c, n, uc); vertex(d, n, ud)
+        indices += i; indices += i + 1; indices += i + 2
+        indices += i; indices += i + 2; indices += i + 3
+    }
+
     /** A bar from [a] to [b] seen from any side but end-on: two strips [width] wide, crossed at right angles. */
     fun rod(a: Vector3, b: Vector3, width: Float) {
         val d = (b - a).normalized()

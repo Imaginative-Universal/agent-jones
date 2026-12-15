@@ -1,7 +1,7 @@
 serializedVersion: 2
 toolsConfig:
   CurrentToolTypeID: 1
-  CurrentCoordTypeID: 1
+  CurrentCoordTypeID: 0
   CurrentAbsorbTypeID: 0
 camerasConfig:
   []

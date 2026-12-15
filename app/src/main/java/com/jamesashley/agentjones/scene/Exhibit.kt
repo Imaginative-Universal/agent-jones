@@ -17,6 +17,7 @@ import com.pico.spatial.core.ecs.resource.MeshResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
+import com.pico.spatial.core.math.Vector2
 import com.pico.spatial.core.math.Vector3
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -74,6 +75,10 @@ class Exhibit(private val root: Entity) {
     private var holo: Entity? = null
     private val holoParts = HashMap<String, ShaderGraphMaterial>()
     private val holoGain = HashMap<String, Float>()
+    /** The projector's cone of light under the hologram, and its material (Gain follows the brightest part). */
+    private var beam: Entity? = null
+    private var beamMat: ShaderGraphMaterial? = null
+    private var beamGain = -1f
 
     /** Loads the hologram figure (the file off the main thread, the materials on it). Called once, after [build]. */
     suspend fun loadModels() {
@@ -95,9 +100,10 @@ class Exhibit(private val root: Entity) {
         walk(model)
         if (found.size != 2) { Log.w(Game.TAG, "exhibit: vitruvian parts ${found.keys}, keeping the points"); return }
         holoParts.putAll(found); holo = model
+        Shaders.load("Beam")?.let { m -> beamMat = m; beam = ModelEntity(beamMesh(), m).also { it.components.set(SortAsUIElementComponent(-430f)) } }
         // Built already: swap the point figure for the model now.
-        android?.let { a -> listOf("mind", "body").forEach { n -> parts.remove(n)?.let { (d, l) -> a.removeChild(d); a.removeChild(l) } }; a.addChild(model.place(Vector3(0f, 0f, 0f))) }
-        Log.i(Game.TAG, "exhibit: vitruvian hologram ready")
+        android?.let { a -> listOf("mind", "body").forEach { n -> parts.remove(n)?.let { (d, l) -> a.removeChild(d); a.removeChild(l) } }; a.addChild(model.place(Vector3(0f, 0f, 0f))); beam?.let { a.addChild(it.place(Vector3(0f, 0f, 0f))) } }
+        Log.i(Game.TAG, "exhibit: vitruvian hologram ready (beam ${beam != null})")
     }
 
     fun build() {
@@ -287,11 +293,35 @@ class Exhibit(private val root: Entity) {
             val next = if (kotlin.math.abs(want - g) < 0.01f) want else g + (want - g) * (dt * 5f).coerceAtMost(1f)
             if (next != g || name !in holoGain) { holoGain[name] = next; m.setParameter("Gain", next) }
         }
+        beamMat?.let { m ->
+            val want = 0.35f + 0.65f * (holoGain.values.maxOrNull() ?: HOLO_DIM)
+            if (kotlin.math.abs(want - beamGain) > 0.005f) { beamGain = want; m.setParameter("Gain", want) }
+        }
         for ((name, pair) in parts) {
             val on2 = name == "frame" || name in lit
             pair.first.move(if (on2) PARKED else Vector3(0f, 0f, 0f))
             pair.second.move(if (on2) Vector3(0f, 0f, 0f) else PARKED)
         }
+    }
+
+    /**
+     * The projector's light, in the figure's own units (0.9 tall, feet at 0): an emitter disc on the desk under its feet
+     * and a cone of light opening upward round it. uv: u around, v 0 at the emitter to 1 at the cone's top (the disc:
+     * v 0 at its centre to 1 at its rim), which the Beam graph fades along.
+     */
+    private fun beamMesh(): MeshResource {
+        val b = MeshBuilder()
+        val seg = 48
+        val y0 = -0.035f; val y1 = 1.08f; val r0 = 0.05f; val r1 = 0.62f
+        fun at(k: Int, r: Float, y: Float): Vector3 { val a = k * 2 * PI.toFloat() / seg; return Vector3(r * cos(a), y, r * sin(a)) }
+        for (k in 0 until seg) {
+            val u0 = k.toFloat() / seg; val u1 = (k + 1).toFloat() / seg
+            b.quadUv(at(k, r0, y0), at(k + 1, r0, y0), at(k + 1, r1, y1), at(k, r1, y1),
+                Vector2(u0, 0f), Vector2(u1, 0f), Vector2(u1, 1f), Vector2(u0, 1f))
+            b.quadUv(at(k, 0.004f, y0 + 0.003f), at(k + 1, 0.004f, y0 + 0.003f), at(k + 1, 0.1f, y0 + 0.003f), at(k, 0.1f, y0 + 0.003f),
+                Vector2(u0, 0f), Vector2(u1, 0f), Vector2(u1, 1f), Vector2(u0, 1f))
+        }
+        return b.build("hologram beam")
     }
 
     /** The android, drawn in points: two poses of arms and legs inside a circle and a square, Leonardo's way. */
@@ -300,6 +330,7 @@ class Exhibit(private val root: Entity) {
         root.addChild(a)
         android = a
         holo?.let { a.addChild(it.place(Vector3(0f, 0f, 0f))) }
+        beam?.let { a.addChild(it.place(Vector3(0f, 0f, 0f))) }
         val mat = UnlitMaterial.create(BlendingMode.ADD).apply {
             setBaseColor(Color4(1f, 1f, 1f, 1f)); setCullingMode(MaterialCullingMode.NONE); setDepthWrite(false)
         }

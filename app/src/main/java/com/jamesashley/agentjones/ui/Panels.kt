@@ -806,6 +806,8 @@ fun CreditsPanel() {
                     Spacer(Modifier.height(70.dp))
                 }
                 Text(t(Ui.CREDITS_NAME), fontSize = 21.sp, color = Ink.Text2, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(70.dp))
+                Text(t(Ui.CREDITS_ONGOING), fontSize = 26.sp, color = Ink.Cyan, textAlign = TextAlign.Center)
             }
         }
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp)) {

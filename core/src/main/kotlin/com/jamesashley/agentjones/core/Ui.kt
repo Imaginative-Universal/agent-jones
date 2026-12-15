@@ -104,6 +104,7 @@ enum class Ui(val en: String, val zh: String) {
     CREDITS_TOOLS("Made with", "制作工具"),
     CREDITS_THANKS("With thanks to", "特别感谢"),
     CREDITS_NAME("Jones takes his name from Henry Fielding's\nThe History of Tom Jones, a Foundling (1749).", "琼斯的名字取自亨利·菲尔丁的\n《弃儿汤姆·琼斯的历史》（1749）。"),
+    CREDITS_ONGOING("Agent Jones is still being made.\nThe full game is planned for 2027.", "《琼斯特工》仍在制作中。\n完整版计划于2027年推出。"),
     SKIP_CREDITS("Skip", "跳过"),
     CHAPTER("Chapter", "章节"),
     TO_TITLE("Title screen", "回到标题"),
