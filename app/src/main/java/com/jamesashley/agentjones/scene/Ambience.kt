@@ -36,7 +36,6 @@ import kotlin.random.Random
  * of a world and not a stage set. All built once at start from code (no assets) and animated only by turning, fading
  * and revealing prebuilt stages, so a frame costs a few transform and colour writes.
  * - [Look.DARK]: a Thomas strange attractor draws itself far ahead, a thought finding its shape.
- * - [Look.CIRCUITS]: a tesseract turns high up in front, 4D rotation projected each frame onto 32 rods.
  * - [Look.FACTORY]: Kepler's nested Platonic solids hang to the right like a toy mobile, each turning its own way.
  * - [Look.LIBRARY]: ink vines climb the bookcases' uprights as the essay fills ([libraryFill]) and take colour with it.
  * - [Look.NOIR]: an ashtray on the desk, its cigarette's smoke curling up (a looping flipbook), while the desk is up.
@@ -55,14 +54,6 @@ class Ambience(private val root: Entity) {
     private val thought = ArrayList<Stage>()
     private var darkT = 0f
     private var darkShown = 0f
-
-    // CIRCUITS: the tesseract.
-    private lateinit var tesseract: Entity
-    private val tessEdges = ArrayList<Entity>()
-    private val tessDots = ArrayList<Entity>()
-    private lateinit var tessMat: UnlitMaterial
-    private lateinit var tessDotMat: UnlitMaterial
-    private var tessShown = 0f
 
     // FACTORY: the mobile.
     private lateinit var mobile: Entity
@@ -98,7 +89,7 @@ class Ambience(private val root: Entity) {
 
     fun build() {
         // Pieces are made one a frame in [update] (all at once held the main thread for 6 s on the emulator).
-        pending += listOf("tesseract" to ::buildTesseract, "mobile" to ::buildMobile, "attractor" to ::buildAttractor, "noir" to ::buildNoir,
+        pending += listOf("mobile" to ::buildMobile, "attractor" to ::buildAttractor, "noir" to ::buildNoir,
             "windows" to ::buildWindows, "veins" to ::buildVeins, "vines" to ::buildVines)
     }
 
@@ -144,45 +135,6 @@ class Ambience(private val root: Entity) {
             val k = (drawn - st.k).coerceIn(0f, 1f)
             st.m.setBaseColor(grey(0.55f * k * darkShown))
         }
-    }
-
-    // ---------------------------------------------------------------- CIRCUITS
-
-    private fun buildTesseract() {
-        tesseract = Entity().place(PARKED)
-        root.addChild(tesseract)
-        tessMat = glow(Color4(0.7f, 0.55f, 1f, 1f), 0f)
-        tessDotMat = glow(Color4(0.85f, 0.95f, 1f, 1f), 0f)
-        val unit = MeshBuilder().apply { rod(Vector3(0f, 0f, 0f), Vector3(0f, 1f, 0f), 0.0035f) }.build("tessEdge")
-        repeat(TESS_EDGES.size) { tessEdges += ModelEntity(unit, tessMat).place(PARKED).sorted(-468f).also { tesseract.addChild(it) } }
-        val dot = MeshResource.createSphere(0.006f)
-        repeat(16) { tessDots += ModelEntity(dot, tessDotMat).place(PARKED).sorted(-467f).also { tesseract.addChild(it) } }
-    }
-
-    private fun updateTesseract(dt: Float, on: Boolean) {
-        tessShown = ease(tessShown, if (on) 1f else 0f, dt, 2f)
-        if (tessShown < 0.003f) { tesseract.move(PARKED); return }
-        tesseract.move(Vector3(0.05f, Layout.eye + 0.78f, -1.75f), Quat(UP, time * 0.05f))
-        tessMat.setOpacity(0.42f * tessShown); tessDotMat.setOpacity(0.7f * tessShown)
-        // Turn in two 4D planes (x-w and y-z), then a perspective drop from 4D to 3D.
-        val a = time * 0.23f; val b = time * 0.11f; val c = time * 0.07f
-        val p = Array(16) { i ->
-            var x = if (i and 1 != 0) 1f else -1f; var y = if (i and 2 != 0) 1f else -1f
-            var z = if (i and 4 != 0) 1f else -1f; var w = if (i and 8 != 0) 1f else -1f
-            run { val nx = x * cos(a) - w * sin(a); val nw = x * sin(a) + w * cos(a); x = nx; w = nw }
-            run { val ny = y * cos(b) - z * sin(b); val nz = y * sin(b) + z * cos(b); y = ny; z = nz }
-            run { val nz = z * cos(c) - w * sin(c); val nw = z * sin(c) + w * cos(c); z = nz; w = nw }
-            val f = 0.17f / (2.6f - w)
-            Vector3(x * f, y * f, z * f)
-        }
-        for ((i, e) in tessEdges.withIndex()) {
-            val (u, v) = TESS_EDGES[i]
-            val d = p[v] - p[u]; val l = d.len()
-            if (l < 1e-5f) { e.move(PARKED); continue }
-            e.move(p[u], rotateUpTo(d * (1f / l)), null)
-            e.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(1f, l, 1f))
-        }
-        for ((i, e) in tessDots.withIndex()) e.move(p[i])
     }
 
     // ---------------------------------------------------------------- FACTORY
@@ -527,7 +479,6 @@ class Ambience(private val root: Entity) {
             Log.i(Game.TAG, "ambience: $name in ${(System.nanoTime() - t1) / 1_000_000} ms")
         }
         if ("attractor" in ready) updateDark(dt, look == Look.DARK)
-        if ("tesseract" in ready) updateTesseract(dt, look == Look.CIRCUITS)
         if ("mobile" in ready) updateMobile(dt, look == Look.FACTORY)
         if ("vines" in ready) updateVines(dt, look == Look.LIBRARY, libraryFill)
         if ("noir" in ready) updateNoir(dt, look == Look.NOIR && desk)
@@ -546,11 +497,6 @@ class Ambience(private val root: Entity) {
     private fun ease(v: Float, to: Float, dt: Float, s: Float) = v + (to - v) * (dt / s).coerceAtMost(1f)
     private fun mix(a: Color4, b: Color4, k: Float) = Color4(a.red + (b.red - a.red) * k, a.green + (b.green - a.green) * k, a.blue + (b.blue - a.blue) * k, 1f)
 
-    private fun rotateUpTo(d: Vector3): Quat {
-        val c = UP.cross(d)
-        if (c.len() < 1e-5f) return if (d.y > 0f) Quat.identity() else Quat(Vector3(1f, 0f, 0f), PI.toFloat())
-        return Quat(c.normalized(), kotlin.math.acos(d.y.coerceIn(-1f, 1f)))
-    }
 
     companion object {
         const val THOUGHT_STAGES = 12
@@ -568,8 +514,6 @@ class Ambience(private val root: Entity) {
         private val INK = Color4(0.16f, 0.16f, 0.18f, 1f)
         private val SAP = Color4(0.36f, 0.52f, 0.28f, 1f)
         private val MADDER = Color4(0.78f, 0.34f, 0.38f, 1f)
-        /** A tesseract's 32 edges: vertices (bits x y z w) that differ in one bit. */
-        private val TESS_EDGES: List<Pair<Int, Int>> = (0 until 16).flatMap { i -> (0 until 4).map { b -> i to (i xor (1 shl b)) } }.filter { it.first < it.second }
     }
 }
 

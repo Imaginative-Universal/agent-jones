@@ -81,3 +81,4 @@ __pycache__/
 
 # Release signing (key and passwords stay local)
 keystore.properties
+tools/sfx/esper/reference/

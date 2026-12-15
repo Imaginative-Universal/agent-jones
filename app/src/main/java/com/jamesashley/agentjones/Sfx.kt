@@ -243,11 +243,165 @@ class Sfx(context: Context) {
         knock + click + ring
     }, 1)
 
-    /** "Outside": [cue] is lift, swing or land. */
-    fun outside(cue: String, volume: Float = 0.6f) {
-        val id = when (cue) { "lift" -> liftSound; "swing" -> swingSound; "land" -> landSound; else -> return }
-        pool.play(id, volume, volume, 2, 0, 1f)
+    // The search in "Outside" (scene/Enhance.kt): a viewer that pans, pulls in and prints. All made here.
+    /** The ping: a sonar blip with a long tail. Also played from where the thing lies ([pingFile], a spatial source). */
+    val pingFile: String = runCatching {
+        // The room scan, from its file (copied out: the spatial player wants a path).
+        val f = File(context.cacheDir, "esper_scan.wav")
+        context.assets.open("audio/esper/scan.wav").use { i -> f.outputStream().use { o -> i.copyTo(o) } }
+        f.absolutePath
+    }.getOrNull() ?: wav(context, "find_ping", 1.1f) { t, _ ->
+        val tau = 2 * PI.toFloat()
+        val f = 1480f - 220f * (1f - exp(-t * 9f))
+        val body = sin(tau * f * t) + 0.35f * sin(tau * f * 2.01f * t) * exp(-t * 9f)
+        // The tail comes back twice, fainter: an echo off the walls.
+        val echo = if (t > 0.21f) 0.3f * sin(tau * f * (t - 0.21f)) * exp(-(t - 0.21f) * 7f) else 0f
+        val echo2 = if (t > 0.43f) 0.14f * sin(tau * f * (t - 0.43f)) * exp(-(t - 0.43f) * 7f) else 0f
+        0.5f * ((1f - exp(-t * 400f)) * exp(-t * 5.5f) * body + echo + echo2)
     }
+    private val pingSound = pool.load(pingFile, 1)
+    // The viewer's machine (scene/Enhance.kt). After the photo-enhancing machines of film: it is all relays, ratchets
+    // and a thin electronic voice of its own, no smooth servo. Made here from noise and sines, not sampled from anything.
+    /** One tick of the ratchet: dry, woody, short. A burst of dulled noise with a knock under it. */
+    private val stepSound = run {
+        var lp = 0f
+        pool.load(wav(context, "find_step", 0.07f) { t, rnd ->
+            val tau = 2 * PI.toFloat()
+            lp += ((rnd.nextFloat() * 2 - 1) - lp) * 0.35f
+            0.95f * lp * exp(-t * 520f) * 1.6f + 0.45f * sin(tau * 930f * t) * exp(-t * 210f) + 0.3f * sin(tau * 310f * t) * exp(-t * 120f)
+        }, 1)
+    }
+    /**
+     * The view moving: the ratchet running (about 17 ticks a second, each a little different, the last few slowing), a
+     * thin two-note warble riding over it like a line of data being read out, and a low motor under both. It stops on
+     * a heavier clunk.
+     */
+    private val whirrSound = run {
+        var lp = 0f
+        pool.load(wav(context, "find_whirr", 1.25f) { t, rnd ->
+            val tau = 2 * PI.toFloat()
+            lp += ((rnd.nextFloat() * 2 - 1) - lp) * 0.3f
+            // Ticks: evenly at first, then the gaps stretch as it comes to rest.
+            val beat = if (t < 0.9f) t * 17f else 0.9f * 17f + (t - 0.9f) * 17f * (1f - (t - 0.9f) * 1.6f)
+            val since = (beat % 1f) / 17f
+            val k = beat.toInt()
+            val tick = (lp * 1.5f * exp(-since * 520f) + 0.4f * sin(tau * (880f + 60f * (k % 3)) * since) * exp(-since * 230f)) * (0.75f + 0.25f * ((k * 7) % 4) / 3f)
+            // The warble: two high notes swapping twelve times a second, with a faint third now and then.
+            val note = if ((t * 12f).toInt() % 2 == 0) 2380f else 3140f
+            val warble = 0.11f * sin(tau * note * t) * (0.6f + 0.4f * sin(tau * 3f * t)) + (if ((t * 12f).toInt() % 5 == 3) 0.05f * sin(tau * 4700f * t) else 0f)
+            val motor = 0.16f * sin(tau * 104f * t) + 0.07f * sin(tau * 208f * t)
+            val body = (if (t < 1.12f) 1f else 0f) * (0.55f * tick + (warble + motor) * (1f - exp(-t * 40f)))
+            // The stop.
+            val u = t - 1.12f
+            val clunk = if (u > 0f) 0.9f * (lp * 1.4f * exp(-u * 240f) + 0.7f * sin(tau * 150f * u) * exp(-u * 45f) + 0.2f * sin(tau * 1100f * u) * exp(-u * 150f)) else 0f
+            0.6f * (body + clunk)
+        }, 1)
+    }
+    /** A command taken: two quick high pips, the second higher. */
+    private val ackSound = pool.load(wav(context, "find_ack", 0.2f) { t, _ ->
+        val tau = 2 * PI.toFloat()
+        fun pip(at: Float, f: Float): Float { val u = t - at; if (u < 0f || u > 0.055f) return 0f; return sin(tau * f * u) * (1f - exp(-u * 900f)) * (if (u > 0.045f) (0.055f - u) / 0.01f else 1f) }
+        0.3f * (pip(0f, 2090f) + pip(0.08f, 2790f))
+    }, 1)
+    /** The hard copy: a solenoid's heavy clack, the paper motor buzzing for a third of a second, and the cutter. */
+    private val shutterSound = run {
+        var lp = 0f
+        pool.load(wav(context, "find_shutter", 0.62f) { t, rnd ->
+            val tau = 2 * PI.toFloat()
+            lp += ((rnd.nextFloat() * 2 - 1) - lp) * 0.4f
+            fun clack(at: Float, gain: Float): Float {
+                if (t < at) return 0f
+                val u = t - at
+                return gain * (lp * 1.5f * exp(-u * 230f) + 0.8f * sin(tau * 165f * u) * exp(-u * 50f) + 0.25f * sin(tau * 1180f * u) * exp(-u * 130f))
+            }
+            val u = t - 0.09f
+            // The feed: a 118 Hz buzz with its teeth showing, wavering a little.
+            val buzz = if (u > 0f && u < 0.36f) {
+                val saw = ((u * 118f) % 1f) * 2f - 1f
+                (0.32f * saw + 0.12f * lp) * (1f - exp(-u * 120f)) * (if (u > 0.31f) (0.36f - u) / 0.05f else 1f) * (0.85f + 0.15f * sin(tau * 9f * u))
+            } else 0f
+            0.8f * (clack(0f, 1f) + clack(0.5f, 0.7f)) + buzz
+        }, 1)
+    }
+    /** The printer drawing one line of the outline: a short buzz of the head, pins rattling inside it. */
+    private val chatterSound = pool.load(wav(context, "find_chatter", 0.2f) { t, rnd ->
+        val tau = 2 * PI.toFloat()
+        val k = t * 88f
+        val u = (k % 1f) / 88f
+        val pin = (rnd.nextFloat() * 2 - 1) * exp(-u * 1300f) + 0.5f * sin(tau * (1900f + 500f * sin(k.toInt() * 7.3f)) * u) * exp(-u * 650f)
+        val head = 0.3f * (((t * 176f) % 1f) * 2f - 1f)
+        0.5f * (pin + head) * (1f - exp(-t * 200f)) * (if (t > 0.17f) (0.2f - t) / 0.03f else 1f)
+    }, 1)
+    /** Found and it is what was looked for: three soft rising tones. */
+    private val matchSound = pool.load(wav(context, "find_match", 0.9f) { t, _ ->
+        val tau = 2 * PI.toFloat()
+        var s = 0f
+        for ((k, f) in listOf(587.3f, 880f, 1174.7f).withIndex()) {
+            val u = t - k * 0.13f
+            if (u > 0f) s += (1f - exp(-u * 300f)) * exp(-u * 5f) * (sin(tau * f * u) + 0.3f * sin(tau * f * 2f * u))
+        }
+        0.28f * s
+    }, 1)
+    /** Found, and it is not the keys: two low flat tones, the second lower. */
+    private val missSound = pool.load(wav(context, "find_miss", 0.6f) { t, _ ->
+        val tau = 2 * PI.toFloat()
+        fun tone(at: Float, f: Float): Float {
+            val u = t - at
+            if (u < 0f || u > 0.2f) return 0f
+            val sq = if (sin(tau * f * u) > 0f) 1f else -1f
+            return (0.6f * sin(tau * f * u) + 0.2f * sq) * (1f - exp(-u * 500f)) * (if (u > 0.17f) (0.2f - u) / 0.03f else 1f)
+        }
+        0.3f * (tone(0f, 311f) + tone(0.26f, 233f))
+    }, 1)
+
+    // The hack (chapter 6, scene/Hack.kt): windows opening and closing, a sub-agent sent off, the trace rising.
+    private val winOpenSound = pool.load(wav(context, "hack_open", 0.12f) { t, _ ->
+        val tau = 2 * PI.toFloat()
+        0.35f * sin(tau * (900f + 5200f * t) * t) * (1f - exp(-t * 600f)) * exp(-t * 28f)
+    }, 1)
+    private val winCloseSound = pool.load(wav(context, "hack_close", 0.1f) { t, _ ->
+        val tau = 2 * PI.toFloat()
+        0.3f * sin(tau * (1500f - 5000f * t) * t) * (1f - exp(-t * 600f)) * exp(-t * 34f)
+    }, 1)
+    private val sendSound = pool.load(wav(context, "hack_send", 0.7f) { t, rnd ->
+        // A sub-agent going out: a rush of air rising, with a thin tone riding it.
+        val tau = 2 * PI.toFloat()
+        val env = (1f - exp(-t * 14f)) * exp(-t * 4.5f)
+        env * (0.3f * (rnd.nextFloat() * 2 - 1) * (0.4f + 0.6f * sin(tau * 3f * t)) + 0.25f * sin(tau * (300f + 900f * t) * t))
+    }, 1)
+    private val warnSound = pool.load(wav(context, "hack_warn", 0.5f) { t, _ ->
+        // The trace rising: two harsh low pips.
+        val tau = 2 * PI.toFloat()
+        fun pip(at: Float): Float { val u = t - at; if (u < 0f || u > 0.14f) return 0f; return (if (sin(tau * 196f * u) > 0f) 0.5f else -0.5f) * (1f - exp(-u * 500f)) * (if (u > 0.11f) (0.14f - u) / 0.03f else 1f) + 0.3f * sin(tau * 392f * u) }
+        0.45f * (pip(0f) + pip(0.2f))
+    }, 1)
+
+    /**
+     * "Outside": [cue] is lift, swing or land; and for the search, ping, step, whirr, shutter, chatter, match or miss.
+     * [pan] -1 left .. 1 right (the ping, when it has no spatial source), [rate] the pitch (the servo climbs as it pulls in).
+     */
+    fun outside(cue: String, volume: Float = 0.6f, pan: Float = 0f, rate: Float = 1f) {
+        val id = when (cue) {
+            // The viewer's sounds from files; each falls back to one made in code if its file is missing.
+            "pass" -> if (passFile != 0) passFile else whirrSound
+            "zoom" -> zoomClicks.filter { it != 0 }.randomOrNull() ?: stepSound
+            "identify" -> if (identifyFile != 0) identifyFile else ackSound
+            "lift" -> liftSound; "swing" -> swingSound; "land" -> landSound
+            "ping" -> pingSound; "step" -> stepSound; "whirr" -> whirrSound; "shutter" -> shutterSound
+            "chatter" -> chatterSound; "match" -> matchSound; "miss" -> missSound
+            "hk_open" -> winOpenSound; "hk_close" -> winCloseSound; "hk_send" -> sendSound; "hk_warn" -> warnSound
+            else -> return
+        }
+        val l = volume * (1f - pan.coerceIn(0f, 1f)); val r = volume * (1f + pan.coerceIn(-1f, 0f))
+        pool.play(id, l, r, 2, 0, rate.coerceIn(0.5f, 2f))
+    }
+
+    // The viewer's sounds: files built by tools/sfx/esper/build.py (the fourth, the scan, is [pingFile] above).
+    private val esper = { name: String -> runCatching { context.assets.openFd("audio/esper/$name").use { pool.load(it, 1) } }.getOrDefault(0) }
+    private val passFile = esper("pass.ogg")
+    private val zoomClicks = (1..4).map { esper("zoom_click_$it.ogg") }
+    private val identifyFile = esper("identify.ogg")
+    init { android.util.Log.i(Game.TAG, "sfx: viewer files loaded: scan ${pingFile.endsWith("esper_scan.wav")}, pass ${passFile != 0}, zoom clicks ${zoomClicks.count { it != 0 }}/4, identify ${identifyFile != 0}") }
 
     /** The alarm going off. */
     fun alarm(volume: Float = 0.8f) { pool.play(alarmSound, volume, volume, 3, 0, 1f) }

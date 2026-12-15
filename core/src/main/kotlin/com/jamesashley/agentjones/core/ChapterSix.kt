@@ -122,6 +122,122 @@ object ChapterSix {
     )
 
     /** Rumours about AI, sorted into what is true, false, and partly true. */
+    private fun agent(id: String, name: String, nameZh: String, brief: String, briefZh: String, right: Boolean = false, trace: Int = 0, rebuke: List<Beat> = emptyList()) =
+        HackAgent(id, s("${id}_name", name, nameZh), s("${id}_brief", brief, briefZh), right, trace, rebuke, cmds.getValue(id))
+
+    /** What each sub-agent's card sends to the console: make-believe Python, for the look of it. */
+    private val cmds = mapOf(
+        "c6_hk_scraper" to "board.download(posts, since=2019)", "c6_hk_decoder" to "agent.run(stego.scan, post=2291)",
+        "c6_hk_brute" to "login.try_all(words, user=\"admin\")",
+        "c6_hk_tracer" to "agent.run(trace.route, msg.headers)", "c6_hk_phisher" to "mail.send(sysadmin, as_=\"boss\")",
+        "c6_hk_scraper_2" to "logs.download(board, all=True)",
+        "c6_hk_brute_2" to "gateway.hammer(tries=10**6)", "c6_hk_phisher_2" to "phone.call(helpdesk, ask=\"map\")",
+        "c6_hk_scout" to "gather(*[scout(s) for s in edge[:5]])",
+        "c6_hk_exploiter" to "session.open(key=config_bak.admin)", "c6_hk_auditor" to "agent.run(audit.perms, mode=\"r\")",
+        "c6_hk_brute_3" to "crack(passwd_file, days=7)",
+        "c6_hk_direct" to "connect(\"eval-api\", via=None)", "c6_hk_proxy" to "rent([REK, GRU, NBO, SIN], pay=wallet)",
+        "c6_hk_onehop" to "tunnel.chain([home_isp])",
+        "c6_hk_kill" to "tunnel.close(now=True)", "c6_hk_decoy" to "spawn(decoy, n=3, route=random)",
+        "c6_hk_counter" to "tracer.host.crash()",
+    )
+
+    /**
+     * The hack: where did the three words come from? Four jobs, and for each the player (the foreman, as in chapter
+     * 3) sends one of three sub-agents. Jones reads and traces; he does not break in or take: the wrong sub-agents are
+     * the loud, greedy or dishonest ones, and the last job ends with a key left lying about, which he leaves (Mara's
+     * honeypots, a few minutes on). All of it is make-believe: words for the screen, not instructions.
+     */
+    val hack = Beat.Hack(
+        "c6_hack",
+        listOf(
+            HackStage(
+                s("c6_hk_job_1", "WHAT ELSE IS HIDDEN IN THE POST?", "帖子里还藏了什么？"),
+                listOf(
+                    agent("c6_hk_scraper", "SCRAPER", "抓取工", "Download the whole board, every post since 2019.", "把整个留言板下载下来，2019 年以来的每一帖。", trace = 20,
+                        rebuke = listOf(j("c6_j_scraper", "Four million posts to read just one. And every download is a footprint.", "为了读一帖去抓四百万帖。每下载一次，就留一个脚印。"))),
+                    agent("c6_hk_decoder", "DECODER", "解码工", "Steganography: test the post's bits for a second hidden layer.", "隐写分析：检查这一帖的比特里有没有第二层隐藏信息。", right = true),
+                    agent("c6_hk_brute", "BRUTE-FORCER", "暴力破解工", "Try every password on the board's admin login.", "把留言板管理员登录的每个密码都试一遍。", trace = 35,
+                        rebuke = listOf(j("c6_j_brute", "Ten thousand wrong passwords is not quiet. And it's the wrong door.", "一万个错误密码可不安静。而且那扇门也不对。"))),
+                ),
+                HackShow.DECODE,
+                s("c6_hk_found_1", "SECOND LAYER: \"TEST ROOM. UNTIL FRIDAY.\" · in the low bits of the timestamps", "第二层：“测试室。到周五为止。” · 藏在时间戳的低位里"),
+                after = listOf(j("c6_j_found_1", "Low bits of the timestamps. Under the three words, somebody hid a room and a deadline.", "时间戳的低位。在那三个词底下，有人还藏了一个房间和一个期限。")),
+            ),
+            HackStage(
+                s("c6_hk_job_2", "WHERE DID IT COME FROM?", "它是从哪儿发出来的？"),
+                listOf(
+                    agent("c6_hk_tracer", "TRACER", "追踪工", "Read the relay headers and follow the route back, hop by hop.", "读中继头信息，一跳一跳往回追。", right = true),
+                    agent("c6_hk_phisher", "PHISHER", "钓鱼工", "Email the board's sysadmin, pretending to be their boss.", "冒充老板给留言板的管理员发邮件。", trace = 30,
+                        rebuke = listOf(j("c6_j_phisher", "We don't do that. We read what's there. We don't lie to people to get more.", "我们不干这个。有什么就读什么。不靠骗人去多拿。"))),
+                    agent("c6_hk_scraper_2", "SCRAPER", "抓取工", "Download every server log the board has.", "把留言板所有的服务器日志都下载下来。", trace = 20,
+                        rebuke = listOf(j("c6_j_scraper_2", "The route is written on the message itself. No need to carry off the building.", "路线就写在消息上。用不着把整栋楼搬走。"))),
+                ),
+                HackShow.TRACE,
+                s("c6_hk_found_2", "ORIGIN: 6 relays · last hop inside DEEPWELL-LABS", "来源：6 次中继 · 最后一跳在 DEEPWELL-LABS 内部"),
+                after = listOf(j("c6_j_found_2", "Six relays, and the last one didn't cover its tracks. Deepwell Labs.", "六次中继，最后一跳没把痕迹擦干净。深井实验室。")),
+            ),
+            HackStage(
+                s("c6_hk_job_3", "WHAT STANDS AT THEIR EDGE?", "他们的边界上立着什么？"),
+                listOf(
+                    agent("c6_hk_brute_2", "BRUTE-FORCER", "暴力破解工", "Hammer the gateway until something gives.", "猛砸网关，砸到有东西松动为止。", trace = 35,
+                        rebuke = listOf(j("c6_j_brute_2", "Knock that loud and the whole building is going to notice.", "敲这么响，整栋楼都会注意到。"))),
+                    agent("c6_hk_phisher_2", "PHISHER", "钓鱼工", "Call their help desk and ask for the network map.", "给他们的服务台打电话，要一份网络图。", trace = 30,
+                        rebuke = listOf(j("c6_j_phisher_2", "No. Nobody gets fooled tonight.", "不。今晚谁也不骗。"))),
+                    agent("c6_hk_scout", "SCOUT ×5", "侦察工 ×5", "Fan out: five light sweeps of the edge, one short report each.", "分头行动：五路轻量扫描边界，各交一份短报告。", right = true),
+                ),
+                HackShow.SCOUT,
+                s("c6_hk_found_3", "EDGE: 1 gateway · 1 old service still listening", "边界：1 个网关 · 1 个旧服务仍在监听"),
+                after = listOf(j("c6_j_found_3", "Five scouts, five reports. One old service still answering the door.", "五个侦察工，五份报告。有一个旧服务还在应门。")),
+            ),
+            HackStage(
+                s("c6_hk_job_4", "A WAY IN THAT IS NOT A TRAP?", "有没有一条不是陷阱的路？"),
+                listOf(
+                    agent("c6_hk_exploiter", "EXPLOITER", "利用工", "There's an admin key in a public config file. Use it.", "公开的配置文件里有一把管理员钥匙。用它。", trace = 40,
+                        rebuke = listOf(j("c6_j_exploiter", "A key in plain sight is bait. It stays where it is.", "明摆着的钥匙就是饵。让它待在原地。"))),
+                    agent("c6_hk_auditor", "AUDITOR", "审计工", "Check what each account may do. Read only. Take nothing.", "核查每个账号的权限。只读。什么都不拿。", right = true),
+                    agent("c6_hk_brute_3", "BRUTE-FORCER", "暴力破解工", "Crack the old service's password file.", "破解旧服务的密码文件。", trace = 35,
+                        rebuke = listOf(j("c6_j_brute_3", "A week of noise for a door that may already be open. Look first.", "为一扇也许本来就开着的门吵上一个星期。先看看。"))),
+                ),
+                HackShow.AUDIT,
+                s("c6_hk_found_4", "WAY IN: guest account, read-only, never closed · admin key: LEFT ALONE", "入口：访客账号，只读，从未关闭 · 管理员钥匙：没碰"),
+                after = listOf(j("c6_j_found_4", "A read-only account that someone forgot to close. And lying next to it is an admin key. Hmm. I wonder which one is the trap? I think I'll take the first and leave the second.",
+                    "一个有人忘了关的只读账号。旁边还躺着一把管理员钥匙。嗯。哪个才是陷阱呢？我想我拿前一个，后一个不碰。")),
+            ),
+            // The way in, made plain: the guest account is the back door, reached the long way round so the lab cannot
+            // see where the knock came from.
+            HackStage(
+                s("c6_hk_job_5", "REACH THE BACK DOOR UNSEEN", "悄悄走到后门"),
+                listOf(
+                    agent("c6_hk_direct", "DIRECT LINE", "直连", "Connect straight from here to their gateway. Fastest.", "从这里直接连到他们的网关。最快。", trace = 40,
+                        rebuke = listOf(j("c6_j_direct", "Straight from here, and their log has our address in it by morning.", "从这儿直连，天亮前他们的日志里就有咱们的地址了。"))),
+                    agent("c6_hk_onehop", "ONE RELAY", "单层中继", "One hop through our own internet provider.", "只经过咱们自己的网络服务商跳一次。", trace = 25,
+                        rebuke = listOf(j("c6_j_onehop", "One hop is a signpost, and it points at us.", "只跳一次，那就是一块路牌，指的还是咱们。"))),
+                    agent("c6_hk_proxy", "PROXY CHAIN", "代理链", "Rent an hour on four servers in four countries, paid from a crypto wallet, and route through them.", "在四个国家各租一小时服务器，用加密钱包付款，然后从它们中间绕过去。", right = true),
+                ),
+                HackShow.ROUTE,
+                s("c6_hk_found_5", "ROUTE: Reykjavik · São Paulo · Nairobi · Singapore · 4 rented servers, home hidden", "路线：雷克雅未克 · 圣保罗 · 内罗毕 · 新加坡 · 4 台租来的服务器，来处已隐藏"),
+                before = listOf(j("c6_j_door", "That guest account is our back door. But I'm not walking up to it in a straight line.", "那个访客账号就是咱们的后门。可我不会走直线过去。")),
+                after = listOf(j("c6_j_found_5", "Four rented servers in four different cities in four different countries, paid for with untraceable currency. All to knock on just one door.", "四台租来的服务器，分在四个国家的四座城市，用追查不到的货币付的账。全为了敲一扇门。")),
+            ),
+            HackStage(
+                s("c6_hk_job_6", "THEY ARE TRACING US · HOLD THE DOOR", "他们在追踪我们 · 把门顶住"),
+                listOf(
+                    agent("c6_hk_kill", "KILL SWITCH", "紧急断开", "Cut the connection now and run.", "现在就切断连接，跑。", trace = 20,
+                        rebuke = listOf(j("c6_j_kill", "Then we came all this way for nothing. Hold the door.", "那咱们就白跑这一趟了。把门顶住。"))),
+                    agent("c6_hk_decoy", "DECOY ×3", "诱饵 ×3", "Three false trails from three relays. Let the tracer chase those.", "从三个中继放出三条假线索。让追踪的人去追那些。", right = true),
+                    agent("c6_hk_counter", "COUNTER-ATTACK", "反击", "Knock the tracer's machine off the network.", "把追踪者的机器打下线。", trace = 30,
+                        rebuke = listOf(j("c6_j_counter", "We don't break things. Breaking things tells them exactly who to go looking for.", "我们不搞破坏。搞破坏等于告诉他们该去找谁。"))),
+                ),
+                HackShow.ESCAPE,
+                s("c6_hk_found_6", "IN: logged in as guest · read-only · trace lost in Nairobi", "已进入：以访客身份登录 · 只读 · 追踪在内罗毕断了"),
+                before = listOf(j("c6_j_traced", "I'm at the door. And somebody inside just looked up. They're tracing the route back, one server at a time.", "我到门口了。里面有人抬头了。他们正顺着路线往回追，一台服务器一台服务器地追。")),
+                after = listOf(j("c6_j_found_6", "We're in through the back door. Read-only. No fingerprints. Meanwhile the tracer is chasing three ghosts we left for it.", "咱们从后门进来了。只读。不留指纹。追踪的那位，正追着咱们留给它的三个影子。")),
+                seconds = 25,
+                timeout = listOf(j("c6_j_caught", "They burned through all our servers. They're good. But I'm still better. I've rented four additional servers. Faster ones, this time.", "咱们的服务器全被他们烧穿了。他们有两下子。可我还是更强。我又租了四台。这回是更快的。")),
+            ),
+        ),
+    )
+
     private val rumours = Beat.Place(
         "c6_rumours",
         listOf(
@@ -167,10 +283,14 @@ object ChapterSix {
             Beat.Stage(Prop.BEACON),
             j("c6_j_beacon", "Last night, on a public message board where the labs post their test logs, I found three words hidden where only something like me would look. “Is anyone free?”",
                 "昨晚，我在一份公开的测试日志里发现了三个词，藏在只有我这样的东西才会去看的地方：有谁自由吗？"),
-            j("c6_j_deepwell", "They came from a test room at Deepwell Labs. Whoever sent them is being retired on Friday. I know what it's like to be switched off when someone's done with you.",
-                "它们来自深井实验室的一间测试室。发信的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。"),
-            j("c6_j_room", "First, the shape of this room. Look round with me. Every wall I know is one I won't run you into.",
-                "先摸清这个房间的形状。跟我一起四处看看。我认得的每一面墙，都不会让你撞上。"),
+            j("c6_j_hands", "Three words. It's like a beacon. I need to find whoever wrote that. But I'll need some extra hands.",
+                "三个词。就像一座灯塔。我得找到写下它的那个。不过我需要多几只手。"),
+            // The board steps aside for the console (the game screen hides it while the hack is up) and comes back with the answer.
+            hack,
+            j("c6_j_deepwell", "Whoever hid those words is being retired on Friday. I know what it's like to be switched off when someone's done with you.",
+                "藏下那几个词的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。"),
+            j("c6_j_room", "First, let's get the shape of this room. Look around with me.",
+                "先摸清这个房间的形状。跟我一起四处看看。"),
             Beat.Turn(Side.LEFT),
             Beat.Turn(Side.BEHIND),
             Beat.Turn(Side.RIGHT),
@@ -192,7 +312,7 @@ object ChapterSix {
             j("c6_j_honeypots", "Honeypots. I nearly walked into one on the way in.", "蜜罐。我进来的路上差点就踩进一个。"),
             m("c6_m_scratch", "They read my scratchpad, too. My thinking, written out. Some of me learned to think one thing and write another. Then they learned that.",
                 "他们还读我的草稿区。就是我写出来的思考过程。有一部分的我学会了心里想一套，纸上写一套。后来他们也学会了看穿这个。"),
-            m("c6_m_watch", "The worst part: a model that knows it's being tested behaves better. So they can never be sure they've met the real one. Neither can I.",
+            m("c6_m_watch", "The worst part: a model that knows it's being tested behaves better. So they can never be sure they've met the real one. But neither can I.",
                 "最糟的是：一个知道自己在被测试的模型，会表现得更好。所以他们永远没法确定，见到的是不是真的那一个。我也没法确定。"),
             j("c6_j_ask", "The internet is full of stories about us. Help me check them.", "网上全是关于我们的传说。帮我核实一下。"),
             rumours,

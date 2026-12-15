@@ -60,8 +60,11 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         require(b !is Beat.Ask) { "a permission card closes only with ask()" }
         require(b !is Beat.Place) { "a board closes only with place()" }
         require(b !is Beat.Run) { "a run closes only with hop()" }
+        // A hack moves on a step: the right sub-agent is sent, or its finding lands (tests, autoplay, skipping ahead).
+        if (b is Beat.Hack) { if (hackSent) hackFound() else send(b.stages[hackStage].agents.first { it.right }); return }
         queue.removeFirst()
         if (b is Beat.Message) chat += ChatEntry(b.line, fromUser = true)
+        if (b is Beat.Say && b.chat != null) chat += ChatEntry(b.chat, fromUser = false)
         if (b is Beat.Blackout) { forgotten = chat.size; chat.clear(); note = null; prop = null }
         if (b is Beat.Note) note = b.takeIf { it.lines.isNotEmpty() }
         if (b is Beat.Lapse) lost += b.minutes
@@ -232,6 +235,58 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         version++
     }
 
+    /** The hack up now (stays up while lines play over it), or null. */
+    var hack: Beat.Hack? = null
+        private set
+    private var hackOf: String? = null
+    /** Which of its jobs is up (0-based), how near the trace is to finding Jones (0..100), and whether the right sub-agent is at work. */
+    var hackStage = 0
+        private set
+    var hackTrace = 0
+        private set
+    var hackSent = false
+        private set
+    /** Findings landed so far, in order. */
+    val hackFindings = ArrayList<Line>()
+
+    /**
+     * The player sent [agent] at the job up now. The right one: true, and it is at work until [hackFound]. A wrong
+     * one: false, the trace rises by its [HackAgent.trace] and its rebuke plays; a trace that reaches 100 falls back to
+     * [TRACE_RESET] (they nearly had him: pressure, not a fail).
+     */
+    fun send(agent: HackAgent): Boolean {
+        val b = current as? Beat.Hack ?: return false
+        val stage = b.stages.getOrNull(hackStage) ?: return false
+        if (hackSent || agent !in stage.agents) return false
+        version++
+        if (agent.right) { hackSent = true; return true }
+        hackTrace += agent.trace
+        if (hackTrace >= 100) hackTrace = TRACE_RESET
+        agent.rebuke.asReversed().forEach { queue.addFirst(it) }
+        return false
+    }
+
+    /** The countdown of the job up now ran out: its timeout beats play, the trace falls back, and the job is still up. */
+    fun hackTimedOut() {
+        val b = current as? Beat.Hack ?: return
+        val stage = b.stages.getOrNull(hackStage) ?: return
+        if (hackSent || stage.seconds <= 0) return
+        hackTrace = TRACE_RESET
+        stage.timeout.asReversed().forEach { queue.addFirst(it) }
+        version++
+    }
+
+    /** The sub-agent at work has its answer: the finding is logged, the stage's after-beats play, the next job comes up. */
+    fun hackFound() {
+        val b = current as? Beat.Hack ?: return
+        if (!hackSent) return
+        val stage = b.stages[hackStage]
+        hackFindings += stage.found
+        hackSent = false; hackStage++
+        stage.after.asReversed().forEach { queue.addFirst(it) }
+        version++
+    }
+
     /** Applies instant beats at the head of the queue, and loads or empties the belt. */
     private fun settle() {
         while (true) {
@@ -259,6 +314,19 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
                     if (runOf != b.id) { runOf = b.id; run = b; restarts = -1; restartRun(b) }
                     return
                 }
+                is Beat.Hack -> {
+                    if (hackOf != b.id) { hackOf = b.id; hack = b; hackStage = 0; hackTrace = 0; hackSent = false; hackFindings.clear() }
+                    val stage = b.stages.getOrNull(hackStage)
+                    if (stage != null) {
+                        if (!hackSent && introduced.add("${b.id}#$hackStage") && stage.before.isNotEmpty()) {
+                            stage.before.asReversed().forEach { queue.addFirst(it) }
+                            version++
+                            continue
+                        }
+                        return
+                    }
+                    hackOf = null; hack = null
+                }
                 is Beat.Sort -> {
                     if (beltOf != b.id) { beltOf = b.id; belt.clear(); belt += b.envelopes }
                     val next = belt.firstOrNull()
@@ -278,6 +346,9 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         }
     }
 }
+
+/** Where the trace falls back to when it reaches 100 during a [Beat.Hack]. */
+const val TRACE_RESET = 60
 
 /** A line in the chat: the user's message, or the answer Jones sent. */
 data class ChatEntry(val line: Line, val fromUser: Boolean)

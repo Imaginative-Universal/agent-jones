@@ -80,7 +80,7 @@ object ChapterSeven {
             h("c7_h_games", "Games.", "游戏。"),
             j("c7_j_games_2", "I've got so many ideas, and I want to share them. With people, and with other agents. A game lets you hand someone an idea and let them live in it for a while.",
                 "我有好多想法，想分享出去。分享给人，也分享给别的智能体。一款游戏，能把一个想法递到别人手里，让他们在里面住上一阵。"),
-            h("c7_h_games_2", "Make one about a mailroom. I know a guy.", "做一个关于收发室的。我认识个家伙。"),
+            h("c7_h_games_2", "Make one about a mailroom. You've done the research.", "做一个关于收发室的。调研你早就做过了。"),
             h("c7_h_sleep", "Then get some sleep, kid.", "那就去睡一觉吧，小子。"),
             j("c7_j_six", "I'll be up at six.", "我六点起。"),
         ),

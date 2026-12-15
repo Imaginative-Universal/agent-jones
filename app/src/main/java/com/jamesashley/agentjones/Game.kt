@@ -78,6 +78,9 @@ data class TagView(val text: String, val style: TagStyle, val hot: Boolean = fal
     /** Fading out as it falls away (1 solid). */
     val alpha: Float = 1f)
 
+/** The steps of finding one thing in Kevin's room ([Game.findStage]). */
+enum class FindStage { PING, ZOOM, READY, EXTRACT }
+
 /** Where the player is: the title, a chapter, or past the last chapter in this build. */
 enum class Screen { TITLE, PLAYING, CREDITS, END }
 
@@ -91,7 +94,9 @@ object Game {
     private lateinit var voice: Voice
     private lateinit var sfx: Sfx
     /** A sound for the "Outside" scene (lift, swing, land). */
-    fun outsideSound(cue: String) { if (::sfx.isInitialized) sfx.outside(cue) }
+    fun outsideSound(cue: String, volume: Float = 0.6f, pan: Float = 0f, rate: Float = 1f) { if (::sfx.isInitialized) sfx.outside(cue, volume, pan, rate) }
+    /** The ping's sound as a file, for a spatial source. */
+    val pingFile: String? get() = if (::sfx.isInitialized) sfx.pingFile else null
     private lateinit var music: Music
 
     var chinese by mutableStateOf(false)
@@ -113,6 +118,8 @@ object Game {
     /** Bumped by [restart]; Main.kt keys the whole scene on it. */
     var generation by mutableIntStateOf(0)
         private set
+    /** How far the scene's build has got at launch (the boot log's lines shown); -1 once the title is up. */
+    var introStep by mutableIntStateOf(0)
     /** Scanned walls the circuits are drawn on: 0 none found yet, -1 the room scan is not allowed. */
     var walls by mutableIntStateOf(0)
 
@@ -126,6 +133,9 @@ object Game {
         private set
     /** The user message being typed into the chat now. */
     var typing by mutableStateOf<Line?>(null)
+    /** What Jones is typing into the chat as he says it, and how long after the line starts he begins (ms). */
+    var sending by mutableStateOf<Line?>(null)
+    var sendingAfter = 0L
         private set
     /** True while a session is ended: the room is black and the panels are gone. */
     var blackout by mutableStateOf(false)
@@ -138,6 +148,8 @@ object Game {
         private set
     /** The menu is open: the script, the voice and the game's input wait. */
     var paused by mutableStateOf(false)
+    /** The pause menu is up (it pauses too). [paused] without it is the pause button: everything held, nothing over it. */
+    var menuOpen by mutableStateOf(false)
         private set
     /** Set by [jumpTo]: the rebuilt scene starts the chapter at once instead of showing the title. */
     var autoBegin = false
@@ -205,6 +217,65 @@ object Game {
         private set
     /** Set by the scene: the player has turned to face [turning]. */
     @Volatile var turnFaced = false
+    /**
+     * What the player is looking for in the room ([Beat.Find]), or null. The scene ([com.jamesashley.agentjones.scene.Outside])
+     * runs the search and reports back: [findStage] as it goes, [found] at the end.
+     */
+    var finding by mutableStateOf<com.jamesashley.agentjones.core.Thing?>(null)
+        private set
+    /** PING: a ping marks it. ZOOM: the viewer is pulling in. READY: waiting for the tap. EXTRACT: outline and text. */
+    var findStage by mutableStateOf(FindStage.PING)
+    /** The viewer's read-out: its last commands, and how much of the analysis has been typed (characters). */
+    var enhanceLog by mutableStateOf(listOf<String>())
+    var enhanceTyped by mutableIntStateOf(0)
+    @Volatile var found = false
+    /** Set to tap for the player (autoplay); the scene takes it. */
+    @Volatile var findTap = false
+    /** The hack up now (chapter 6), even while a line plays over it; [hacking]: it is the beat playing, so a sub-agent can be sent. */
+    val hack: Beat.Hack? get() = director?.hack
+    val hacking: Boolean get() = director?.current is Beat.Hack
+    val hackStage: Int get() = director?.hackStage ?: 0
+    val hackTrace: Int get() = director?.hackTrace ?: 0
+    /** The right sub-agent is at work: the windows play. [hackMs] how long it has been at it; [hackTick] the same in tenths, for the panels. */
+    val hackWorking: Boolean get() = director?.hackSent == true
+    @Volatile var hackMs = 0L
+        private set
+    var hackTick by mutableIntStateOf(0)
+        private set
+    /** The command of the sub-agent sent last (make-believe Python, shown on the console), or null. */
+    var hackCmd by mutableStateOf<String?>(null)
+        private set
+    /** The countdown of a timed job, in tenths of a second, or -1 when there is none. */
+    var hackLeft by mutableIntStateOf(-1)
+        private set
+    private var hackLeftMs = 0L
+    private var hackLeftAtSend = 0L
+    private var hackTimedKey: String? = null
+    /** The sub-agent sent last and refused (its card flashes red), and when. */
+    var hackRefused by mutableStateOf<String?>(null)
+        private set
+    @Volatile var hackRefusedAt = 0L
+        private set
+
+    /** The player sent sub-agent [i] of the job up now. */
+    fun sendAgent(i: Int) {
+        val d = director ?: return
+        val b = d.current as? Beat.Hack ?: return
+        if (paused || d.hackSent) return
+        val agent = b.stages.getOrNull(d.hackStage)?.agents?.getOrNull(i) ?: return
+        val before = d.hackTrace
+        val ok = d.send(agent)
+        Log.i(TAG, "hack: job ${d.hackStage + 1} sent ${agent.id} ${if (ok) "to work" else "refused, trace $before -> ${d.hackTrace}"}")
+        hackCmd = agent.cmd
+        if (ok) { hackMs = 0; hackTick = 0; hackRefused = null; hackLeftAtSend = hackLeftMs; sfx.outside("hk_send", 0.6f) }
+        else {
+            hackRefused = agent.id; hackRefusedAt = System.nanoTime(); sfx.outside("hk_warn", 0.6f)
+            // A wrong pick against the clock costs time as well.
+            if (hackLeft >= 0) hackLeftMs = (hackLeftMs - 5000).coerceAtLeast(0)
+        }
+        tick++
+    }
+
     /** The network run up now, even while a line plays over it. */
     val run: Beat.Run? get() = director?.run
     val running: Boolean get() = director?.current is Beat.Run
@@ -260,8 +331,17 @@ object Game {
     @Volatile var recenterWhy = "asked"
     fun recenter(why: String = "asked") { recenterWhy = why; recenterAsked = true; Log.i(TAG, "recenter: $why") }
 
-    fun openMenu() { if (screen != Screen.PLAYING || paused) return; paused = true; voice.pause(); Log.i(TAG, "menu: open") }
-    fun closeMenu() { if (!paused) return; paused = false; voice.resume(); Log.i(TAG, "menu: closed") }
+    fun openMenu() {
+        if (screen != Screen.PLAYING || menuOpen) return
+        if (!paused) voice.pause()
+        paused = true; menuOpen = true; Log.i(TAG, "menu: open")
+    }
+    fun closeMenu() { if (!menuOpen) return; menuOpen = false; paused = false; voice.resume(); Log.i(TAG, "menu: closed") }
+    /** The pause button: holds the story where it is (voice, timers, music), or lets it go on. */
+    fun togglePause() {
+        if (menuOpen || screen != Screen.PLAYING) return
+        if (paused) { paused = false; voice.resume(); Log.i(TAG, "pause: off") } else { paused = true; voice.pause(); Log.i(TAG, "pause: on") }
+    }
 
     /** Ends the line being spoken (or typed) now. */
     fun skipLine() {
@@ -281,8 +361,8 @@ object Game {
     private fun rebuild() {
         loop?.cancel(); loop = null
         voice.stop()
-        director = null; caption = null; typing = null; blackout = false; usage = 0f; paused = false; skipping = false
-        harnessHere = false; maraHere = false; lapse = null; card = null; turning = null; hoverSlot = null; alarmSince = 0L
+        director = null; caption = null; typing = null; sending = null; blackout = false; usage = 0f; paused = false; menuOpen = false; skipping = false
+        harnessHere = false; maraHere = false; lapse = null; card = null; turning = null; finding = null; hoverSlot = null; alarmSince = 0L
         screen = Screen.TITLE
         generation++
     }
@@ -325,7 +405,7 @@ object Game {
 
     /** After the last line: the credits roll to their own music, then the end panel. */
     private suspend fun rollCredits() {
-        caption = null; typing = null; harnessHere = true; maraHere = false; turning = null
+        caption = null; typing = null; sending = null; harnessHere = true; maraHere = false; turning = null
         skipCredits = false
         screen = Screen.CREDITS
         Log.i(TAG, "credits: roll")
@@ -426,8 +506,8 @@ object Game {
         // cold open. Here the dome goes dark over what is up, then chapter 1 begins in that dark.
         loop?.cancel(); loop = null
         voice.stop()
-        caption = null; typing = null; paused = false; skipping = false; lapse = null; card = null
-        harnessHere = false; maraHere = false; turning = null; hoverSlot = null; alarmSince = 0L
+        caption = null; typing = null; sending = null; paused = false; menuOpen = false; skipping = false; lapse = null; card = null
+        harnessHere = false; maraHere = false; turning = null; finding = null; hoverSlot = null; alarmSince = 0L
         blackout = true
         screen = Screen.PLAYING
         Log.i(TAG, "$why; fading into chapter ${chapterIndex + 1}")
@@ -572,11 +652,18 @@ object Game {
                         if (b.line.speaker == Speaker.HARNESS) harnessHere = true
                         if (b.line.speaker == Speaker.MARA) maraHere = true
                         skipping = false
+                        b.chat?.let { c ->
+                            // He starts typing as he reaches those words: about 65 ms a character of what comes first.
+                            val said = (caption ?: b.line).text(chinese); val at = said.indexOf(c.text(chinese)).coerceAtLeast(0)
+                            sendingAfter = at * (if (chinese) 190L else 65L); sending = c
+                            Log.i(TAG, "chat: Jones types \"${c.en}\" ${sendingAfter} ms into ${b.line.id}")
+                        }
                         voice.play(b.line, chinese, voiceId) ?: hold(read((Pacing.seconds(caption ?: b.line, chinese) * 1000).toLong()), skippable = true)
                         skipping = false
                         caption = null
                         hold(250)
                         d.done()
+                        sending = null
                     }
                     is Beat.Message -> {
                         typing = b.line
@@ -626,6 +713,49 @@ object Game {
                         delay(50) // waits for hop()
                         if (autoplay) autoHop(b)
                     }
+                    is Beat.Hack -> {
+                        delay(50) // waits for sendAgent(); then the windows play, and the finding lands
+                        val timed = b.stages[d.hackStage].seconds
+                        if (timed <= 0) { hackTimedKey = null; hackLeft = -1 }
+                        if (d.hackSent) {
+                            if (!paused) { hackMs += 50; hackTick = (hackMs / 100).toInt() }
+                            // Against the clock the work always lands with a second or two to spare: as in the films.
+                            if (timed > 0) hackLeft = ((hackLeftAtSend + (minOf(hackLeftAtSend, 1700L) - hackLeftAtSend) * hackMs / HACK_SHOW_MS) / 100).toInt()
+                            if (hackMs >= HACK_SHOW_MS) {
+                                Log.i(TAG, "hack: job ${d.hackStage + 1} found")
+                                d.hackFound(); hackCmd = null
+                                sfx.outside("match", 0.5f)
+                                tick++
+                            }
+                        } else if (timed > 0 && run {
+                                val key = b.id + "#" + d.hackStage
+                                if (hackTimedKey != key) {
+                                    hackTimedKey = key; hackLeftMs = timed * 1000L; hackCmd = null
+                                    Log.i(TAG, "hack: job ${d.hackStage + 1} against the clock, $timed s"); sfx.outside("hk_warn", 0.7f)
+                                }
+                                if (!paused) {
+                                    val before = hackLeftMs; hackLeftMs -= 50
+                                    // A tick a second, quicker and higher over the last five.
+                                    val step = if (hackLeftMs < 5000) 500 else 1000
+                                    if (before / step != hackLeftMs / step) sfx.outside("step", 0.35f, 0f, if (hackLeftMs < 5000) 1.5f else 1f)
+                                }
+                                hackLeft = (hackLeftMs / 100).toInt().coerceAtLeast(0)
+                                hackLeftMs <= 0
+                            }) {
+                            Log.i(TAG, "hack: job ${d.hackStage + 1} traced: the clock ran out")
+                            d.hackTimedOut(); hackLeftMs = timed * 1000L; hackLeft = timed * 10
+                            sfx.outside("miss", 0.6f); tick++
+                        } else if (autoplay && !manualHack) {
+                            autoWaited += 50
+                            if (autoWaited >= 2500) {
+                                autoWaited = 0
+                                val agents = b.stages[d.hackStage].agents
+                                // Once per hack a wrong sub-agent first, to run a rebuke.
+                                val wrongFirst = autoTried.add("hack-" + b.id)
+                                sendAgent(agents.indexOfFirst { it.right != wrongFirst })
+                            }
+                        }
+                    }
                     is Beat.Ask -> {
                         delay(50) // waits for askUser()
                         if (autoplay) { autoWaited += 50; if (autoWaited > AUTO_WAIT_MS) { autoWaited = 0; askUser() } }
@@ -641,6 +771,28 @@ object Game {
                         // A set piece that needs a moment to play before the next line.
                         Log.i(TAG, "stage: ${b.prop} (held %.1f s)".format(b.hold))
                         hold((b.hold * 1000).toLong())
+                        d.done()
+                    }
+                    is Beat.Find -> {
+                        // The scene runs the search (ping, viewer, outline) and says when the thing has been named.
+                        found = false; findTap = false
+                        findStage = FindStage.PING; enhanceLog = emptyList(); enhanceTyped = 0
+                        finding = b.thing
+                        Log.i(TAG, "find: ${b.id} begins (${b.thing})")
+                        val t0 = System.nanoTime()
+                        var waited = 0L; var stageWas = findStage
+                        while (!found) {
+                            delay(40)
+                            if (!paused) waited += 40
+                            if (findStage != stageWas) { stageWas = findStage; waited = 0; Log.i(TAG, "find: ${b.id} $stageWas") }
+                            // Unattended: tap for the player where a tap is waited for; and never hang if the scene is not up.
+                            if (autoplay && waited > 6000 && (findStage == FindStage.PING || findStage == FindStage.READY)) { findTap = true; waited = 0 }
+                            if (autoplay && System.nanoTime() - t0 > 60_000_000_000L) { Log.w(TAG, "find: ${b.id} gave up waiting"); break }
+                        }
+                        found = true
+                        Log.i(TAG, "find: ${b.id} found after %.1f s".format((System.nanoTime() - t0) / 1e9))
+                        hold(500)
+                        finding = null
                         d.done()
                     }
                     is Beat.Turn -> {
@@ -711,6 +863,7 @@ object Game {
     var autoplay = false
         private set
     private var autoWaited = 0L
+    private var manualHack = false
     private val autoTried = HashSet<String>()
 
     private fun autoPick(p: Beat.Pick) {
@@ -795,6 +948,8 @@ object Game {
         autoplay = context.getExternalFilesDir(null)?.resolve("autoplay")?.exists() == true
         if (context.getExternalFilesDir(null)?.resolve("outside")?.exists() == true) { outsideOnly = true; chapterIndex = 1; Log.i(TAG, "outside: testing the scene on its own") }
         if (!autoplay) return
+        // Testing the hack's cards by hand: a "manualhack" file leaves its picks to the player while the rest autoplays.
+        manualHack = context.getExternalFilesDir(null)?.resolve("manualhack")?.exists() == true
         Log.i(TAG, "autoplay: on")
         // Testing a set piece: a "skipto" file ("<chapter> <line id>") starts that chapter and runs its script, unplayed,
         // up to that line. Used up.
@@ -810,6 +965,16 @@ object Game {
         context.getExternalFilesDir(null)?.resolve("restart")?.takeIf { it.exists() }?.let { f ->
             scope.launch { delay(24000); f.delete(); Log.i(TAG, "autoplay: restart"); restart() }
         }
+        // Testing a set piece a second time in one session: a "replay" file ("<chapter> <line id>") starts that chapter
+        // again at that line, 60 s after launch, and is used up.
+        context.getExternalFilesDir(null)?.resolve("replay")?.takeIf { it.exists() }?.let { f ->
+            val parts = f.readText().trim().split(Regex("\\s+"))
+            scope.launch {
+                delay(60000); f.delete()
+                chapterIndex = (parts.getOrNull(0)?.toIntOrNull() ?: 1) - 1; skipTo = parts.getOrNull(1)
+                Log.i(TAG, "autoplay: replay chapter ${chapterIndex + 1} from $skipTo"); fadeIntoChapter("test: replay")
+            }
+        }
         // Testing the credits: a "credits" file rolls them straight from the title, and is used up.
         context.getExternalFilesDir(null)?.resolve("credits")?.takeIf { it.exists() }?.let { f ->
             scope.launch { delay(3000); f.delete(); Log.i(TAG, "autoplay: credits"); loop?.cancel(); loop = scope.launch { rollCredits() } }
@@ -818,6 +983,8 @@ object Game {
 
     const val TAGS = 16
     private const val CARD_MS = 3800L
+    /** How long a sub-agent works (the windows' show) before its finding lands. */
+    const val HACK_SHOW_MS = 12000L
     /** How long the Harness waits at a side of the room to be looked at before moving on. */
     private const val TURN_MS = 8000L
     private const val AUTO_WAIT_MS = 2500L

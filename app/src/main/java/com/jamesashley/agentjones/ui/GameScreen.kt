@@ -47,6 +47,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 private const val TITLE = "title"
+private const val INTRO = "intro"
 private const val CHAT = "chat"
 private const val CAPTION = "caption"
 private const val END = "end"
@@ -62,6 +63,11 @@ private const val CARD = "card"
 private const val MENU_BTN = "menubtn"
 private const val MENU = "menu"
 private const val NOTE = "note"
+private const val ENHANCE = "enhance"
+private const val HACK_CONSOLE = "hackConsole"
+private const val HACK_MAP = "hackMap"
+private fun hackCard(i: Int) = "hackCard$i"
+private fun hackTerm(i: Int) = "hackTerm$i"
 private const val EXHIBIT_A = "exhibitA"
 private const val EXHIBIT_B = "exhibitB"
 private fun option(i: Int) = "option$i"
@@ -80,9 +86,14 @@ private val TRAYS_DP = 960 to 80
 private val ASK_DP = 520 to 280
 private val TOOLS_DP = 260 to 300
 private val DOC_DP = 600 to 640
-private val MENU_BTN_DP = 180 to 70
+private val MENU_BTN_DP = 360 to 70
 private val MENU_DP = 720 to 680
 private val NOTE_DP = 460 to 470
+private val ENHANCE_DP = 400 to 500
+private val HACK_CONSOLE_DP = 900 to 400
+private val HACK_CARD_DP = 380 to 290
+private val HACK_MAP_DP = 1040 to 580
+private val HACK_TERM_DP = 480 to 300
 private val EXHIBIT_A_DP = 640 to 420
 private val EXHIBIT_B_DP = 420 to 110
 /** The essay's length before the cut (chapter 4): the cards' word counts take it to 649. */
@@ -91,7 +102,7 @@ private const val ESSAY_WORDS = 1100
 private const val SHELF_S = 1.8f
 /** Panel sizes by id, for [com.jamesashley.agentjones.scene.Blockers]. */
 private val DP = mapOf(TITLE to TITLE_DP, END to TITLE_DP, CREDITS to CREDITS_DP, CHAT to CHAT_DP, CAPTION to CAPTION_DP, HUD to HUD_DP,
-    LAPSE to LAPSE_DP, CARD to LAPSE_DP, ASK to ASK_DP, TOOLS to TOOLS_DP, DOC to DOC_DP, MENU to MENU_DP, NOTE to NOTE_DP,
+    LAPSE to LAPSE_DP, CARD to LAPSE_DP, ASK to ASK_DP, TOOLS to TOOLS_DP, DOC to DOC_DP, MENU to MENU_DP, NOTE to NOTE_DP, ENHANCE to ENHANCE_DP, HACK_CONSOLE to HACK_CONSOLE_DP, HACK_MAP to HACK_MAP_DP,
     EXHIBIT_A to EXHIBIT_A_DP, EXHIBIT_B to EXHIBIT_B_DP)
 
 /**
@@ -110,6 +121,7 @@ fun GameScreen() {
     val desk = remember { arrayOfNulls<com.jamesashley.agentjones.scene.Desk>(1) }
     val board = remember { arrayOfNulls<com.jamesashley.agentjones.scene.Board>(1) }
     val network = remember { arrayOfNulls<com.jamesashley.agentjones.scene.Network>(1) }
+    val outsideScene = remember { arrayOfNulls<com.jamesashley.agentjones.scene.Outside>(1) }
     /** The board piece being dragged, or -1. */
     val draggingPiece = remember { intArrayOf(-1) }
     /** Dragging the envelope (not an answer orb). */
@@ -192,6 +204,8 @@ fun GameScreen() {
             .pointerInput(Unit) {
                 detectSpatialTapGesture(context, targetedToEntity = TargetEntity.any()) { tap ->
                     if (Game.paused) return@detectSpatialTapGesture
+                    // The search in "Outside": the ping, then the viewer.
+                    if (outsideScene[0]?.tap(tap.targetEntity) == true) return@detectSpatialTapGesture
                     network[0]?.nodeOf(tap.targetEntity)?.let { n ->
                         hopTo(n)
                         return@detectSpatialTapGesture
@@ -234,6 +248,7 @@ fun GameScreen() {
                 }
             },
         attachments = {
+            AttachmentPanel(INTRO, size = px(TITLE_DP)) { JonesTheme { if (Game.introStep >= 0) IntroPanel() } }
             AttachmentPanel(TITLE, size = px(TITLE_DP)) { JonesTheme { if (Game.screen == Screen.TITLE) TitlePanel({ Game.begin(scope) }, ::quit) } }
             AttachmentPanel(CHAT, size = px(CHAT_DP)) { JonesTheme { ChatPanel() } }
             AttachmentPanel(CAPTION, size = px(CAPTION_DP)) { JonesTheme { CaptionPanel() } }
@@ -254,6 +269,11 @@ fun GameScreen() {
             AttachmentPanel(MENU_BTN, size = px(MENU_BTN_DP)) { JonesTheme { MenuButton() } }
             AttachmentPanel(MENU, size = px(MENU_DP)) { JonesTheme { MenuPanel(::quit) } }
             AttachmentPanel(NOTE, size = px(NOTE_DP)) { JonesTheme { NotePanel() } }
+            AttachmentPanel(ENHANCE, size = px(ENHANCE_DP)) { JonesTheme { EnhancePanel() } }
+            AttachmentPanel(HACK_CONSOLE, size = px(HACK_CONSOLE_DP)) { JonesTheme { HackConsole() } }
+            AttachmentPanel(HACK_MAP, size = px(HACK_MAP_DP)) { JonesTheme { HackMap() } }
+            for (i in 0 until 3) AttachmentPanel(hackCard(i), size = px(HACK_CARD_DP)) { JonesTheme { HackCard(i) } }
+            for (i in 0 until HackText.SLOTS) AttachmentPanel(hackTerm(i), size = px(HACK_TERM_DP)) { JonesTheme { HackTerm(i) } }
             AttachmentPanel(EXHIBIT_A, size = px(EXHIBIT_A_DP)) { JonesTheme { ExhibitPanel() } }
             AttachmentPanel(EXHIBIT_B, size = px(EXHIBIT_B_DP)) { JonesTheme { ExhibitSmall() } }
         },
@@ -290,15 +310,24 @@ fun GameScreen() {
                     head.eye.y.takeIf { it in 0.8f..2.2f }?.let { Layout.eye = it }
                     anchor(head.eye, head.yaw, "launch")
                 }
+                // The boot log stands where the title will, while the scene is built: a line as each part finishes,
+                // with a frame's pause after each so the panel can draw.
+                val t0 = System.nanoTime()
+                val intro = attachments.entity(INTRO)?.also { root.addChild(it.place(Layout.title())); it.move(Layout.title(), Layout.facing(Layout.title())) }
+                Game.introStep = 0
+                suspend fun booted(step: Int) { Game.introStep = step; delay(30) }
+                booted(0)
                 val r = Room(root)
                 r.build()
-                val panels = (listOf(TITLE, CHAT, CAPTION, END, CREDITS, HUD, LAPSE, ENVELOPE, TRAYS, ASK, TOOLS, DOC, CARD, MENU_BTN, MENU, NOTE, EXHIBIT_A, EXHIBIT_B) + (0 until Layout.OPTIONS).map(::option) + (0 until Game.TAGS).map(::tag))
+                booted(1)
+                val panels = (listOf(TITLE, CHAT, CAPTION, END, CREDITS, HUD, LAPSE, ENVELOPE, TRAYS, ASK, TOOLS, DOC, CARD, MENU_BTN, MENU, NOTE, ENHANCE, HACK_CONSOLE, HACK_MAP, EXHIBIT_A, EXHIBIT_B) + (0 until 3).map(::hackCard) + (0 until HackText.SLOTS).map(::hackTerm) + (0 until Layout.OPTIONS).map(::option) + (0 until Game.TAGS).map(::tag))
                     .associateWith { attachments.entity(it) }
                 panels.values.filterNotNull().forEach { root.addChild(it.place(PARKED)) }
                 r.labels = (0 until Layout.OPTIONS).map { panels[option(it)] }
                 room[0] = r
                 val dk = com.jamesashley.agentjones.scene.Desk(root).apply { build(); label = panels[ENVELOPE]; trayLabels = panels[TRAYS] }
                 desk[0] = dk
+                booted(2)
                 Game.filer = { t -> dk.carryTo(t); file(t) }
                 Game.scope = scope
                 Game.onReset = {
@@ -310,9 +339,11 @@ fun GameScreen() {
                 val tagPanels = (0 until Game.TAGS).map { panels[tag(it)] }
                 val bd = com.jamesashley.agentjones.scene.Board(root).apply { build(); tags = tagPanels; doc = panels[DOC] }
                 board[0] = bd
+                booted(3)
                 scope.launch { Lighting.attach(root); bd.loadModels() }
                 val nw = com.jamesashley.agentjones.scene.Network(root).apply { build(); tags = tagPanels }
                 network[0] = nw
+                booted(4)
                 Game.onCaught = { node -> nw.discharge(node) }
                 // A fingertip going into a ball hops the marker there, at the moment of the touch's crackle.
                 nw.onEnter = { id -> hopTo(id) }
@@ -337,9 +368,20 @@ fun GameScreen() {
                 tracker.start()
                 val exhibit = com.jamesashley.agentjones.scene.Exhibit(root).apply { build() }
                 val ambience = com.jamesashley.agentjones.scene.Ambience(root).apply { build() }
+                val hackScene = com.jamesashley.agentjones.scene.Hack(root).apply { onSound = { cue, v, pan, rate -> Game.outsideSound(cue, v, pan, rate) } }
+                val termScale = FloatArray(HackText.SLOTS)
                 // The cut board's word count as shown, and the board it was last set for.
                 var cutFor: Any? = null
-                val outside = com.jamesashley.agentjones.scene.Outside(root, roomScan, context.applicationContext).apply { onCue = { Game.outsideSound(it) } }
+                val outside = com.jamesashley.agentjones.scene.Outside(root, roomScan, context.applicationContext).apply {
+                    onCue = { Game.outsideSound(it) }
+                    onSound = { name, volume, pan, rate -> Game.outsideSound(name, volume, pan, rate) }
+                    onFound = { Game.found = true }
+                }
+                outsideScene[0] = outside
+                booted(5)
+                delay(600)                                    // the last line is read before the title takes its place
+                intro?.move(PARKED, null); Game.introStep = -1
+                Log.i(Game.TAG, "intro: boot log up for ${(System.nanoTime() - t0) / 1_000_000} ms")
                 // The menu button keeps to the lower left of where the player faces, following lazily; the open menu
                 // stays where it opened.
                 var menuYaw = 0f; var menuWasOpen = false
@@ -376,9 +418,9 @@ fun GameScreen() {
                     // Bins and network runs fill the space in front: the chat and the toolbelt step aside for them.
                     // "Outside": the chat comes up only for Kevin's messages and the replies, so the picture and the cloud are clear.
                     val outsideLook = Game.look == Look.WINDOW || Game.look == Look.LIFTED || Game.look == Look.OUTSIDE
-                    val crowded = Game.run != null || (Game.board != null && Game.look != Look.LIBRARY && Game.look != Look.NOIR && Game.look != Look.FACTORY) ||
-                        (outsideLook && Game.typing == null && Game.pick == null)
-                    show(CHAT, playing && !crowded && Game.director?.let { it.chat.isNotEmpty() || Game.typing != null || Game.pick != null } == true, Layout.chat(Game.look))
+                    val crowded = Game.run != null || Game.hack != null || (Game.board != null && Game.look != Look.LIBRARY && Game.look != Look.NOIR && Game.look != Look.FACTORY) ||
+                        (outsideLook && Game.typing == null && Game.sending == null && Game.pick == null)
+                    show(CHAT, playing && !crowded && Game.director?.let { it.chat.isNotEmpty() || Game.typing != null || Game.sending != null || Game.pick != null } == true, Layout.chat(Game.look))
                     show(HUD, playing && Game.look == Look.CLOUD, Layout.hud())
                     show(CAPTION, playing && (Game.caption != null || hint() != null), Layout.caption(Game.look))
                     // A note taken down off a shelf: it slides down from the card on the shelf, growing into the window,
@@ -394,10 +436,38 @@ fun GameScreen() {
                         panels[NOTE]?.move(at, Layout.facing(at), 0.25f + 0.75f * k)
                         com.jamesashley.agentjones.scene.Blockers.panel(at, NOTE_DP.first * Layout.mPerDp, NOTE_DP.second * Layout.mPerDp)
                     } else {
-                        show(NOTE, playing && note != null && Game.board == null, Layout.note())
+                        show(NOTE, playing && note != null && Game.board == null && Game.hack == null, Layout.note())
                         panels[NOTE]?.components?.get(TransformComponent::class.java)?.setScaleVector(Vector3(1f, 1f, 1f))
                     }
                     bd.shelfCard = Game.shelfNote
+                    // The hack (chapter 6): console ahead, three cards under it while a sub-agent is to be sent, and the
+                    // terminal windows round the player, each opening and closing by scale.
+                    val hackUp = playing && Game.hack != null
+                    hackScene.update(dt, hackUp)
+                    // The last two jobs are routed across the world: the map takes the console's place.
+                    val mapUp = hackUp && com.jamesashley.agentjones.scene.Hack.mapStage() != null
+                    show(HACK_CONSOLE, hackUp && !mapUp, com.jamesashley.agentjones.scene.Hack.console())
+                    show(HACK_MAP, mapUp, com.jamesashley.agentjones.scene.Hack.map())
+                    for (i in 0 until 3) {
+                        val at = com.jamesashley.agentjones.scene.Hack.card(i, HACK_CARD_DP.first * Layout.mPerDp + 0.03f)
+                        val on = hackUp && Game.hacking && !Game.hackWorking
+                        panels[hackCard(i)]?.move(if (on) at else PARKED, Layout.facing(at))
+                        if (on) com.jamesashley.agentjones.scene.Blockers.panel(at, HACK_CARD_DP.first * Layout.mPerDp, HACK_CARD_DP.second * Layout.mPerDp)
+                    }
+                    for (i in 0 until HackText.SLOTS) {
+                        val on = hackUp && com.jamesashley.agentjones.scene.Hack.open(i) != null
+                        termScale[i] = (termScale[i] + (if (on) dt else -dt) / 0.16f).coerceIn(0f, 1f)
+                        val k = termScale[i]
+                        val at = com.jamesashley.agentjones.scene.Hack.slot(i)
+                        if (k <= 0f) panels[hackTerm(i)]?.move(PARKED)
+                        else {
+                            // Wide first, then tall: a window snapping open.
+                            val e = k * k * (3 - 2 * k)
+                            panels[hackTerm(i)]?.move(at, Layout.facing(at))
+                            panels[hackTerm(i)]?.components?.get(TransformComponent::class.java)?.setScaleVector(Vector3((e * 1.6f).coerceAtMost(1f), 0.06f + 0.94f * ((e - 0.35f) / 0.65f).coerceIn(0f, 1f), 1f))
+                            com.jamesashley.agentjones.scene.Blockers.panel(at, HACK_TERM_DP.first * Layout.mPerDp, HACK_TERM_DP.second * Layout.mPerDp)
+                        }
+                    }
                     show(LAPSE, screen == Screen.PLAYING && Game.lapse != null, Layout.lapse())
                     show(CARD, screen == Screen.PLAYING && Game.card != null, Layout.lapse())
                     show(ASK, playing && Game.asking != null, Layout.ask())
@@ -408,7 +478,7 @@ fun GameScreen() {
                         com.jamesashley.agentjones.core.Prop.SCHEMA_GUARD -> if (Game.look == Look.FACTORY) Vector3(0.42f, Layout.eye + 0.12f, -1.12f) else null
                         com.jamesashley.agentjones.core.Prop.POSTING, com.jamesashley.agentjones.core.Prop.RESUMES, com.jamesashley.agentjones.core.Prop.RESUMES_GONE ->
                             if (Game.look == Look.NOIR && Game.board == null) Vector3(0.06f, Layout.eye + 0.02f, -0.98f) else null
-                        com.jamesashley.agentjones.core.Prop.BEACON -> if (Game.look != Look.NETWORK) Vector3(0.12f, Layout.eye + 0.06f, -1.2f) else null
+                        com.jamesashley.agentjones.core.Prop.BEACON -> if (Game.look != Look.NETWORK && Game.hack == null) Vector3(0.12f, Layout.eye + 0.06f, -1.2f) else null
                         else -> null
                     }
                     show(EXHIBIT_A, exhibitAt != null, exhibitAt ?: PARKED)
@@ -484,12 +554,12 @@ fun GameScreen() {
                         // Forward is (-sin, 0, -cos); right is (cos, 0, -sin).
                         return Vector3(ex - s * dist + c * side, ey + up, ez - c * dist - s * side)
                     }
-                    val menuOpen = screen == Screen.PLAYING && Game.paused
+                    val menuOpen = screen == Screen.PLAYING && Game.menuOpen
                     if (menuOpen && !menuWasOpen) menuYaw = faced
                     menuWasOpen = menuOpen
                     // The menu button stays in one place in the room, low on the left (the owner did not like it following the head).
                     val btnAt = Layout.menuButton()
-                    panels[MENU_BTN]?.move(if (screen == Screen.PLAYING && !Game.paused && Game.card == null) btnAt else PARKED, facingHead(btnAt))
+                    panels[MENU_BTN]?.move(if (screen == Screen.PLAYING && !Game.menuOpen && Game.card == null) btnAt else PARKED, facingHead(btnAt))
                     val menuAt = around(menuYaw, 0f, -0.05f, 0.95f)
                     panels[MENU]?.move(if (menuOpen) menuAt else PARKED, facingHead(menuAt))
                     val deskOn = playing && Game.look == Look.DESK
@@ -527,7 +597,18 @@ fun GameScreen() {
                         }
                     }
                     exhibit.update(dt, if (playing) Game.prop else null, if (screen == Screen.PLAYING) Game.look else Look.DARK, Game.blackout, if (tracked) tracker.eye else null)
-                    outside.update(dt, if (screen == Screen.PLAYING) Game.look else Look.DARK, Game.blackout, if (tracked) tracker.eye else null, faced, scope)
+                    outside.update(dt, if (screen == Screen.PLAYING) Game.look else Look.DARK, Game.blackout, if (tracked) tracker.eye else null, faced, scope, if (playing) Game.finding else null)
+                    // The viewer's read-out hangs beside it, on its right, turned the same way.
+                    outside.viewer.let { v ->
+                        if (v != null && playing) {
+                            val (at, turn) = v
+                            val w = ENHANCE_DP.first * Layout.mPerDp; val h = ENHANCE_DP.second * Layout.mPerDp
+                            val off = com.jamesashley.agentjones.scene.Enhance.W / 2 + 0.06f + w / 2
+                            val pos = Vector3(at.x + kotlin.math.cos(turn) * off, at.y, at.z - kotlin.math.sin(turn) * off)
+                            panels[ENHANCE]?.move(pos, com.jamesashley.agentjones.scene.yawQuat(turn))
+                            com.jamesashley.agentjones.scene.Blockers.panel(pos, w, h)
+                        } else panels[ENHANCE]?.move(PARKED)
+                    }
                     r.perch = outside.perch ?: turnAt
                     val headEnvelope = Game.envelope
                     if (dk.update(dt, deskOn, headEnvelope, Game.sorting, bypassed, calendarOpen) && headEnvelope != null) Game.missed(headEnvelope)
@@ -582,6 +663,8 @@ fun GameScreen() {
                                     orb != null -> { h.kind = HandHold.ORB; h.index = orb; room[0]?.dragStart(orb); Game.pickUp() }
                                 }
                                 if (h.kind != HandHold.SPENT) Log.i(Game.TAG, "hands: grab ${h.kind} ${h.index}")
+                                // A pinch right at the ping or on the viewer counts as a tap on it.
+                                else if (outside.poke(pt)) Log.i(Game.TAG, "hands: pinch on the search")
                             }
                         } else if (h.kind != HandHold.SPENT) {
                             // Only a firm pinch carries: as the fingers open, the pinch point drifts, and that drift

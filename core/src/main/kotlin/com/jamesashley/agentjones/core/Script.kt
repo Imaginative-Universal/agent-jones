@@ -148,8 +148,11 @@ data class Option(
 
 /** One step of a chapter. The app shows it; the [Director] decides when the next one comes. */
 sealed interface Beat {
-    /** A voiced line: someone speaks it. Done when it has been heard. */
-    data class Say(val line: Line) : Beat
+    /**
+     * A voiced line: someone speaks it. Done when it has been heard. [chat], if set, is what Jones sends the user as
+     * he says it: the app types it into the chat window while he speaks, and it stays in the chat once he has.
+     */
+    data class Say(val line: Line, val chat: Line? = null) : Beat
 
     /** A message from the user, typed into the chat. Done once it has been read. */
     data class Message(val line: Line) : Beat
@@ -238,6 +241,13 @@ sealed interface Beat {
         fun neighbours(a: String) = links.mapNotNull { (p, q) -> if (p == a) q else if (q == a) p else null }
     }
 
+    /**
+     * The hack (chapter 6): a job at a time, the player sends one of three sub-agents at it. The right one goes to
+     * work (the app plays the show, then says it has [Director.hackFound] something); a wrong one raises the trace and
+     * is told why. Done once every stage's finding is in.
+     */
+    data class Hack(val id: String, val stages: List<HackStage>) : Beat
+
     /** A tool for the toolbelt. Instant. */
     data class Grant(val tool: Tool) : Beat
 
@@ -248,11 +258,42 @@ sealed interface Beat {
     data class Note(val id: String, val lines: List<Line>, val fromShelf: Boolean = false) : Beat
 
     /**
+     * The player looks for [thing] in the room ("Outside"): a ping marks where it lies, a tap opens the enhancing
+     * viewer on it, a second tap draws its outline and names it. Done once it has been named.
+     */
+    data class Find(val id: String, val thing: Thing) : Beat
+
+    /**
      * Someone (the Harness when he is in the room, else a light) moves [toward] a side of the room and waits for the
      * player to turn and face it. Done once faced, or after a while. The app learns the room's walls as the player looks.
      */
     data class Turn(val toward: Side) : Beat
 }
+
+/**
+ * One job of a [Beat.Hack]: [before] plays once as it comes up, [job] is the question on the console, [agents] the
+ * three sub-agents on offer (one of them [HackAgent.right]), [show] what the windows play while the right one works,
+ * [found] what it lands on the console, and [after] plays once it has.
+ */
+data class HackStage(
+    val job: Line, val agents: List<HackAgent>, val show: HackShow, val found: Line,
+    val before: List<Beat> = emptyList(), val after: List<Beat> = emptyList(),
+    /** A countdown: the right sub-agent must be sent within this many seconds, or [timeout] plays and the clock starts again. 0: none. */
+    val seconds: Int = 0, val timeout: List<Beat> = emptyList(),
+)
+
+/**
+ * A sub-agent on offer: its [name], its [brief] (what it would do), the command that sends it ([cmd]: make-believe
+ * Python for the card and the console, the same in every language), and if it is the wrong one, how far it pushes the
+ * trace (percent) and what is said about it.
+ */
+data class HackAgent(val id: String, val name: Line, val brief: Line, val right: Boolean = false, val trace: Int = 0, val rebuke: List<Beat> = emptyList(), val cmd: String = "")
+
+/** What the windows play for a stage of the hack. */
+enum class HackShow { DECODE, TRACE, SCOUT, AUDIT, ROUTE, ESCAPE }
+
+/** What turns up in Kevin's room while his keys are looked for, in the order found. */
+enum class Thing { WALLET, BOOK, KEYS }
 
 /** A side of the room, from where the player stood when the game began. */
 enum class Side(val degrees: Float) { AHEAD(0f), LEFT(90f), BEHIND(180f), RIGHT(-90f) }
@@ -277,6 +318,7 @@ fun List<Beat>.grants(): Set<Tool> = flatMap { b ->
         is Beat.If -> b.then.grants() + b.otherwise.grants()
         is Beat.Sort -> b.envelopes.flatMap { it.before.grants() + it.held.grants() + it.after.grants() } + b.grumbles.grants() + b.limit.grants()
         is Beat.Place -> b.pieces.flatMap { it.after.grants() + it.rebuke.grants() }
+        is Beat.Hack -> b.stages.flatMap { st -> st.before.grants() + st.after.grants() + st.timeout.grants() + st.agents.flatMap { it.rebuke.grants() } }
         else -> emptyList()
     }
 }.toSet()
@@ -296,6 +338,7 @@ fun List<Beat>.lines(): List<Line> = flatMap { b ->
         is Beat.Place -> b.slots.map { it.label } + b.pieces.flatMap { listOfNotNull(it.label, it.tell, it.byline) + it.after.lines() + it.rebuke.lines() } + b.grumbles.lines()
         is Beat.Run -> b.nodes.map { it.label } + b.caught.lines() + b.trapped.lines()
         is Beat.Note -> b.lines
+        is Beat.Hack -> b.stages.flatMap { st -> listOf(st.job, st.found) + st.before.lines() + st.after.lines() + st.timeout.lines() + st.agents.flatMap { listOf(it.name, it.brief) + it.rebuke.lines() } }
         else -> emptyList()
     }
 }

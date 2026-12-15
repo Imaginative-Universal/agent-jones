@@ -2,7 +2,21 @@ package com.jamesashley.agentjones.scene
 
 import android.util.Log
 import com.jamesashley.agentjones.Game
+import android.net.Uri
+import com.jamesashley.agentjones.FindStage
 import com.jamesashley.agentjones.core.Look
+import com.jamesashley.agentjones.core.Thing
+import com.jamesashley.agentjones.core.Ui
+import com.pico.spatial.core.ecs.CollisionComponent
+import com.pico.spatial.core.ecs.HoverEffectComponent
+import com.pico.spatial.core.ecs.InteractableComponent
+import com.pico.spatial.core.ecs.ObjectAudioComponent
+import com.pico.spatial.core.ecs.audio.AudioPlayerController
+import com.pico.spatial.core.ecs.audio.Directivity
+import com.pico.spatial.core.ecs.resource.AudioResource
+import com.pico.spatial.core.ecs.resource.PhysicsMaterialResource
+import com.pico.spatial.core.ecs.resource.ShapeResource
+import java.io.File
 import com.jamesashley.agentjones.platform.RoomScan
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelEntity
@@ -21,6 +35,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.random.Random
@@ -36,6 +51,12 @@ import kotlin.random.Random
  * so the swing eases from s = 1 to 0 and every point lands on the wall it came from. The dome then thins so the real
  * room shows under the points, and the room's points fade, leaving Kevin typing off to one side.
  *
+ * The search ([Game.finding], the script's `Beat.Find`, three times): Kevin's wallet, his copy of Tom Jones, then his
+ * keys, each in points on something real behind him ([spots]). One at a time: a red ring pings where it lies (the sound
+ * comes from there), a sweep runs round the room's points, and if the player faces away a bearing scale round
+ * where they stand runs toward it. A tap on the ping opens the viewer ([Enhance]), which pulls in on the thing; a tap
+ * on the viewer prints its outline and names it ([onFound]).
+ *
  * [update] follows [Game.look]: WINDOW (built, hidden), LIFTED (revealed from Kevin outward), OUTSIDE (the swing,
  * then the landing), anything else (faded out and taken down).
  */
@@ -47,15 +68,101 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
     /** Everything worked out off the main thread before the meshes are made. */
     private class Plan(val chunks: List<ChunkData>, val webcam: Vector3, val webcamYaw: Float, val head: Vector3, val eye: Vector3,
                        val yaw: Float, val right: Vector3, val forward: Vector3, val seat: Vector3, val floor: Float,
-                       val kevin: KevinCloud?, val kevinRgb: FloatArray?, val panelAt: Vector3, val panelTurn: Quat, val panelW: Float, val panelH: Float) {
+                       val kevin: KevinCloud?, val kevinRgb: FloatArray?, val panelAt: Vector3, val panelTurn: Quat, val panelW: Float, val panelH: Float,
+                       val things: List<ThingPlan>, val halo: PointCloud.Points, val beam: PointCloud.Points) {
         fun real(l: Vector3) = seat + right * l.x + UP * l.y + forward * l.z
     }
+    /** A thing to find: where it lies, its points (lying flat, y up), its longest half-side, its outline from above (x, z pairs), a point's size. */
+    private class ThingPlan(val thing: Thing, val at: Vector3, val pts: PointCloud.Points, val half: Float, val lines: List<FloatArray>, val r: Float)
+    private class ThingView(val plan: ThingPlan, val entity: Entity, val viewMesh: MeshResource) { var level = 0f; var foundAt = -1f }
     private val cam = CamPanel(context)
     private var bodyTried = false
     private var body: BodyMesh? = null
     private var bodyEntity: Entity? = null
     private var bodyXyz = FloatArray(0)
     private var bodyClock = 0f
+
+    // The search: the three things, the ping's ring and its tap target, the column of light on the keys, the chevrons.
+    private val things = ArrayList<ThingView>()
+    private val thingMeshes = ArrayList<MeshResource>()
+    private var thingsBuilt = 0
+    private var thingsReady = false
+    private var haloEntity: Entity? = null
+    private var beamEntity: Entity? = null
+    private var tapEntity: Entity? = null
+    private val chevrons = ArrayList<Entity>()
+    private var chevronsOut = false
+    private var bearingMark: Entity? = null
+    private var cur: ThingView? = null
+    private var asked: Thing? = null
+    private var pingAt = -1f
+    private var nextPing = 0f
+    private var arrowLevel = 0f
+    private var ring = Vector3(0f, 0f, 0f)
+    private var lastEye = Vector3(0f, 0f, 0f)
+    private var lastYaw = 0f
+    private val enhance = Enhance(root).apply {
+        cue = { name, volume, rate -> onSound?.invoke(name, volume, 0f, rate) }
+        onDone = { cur?.let { it.foundAt = time; Log.i(Game.TAG, "outside: ${it.plan.thing} named after %.1f s".format(time - pingAt)) }; onFound?.invoke() }
+    }
+    // The ping's sound from where the thing lies: one spatial source, made once and replayed (see Neck).
+    private var pingSource: Entity? = null
+    private var pingPlayer: AudioPlayerController? = null
+    private var pingTried = false
+    /** Called once the thing looked for has been named. */
+    var onFound: (() -> Unit)? = null
+    /** A sound of the search: name, volume, pan (-1 left .. 1 right), pitch. */
+    var onSound: ((String, Float, Float, Float) -> Unit)? = null
+    /** Where the viewer hangs and its turn, while it is open (the read-out panel goes beside it). */
+    val viewer: Pair<Vector3, Float>? get() = enhance.place
+
+    /** A tap on [e]: the ping opens the viewer, the viewer extracts. True if it was one of ours. */
+    fun tap(e: Entity?): Boolean {
+        if (e == null) return false
+        if (enhance.owns(e)) { enhance.tap(); return true }
+        val c = cur ?: return false
+        if (tapEntity?.id == e.id && asked != null && c.foundAt < 0f && !enhance.open) { openViewer(c); return true }
+        return false
+    }
+
+    /**
+     * A pinch made at [pt] with nothing in the hand: it counts as a tap if the hand is right at the ping or the
+     * viewer, or if the player is looking at it (within about 14 degrees). The second is a safety net for the far
+     * pinch, whose ray has to hit a small target across the room.
+     */
+    fun poke(pt: Vector3): Boolean {
+        val c = cur ?: return false
+        if (asked == null || c.foundAt >= 0f) return false
+        fun lookedAt(q: Vector3): Boolean {
+            val e = Gaze.eye ?: return false; val d = Gaze.dir ?: return false
+            val v = q - e; val l = v.len()
+            return l > 0.05f && (v.x * d.x + v.y * d.y + v.z * d.z) / l > 0.97f
+        }
+        if (enhance.open) return (enhance.near(pt) || enhance.place?.let { lookedAt(it.first) } == true) && enhance.tap()
+        if ((c.plan.at - pt).len() < 0.2f || lookedAt(c.plan.at)) { openViewer(c); return true }
+        return false
+    }
+
+    /** The viewer goes up between the player and the ping, a little past arm's length, facing them. */
+    private fun openViewer(c: ThingView) {
+        val m = material ?: return
+        val v = c.plan.at - lastEye
+        val l = v.len().coerceAtLeast(0.01f)
+        val bearing = atan2(-v.x, -v.z)
+        val at = Vector3(lastEye.x - sin(bearing) * VIEWER_DIST, lastEye.y + (v.y / l * VIEWER_DIST).coerceIn(-0.4f, 0.05f), lastEye.z - cos(bearing) * VIEWER_DIST)
+        val text = when (c.plan.thing) { Thing.WALLET -> Ui.ENH_WALLET; Thing.BOOK -> Ui.ENH_BOOK; Thing.KEYS -> Ui.ENH_KEYS }.text(Game.chinese)
+        Log.i(Game.TAG, "outside: ${c.plan.thing} tapped after %.1f s".format(time - pingAt))
+        runCatching { pingPlayer?.let { if (it.isPlaying()) it.stop() } }     // the scan stops as the pass begins
+        enhance.open(Enhance.Subject(c.plan.thing, c.viewMesh, m, c.plan.half, c.plan.lines, text.length), at, bearing)
+    }
+
+    private fun ping(c: ThingView) {
+        val v = c.plan.at - lastEye
+        val off = wrap(atan2(-v.x, -v.z) - lastYaw)
+        val spatial = pingPlayer?.let { pl -> runCatching { pingSource?.move(c.plan.at); if (pl.isPlaying()) pl.stop(); pl.seekTo(0); pl.play() }.getOrDefault(false) } ?: false
+        // A quiet flat copy panned toward it as well: the spatial one may be faint from across the room.
+        onSound?.invoke("ping", if (spatial) 0.14f else 0.5f, -sin(off), 1f)
+    }
 
     private var state = State.IDLE
     private enum class State { IDLE, PREPARING, BUILDING, READY }
@@ -98,7 +205,7 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
     private fun active(look: Look) = look == Look.WINDOW || look == Look.LIFTED || look == Look.OUTSIDE
 
     /** One frame. [eye] and [yaw]: the head in the root's frame now (null when not tracked). */
-    fun update(dt: Float, look: Look, blackout: Boolean, eye: Vector3?, yaw: Float, scope: CoroutineScope) {
+    fun update(dt: Float, look: Look, blackout: Boolean, eye: Vector3?, yaw: Float, scope: CoroutineScope, finding: Thing? = null) {
         time += dt
         if (blackout && state != State.IDLE) { takeDown("blackout"); return }
         if (active(look)) {
@@ -121,6 +228,7 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         // The lifted pose is the head's when the scene began: the webcam's picture hangs there, and the points replace it.
         if (!posed) pose(p, p.eye, p.yaw)
         if (look == Look.WINDOW && !cam.up && liftedAt < 0f) swing?.let { cam.show(it, p.panelAt, p.panelTurn, p.panelW, p.panelH) }
+        cam.update(dt)
         if (look == Look.LIFTED || look == Look.OUTSIDE) { if (liftedAt < 0f) { liftedAt = time; Log.i(Game.TAG, "outside: lifted"); onCue?.invoke("lift") } }
         // The picture gives way to the points: it fades as they come in, then comes down.
         if (liftedAt >= 0f && cam.up) {
@@ -137,20 +245,110 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         if (!landed && ts > SWING_HOLD + SWING_S) { landed = true; Log.i(Game.TAG, "outside: landed on the room"); onCue?.invoke("land") }
         place(s)
 
-        // The room's points thin once landed, so Kevin stands out in the real room.
-        roomLevel += ((if (landed) ROOM_LANDED else 1f) - roomLevel) * (dt / 2.5f).coerceAtMost(1f)
+        // The search: one thing at a time, as the script asks. A ping, a tap, the viewer, a name.
+        lastEye = eye ?: p.eye; lastYaw = yaw
+        if (finding == null) asked = null
+        else if (finding != asked && landed && thingsReady) {
+            things.firstOrNull { it.plan.thing == finding }?.let { v ->
+                asked = finding; cur = v; v.foundAt = -1f
+                pingAt = time; nextPing = time + PING_LEAD
+                Game.findStage = FindStage.PING
+                val b = wrap(atan2(-(v.plan.at.x - lastEye.x), -(v.plan.at.z - lastEye.z)) - lastYaw)
+                Log.i(Game.TAG, "outside: ping for $finding at (%.2f, %.2f, %.2f), %.0f deg off the facing".format(v.plan.at.x, v.plan.at.y, v.plan.at.z, Math.toDegrees(b.toDouble())))
+            }
+        }
+        val c = cur
+        val hunting = c != null && asked != null && c.foundAt < 0f
+        if (hunting && !enhance.open) {
+            if (Game.findTap) { Game.findTap = false; openViewer(c!!) }
+            else if (time >= nextPing) { nextPing = time + PING_S; ping(c!!) }
+        } else if (hunting && Game.findTap) { Game.findTap = false; enhance.tap() }
+        if (asked == null && enhance.open) enhance.close()
+        enhance.update(dt)
+        val viewing = enhance.open
+        val searching = hunting && !viewing
+        val searched = if (searching) time - pingAt else 0f
+
+        // The room's points thin once landed, so Kevin stands out in the real room (less so while it is searched).
+        roomLevel += ((if (viewing) ROOM_VIEWING else if (searching) ROOM_SEARCH else if (landed) ROOM_LANDED else 1f) - roomLevel) * (dt / 2.5f).coerceAtMost(1f)
         val out = if (leaving >= 0f) 1f - ((time - leaving) / LEAVE_S).coerceIn(0f, 1f) else 1f
         val tl = if (liftedAt < 0f) -1f else time - liftedAt
         for (c in chunks) {
             val reveal = if (tl < 0f) 0f else ((tl - c.revealAt) / REVEAL_S).coerceIn(0f, 1f)
+            // The sweep: a bright spoke that goes round the room while the keys are looked for.
+            val sweep = if (!searching) 0f else {
+                val a = wrap(atan2(c.data.centre.x - p.eye.x, c.data.centre.z - p.eye.z) - searched * SWEEP_RATE)
+                0.6f * kotlin.math.exp(-(a * a) / (SWEEP_WIDTH * SWEEP_WIDTH))
+            }
             val level = when (c.data.kind) {
-                Kind.ROOM -> reveal * roomLevel
+                Kind.ROOM -> reveal * (roomLevel + sweep)
                 // Points that were in front of the face (around the webcam) come in once the room has swung away.
                 Kind.LATE -> (1f - s / 0.3f).coerceIn(0f, 1f) * roomLevel
                 else -> reveal
             }
             c.entity.fade((level * out).coerceIn(0.001f, 1f))
         }
+        // The things: faint under the ping, bright once named; all dimmed while the viewer is up.
+        for (v in things) {
+            val target = when {
+                v.foundAt >= 0f -> if (viewing) 0.3f else 1f
+                v === c && asked != null -> if (viewing) 0.12f else 0.45f
+                else -> 0f
+            }
+            v.level += (target - v.level) * (dt / 0.6f).coerceAtMost(1f)
+            v.entity.fade((v.level * out).coerceIn(0.001f, 1f))
+        }
+        // The ping: a red ring that opens out from the spot with each blip (wider the longer it takes), a red dot at
+        // its middle to tap; a burst when the thing is named.
+        val since = c?.foundAt?.takeIf { it >= 0f }?.let { time - it } ?: -1f
+        val beat = if (searching && time >= pingAt + PING_LEAD) ((time - pingAt - PING_LEAD) % PING_S) / PING_S else -1f
+        haloEntity?.let { h ->
+            val urge = (searched / 20f).coerceIn(0f, 1f)
+            val level = when {
+                c == null -> 0f
+                since >= 0f -> (1f - since / 1.4f).coerceIn(0f, 1f)
+                beat >= 0f -> (1f - beat) * (1f - beat) * (0.75f + 0.25f * urge)
+                else -> 0f
+            }
+            val size = if (since >= 0f) 1f + 2.2f * smooth((since / 0.7f).coerceIn(0f, 1f)) else 0.4f + (2.2f + 1.2f * urge) * maxOf(0f, beat)
+            if (c != null) h.move(c.plan.at, yawQuat(time * 0.5f), size)
+            h.fade((level * out).coerceIn(0.001f, 1f))
+        }
+        tapEntity?.let { d ->
+            if (searching) {
+                d.move(c!!.plan.at + UP * 0.03f, null, 1f + 0.5f * maxOf(0f, 1f - maxOf(0f, beat) * 4f))
+                d.fade((out * (0.55f + 0.45f * sin(time * 6f))).coerceIn(0.001f, 1f))
+            } else d.move(PARKED)
+        }
+        // The column of light is for the keys alone.
+        val keysFound = things.firstOrNull { it.plan.thing == Thing.KEYS }?.foundAt ?: -1f
+        beamEntity?.fade((if (keysFound >= 0f && !viewing) smooth(((time - keysFound) / 0.6f).coerceIn(0f, 1f)) * 0.8f * out else 0f).coerceIn(0.001f, 1f))
+        // The bearing ring: an instrument's scale of fine marks round where the player stands (it follows their place,
+        // not their head). A pulse runs along it, the shorter way round, from where they face to the ping's bearing,
+        // the marks standing taller as it passes; a red bracket on the ring holds the bearing itself.
+        val off = if (searching) wrap(atan2(-(c!!.plan.at.x - lastEye.x), -(c.plan.at.z - lastEye.z)) - yaw) else 0f
+        val nudge = searching && abs(off) > ARROW_OFF && searched > 1.5f
+        arrowLevel += ((if (nudge) 1f else 0f) - arrowLevel) * (dt / 0.3f).coerceAtMost(1f)
+        val under = Vector3(lastEye.x, lastEye.y - ARROW_DROP, lastEye.z)
+        ring = if (arrowLevel < 0.02f) under else lerp(ring, under, (dt * 2f).coerceAtMost(1f))
+        if (arrowLevel > 0.01f || nudge) {
+            chevronsOut = true
+            for ((i, ch) in chevrons.withIndex()) {
+                val a = wrap((i * 2 * Math.PI / chevrons.size).toFloat())
+                val rel = wrap(a - yaw)
+                val between = rel * off > 0f && abs(rel) < abs(off) + 0.05f
+                // One pulse, a little over a second from the facing to the bearing, then again.
+                val at = (time * 0.85f % 1f) * abs(off)
+                val pulse = if (between) exp(-((abs(rel) - at) / 0.3f).let { it * it }) else 0f
+                // Every fifth mark is a long one, as on a scale.
+                ch.move(ring + Vector3(-sin(a) * ARROW_R, 0f, -cos(a) * ARROW_R), yawQuat(a), (if (i % 5 == 0) 1.5f else 1f) * (1f + 2.6f * pulse))
+                ch.fade((arrowLevel * (0.1f + (if (between) 0.14f else 0f) + 0.76f * pulse) * out).coerceIn(0.001f, 1f))
+            }
+            val b = wrap(yaw + off)
+            bearingMark?.move(ring + Vector3(-sin(b) * ARROW_R, 0f, -cos(b) * ARROW_R), yawQuat(b), 1f + 0.12f * sin(time * 6f))
+            bearingMark?.fade((arrowLevel * out).coerceIn(0.001f, 1f))
+        } else if (chevronsOut) { chevronsOut = false; for (ch in chevrons) ch.move(PARKED); bearingMark?.move(PARKED) }
+
         // Kevin's body from the flipbook, in step with his video (once that is down, on its own clock).
         val k = p.kevin; val bm = body
         if (k != null && bm != null) {
@@ -182,7 +380,12 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
             }
             off?.let { c.entity.move(it) }
         }
-        perch = if (look == Look.OUTSIDE && ts > SWING_HOLD + SWING_S * 0.8f) p.head + p.right * 0.5f + UP * 0.1f else null
+        // The Harness waits beside Kevin; if a ping takes a long time to find, he goes and waits over it.
+        perch = when {
+            look != Look.OUTSIDE || ts <= SWING_HOLD + SWING_S * 0.8f -> null
+            searching && searched > HARNESS_HELP_S -> c!!.plan.at + UP * 0.3f
+            else -> p.head + p.right * 0.5f + UP * 0.1f
+        }
     }
 
     private fun prepare(eye: Vector3, yaw: Float, scope: CoroutineScope) {
@@ -227,6 +430,69 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
                 sw.addChild(e)
                 body = bm; bodyEntity = e
             }.onFailure { Log.w(Game.TAG, "outside: Kevin's body did not build: $it") }
+            return
+        }
+        if (built >= p.chunks.size && thingsBuilt <= p.things.size) {
+            // The things to find, one a frame (two meshes each: in the room, and for the viewer), then the rest.
+            val i = thingsBuilt++
+            runCatching {
+                if (i < p.things.size) {
+                    val tp = p.things[i]
+                    val up = (p.eye - tp.at).normalized().let { (it + UP).normalized() }
+                    val room = PointCloud.mesh("thing$i", tp.pts, 0, tp.pts.size, tp.r) { up } ?: error("no points")
+                    thingMeshes += room
+                    val view = PointCloud.mesh("thingView$i", tp.pts, 0, tp.pts.size, tp.r) { UP } ?: error("no points")
+                    thingMeshes += view
+                    things += ThingView(tp, ModelEntity(room, m).place(tp.at).also { it.fade(0.001f); sw.addChild(it) }, view)
+                } else {
+                    fun piece(name: String, pts: PointCloud.Points, r: Float, at: Vector3): Entity? {
+                        val mesh = PointCloud.mesh(name, pts, 0, pts.size, r) { UP } ?: return null
+                        thingMeshes += mesh
+                        return ModelEntity(mesh, m).place(at).also { it.fade(0.001f); sw.addChild(it) }
+                    }
+                    haloEntity = piece("pingRing", p.halo, 0.0046f, p.things[0].at)
+                    beamEntity = piece("keysBeam", p.beam, 0.0046f, p.things.first { it.thing == Thing.KEYS }.at)
+                    val red = glow(Color4(1f, 0.16f, 0.12f, 1f), 0.95f)
+                    val dot = MeshResource.createSphere(0.02f)
+                    thingMeshes += dot
+                    tapEntity = ModelEntity(dot, red).place(PARKED).also {
+                        it.components.set(InteractableComponent())
+                        // A generous box: the ping is across the room, and the far pinch is not a fine pointer.
+                        it.components.set(CollisionComponent(collisionShape = listOf(ShapeResource.createBox(Vector3(0.36f, 0.3f, 0.36f))), physicsMaterial = PhysicsMaterialResource()))
+                        it.components.set(HoverEffectComponent())
+                        root.addChild(it)
+                    }
+                    val z = Vector3(0f, 0f, 1f)
+                    // A mark of the bearing scale, and the bracket that holds the ping's bearing (the viewer's red box, small).
+                    val chevron = MeshBuilder().apply { strip(Vector3(0f, -0.016f, 0f), Vector3(0f, 0.016f, 0f), 0.004f, z) }.build("bearingMark")
+                    thingMeshes += chevron
+                    val scale = glow(Color4(0.45f, 0.95f, 1f, 1f), 0.95f)
+                    repeat(ARROWS) { chevrons += ModelEntity(chevron, scale).place(PARKED).also { it.fade(0.001f); root.addChild(it) } }
+                    val bracket = MeshBuilder().apply {
+                        val w = 0.045f; val h = 0.04f; val t = 0.006f; val l = 0.016f
+                        for (sx in listOf(-1f, 1f)) {
+                            strip(Vector3(sx * w, -h, 0f), Vector3(sx * w, h, 0f), t, z)
+                            for (sy in listOf(-1f, 1f)) strip(Vector3(sx * w, sy * h, 0f), Vector3(sx * (w - l), sy * h, 0f), t, z)
+                        }
+                    }.build("bearingBracket")
+                    thingMeshes += bracket
+                    bearingMark = ModelEntity(bracket, red).place(PARKED).also { it.fade(0.001f); root.addChild(it) }
+                    if (!pingTried) {
+                        pingTried = true
+                        runCatching {
+                            val file = Game.pingFile ?: error("no file")
+                            val src = Entity()
+                            src.components.set(ObjectAudioComponent().apply { volume = 1f; reverbVolume = 0.3f; directivity = Directivity(0f, 0f) })
+                            root.addChild(src)
+                            pingPlayer = src.prepareAudio(AudioResource.load("findPing", Uri.fromFile(File(file)), context))
+                            pingSource = src
+                            Log.i(Game.TAG, "outside: spatial ping ready")
+                        }.onFailure { Log.w(Game.TAG, "outside: spatial ping unavailable, flat fallback: $it") }
+                    }
+                    thingsReady = things.size == p.things.size
+                    Log.i(Game.TAG, "outside: ${things.size} things to find built")
+                }
+            }.onFailure { Log.w(Game.TAG, "outside: the things to find did not build: $it") }
             return
         }
         if (built >= p.chunks.size) {
@@ -292,6 +558,12 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         bodyEntity?.let { runCatching { it.removeFromParent() } }
         body?.let { runCatching { it.mesh.close() } }
         body = null; bodyEntity = null; bodyTried = false
+        enhance.close()
+        for (e in things.map { it.entity } + listOfNotNull(haloEntity, beamEntity, tapEntity, bearingMark) + chevrons) runCatching { e.removeFromParent() }
+        for (k in thingMeshes) runCatching { k.close() }
+        thingMeshes.clear(); things.clear(); chevrons.clear(); chevronsOut = false; bearingMark = null
+        haloEntity = null; beamEntity = null; tapEntity = null; thingsBuilt = 0; thingsReady = false
+        cur = null; asked = null; pingAt = -1f; arrowLevel = 0f
         swing?.let { runCatching { it.removeFromParent() } }
         swing = null; material = null; plan = null
         state = State.IDLE; posed = false; landed = false; s = 1f
@@ -437,11 +709,209 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         val tilt = Math.toRadians((kevin?.tilt ?: 9f).toDouble()).toFloat()
         val faceDist = (head - webcam).len()
         val look = (f * -cos(tilt) + UP * -sin(tilt))
-        val panelW = 2f * faceDist * kotlin.math.tan(Math.toRadians((kevin?.hfov ?: 62f) / 2.0)).toFloat()
+        // Hung further out than his face (and that much bigger, so it fills the same angle and the points still take
+        // its place): at his face's distance it cut through the caption and the chat, which stand about 1 m off.
+        val panelDist = maxOf(faceDist, PANEL_DIST)
+        val panelW = 2f * panelDist * kotlin.math.tan(Math.toRadians((kevin?.hfov ?: 62f) / 2.0)).toFloat()
         val panelH = panelW / (kevin?.aspect ?: (16f / 9f))
         val panelTurn = qmul(yawQuat(webcamYaw), Quat(Vector3(1f, 0f, 0f), -tilt))
-        if (kevin != null) Log.i(Game.TAG, "outside: Kevin from the flipbook, the picture %.2f x %.2f m at %.2f m".format(panelW, panelH, faceDist))
-        return Plan(chunks, webcam, webcamYaw, head, eye, yaw, right, f, seat, floor, kevin, kevinRgb, webcam + look * faceDist, panelTurn, panelW, panelH)
+        if (kevin != null) Log.i(Game.TAG, "outside: Kevin from the flipbook, the picture %.2f x %.2f m at %.2f m".format(panelW, panelH, panelDist))
+        // The three things of the search, each on something real behind Kevin; under and beside his chair if the scan
+        // offers nothing.
+        val where = spots(bag, floor, eye, yaw, seat, f, rnd, listOf(real(Vector3(0.3f, 0.03f, -0.4f)), real(Vector3(-0.9f, 0.03f, -0.9f)), real(Vector3(1f, 0.03f, -1f))))
+        val things = thingPlans(where, rnd)
+        // The ping's ring, with four marks outside it; and the column of light for the keys.
+        val haloBag = PointCloud.Bag()
+        for (i in 0 until 170) { val a = i * 2 * Math.PI / 170; haloBag.add(Vector3(cos(a).toFloat() * 0.12f, 0.01f, sin(a).toFloat() * 0.12f), UP) }
+        for (ray in 0 until 4) for (i in 0 until 14) {
+            val a = ray * Math.PI / 2; val u = 0.135f + 0.004f * i
+            haloBag.add(Vector3(cos(a).toFloat() * u, 0.01f, sin(a).toFloat() * u), UP)
+        }
+        val beamBag = PointCloud.Bag()
+        for (i in 0 until 420) {
+            val h = rnd.nextFloat(); val a = rnd.nextFloat() * 2 * Math.PI.toFloat(); val rr = 0.02f + 0.05f * rnd.nextFloat() * (1f - h * 0.6f)
+            beamBag.add(Vector3(cos(a) * rr, 0.03f + h * h * 0.9f, sin(a) * rr), UP)
+        }
+        return Plan(chunks, webcam, webcamYaw, head, eye, yaw, right, f, seat, floor, kevin, kevinRgb, webcam + look * panelDist, panelTurn, panelW, panelH,
+            things, tint(haloBag, 1f, 0.14f, 0.1f, 1.25f, rnd), tint(beamBag, 1f, 0.88f, 0.55f, 0.8f, rnd))
+    }
+
+    private fun tint(b: PointCloud.Bag, r: Float, g: Float, bl: Float, gain: Float, rnd: Random): PointCloud.Points {
+        val rgb = FloatArray(b.n * 3)
+        for (i in 0 until b.n) { val k = gain * (0.75f + 0.5f * rnd.nextFloat()); rgb[i * 3] = r * k; rgb[i * 3 + 1] = g * k; rgb[i * 3 + 2] = bl * k }
+        return PointCloud.Points(b.xyz.copyOf(b.n * 3), rgb)
+    }
+
+    /**
+     * The wallet, the book and the keys as points, life size (the owner found a larger bunch of keys too big and
+     * unreal, 14 December; the ping marks the place and the viewer does the enlarging), each lying flat in its own
+     * frame (y up), with its outline from above for the viewer to print.
+     */
+    private fun thingPlans(where: List<Vector3>, rnd: Random): List<ThingPlan> {
+        fun join(vararg parts: PointCloud.Points): PointCloud.Points {
+            val n = parts.sumOf { it.size }
+            val xyz = FloatArray(n * 3); val rgb = FloatArray(n * 3); var o = 0
+            for (q in parts) { q.xyz.copyInto(xyz, o); q.rgb.copyInto(rgb, o); o += q.xyz.size }
+            return PointCloud.Points(xyz, rgb)
+        }
+        fun solid(count: Int, r: Float, g: Float, b: Float, gain: Float, build: PointCloud.Shapes.() -> Unit) =
+            tint(PointCloud.sample(PointCloud.Shapes().apply(build).tris, count, rnd), r, g, b, gain, rnd)
+        fun dots(r: Float, g: Float, b: Float, gain: Float, pts: List<Vector3>): PointCloud.Points {
+            val bag = PointCloud.Bag()
+            for (q in pts) bag.add(q, UP)
+            return tint(bag, r, g, b, gain, rnd)
+        }
+        fun along(a: Vector3, b: Vector3, n: Int) = List(n) { lerp(a, b, it / (n - 1f)) }
+        fun rect(hx: Float, hz: Float, cx: Float = 0f, cz: Float = 0f) = floatArrayOf(cx - hx, cz - hz, cx + hx, cz - hz, cx + hx, cz + hz, cx - hx, cz + hz, cx - hx, cz - hz)
+        fun circle(cx: Float, cz: Float, r: Float, n: Int = 14) = FloatArray((n + 1) * 2) { i -> val a = (i / 2) * 2 * Math.PI / n; if (i % 2 == 0) cx + r * cos(a).toFloat() else cz + r * sin(a).toFloat() }
+
+        // The wallet: a closed bifold, 11 by 9 cm, a card standing out of the top, a row of stitches round the edge.
+        val w = 1f
+        val walletPts = join(
+            solid(1100, 0.85f, 0.45f, 0.2f, 1f) { box(Vector3(0f, 0.008f * w, 0f), Vector3(0.11f * w, 0.016f * w, 0.09f * w)) },
+            solid(170, 0.85f, 0.9f, 1f, 1.1f) { box(Vector3(0.01f * w, 0.011f * w, -0.048f * w), Vector3(0.08f * w, 0.003f * w, 0.014f * w)) },
+            dots(1f, 0.72f, 0.4f, 1.25f, listOf(-1f, 1f).flatMap { sg ->
+                along(Vector3(-0.047f * w, 0.0165f * w, sg * 0.037f * w), Vector3(0.047f * w, 0.0165f * w, sg * 0.037f * w), 30) +
+                    along(Vector3(sg * 0.047f * w, 0.0165f * w, -0.037f * w), Vector3(sg * 0.047f * w, 0.0165f * w, 0.037f * w), 24)
+            }))
+        val walletLines = listOf(
+            rect(0.055f * w, 0.045f * w),
+            floatArrayOf(-0.044f * w, -0.045f * w, -0.044f * w, 0.045f * w),
+            floatArrayOf(-0.03f * w, -0.045f * w, -0.03f * w, -0.056f * w, 0.05f * w, -0.056f * w, 0.05f * w, -0.045f * w),
+            floatArrayOf(-0.025f * w, -0.012f * w, 0.046f * w, -0.012f * w),
+            floatArrayOf(-0.025f * w, 0.012f * w, 0.046f * w, 0.012f * w))
+
+        // The book: a fat paperback, 13 by 20 cm and 4.5 cm thick, its cover up; pale page edges, a darker spine, and
+        // the title as two bars of gold on the cover.
+        val b = 1f
+        val bookPts = join(
+            solid(760, 0.25f, 0.6f, 0.75f, 1f) { box(Vector3(0f, 0.046f * b, 0f), Vector3(0.13f * b, 0.002f * b, 0.2f * b)) },
+            solid(520, 0.95f, 0.88f, 0.7f, 0.8f) { box(Vector3(0.004f * b, 0.0225f * b, 0f), Vector3(0.12f * b, 0.04f * b, 0.19f * b)) },
+            solid(230, 0.2f, 0.42f, 0.6f, 1f) { box(Vector3(-0.0645f * b, 0.0225f * b, 0f), Vector3(0.003f * b, 0.046f * b, 0.2f * b)) },
+            dots(1f, 0.85f, 0.5f, 1.3f,
+                along(Vector3(-0.04f * b, 0.048f * b, -0.055f * b), Vector3(0.04f * b, 0.048f * b, -0.055f * b), 46) +
+                    along(Vector3(-0.028f * b, 0.048f * b, -0.035f * b), Vector3(0.028f * b, 0.048f * b, -0.035f * b), 34) +
+                    along(Vector3(-0.02f * b, 0.048f * b, 0.06f * b), Vector3(0.02f * b, 0.048f * b, 0.06f * b), 24)))
+        val bookLines = listOf(
+            rect(0.065f * b, 0.1f * b),
+            floatArrayOf(-0.054f * b, -0.1f * b, -0.054f * b, 0.1f * b),
+            floatArrayOf(-0.04f * b, -0.055f * b, 0.04f * b, -0.055f * b),
+            floatArrayOf(-0.028f * b, -0.035f * b, 0.028f * b, -0.035f * b),
+            rect(0.022f * b, 0.008f * b, 0f, 0.06f * b))
+
+        // The keys, life size: a thin split ring, two keys hung on it by the holes in their bows (one steel, one brass,
+        // each with a toothed blade), and the car's fob, dark, with two buttons.
+        val steel = Triple(0.72f, 0.82f, 0.95f); val brass = Triple(1f, 0.78f, 0.36f)
+        val blades = listOf(Triple(0.42f, 0.031f, steel), Triple(-0.34f, 0.026f, brass))
+        val ringR = 0.014f; val bowAt = 0.023f; val bowR = 0.0095f; val bladeAt = 0.034f
+        val teeth = floatArrayOf(0.0022f, 0.0008f, 0.003f, 0.0014f, 0.0026f, 0.001f)
+        val keyParts = ArrayList<PointCloud.Points>()
+        keyParts += solid(420, 0.85f, 0.9f, 1f, 1.1f) {
+            for (i in 0 until 18) {
+                val a0 = i * 2 * Math.PI / 18; val a1 = (i + 1) * 2 * Math.PI / 18
+                capsule(Vector3(cos(a0).toFloat() * ringR, 0.003f, sin(a0).toFloat() * ringR), Vector3(cos(a1).toFloat() * ringR, 0.003f, sin(a1).toFloat() * ringR), 0.0008f, 4)
+            }
+        }
+        val keyLines = ArrayList<FloatArray>()
+        keyLines += circle(0f, 0f, ringR, 18)
+        for ((ang, len, tone) in blades) {
+            val dx = cos(ang); val dz = sin(ang); val px = -dz; val pz = dx
+            fun at(u: Float, v: Float, y: Float = 0.002f) = Vector3(dx * u + px * v, y, dz * u + pz * v)
+            keyParts += solid(700, tone.first, tone.second, tone.third, 0.8f) {
+                // The bow: a flat ring with a hole (the split ring passes through it), then the shoulder.
+                for (i in 0 until 12) {
+                    val a0 = i * 2 * Math.PI / 12; val a1 = (i + 1) * 2 * Math.PI / 12
+                    capsule(at(bowAt + cos(a0).toFloat() * bowR * 0.72f, sin(a0).toFloat() * bowR * 0.72f), at(bowAt + cos(a1).toFloat() * bowR * 0.72f, sin(a1).toFloat() * bowR * 0.72f), 0.0027f, 5)
+                }
+                // The blade: a thin bar, cut along one edge, narrowing to the tip.
+                val n = 10
+                for (i in 0 until n) {
+                    val u = bladeAt + len * (i + 0.5f) / n
+                    val cutDepth = if (i < 2) 0f else teeth[(i - 2) % teeth.size]
+                    val wide = (if (i == n - 1) 0.0045f else 0.0075f) - cutDepth
+                    box(at(u, -cutDepth / 2), Vector3(len / n * 1.02f, 0.0022f, wide))
+                }
+            }
+            keyLines += circle(dx * bowAt, dz * bowAt, bowR, 14)
+            keyLines += circle(dx * bowAt, dz * bowAt, bowR * 0.42f, 8)
+            // The blade's outline: straight down one edge, round the tip, back along the cuts.
+            val edge = ArrayList<Float>()
+            fun add(u: Float, v: Float) { edge += dx * u + px * v; edge += dz * u + pz * v }
+            add(bladeAt - 0.002f, 0.00375f); add(bladeAt + len - 0.003f, 0.00375f); add(bladeAt + len, 0.001f); add(bladeAt + len - 0.002f, -0.0015f)
+            for (i in 9 downTo 2) { val u = bladeAt + len * i / 10f; val v = -0.00375f + teeth[(i - 2) % teeth.size]; add(u, v); add(u - len / 20f, v) }
+            add(bladeAt + len * 0.2f, -0.00375f); add(bladeAt - 0.002f, -0.00375f)
+            keyLines += edge.toFloatArray()
+        }
+        // The fob: a rounded slab off the far side of the ring, a short link to it, a red button and a pale one.
+        val fob = Vector3(-0.046f, 0.006f, 0.004f)
+        keyParts += solid(620, 0.34f, 0.38f, 0.5f, 1f) {
+            ellipsoid(fob, Vector3(0.027f, 0.006f, 0.016f), 14)
+            capsule(Vector3(-0.02f, 0.004f, 0.002f), Vector3(-0.0125f, 0.003f, 0.001f), 0.0012f, 4)
+        }
+        keyParts += solid(110, 1f, 0.25f, 0.2f, 1.2f) { ellipsoid(Vector3(-0.055f, 0.0118f, 0.004f), Vector3(0.0052f, 0.0012f, 0.0052f), 8) }
+        keyParts += solid(110, 0.85f, 0.9f, 1f, 1.1f) { ellipsoid(Vector3(-0.039f, 0.0118f, 0.004f), Vector3(0.0052f, 0.0012f, 0.0052f), 8) }
+        keyLines += FloatArray(34) { i -> val a2 = (i / 2) * 2 * Math.PI / 16; if (i % 2 == 0) fob.x + 0.027f * cos(a2).toFloat() else fob.z + 0.016f * sin(a2).toFloat() }
+        keyLines += circle(-0.055f, 0.004f, 0.0052f, 8)
+        keyLines += circle(-0.039f, 0.004f, 0.0052f, 8)
+        keyLines += floatArrayOf(-0.02f, 0.002f, -0.0135f, 0.001f)
+        val keyPts = join(*keyParts.toTypedArray())
+        return listOf(
+            ThingPlan(Thing.WALLET, where[0], walletPts, 0.058f * w, walletLines, 0.0022f),
+            ThingPlan(Thing.BOOK, where[1], bookPts, 0.1f * b, bookLines, 0.0026f),
+            ThingPlan(Thing.KEYS, where[2], keyPts, 0.074f, keyLines, 0.0011f))
+    }
+
+    /**
+     * Where the three things lie: flat patches of something real (a bed, a shelf, a table: scan points facing up, 0.3
+     * to 1.25 m above the floor, with neighbours at the same height), behind Kevin's back and away from his desk, 0.9
+     * to 3 m from [eye], best off to a side of the heading [yaw] so the player has to look round, and well apart from
+     * each other (a metre, and 50 degrees of turn; 26 degrees if the room is small). Then the floor on the same terms,
+     * then [fallback] (round his chair).
+     */
+    private fun spots(b: PointCloud.Bag, floor: Float, eye: Vector3, yaw: Float, seat: Vector3, f: Vector3, rnd: Random, fallback: List<Vector3>): List<Vector3> {
+        fun bearing(q: Vector3) = atan2(-(q.x - eye.x), -(q.z - eye.z))
+        val kevinBearing = bearing(seat)
+        val got = ArrayList<Vector3>()
+        for (apart in listOf(0.87f, 0.45f)) for (pass in 0..1) {
+            if (got.size >= 3) break
+            val c = ArrayList<Vector3>()
+            for (i in 0 until b.n) {
+                if (b.nrm[i * 3 + 1] < 0.85f) continue
+                val q = b.at(i); val h = q.y - floor
+                if (pass == 0 && (h < 0.3f || h > 1.25f)) continue
+                if (pass == 1 && h > 0.08f) continue
+                val d = hypot(q.x - eye.x, q.z - eye.z)
+                if (d < 0.9f || d > 3f) continue
+                if ((q.x - seat.x) * f.x + (q.z - seat.z) * f.z > -0.2f) continue
+                if (hypot(q.x - seat.x, q.z - seat.z) < 1.1f) continue
+                c += q
+            }
+            if (c.size < 12) continue
+            val scored = ArrayList<Pair<Float, Vector3>>()
+            repeat(minOf(320, c.size)) {
+                val q = c[rnd.nextInt(c.size)]
+                var n = 0
+                for (o in c) if (abs(o.y - q.y) < 0.03f && hypot(o.x - q.x, o.z - q.z) < 0.14f) n++
+                if (n < (if (pass == 0) 6 else 3)) return@repeat
+                val off = abs(wrap(bearing(q) - yaw)); val fromKevin = abs(wrap(bearing(q) - kevinBearing))
+                // Off to a side or behind (not straight ahead), and not beside Kevin, where the player is looking anyway.
+                scored += (minOf(n, 30) / 30f + (if (off > 0.9f) 1f else off) + (if (fromKevin > 0.7f) 1f else fromKevin) + (if (pass == 0) 0.3f * (1f - abs((q.y - floor) - 0.7f)) else 0f)) to q
+            }
+            for ((_, q) in scored.sortedByDescending { it.first }) {
+                if (got.size >= 3) break
+                if (got.any { g -> hypot(g.x - q.x, g.z - q.z) < 1f || abs(wrap(bearing(g) - bearing(q))) < apart }) continue
+                got += q + UP * 0.012f
+                Log.i(Game.TAG, "outside: thing ${got.size} on %s %.2f m up, %.0f deg off the heading".format(if (pass == 0) "a surface" else "the floor", q.y - floor, Math.toDegrees(wrap(bearing(q) - yaw).toDouble())))
+            }
+        }
+        for (q in fallback) {
+            if (got.size >= 3) break
+            if (got.any { g -> hypot(g.x - q.x, g.z - q.z) < 0.5f }) continue
+            got += q
+            Log.i(Game.TAG, "outside: thing ${got.size} by Kevin's chair (no clear surface or floor left in the scan)")
+        }
+        while (got.size < 3) got += fallback[got.size]
+        return got
     }
 
     /** The floor: the lowest height where many points face up (5 cm bins), or null. */
@@ -545,6 +1015,8 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
 
     private companion object {
         const val PANEL_FADE_S = 1.6f
+        /** The webcam's picture hangs at least this far off, behind the caption and the chat. */
+        const val PANEL_DIST = 1.7f
         const val ROOM_POINTS = 40_000
         /** How far Kevin's colours lean toward white, so he stands out a little from the room. */
         const val KEVIN_WHITE = 0.12f
@@ -576,5 +1048,24 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         const val LEAVE_S = 1.5f
         const val ROOM_LANDED = 0.18f
         const val LANDED_DARK = 0.3f
+        /** The room's points while the keys are looked for, the sweep's turn rate (rad/s) and half-width (rad). */
+        const val ROOM_SEARCH = 0.3f
+        const val SWEEP_RATE = 1.3f
+        const val SWEEP_WIDTH = 0.5f
+        /** The room's points while the viewer is up. */
+        const val ROOM_VIEWING = 0.05f
+        /** A ping every this many seconds, the first this long after the search starts. */
+        const val PING_S = 2.2f   // the scan tone runs 1.9 s: one a ping, with a breath between
+        const val PING_LEAD = 0.4f
+        /** The viewer hangs this far from the player. */
+        const val VIEWER_DIST = 1.15f
+        /** The chevrons: how many, how far out, how far below the eyes; shown when the ping is further off the facing than this (rad). */
+        const val ARROWS = 90
+        const val ARROW_R = 0.9f
+        const val ARROW_DROP = 0.38f
+        const val ARROW_OFF = 0.7f
+        private val FLIP = Quat(Vector3(0f, 0f, 1f), Math.PI.toFloat())
+        /** After this long looking, the Harness goes and waits over the ping. */
+        const val HARNESS_HELP_S = 25f
     }
 }

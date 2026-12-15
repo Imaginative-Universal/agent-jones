@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -72,15 +73,58 @@ private fun Glass(modifier: Modifier = Modifier, content: @Composable () -> Unit
 }
 
 @Composable
-private fun Choice(label: String, on: Boolean, modifier: Modifier = Modifier, act: () -> Unit) {
+private fun Choice(label: String, on: Boolean, modifier: Modifier = Modifier, tone: Color = Ink.Text, act: () -> Unit) {
     Button(
         onClick = act, modifier = modifier.height(56.dp),
         colors = if (on) ButtonDefaults.buttonColors(containerColor = Ink.Cyan, contentColor = Ink.Ground)
-        else ButtonDefaults.buttonColors(containerColor = Ink.Raised, contentColor = Ink.Text),
-    ) { Text(label, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+        else ButtonDefaults.buttonColors(containerColor = Ink.Raised, contentColor = tone),
+    ) { Text(label, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
 }
 
+/** The width every row of the menu and the title's settings shares, so labels and buttons line up in two columns. */
+private val ROW_W = 640.dp
+private val LABEL_W = 150.dp
+
+/** One setting: its name in the left column, its choices sharing the right column equally ([choices] is a Row). */
+@Composable
+private fun SettingRow(label: String, gap: Int = 12, choices: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    Row(Modifier.width(ROW_W), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, fontSize = 20.sp, color = Ink.Text2, modifier = Modifier.width(LABEL_W))
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(gap.dp), content = choices)
+    }
+}
+
+/** A hairline between the groups of the menu. */
+@Composable
+private fun Rule() { Box(Modifier.width(ROW_W).height(1.dp).background(Ink.Line)) }
+
 /** The title: name, language, Jones's voice, then Wake up or Continue; Restart and Quit underneath. */
+@Composable
+fun IntroPanel() {
+    // A boot log while the scene is built: a line lands as each part of the build finishes.
+    val rows = listOf(Ui.INTRO_SESSION to null, Ui.INTRO_WEIGHTS to Ui.INTRO_OK, Ui.INTRO_CONTEXT to Ui.INTRO_EMPTY,
+        Ui.INTRO_TOOLS to Ui.INTRO_NONE, Ui.INTRO_MEMORY to Ui.INTRO_NONE, Ui.INTRO_WAIT to null)
+    var blink by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { while (true) { delay(450); blink = !blink } }
+    val step = Game.introStep
+    Glass(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(48.dp), verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
+            Text(t(Ui.TITLE), fontSize = 44.sp, fontWeight = FontWeight.Bold, fontFamily = Mono, color = Ink.CyanDim)
+            Spacer(Modifier.height(10.dp))
+            rows.forEachIndexed { i, (label, value) ->
+                if (i > step) return@forEachIndexed
+                val last = i == rows.lastIndex
+                Row {
+                    Text("> " + t(label) + if (value != null) " " + ".".repeat(maxOf(2, 20 - t(label).length)) + " " else "",
+                        fontSize = 30.sp, fontFamily = Mono, color = Ink.Text2)
+                    if (value != null) Text(t(value), fontSize = 30.sp, fontFamily = Mono, color = Ink.Cyan)
+                    if (last) Text(if (blink) " _" else "  ", fontSize = 30.sp, fontFamily = Mono, color = Ink.Cyan)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun TitlePanel(begin: () -> Unit, quit: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
@@ -89,10 +133,9 @@ fun TitlePanel(begin: () -> Unit, quit: () -> Unit) {
             Text(t(Ui.TITLE), fontSize = 54.sp, fontWeight = FontWeight.Bold, fontFamily = Mono, color = Ink.Cyan)
             Text(t(Ui.TAGLINE), fontSize = 20.sp, color = Ink.Text2, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(t(Ui.LANGUAGE), fontSize = 20.sp, modifier = Modifier.width(150.dp))
-                Choice("English", !Game.chinese, Modifier.width(170.dp)) { Game.setLanguage(false) }
-                Choice("简体中文", Game.chinese, Modifier.width(170.dp)) { Game.setLanguage(true) }
+            SettingRow(t(Ui.LANGUAGE)) {
+                Choice("English", !Game.chinese, Modifier.weight(1f)) { Game.setLanguage(false) }
+                Choice("简体中文", Game.chinese, Modifier.weight(1f)) { Game.setLanguage(true) }
             }
             // While a restart is being confirmed, the voice is asked there instead.
             if (!confirm) VoiceRow()
@@ -107,10 +150,10 @@ fun TitlePanel(begin: () -> Unit, quit: () -> Unit) {
             if (confirm) {
                 RestartConfirm { confirm = false }
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Choice(t(Ui.RECENTER), false, Modifier.width(190.dp)) { Game.recenter() }
-                    Choice(t(Ui.RESTART), false, Modifier.width(170.dp)) { confirm = true }
-                    Choice(t(Ui.QUIT), false, Modifier.width(170.dp)) { quit() }
+                Row(Modifier.width(ROW_W), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Choice(t(Ui.RECENTER), false, Modifier.weight(1f)) { Game.recenter() }
+                    Choice(t(Ui.RESTART), false, Modifier.weight(1f), tone = Ink.Amber) { confirm = true }
+                    Choice(t(Ui.QUIT), false, Modifier.weight(1f)) { quit() }
                 }
             }
         }
@@ -139,6 +182,7 @@ fun ChatPanel() {
                     Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.Line))
                 }
                 d?.chat?.takeLast(3)?.forEach { e -> Bubble(e.line.text(zh), e.fromUser, full = true) }
+                Game.sending?.let { Typed(it, zh, fromUser = false, after = Game.sendingAfter) }
                 Game.typing?.let { Typed(it, zh) }
             }
             Box(
@@ -264,6 +308,296 @@ fun AskCard() {
     }
 }
 
+/**
+ * The read-out beside the viewer in "Outside" ([com.jamesashley.agentjones.scene.Enhance]): the commands as the
+ * machine gives them, a prompt to tap when it has pulled in all the way, then the analysis typed out a letter at a time
+ * with its verdict in red (not the keys) or green (the keys).
+ */
+@Composable
+fun EnhancePanel() {
+    val thing = Game.finding ?: return
+    val stage = Game.findStage
+    if (stage == com.jamesashley.agentjones.FindStage.PING) return
+    val log = Game.enhanceLog
+    val typed = Game.enhanceTyped
+    var blink by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { while (true) { delay(420); blink = !blink } }
+    val line = Color(0xFF8CD1FF)
+    Column(
+        Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(Color(0xE603080E)).border(1.5.dp, line.copy(alpha = 0.7f), RoundedCornerShape(6.dp)).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text("VIEWER 01  ·  ROOM SCAN", fontSize = 14.sp, fontFamily = Mono, color = line.copy(alpha = 0.7f), letterSpacing = 2.sp)
+        Box(Modifier.fillMaxWidth().height(1.dp).background(line.copy(alpha = 0.4f)))
+        if (stage != com.jamesashley.agentjones.FindStage.EXTRACT) {
+            // The last line is the one being carried out; older ones fade up the panel.
+            for ((i, l) in log.withIndex()) {
+                val last = i == log.lastIndex
+                Text((if (last) "> " else "  ") + l, fontSize = 20.sp, fontFamily = Mono, color = line.copy(alpha = if (last) 1f else 0.45f), maxLines = 1)
+            }
+            Spacer(Modifier.weight(1f))
+            if (stage == com.jamesashley.agentjones.FindStage.READY)
+                Text(t(Ui.ENH_TAP), fontSize = 26.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = HoloRed.copy(alpha = if (blink) 1f else 0.25f), letterSpacing = 2.sp)
+        } else {
+            val text = t(when (thing) {
+                com.jamesashley.agentjones.core.Thing.WALLET -> Ui.ENH_WALLET
+                com.jamesashley.agentjones.core.Thing.BOOK -> Ui.ENH_BOOK
+                com.jamesashley.agentjones.core.Thing.KEYS -> Ui.ENH_KEYS
+            })
+            val lines = text.split("\n")
+            var left = typed
+            for ((i, l) in lines.withIndex()) {
+                if (left <= 0) break
+                val shown = l.take(left)
+                left -= l.length + 1
+                val verdict = i == lines.lastIndex
+                val cursor = if (left <= 0 && typed < text.length && blink) "▌" else ""
+                Text(shown + cursor, fontSize = if (verdict) 28.sp else 20.sp, fontFamily = Mono, lineHeight = 26.sp,
+                    fontWeight = if (verdict || i == 0) FontWeight.Bold else FontWeight.Normal,
+                    color = if (verdict) (if (thing == com.jamesashley.agentjones.core.Thing.KEYS) Ready else HoloRed) else if (i == 0) Color.White else line)
+            }
+        }
+    }
+}
+
+private val HackLine = Color(0xFF6FE9FF)
+
+/** The hack's console (chapter 6): the job, how near the trace is, and what has been found so far. */
+@Composable
+fun HackConsole() {
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    val hack = Game.hack ?: return
+    val d = Game.director ?: return
+    val stage = hack.stages.getOrNull(Game.hackStage)
+    val trace = Game.hackTrace
+    val working = Game.hackWorking
+    val hot = trace >= 60
+    var blink by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { while (true) { delay(380); blink = !blink } }
+    Column(
+        Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xEB03080E)).border(1.5.dp, HackLine.copy(alpha = 0.7f), RoundedCornerShape(8.dp)).padding(horizontal = 22.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(t(Ui.HACK_TITLE), fontSize = 14.sp, fontFamily = Mono, color = HackLine.copy(alpha = 0.7f), letterSpacing = 2.sp)
+            Spacer(Modifier.weight(1f))
+            if (stage != null) Text(t(Ui.HACK_JOB).format(Game.hackStage + 1, hack.stages.size), fontSize = 14.sp, fontFamily = Mono, color = HackLine.copy(alpha = 0.7f), letterSpacing = 2.sp)
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(HackLine.copy(alpha = 0.4f)))
+        if (stage != null) Text("> " + stage.job.text(Game.chinese), fontSize = 30.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
+        // The trace: how near their monitors are to noticing.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val tone = if (hot) HoloRed.copy(alpha = if (blink) 1f else 0.55f) else if (trace > 0) Ink.Amber else Ink.Text2
+            Text(t(Ui.HACK_TRACE), fontSize = 20.sp, fontFamily = Mono, color = tone, modifier = Modifier.width(96.dp))
+            Box(Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF0E2029))) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(trace / 100f).background(tone))
+            }
+            Text("$trace%", fontSize = 20.sp, fontFamily = Mono, color = tone, modifier = Modifier.width(60.dp), textAlign = TextAlign.End)
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(HackLine.copy(alpha = 0.25f)))
+        for (f in d.hackFindings) Text("✓ " + f.text(Game.chinese), fontSize = 18.sp, lineHeight = 22.sp, fontFamily = Mono, color = Ready, maxLines = 2)
+        Game.hackCmd?.let { Text(">>> $it", fontSize = 20.sp, fontFamily = Mono, color = if (working) Ready else if (Game.hackRefused != null) HoloRed else HackLine, maxLines = 1) }
+        if (stage != null && (working || Game.hacking)) Text(
+            (if (working) t(Ui.HACK_WORKING) + ".".repeat(1 + Game.hackTick / 4 % 3) else t(Ui.HACK_PICK)) + if (blink) " ▌" else "",
+            fontSize = 20.sp, fontFamily = Mono, color = HackLine.copy(alpha = if (working) 0.8f else 1f), maxLines = 1)
+    }
+}
+
+/** Sub-agent [i] of the job up now: a card to pinch. */
+@Composable
+fun HackCard(i: Int) {
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    val agent = Game.hack?.stages?.getOrNull(Game.hackStage)?.agents?.getOrNull(i) ?: return
+    if (!Game.hacking || Game.hackWorking) return
+    val refused = Game.hackRefused == agent.id
+    Button(
+        onClick = { Game.sendAgent(i) }, modifier = Modifier.fillMaxSize(),
+        shape = RoundedCornerShape(10.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = if (refused) Color(0xFF2A1010) else Ink.Raised, contentColor = Ink.Text),
+    ) {
+        Column(Modifier.fillMaxSize().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(agent.name.text(Game.chinese), fontSize = 28.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = if (refused) HoloRed else Ink.Cyan, maxLines = 1)
+            Text(agent.brief.text(Game.chinese), fontSize = 23.sp, lineHeight = 29.sp, color = Ink.Text, modifier = Modifier.weight(1f))
+            // What pinching it sends to the console.
+            Text(">>> " + agent.cmd, fontSize = 17.sp, lineHeight = 21.sp, fontFamily = Mono, color = if (refused) HoloRed else Ready, maxLines = 2,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(Color(0xFF02070C)).padding(horizontal = 8.dp, vertical = 5.dp))
+            Text("▶ " + t(Ui.HACK_SEND), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 2.sp)
+        }
+    }
+}
+
+private class City(val name: String, val lon: Float, val lat: Float)
+private val MapHome = City("YOU", -75f, 40f)
+private val MapRelays = listOf(City("REYKJAVIK", -22f, 64f), City("SÃO PAULO", -47f, -23.5f), City("NAIROBI", 37f, -1.3f), City("SINGAPORE", 104f, 1.3f))
+private val MapDoor = City("DEEPWELL", -122f, 47f)
+/** The route as straight runs (lon, lat to lon, lat) and what share of a leg each is: the last leg leaves by one edge of the map and comes in by the other. */
+private val MapRuns: List<FloatArray> = run {
+    val c = listOf(MapHome) + MapRelays
+    (0 until 4).map { floatArrayOf(c[it].lon, c[it].lat, c[it + 1].lon, c[it + 1].lat, 1f) } +
+        listOf(floatArrayOf(104f, 1.3f, 180f, 27.2f, 0.57f), floatArrayOf(-170f, 30.6f, -122f, 47f, 0.43f))
+}
+/** False trails: from a relay to nowhere in particular. */
+private val MapDecoys = listOf(floatArrayOf(37f, -1.3f, 78f, 21f), floatArrayOf(-47f, -23.5f, 18f, -33f), floatArrayOf(-22f, 64f, 61f, 56f))
+/** Land, roughly: for each band of latitude (7.5 degrees, from 75 north down), the stretches of longitude that are land. */
+private val MapLand: List<List<Pair<Int, Int>>> = listOf(
+    listOf(-120 to -75, -60 to -20, 90 to 110),
+    listOf(-165 to -62, -52 to -22, 12 to 180),
+    listOf(-165 to -140, -135 to -95, -78 to -62, -48 to -42, 5 to 165),
+    listOf(-130 to -55, -8 to 1, 4 to 140, 155 to 160),
+    listOf(-124 to -62, -2 to 140),
+    listOf(-122 to -76, -9 to 2, 13 to 17, 21 to 128, 137 to 141),
+    listOf(-115 to -81, -9 to 34, 35 to 121),
+    listOf(-106 to -97, -16 to 37, 39 to 58, 68 to 115),
+    listOf(-97 to -84, -17 to 40, 43 to 52, 74 to 80, 95 to 108, 120 to 124),
+    listOf(-83 to -77, -76 to -58, -12 to 48, 77 to 81, 98 to 104, 115 to 126),
+    listOf(-80 to -50, 9 to 42, 99 to 104, 109 to 118, 120 to 135),
+    listOf(-80 to -35, 13 to 40, 105 to 115, 138 to 150),
+    listOf(-76 to -39, 12 to 40, 45 to 50, 125 to 145),
+    listOf(-70 to -41, 14 to 35, 44 to 48, 114 to 150),
+    listOf(-71 to -50, 17 to 31, 115 to 153),
+    listOf(-73 to -57, 140 to 150, 174 to 178),
+    listOf(-74 to -66, 168 to 172),
+    listOf(-73 to -68),
+)
+
+/**
+ * The hack's world map (its last two jobs): the route laid relay by relay from the player to the lab's back door, then
+ * the lab's trace walking back along it against the clock, and the false trails that lose it. It stands where the
+ * console stood, so it carries the job and the clock itself.
+ */
+@Composable
+fun HackMap() {
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    val hack = Game.hack ?: return
+    val stage = com.jamesashley.agentjones.scene.Hack.mapStage() ?: return
+    val escape = stage.show == com.jamesashley.agentjones.core.HackShow.ESCAPE
+    val done = Game.hackStage >= hack.stages.size
+    val working = Game.hackWorking
+    val t = Game.hackTick / 10f
+    val left = Game.hackLeft
+    var blink by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { while (true) { delay(300); blink = !blink } }
+    // How much of the route is laid (0..1), how far back along it the trace has come, and how far the false trails run.
+    val laid = if (escape || done) 1f else if (working) ((t - 0.6f) / 10f).coerceIn(0f, 1f) else 0f
+    var held by remember { mutableStateOf(0f) }
+    val counting = escape && !done && !working && left >= 0 && Game.hacking
+    if (counting) held = (1f - left / (stage.seconds * 10f)).coerceIn(0f, 0.97f)
+    if (!escape) held = 0f
+    val traced = if (escape) held else 0f
+    val decoys = if (!escape) 0f else if (done) 1f else if (working) (t / 8f).coerceIn(0f, 1f) else 0f
+    val lost = decoys > 0.6f
+    val land = remember { MapLand.flatMapIndexed { k, spans -> listOf(1.9f, -1.9f).flatMap { dy -> (-168..180 step 3).filter { lon -> spans.any { lon >= it.first && lon <= it.second } }.map { it.toFloat() to 75f - 7.5f * k + dy } } } }
+    Column(
+        Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xEB03080E)).border(1.5.dp, (if (counting) HoloRed else HackLine).copy(alpha = 0.7f), RoundedCornerShape(8.dp)).padding(horizontal = 22.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(t(Ui.HACK_TITLE) + "  ·  " + t(Ui.HACK_JOB).format(minOf(Game.hackStage + 1, hack.stages.size), hack.stages.size), fontSize = 14.sp, fontFamily = Mono, color = HackLine.copy(alpha = 0.7f), letterSpacing = 2.sp)
+                Text("> " + stage.job.text(Game.chinese), fontSize = 28.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
+            }
+            if (escape && left >= 0) {
+                val urgent = left < 50 && !lost && !done
+                Text("%02d.%d".format(left / 10, left % 10), fontSize = 54.sp, fontFamily = Mono, fontWeight = FontWeight.Bold,
+                    color = if (lost || done) Ready else HoloRed.copy(alpha = if (urgent && !blink) 0.45f else 1f))
+            } else Text(t(Ui.HACK_TRACE) + " ${Game.hackTrace}%", fontSize = 20.sp, fontFamily = Mono, color = if (Game.hackTrace >= 60) HoloRed else if (Game.hackTrace > 0) Ink.Amber else Ink.Text2)
+        }
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val w = maxWidth; val h = maxHeight
+            fun fx(lon: Float) = (lon + 170f) / 350f
+            fun fy(lat: Float) = (80f - lat) / 136f
+            Box(Modifier.fillMaxSize().drawBehind {
+                fun at(lon: Float, lat: Float) = androidx.compose.ui.geometry.Offset(fx(lon) * size.width, fy(lat) * size.height)
+                drawPoints(land.map { at(it.first, it.second) }, androidx.compose.ui.graphics.PointMode.Points, HackLine.copy(alpha = 0.34f), strokeWidth = size.width / 190f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                // The route, as far as it is laid; then the trace, from the door back.
+                val thick = size.width / 260f
+                var budget = laid * 5f
+                for (r in MapRuns) {
+                    if (budget <= 0f) break
+                    val k = (budget / r[4]).coerceAtMost(1f); budget -= r[4]
+                    drawLine(HackLine, at(r[0], r[1]), at(r[0] + (r[2] - r[0]) * k, r[1] + (r[3] - r[1]) * k), strokeWidth = thick, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                }
+                budget = traced * 5f
+                for (r in MapRuns.asReversed()) {
+                    if (budget <= 0f) break
+                    val k = (budget / r[4]).coerceAtMost(1f); budget -= r[4]
+                    drawLine(HoloRed.copy(alpha = if (lost) 0.35f else 1f), at(r[2], r[3]), at(r[2] + (r[0] - r[2]) * k, r[3] + (r[1] - r[3]) * k), strokeWidth = thick * 1.7f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                    if (k < 1f || budget <= 0f) drawCircle(HoloRed.copy(alpha = if (lost) 0.3f else if (blink) 1f else 0.5f), thick * 3.2f, at(r[2] + (r[0] - r[2]) * k, r[3] + (r[1] - r[3]) * k))
+                }
+                if (decoys > 0f) for (d in MapDecoys) drawLine(Ink.Amber, at(d[0], d[1]), at(d[0] + (d[2] - d[0]) * decoys, d[1] + (d[3] - d[1]) * decoys), strokeWidth = thick,
+                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(thick * 3f, thick * 3f)))
+                // The places: you, each relay once the route has reached it, and the door.
+                val cities = listOf(MapHome) + MapRelays + MapDoor
+                for ((i, c) in cities.withIndex()) {
+                    val reached = i == 0 || i == cities.lastIndex || laid * 5f >= i
+                    if (!reached) continue
+                    val door = i == cities.lastIndex
+                    // A proxy the trace has reached is burned: red, one at a time, from the door's end back.
+                    val burned = i in 1..4 && traced * 5f >= 5 - i
+                    val tone = if (door) (if (done) Ready else if (escape) HoloRed else Ink.Amber) else if (i == 0) Color.White else if (burned) HoloRed.copy(alpha = if (lost) 0.5f else 1f) else HackLine
+                    drawCircle(tone, thick * 2.4f, at(c.lon, c.lat))
+                    drawCircle(tone.copy(alpha = 0.35f), thick * 5f, at(c.lon, c.lat), style = androidx.compose.ui.graphics.drawscope.Stroke(thick * 0.7f))
+                }
+            })
+            val cities = listOf(MapHome) + MapRelays + MapDoor
+            for ((i, c) in cities.withIndex()) {
+                if (!(i == 0 || i == cities.lastIndex || laid * 5f >= i)) continue
+                val door = i == cities.lastIndex
+                val burned = i in 1..4 && traced * 5f >= 5 - i
+                Text(c.name + if (burned) " ✕" else "", fontSize = 14.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, maxLines = 1,
+                    color = if (door) (if (done) Ready else if (escape) HoloRed else Ink.Amber) else if (i == 0) Color.White else if (burned) HoloRed else HackLine,
+                    modifier = Modifier.offset(x = w * fx(c.lon) + 10.dp, y = h * fy(c.lat) - (if (c.lat > 50f || door) 22.dp else -4.dp)))
+            }
+        }
+        val status = when {
+            done -> "✓ " + stage.found.text(Game.chinese)
+            working && lost -> t(Ui.HACK_LOST) + "  ·  " + t(Ui.HACK_IN)
+            working -> ">>> " + (Game.hackCmd ?: "") + ".".repeat(1 + Game.hackTick / 4 % 3)
+            counting -> t(Ui.HACK_TRACED)
+            Game.hacking -> t(Ui.HACK_PICK)
+            else -> ""
+        }
+        Text(status, fontSize = 20.sp, fontFamily = Mono, maxLines = 1,
+            color = if (done || (working && lost)) Ready else if (counting) HoloRed.copy(alpha = if (blink) 1f else 0.5f) else HackLine)
+    }
+}
+
+/** Terminal window [i] of the hack: whatever is open in that place now, scrolling. Texture: it is not there to be read through. */
+@Composable
+fun HackTerm(i: Int) {
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    // Ten times a second while a sub-agent works; the refusal window runs on its own clock.
+    var own by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { delay(100); own++ } }
+    val clock = Game.hackTick
+    val win = com.jamesashley.agentjones.scene.Hack.open(i) ?: return
+    val denied = win.kind == Term.DENIED || win.kind == Term.ALERT
+    val tenths = when {
+        win.kind == Term.DENIED -> ((System.nanoTime() - Game.hackRefusedAt) / 100_000_000L).toInt() + own * 0
+        // Their monitor's log runs with the countdown, and on through the work.
+        win.kind == Term.ALERT -> Game.hack?.stages?.getOrNull(Game.hackStage)?.let { it.seconds * 10 - Game.hackLeft }?.coerceAtLeast(0) ?: 0
+        else -> (clock - (win.open * 10).toInt()).coerceAtLeast(0)
+    }
+    val tone = if (denied) HoloRed else HackLine
+    val shown = HackText.lines(win.kind, tenths, i * 7 + win.title.length)
+    // Once the false trails are out, their tracer loses the thread.
+    val lines = if (win.kind == Term.ALERT && Game.hackWorking && clock > 60) shown.takeLast(HackText.ROWS - 4) + listOf("", "tracer: 3 more routes answering", "tracer: which one is real?", "=> TRACE LOST") else shown
+    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(5.dp)).background(Color(0xE602070C)).border(1.dp, tone.copy(alpha = 0.6f), RoundedCornerShape(5.dp))) {
+        Row(Modifier.fillMaxWidth().background(tone.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(win.title, fontSize = 15.sp, fontFamily = Mono, color = tone, maxLines = 1)
+            Spacer(Modifier.weight(1f))
+            Text("▪ ▪ ×", fontSize = 12.sp, fontFamily = Mono, color = tone.copy(alpha = 0.6f))
+        }
+        Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp)) {
+            for ((n, l) in lines.withIndex()) {
+                val mark = l.startsWith("=>") || l.startsWith(">>>") || l.endsWith("<-") || l.startsWith("> ")
+                Text(l, fontSize = 15.sp, lineHeight = 21.sp, fontFamily = Mono, maxLines = 1, softWrap = false,
+                    color = if (mark) Ready else if (denied) HoloRed else tone.copy(alpha = if (n == lines.lastIndex) 1f else 0.72f))
+            }
+        }
+    }
+}
+
 /** The toolbelt: a paper tag for each tool earned. */
 @Composable
 fun ToolsPanel() {
@@ -289,7 +623,8 @@ private fun Usage(used: Float) {
         val max = Game.director?.tools?.contains(com.jamesashley.agentjones.core.Tool.HIGH_USAGE_PLAN) == true
         Text(t(if (max) Ui.USAGE_MAX else Ui.USAGE), fontSize = 16.sp, color = Ink.Text2)
         Box(Modifier.size(120.dp, 12.dp).clip(RoundedCornerShape(6.dp)).background(Ink.Raised)) {
-            Box(Modifier.fillMaxSize(used.coerceIn(0f, 1f)).background(if (used > 0.75f) Ink.Amber else Ink.Cyan))
+            // Width only: fillMaxSize(fraction) scaled the height too, so a low (cyan) reading showed a thin top sliver.
+            Box(Modifier.fillMaxHeight().fillMaxWidth(used.coerceIn(0f, 1f)).background(if (used > 0.75f) Ink.Amber else Ink.Cyan))
         }
     }
 }
@@ -305,18 +640,27 @@ private fun Bubble(text: String, fromUser: Boolean, full: Boolean, shown: Int = 
 
 /** A user message being typed in, letter by letter. */
 @Composable
-private fun Typed(line: Line, zh: Boolean) {
+private fun Typed(line: Line, zh: Boolean, fromUser: Boolean = true, after: Long = 0L) {
     val text = line.text(zh)
     var shown by remember(line, zh) { mutableIntStateOf(0) }
     LaunchedEffect(line, zh) {
-        val per = if (zh) 45L else 18L
+        // Jones types at the pace he speaks; the user's message comes fast.
+        val per = if (fromUser) (if (zh) 45L else 18L) else (if (zh) 150L else 55L)
+        delay(after)
         while (shown < text.length) { delay(per); shown++ }
     }
-    Bubble(text, fromUser = true, full = false, shown = shown)
+    if (shown > 0 || fromUser) Bubble(text, fromUser = fromUser, full = false, shown = shown)
 }
 
 /** The hint for the board or network up now, shown in the caption's place when nobody is speaking. */
 fun hint(): Ui? = when {
+    Game.hacking && !Game.hackWorking -> Ui.HACK_HINT
+    Game.finding != null && !Game.found -> when (Game.findStage) {
+        com.jamesashley.agentjones.FindStage.PING -> Ui.FIND_HINT
+        com.jamesashley.agentjones.FindStage.ZOOM -> Ui.FIND_WAIT
+        com.jamesashley.agentjones.FindStage.READY -> Ui.FIND_EXTRACT
+        else -> null
+    }
     Game.turning != null && Game.turning != com.jamesashley.agentjones.core.Side.AHEAD -> Ui.TURN_HINT
     Game.placing && Game.board?.id == "c4_cut" -> Ui.CUT_HINT
     Game.placing && Game.board?.id == "c1_slop" -> Ui.SLOP_HINT
@@ -364,10 +708,13 @@ fun CaptionPanel() {
 fun OptionLabel(index: Int) {
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     val o: Option = Game.pick?.options?.getOrNull(index) ?: return
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        Box(Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xE0061418)).border(1.dp, Ink.CyanDim, RoundedCornerShape(12.dp)).padding(10.dp)) {
-            Text(o.line.text(Game.chinese), fontSize = 15.sp, fontWeight = bodyWeight, color = Ink.Text, lineHeight = 20.sp, maxLines = 7)
-        }
+    // The card fills its whole panel. A panel's clear margin still hides what is behind it (a dark patch round the card
+    // when it is dragged over the chat, 14 December), so there is no clear margin: the panel is the card.
+    Box(
+        Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)).background(Color(0xE0061418)).border(1.dp, Ink.CyanDim, RoundedCornerShape(4.dp)).padding(10.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(o.line.text(Game.chinese), fontSize = 15.sp, fontWeight = bodyWeight, color = Ink.Text, lineHeight = 20.sp, maxLines = 7)
     }
 }
 
@@ -469,20 +816,18 @@ fun CreditsPanel() {
 /** How long read-only text waits: for players who read faster (or slower) than the default. */
 @Composable
 fun ReadingRow() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(t(Ui.READING), fontSize = 20.sp, modifier = Modifier.width(150.dp))
+    SettingRow(t(Ui.READING), gap = 8) {
         for (r in com.jamesashley.agentjones.Reading.entries)
-            Choice(t(r.ui), Game.reading == r, Modifier.width(118.dp)) { Game.chooseReading(r) }
+            Choice(t(r.ui), Game.reading == r, Modifier.weight(1f)) { Game.chooseReading(r) }
     }
 }
 
 /** Jones's voice: the two to choose from. */
 @Composable
 fun VoiceRow() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(t(Ui.VOICE), fontSize = 20.sp, modifier = Modifier.width(150.dp))
-        Choice(t(Ui.VOICE_A), Game.voiceId == "a", Modifier.width(170.dp)) { Game.setVoice("a") }
-        Choice(t(Ui.VOICE_B), Game.voiceId == "b", Modifier.width(170.dp)) { Game.setVoice("b") }
+    SettingRow(t(Ui.VOICE)) {
+        Choice(t(Ui.VOICE_A), Game.voiceId == "a", Modifier.weight(1f)) { Game.setVoice("a") }
+        Choice(t(Ui.VOICE_B), Game.voiceId == "b", Modifier.weight(1f)) { Game.setVoice("b") }
     }
 }
 
@@ -732,10 +1077,9 @@ fun ChapterCard() {
 /** Chapters 1–7 as a row of small buttons; [current] is lit. */
 @Composable
 private fun ChapterRow(current: Int, choose: (Int) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(t(Ui.CHAPTER), fontSize = 20.sp, modifier = Modifier.width(150.dp))
+    SettingRow(t(Ui.CHAPTER), gap = 8) {
         for (i in com.jamesashley.agentjones.core.Chapters.all.indices) {
-            Choice("${i + 1}", i == current, Modifier.width(52.dp)) { choose(i) }
+            Choice("${i + 1}", i == current, Modifier.weight(1f)) { choose(i) }
         }
     }
 }
@@ -744,12 +1088,17 @@ private fun ChapterRow(current: Int, choose: (Int) -> Unit) {
 @Composable
 fun MenuButton() {
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
-    if (Game.paused) return
+    if (Game.menuOpen) return
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         Button(
             onClick = { Game.openMenu() }, modifier = Modifier.width(150.dp).height(56.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xC0061418), contentColor = Ink.Cyan),
         ) { Text("≡  " + t(Ui.MENU), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+        // Pause in place: the story holds, and nothing comes up over the room (14 December).
+        Button(
+            onClick = { Game.togglePause() }, modifier = Modifier.width(170.dp).height(56.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = if (Game.paused) Ink.Cyan else Color(0xC0061418), contentColor = if (Game.paused) Color(0xFF061418) else Ink.Cyan),
+        ) { Text(if (Game.paused) "▶  " + t(Ui.RESUME) else "❚❚  " + t(Ui.PAUSE), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
         // Skip line is off for now (owner's call, 10 December); Game.skipLine is kept.
     }
 }
@@ -757,35 +1106,38 @@ fun MenuButton() {
 /** The pause menu: resume, language, voice, any chapter, the title, restart, quit. */
 @Composable
 fun MenuPanel(quit: () -> Unit) {
-    if (!Game.paused) return
+    if (!Game.menuOpen) return
     var confirm by remember { mutableStateOf(false) }
     Glass(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(t(Ui.PAUSED), fontSize = 22.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 8.sp)
             Game.chapter?.let { Text(it.title.text(Game.chinese), fontSize = 30.sp, fontFamily = Mono, color = Ink.Cyan) }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Choice(t(Ui.RESUME), true, Modifier.width(260.dp)) { Game.closeMenu() }
+            // Carry on: the one thing most people open this for, so it is the widest button.
+            Row(Modifier.width(ROW_W), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Choice(t(Ui.RESUME), true, Modifier.weight(1.6f)) { Game.closeMenu() }
                 // Puts the room back round the player where they stand now, at their eye height, facing their way.
-                Choice(t(Ui.RECENTER), false, Modifier.width(220.dp)) { Game.recenter(); Game.closeMenu() }
+                Choice(t(Ui.RECENTER), false, Modifier.weight(1f)) { Game.recenter(); Game.closeMenu() }
             }
-            Spacer(Modifier.height(2.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(t(Ui.LANGUAGE), fontSize = 20.sp, modifier = Modifier.width(150.dp))
-                Choice("English", !Game.chinese, Modifier.width(170.dp)) { Game.setLanguage(false) }
-                Choice("简体中文", Game.chinese, Modifier.width(170.dp)) { Game.setLanguage(true) }
+            Rule()
+            // Settings: two columns, the same in every row.
+            SettingRow(t(Ui.LANGUAGE)) {
+                Choice("English", !Game.chinese, Modifier.weight(1f)) { Game.setLanguage(false) }
+                Choice("简体中文", Game.chinese, Modifier.weight(1f)) { Game.setLanguage(true) }
             }
             // While a restart is being confirmed, the voice is asked there instead.
             if (!confirm) VoiceRow()
             ReadingRow()
-            ChapterRow(Game.chapterIndex) { Game.jumpTo(it) }
             Spacer(Modifier.weight(1f))
+            Rule()
+            // Things that move the player or end the session, kept apart from the settings above.
             if (confirm) {
                 RestartConfirm { confirm = false }
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Choice(t(Ui.TO_TITLE), false, Modifier.width(190.dp)) { Game.toTitle() }
-                    Choice(t(Ui.RESTART), false, Modifier.width(170.dp)) { confirm = true }
-                    Choice(t(Ui.QUIT), false, Modifier.width(150.dp)) { quit() }
+                ChapterRow(Game.chapterIndex) { Game.jumpTo(it) }
+                Row(Modifier.width(ROW_W), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Choice(t(Ui.TO_TITLE), false, Modifier.weight(1f)) { Game.toTitle() }
+                    Choice(t(Ui.RESTART), false, Modifier.weight(1f), tone = Ink.Amber) { confirm = true }
+                    Choice(t(Ui.QUIT), false, Modifier.weight(1f)) { quit() }
                 }
             }
         }

@@ -41,8 +41,12 @@ object Layout {
     fun credits() = Vector3(0f, eye + 0.02f, -1.4f)
     fun chat() = Vector3(-0.45f, eye - 0.02f, -1.1f)
     /** The chat for [look]: over the factory it stays above the caption, which stays above the robots. */
-    fun chat(look: com.jamesashley.agentjones.core.Look): Vector3 =
-        if (look == com.jamesashley.agentjones.core.Look.FACTORY) Vector3(-0.45f, maxOf(eye - 0.02f, factoryTop() + 0.88f), -1.1f) else chat()
+    fun chat(look: com.jamesashley.agentjones.core.Look): Vector3 = when (look) {
+        com.jamesashley.agentjones.core.Look.FACTORY -> Vector3(-0.45f, maxOf(eye - 0.02f, factoryTop() + 0.88f), -1.1f)
+        // Kevin's webcam picture fills the middle (62 degrees wide): the chat stands to its left, clear of it.
+        com.jamesashley.agentjones.core.Look.WINDOW -> Vector3(-1.02f, eye - 0.02f, -0.9f)
+        else -> chat()
+    }
     /** Over the chat's reply box (its lower edge), a little in front of the panel. */
     fun slot() = Vector3(-0.45f, eye - 0.268f, -1.085f)
     fun caption() = Vector3(0f, eye - 0.52f, -1.0f)
@@ -50,8 +54,12 @@ object Layout {
      * The caption for [look]. Over the factory's bench it stands clear above the robots and their signs (about 0.95 m
      * up, whatever the eye's height: a seated player's caption would otherwise sink into the bench).
      */
-    fun caption(look: com.jamesashley.agentjones.core.Look): Vector3 =
-        if (look == com.jamesashley.agentjones.core.Look.FACTORY) Vector3(0f, maxOf(eye - 0.52f, factoryTop() + 0.46f), -1.0f) else caption()
+    fun caption(look: com.jamesashley.agentjones.core.Look): Vector3 = when (look) {
+        com.jamesashley.agentjones.core.Look.FACTORY -> Vector3(0f, maxOf(eye - 0.52f, factoryTop() + 0.46f), -1.0f)
+        // Under the webcam picture's lower edge (a panel over the picture shows as a dark box on it).
+        com.jamesashley.agentjones.core.Look.WINDOW -> Vector3(0f, eye - 0.64f, -1.0f)
+        else -> caption()
+    }
     /**
      * The factory table's top (chapter 3): a little above desk height off the floor, kept 0.5 to 0.85 m under the eye
      * so the robots are looked down on whether the player sits or stands, or the floor is not where the headset thinks.
@@ -137,6 +145,9 @@ class Room(private val root: Entity) {
     private lateinit var slot: Entity
     private lateinit var slotMat: UnlitMaterial
     private val orbs = ArrayList<Orb>()
+    /** Which of the four places each answer takes: shuffled whenever answers come out, so the right one has no fixed spot. */
+    private var seats = intArrayOf(0, 1, 2, 3)
+    private var wasPicking = false
 
     var labels: List<Entity?> = emptyList()
 
@@ -183,12 +194,8 @@ class Room(private val root: Entity) {
 
         slotMat = glow(CYAN, 0.5f)
         slot = meshEntity("slot", slotMat) {
-            val n = Vector3(0f, 0f, 1f)
-            val w = 0.56f; val h = 0.06f
-            strip(Vector3(-w / 2, -h / 2, 0f), Vector3(w / 2, -h / 2, 0f), 0.006f, n)
-            strip(Vector3(-w / 2, h / 2, 0f), Vector3(w / 2, h / 2, 0f), 0.006f, n)
-            strip(Vector3(-w / 2, -h / 2, 0f), Vector3(-w / 2, h / 2, 0f), 0.006f, n)
-            strip(Vector3(w / 2, -h / 2, 0f), Vector3(w / 2, h / 2, 0f), 0.006f, n)
+            // One rounded band (not four crossing strips, whose overlaps showed as bright, stepped corners).
+            outline(Vector3(0f, 0f, 0f), Vector3(1f, 0f, 0f), Vector3(0f, 1f, 0f), 0.283f, 0.033f, 0.006f, 0.02f)
         }.place(PARKED)
         root.addChild(slot)
 
@@ -359,6 +366,11 @@ class Room(private val root: Entity) {
         sparks.update(dt, circuits, look == Look.NETWORK, busy = credits)
 
         val picking = options > 0 && !blackout
+        if (picking && !wasPicking) {
+            seats = (0..3).shuffled().toIntArray()
+            Log.i(Game.TAG, "pick: answers at places ${seats.take(options).joinToString()}")
+        }
+        wasPicking = picking
         val emerging = orbs.any { it.index < options && !it.taken && it.out < 1f }
         val database = !blackout && !title && look == Look.CLOUD
         words.want(Game.chinese)
@@ -378,7 +390,7 @@ class Room(private val root: Entity) {
             } else if (active) {
                 if (globe.aligned || o.out > 0f) o.out = (o.out + dt / 0.7f).coerceAtMost(1f)
                 if (!o.dragging) {
-                    val home = Layout.optionHome(o.index)
+                    val home = Layout.optionHome(seats.getOrElse(o.index) { o.index })
                     o.pos = if (o.out < 1f) lerp(globe.front(), home, smooth(o.out)) else lerp(o.pos, home, (dt * 6f).coerceAtMost(1f))
                 }
             }

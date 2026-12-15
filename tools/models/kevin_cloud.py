@@ -27,6 +27,7 @@ from mathutils import Vector, Matrix, Quaternion
 ap = argparse.ArgumentParser()
 ap.add_argument('work'); ap.add_argument('--frames', type=int, default=120); ap.add_argument('--points', type=int, default=7000)
 ap.add_argument('--no-render', action='store_true')
+ap.add_argument('--check', action='store_true', help='with --no-render: still render side.png and hands.png to look at the pose')
 A = ap.parse_args(sys.argv[sys.argv.index('--') + 1:])
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 WORK = os.path.abspath(A.work); os.makedirs(os.path.join(WORK, 'frames'), exist_ok=True)
@@ -56,6 +57,25 @@ def aim(name, d):
     pb.matrix = Matrix.Translation(m.translation) @ r.to_4x4()
     bpy.context.view_layer.update()
 
+def flatten(name, side, s):
+    """Rolls bone [name] about its own length until the knuckles (index to little finger) run level and outward:
+    the palm faces down, as on a keyboard. aim() alone leaves whatever roll the shortest turn gave (the palms stood
+    on edge, thumbs up)."""
+    pb = P(name)
+    bpy.context.view_layer.update()
+    inv = rig.matrix_world.inverted().to_3x3()
+    m = pb.matrix.copy()
+    axis = (m.to_3x3() @ Vector((0, 1, 0))).normalized()
+    across = P(side + 'HandPinky1').head - P(side + 'HandIndex1').head
+    want = inv @ Vector((s, 0, 0))
+    a = (across - axis * across.dot(axis)); b = (want - axis * want.dot(axis))
+    if a.length < 1e-5 or b.length < 1e-5: return
+    ang = a.normalized().angle(b.normalized())
+    if a.normalized().cross(b.normalized()).dot(axis) < 0: ang = -ang
+    r = Quaternion(axis, ang).to_matrix() @ m.to_3x3()
+    pb.matrix = Matrix.Translation(m.translation) @ r.to_4x4()
+    bpy.context.view_layer.update()
+
 for pb in rig.pose.bones: pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = Quaternion()
 for side, s in (('Left', 1), ('Right', -1)):
     aim(side + 'UpLeg', (0.03 * s, -1, -0.04))
@@ -64,12 +84,23 @@ for side, s in (('Left', 1), ('Right', -1)):
 for n in ('Spine', 'Spine1', 'Spine2'): aim(n, (0, -0.1, 1))
 aim('Neck', (0, -0.12, 1)); aim('Head', (0, -0.1, 1))
 for side, s in (('Left', 1), ('Right', -1)):
-    aim(side + 'Arm', (0.22 * s, -0.35, -1))
-    aim(side + 'ForeArm', (-0.28 * s, -1, 0.1))
+    aim(side + 'Arm', (0.22 * s, -0.6, -1))
+    aim(side + 'ForeArm', (-0.28 * s, -1, 0.12))
     aim(side + 'Hand', (-0.08 * s, -1, -0.12))
+    # Palms down: most of the turn in the forearm (as a real one pronates), the rest at the wrist.
+    flatten(side + 'ForeArm', side, s)
+    aim(side + 'Hand', (-0.08 * s, -1, -0.12))
+    flatten(side + 'Hand', side, s)
     for f in ('Index', 'Middle', 'Ring', 'Pinky'):
         aim(side + 'Hand' + f + '1', (-0.04 * s, -1, -0.35))
         aim(side + 'Hand' + f + '2', (-0.02 * s, -0.6, -1))
+bpy.context.view_layer.update()
+for side in ('Left', 'Right'):
+    _ax = (P(side + 'Hand').matrix.to_3x3() @ Vector((0, 1, 0))).normalized()
+    _ac = (P(side + 'HandPinky1').head - P(side + 'HandIndex1').head).normalized()
+    _w = rig.matrix_world
+    print('KEVIN %s hand: knuckles (%.2f, %.2f, %.2f), palm normal z %.2f, wrist y %.3f height %.3f, fingertip height %.3f' % (
+        side, *(_w.to_3x3() @ _ac), (_w.to_3x3() @ _ax.cross(_ac)).z, (_w @ P(side + 'Hand').head).y, (_w @ P(side + 'Hand').head).z, (_w @ P(side + 'HandMiddle2').tail).z), flush=True)
 BASE = {pb.name: pb.rotation_quaternion.copy() for pb in rig.pose.bones}
 
 def turn(name, axis, deg):
@@ -295,9 +326,13 @@ for f in range(A.frames):
         bpy.ops.render.render(write_still=True)
     if f % 10 == 0: print('KEVIN frame', f, flush=True)
 
-# A still from the side, for the contact sheet.
-if not A.no_render:
+# Stills to check the pose by: the hands from above and in front, and the whole figure from the side.
+if not A.no_render or A.check:
     pose_at(0.0)
+    hc = bpy.data.objects.new('hands', bpy.data.cameras.new('hands')); scene.collection.objects.link(hc)
+    hc.location = Vector((-0.75, -1.05, 1.25))
+    hc.rotation_euler = (Vector((0, -0.5, 0.8)) - hc.location).to_track_quat('-Z', 'Y').to_euler(); scene.camera = hc
+    scene.render.filepath = os.path.join(WORK, 'hands.png'); bpy.ops.render.render(write_still=True)
     side = bpy.data.objects.new('side', bpy.data.cameras.new('side')); scene.collection.objects.link(side)
     side.location = Vector((-2.2, -2.0, 1.7))
     side.rotation_euler = (Vector((0, -0.45, 0.8)) - side.location).to_track_quat('-Z', 'Y').to_euler(); scene.camera = side

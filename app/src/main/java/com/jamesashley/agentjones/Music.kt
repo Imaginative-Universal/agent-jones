@@ -22,6 +22,8 @@ class Music(private val context: Context) {
         Look.NOIR -> "noir"
         Look.NETWORK -> "network"
         Look.LIT -> "lit"
+        // "Outside": Kevin's room through his camera. A slow noir synth-and-saxophone piece of its own.
+        Look.WINDOW, Look.LIFTED, Look.OUTSIDE -> "outside"
         else -> "dark"
     }
 

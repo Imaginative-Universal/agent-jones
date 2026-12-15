@@ -97,6 +97,28 @@ class MeshBuilder {
         quad(p(hw, hd), p(hw, -hd), p(iw, -id), p(iw, id))
     }
 
+    /**
+     * A rounded-rectangle outline centred on [c] in the plane spanned by [u] and [v] (unit vectors): outer half-sizes
+     * [hw] by [hh], [w] wide, corner radius [r]. One unbroken band with no overlaps, so a see-through material shows
+     * no bright corners.
+     */
+    fun outline(c: Vector3, u: Vector3, v: Vector3, hw: Float, hh: Float, w: Float, r: Float, seg: Int = 8) {
+        val rr = r.coerceIn(w, minOf(hw, hh))
+        val centres = listOf(Vector2(hw - rr, hh - rr), Vector2(-(hw - rr), hh - rr), Vector2(-(hw - rr), -(hh - rr)), Vector2(hw - rr, -(hh - rr)))
+        val outer = ArrayList<Vector3>(); val inner = ArrayList<Vector3>()
+        for (k in 0 until 4) for (s in 0..seg) {
+            val a = (k + s.toFloat() / seg) * (Math.PI.toFloat() / 2)
+            val dx = kotlin.math.cos(a); val dy = kotlin.math.sin(a)
+            val o = centres[k]
+            outer += c + u * (o.x + dx * rr) + v * (o.y + dy * rr)
+            inner += c + u * (o.x + dx * (rr - w)) + v * (o.y + dy * (rr - w))
+        }
+        for (i in outer.indices) {
+            val j = (i + 1) % outer.size
+            quad(outer[i], outer[j], inner[j], inner[i])
+        }
+    }
+
     /** A bar from [a] to [b] seen from any side but end-on: two strips [width] wide, crossed at right angles. */
     fun rod(a: Vector3, b: Vector3, width: Float) {
         val d = (b - a).normalized()

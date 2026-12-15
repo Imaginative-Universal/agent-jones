@@ -2,6 +2,7 @@ package com.jamesashley.agentjones.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -491,5 +492,65 @@ class DirectorTest {
         val c2 = ChapterTwo.chapter.beats
         val upToMonth = c2.take(c2.indexOfFirst { it is Beat.Lapse && it.minutes == ChapterTwo.THE_MONTH } + 1).sessionsLost()
         assertEquals(61, before + upToMonth)
+    }
+
+    @Test fun theHackTakesTheRightSubAgentAndCountsTheWrongOnes() {
+        val d = Director(ChapterSix.chapter)
+        while (d.current !is Beat.Hack) d.done()
+        val h = d.current as Beat.Hack
+        assertEquals(6, h.stages.size)
+        h.stages.flatMap { it.agents }.forEach { assertTrue("${it.id}: a card shows its command", it.cmd.isNotEmpty()) }
+        h.stages.forEach { st -> assertEquals(st.job.id, 1, st.agents.count { it.right }); assertEquals(3, st.agents.size)
+            st.agents.filter { !it.right }.forEach { assertTrue("${it.id}: a wrong sub-agent says why and costs trace", it.rebuke.isNotEmpty() && it.trace > 0) } }
+        // A wrong one: refused, the trace rises, its rebuke plays, then the same job is still up.
+        val wrong = h.stages[0].agents.first { !it.right }
+        assertFalse(d.send(wrong))
+        assertEquals(wrong.trace, d.hackTrace)
+        assertEquals(wrong.rebuke.first(), d.current)
+        d.done()
+        assertTrue(d.current is Beat.Hack); assertEquals(0, d.hackStage)
+        // The trace never passes 100: it falls back.
+        repeat(6) { d.send(wrong); while (d.current !is Beat.Hack) d.done() }
+        assertTrue(d.hackTrace in 1..99)
+        // The right one goes to work; nothing else can be sent until its finding lands.
+        val right = h.stages[0].agents.first { it.right }
+        assertTrue(d.send(right)); assertTrue(d.hackSent)
+        assertFalse(d.send(wrong))
+        d.hackFound()
+        assertEquals(1, d.hackStage); assertEquals(listOf(h.stages[0].found), d.hackFindings.toList())
+        assertEquals(h.stages[0].after.first(), d.current)
+        // An untimed job has no countdown to run out. The last one has: its line plays and the job is still up.
+        d.done(); d.hackTimedOut(); assertTrue(d.current is Beat.Hack)
+        while (d.hackStage < 5 || d.current !is Beat.Hack) d.done()
+        assertTrue(h.stages[5].seconds > 0)
+        d.hackTimedOut()
+        assertEquals(h.stages[5].timeout.first(), d.current)
+        d.done(); assertTrue(d.current is Beat.Hack); assertEquals(5, d.hackStage)
+        // done() walks the rest (tests, autoplay, skipping ahead), and the hack comes down.
+        var guard = 0
+        while (guard++ < 100) { d.current; if (d.hack == null) break; d.done() }
+        assertNull(d.hack); assertEquals(6, d.hackFindings.size)
+        assertEquals("c6_j_deepwell", ((d.current as? Beat.Say)?.line?.id))
+    }
+
+    @Test
+    fun whatJonesSendsGoesIntoTheChatAsHeSaysIt() {
+        val sent = Line("s", Speaker.JONES, "Kevin, I found your wallet.", "s")
+        val d = Director(Chapter(9, Line("t", Speaker.SYSTEM, "t", "t"), listOf(
+            Beat.Say(Line("a", Speaker.JONES, "a", "a")),
+            Beat.Say(Line("b", Speaker.JONES, "b", "b"), chat = sent),
+            Beat.Message(Line("c", Speaker.USER, "c", "c")),
+        )))
+        assertEquals("a", (d.current as Beat.Say).line.id); assertTrue(d.chat.isEmpty())
+        d.done()
+        // Typed by the app while he speaks; in the chat once he has.
+        assertEquals(sent, (d.current as Beat.Say).chat); assertTrue(d.chat.isEmpty())
+        d.done()
+        assertEquals(listOf(ChatEntry(sent, fromUser = false)), d.chat.toList())
+        d.done()
+        assertEquals(listOf(false, true), d.chat.map { it.fromUser })
+        // The script: Jones tells Kevin about the wallet in the chat.
+        val wallet = Chapters.all.flatMap { it.beats }.filterIsInstance<Beat.Say>().first { it.line.id == "c2o_j_wallet" }
+        assertEquals("Kevin, I found your wallet.", wallet.chat?.en)
     }
 }
