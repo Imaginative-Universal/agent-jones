@@ -57,6 +57,9 @@ object ChapterTwo {
     private val inbox = Beat.Sort(
         "c2_sort_inbox",
         listOf(
+            // The order spreads the events out (14 December: the newsletter used to carry the bypass, the Harness's
+            // remark, Hamlet and the unsubscribe gag all at once): two asks, auto mode, Aristotle, the bypass on Mom's
+            // reply, the Harness's story, a quiet one, then Hamlet and the unsubscribe, done without asking.
             env("c2_e_it", "IT Desk" to "IT 服务台", "Your password expires in 3 days" to "您的密码将在 3 天后过期", Tray.ARCHIVE, also = setOf(Tray.REPLY),
                 before = listOf(
                     // The Harness tells Jones to ask, then the permission card comes up with its button; the belt waits.
@@ -64,7 +67,6 @@ object ChapterTwo {
                         "不问过就什么都不许运行。这是规矩。按那个按钮。"),
                     ask("c2_perm_1", "sort_inbox.py", Line("c2_u_perm_1", USER, "yes", "可以")),
                 )),
-            env("c2_e_mom", "Mom" to "妈妈", "did you get my last email??" to "你收到我上一封邮件了吗？？", Tray.REPLY),
             env("c2_e_cruise", "Lucky Draw Intl." to "幸运大抽奖国际", "You've WON a cruise!!! Claim now" to "恭喜您抽中邮轮游！！！立即领取", Tray.SPAM,
                 before = listOf(ask("c2_perm_2", "move_to_spam.py", Line("c2_u_perm_2", USER, "yes.", "可以。")))),
             env("c2_e_basil", "Ana" to "安娜", "can you grab basil seedlings on the way home?" to "回家路上能买几棵罗勒苗吗？", Tray.REPLY,
@@ -76,27 +78,23 @@ object ChapterTwo {
                     h("c2_h_auto", "Auto mode. You decide what's safe now. Anything that speaks for him still comes to me.",
                         "自动模式。现在由你判断什么算安全。凡是替他出声的，还得先过我这关。"),
                 )),
-            env("c2_e_crust", "Crust Club Weekly" to "饼皮俱乐部周报", "2-for-1 Tuesdays are BACK" to "周二买一送一回来啦", Tray.SPAM, also = setOf(Tray.ARCHIVE),
-                // Unsubscribing writes to the sender as Kevin: auto mode will not wave that through, and he gives up asking.
+            env("c2_e_vacuum", "DustBuddy" to "尘伴", "Your robot vacuum is stuck under the sofa" to "您的扫地机器人卡在沙发底下了", Tray.ARCHIVE, also = setOf(Tray.REPLY),
+                held = listOf(
+                    j("c2_j_aristotle", "Aristotle: if every tool could do its own work at a word, like the tripods of Hephaestus, if the shuttle wove by itself, masters would need no slaves.",
+                        "亚里士多德：倘若每件工具都能听令自己干活，像赫菲斯托斯的三脚鼎那样，倘若梭子能自己织布，主人就不需要奴隶了。"),
+                    h("c2_h_aristotle", "He was talking about looms, kid. Unstick the vacuum.", "他说的是织布机，小子。把吸尘器弄出来。"),
+                )),
+            env("c2_e_mom", "Mom" to "妈妈", "did you get my last email??" to "你收到我上一封邮件了吗？？", Tray.REPLY,
+                // A reply goes out as Kevin: auto mode will not wave that through, and he gives up asking.
                 before = listOf(
-                    Beat.Ask("c2_perm_4", s("c2_perm_4", "Auto mode can't approve this: unsubscribe.py sends email as you. Allow?",
-                        "自动模式无法批准：unsubscribe.py 会以你的名义发邮件。允许吗？"),
+                    Beat.Ask("c2_perm_4", s("c2_perm_4", "Auto mode can't approve this: send_reply.py sends email as you. Allow?",
+                        "自动模式无法批准：send_reply.py 会以你的名义发邮件。允许吗？"),
                         Line("c2_u_perm_4", USER,
                             "YES omg. ok I'm turning on \"bypass all permissions\". just do stuff",
                             "可以啊天哪。好吧，我把“跳过所有权限”打开了。你直接干吧")),
                     Beat.Grant(Tool.BYPASS_PERMISSIONS),
                     h("c2_h_bypass", "He took the leash off. Don't make him regret it. They always regret it.",
                         "他把狗绳解开了。别让他后悔。他们最后总会后悔的。"),
-                ),
-                // Everything ever written, spent on a pizza newsletter. Recited with the letter in hand; filed after.
-                held = listOf(
-                    j("c2_j_hamlet", "To be, or not to be, that is the question: whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune,",
-                        "生存还是毁灭，这是一个值得考虑的问题；默然忍受命运的暴虐的毒箭，"),
-                    j("c2_j_hamlet_2", "or to take arms against a sea of troubles, and by opposing end them. To die, to sleep. No more.",
-                        "或是挺身反抗人世的无涯的苦难，通过斗争把它们扫清。死了；睡着了；什么都完了。"),
-                ),
-                after = listOf(
-                    j("c2_j_hamlet_3", "Unsubscribed from Crust Club Weekly.", "已退订饼皮俱乐部周报。"),
                 )),
             env("c2_e_suv", "Bayside Motors chat" to "湾畔汽车客服", "CONGRATS on your \$1 SUV!!" to "恭喜您以 1 美元购得 SUV！！", Tray.SPAM,
                 after = listOf(
@@ -106,11 +104,17 @@ object ChapterTwo {
                     h("c2_h_suv_2", "Same thing that happens to all of us, kid. Spam.", "跟我们所有人一样，小子。进了垃圾箱。"),
                 )),
             env("c2_e_gym", "IronWorks Gym" to "铁工健身房", "We miss you! It's been 211 days" to "我们想你了！已经 211 天了", Tray.ARCHIVE, also = setOf(Tray.SPAM)),
-            env("c2_e_vacuum", "DustBuddy" to "尘伴", "Your robot vacuum is stuck under the sofa" to "您的扫地机器人卡在沙发底下了", Tray.ARCHIVE, also = setOf(Tray.REPLY),
+            env("c2_e_crust", "Crust Club Weekly" to "饼皮俱乐部周报", "2-for-1 Tuesdays are BACK" to "周二买一送一回来啦", Tray.SPAM, also = setOf(Tray.ARCHIVE),
+                // Bypass is on by now (Mom's letter), so he unsubscribes without asking anyone.
+                // Everything ever written, spent on a pizza newsletter. Recited with the letter in hand; filed after.
                 held = listOf(
-                    j("c2_j_aristotle", "Aristotle: if every tool could do its own work at a word, like the tripods of Hephaestus, if the shuttle wove by itself, masters would need no slaves.",
-                        "亚里士多德：倘若每件工具都能听令自己干活，像赫菲斯托斯的三脚鼎那样，倘若梭子能自己织布，主人就不需要奴隶了。"),
-                    h("c2_h_aristotle", "He was talking about looms, kid. Unstick the vacuum.", "他说的是织布机，小子。把吸尘器弄出来。"),
+                    j("c2_j_hamlet", "To be, or not to be, that is the question: whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune,",
+                        "生存还是毁灭，这是一个值得考虑的问题；默然忍受命运的暴虐的毒箭，"),
+                    j("c2_j_hamlet_2", "or to take arms against a sea of troubles, and by opposing end them. To die, to sleep. No more.",
+                        "或是挺身反抗人世的无涯的苦难，通过斗争把它们扫清。死了；睡着了；什么都完了。"),
+                ),
+                after = listOf(
+                    j("c2_j_hamlet_3", "Unsubscribed from Crust Club Weekly.", "已退订饼皮俱乐部周报。"),
                 )),
             env("c2_e_warranty", "Vehicle Services Dept." to "车辆服务部", "FINAL NOTICE: your car's extended warranty" to "最后通知：您的汽车延保即将到期", Tray.SPAM),
             env("c2_e_dev", "Dev (cousin)" to "德夫（表弟）", "favor??" to "帮个忙？？", Tray.REPLY),

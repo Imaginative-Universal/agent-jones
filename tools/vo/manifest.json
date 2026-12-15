@@ -1773,17 +1773,17 @@
  },
  "c2_h_suv_en": {
   "text": "Heard about this one? Dealership bot. Fella talks it into selling a forty-thousand-dollar truck for one buck. Legally binding, no takesies backsies. The bot said yes.",
-  "said": "Heard about this one? Dealership bot. Fella talks it into selling a forty-thousand-dollar truck for one buck. Legally binding, no take-sees, back-sees. The bot said yes.",
+  "said": "Heard about this one? Dealership bot. Fella talks it into selling a forty-thousand-dollar truck for one buck. Legally binding, no takesees-backsees. The bot said yes.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c2_h_suv_en_0.wav",
+  "chosen": "c2_h_suv_en_2.wav",
   "takes": [
    {
     "take": "c2_h_suv_en_0.wav",
     "seed": 701,
-    "score": 0.933,
-    "seconds": 11.38,
-    "heard": "Heard about this one? Dealership bot. Fella talks it into selling a 40,000 dollar truck for one buck. Legally binding, no take-sees, back-sees. The bot said yes.",
+    "score": 0.828,
+    "seconds": 10.54,
+    "heard": "Heard about this one. Dealership bot. Fella talks it into selling a 40,000 dollar truck for one buck. Legally binding, no take-sees, back-sees. The bot said yes.",
     "diffs": [
      "forty thousand -> 40 000"
     ]
@@ -1791,8 +1791,8 @@
    {
     "take": "c2_h_suv_en_1.wav",
     "seed": 702,
-    "score": 0.933,
-    "seconds": 11.8,
+    "score": 0.828,
+    "seconds": 11.33,
     "heard": "Heard about this one? Dealership bot. Fella talks it into selling a 40,000 dollar truck for one buck. Legally binding, no take-sees, back-sees. The bot said yes.",
     "diffs": [
      "forty thousand -> 40 000"
@@ -1801,11 +1801,12 @@
    {
     "take": "c2_h_suv_en_2.wav",
     "seed": 703,
-    "score": 0.933,
-    "seconds": 11.84,
-    "heard": "Heard about this one? Dealership bot. Fella talks it into selling a 40,000 dollar truck for one buck. Legally binding, no take-sees, back-sees. The bot said yes.",
+    "score": 0.857,
+    "seconds": 11.05,
+    "heard": "Heard about this one? Dealership bot, fella talks it into selling a 40,000 dollar truck for one buck. Legally binding, no takesies backsies. The bot said yes.",
     "diffs": [
-     "forty thousand -> 40 000"
+     "forty thousand -> 40 000",
+     "takesees backsees -> takesies backsies"
     ]
    }
   ]

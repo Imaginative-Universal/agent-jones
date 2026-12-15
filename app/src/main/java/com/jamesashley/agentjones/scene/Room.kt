@@ -91,7 +91,9 @@ object Layout {
     fun menuButton() = Vector3(-0.75f, eye - 0.38f, -0.62f)
     /** The toolbelt tags, to the right of the chat. */
     fun tools() = Vector3(0.62f, eye + 0.22f, -1.05f)
-    fun optionHome(i: Int) = Vector3(if (i % 2 == 0) 0.06f else 0.42f, eye + if (i < 2) 0.13f else -0.15f, -0.78f)
+    // 0.68 m out: in front of the globe's tilted orbit (0.22 m round its centre at 0.98, so it comes to 0.76), which
+    // cut through the lower right card when they stood at 0.78 (14 December).
+    fun optionHome(i: Int) = Vector3(if (i % 2 == 0) 0.06f else 0.42f, eye + if (i < 2) 0.13f else -0.15f, -0.68f)
     /** A label floats this far above its orb. */
     val LABEL_UP = Vector3(0f, 0.125f, 0f)
     /** The turn that makes a panel at [p] face the player. */
