@@ -25,6 +25,13 @@ class Hands(private val context: Context) {
 
     /** The index fingertips this frame (left, right) in the frame [read] was given; null: not tracked. */
     val tips: Array<Vector3?> = arrayOf(null, null)
+    /**
+     * The whole of each hand this frame, as [WHOLE] points a hand (five fingertips and the palm; left hand first), in
+     * the frame [read] was given; null where not tracked. For things a hand sweeps through (Kevin's points).
+     */
+    val whole: Array<Vector3?> = arrayOfNulls(2 * WHOLE)
+    private val wholeJoints = listOf(HandJoint.Index.INDEX_TIP, HandJoint.Index.MIDDLE_TIP, HandJoint.Index.RING_TIP,
+        HandJoint.Index.LITTLE_TIP, HandJoint.Index.THUMB_TIP, HandJoint.Index.PALM)
 
     private var provider: HandTrackingProvider? = null
     private var started = false
@@ -55,11 +62,16 @@ class Hands(private val context: Context) {
         clock += dt
         tryStart()
         tips[0] = null; tips[1] = null
+        whole.fill(null)
         if (!started) return listOf(null, null)
         val data = runCatching { provider?.latestData }.getOrNull() ?: return listOf(null, null)
         listOf(data.left, data.right).forEachIndexed { k, pose ->
             tips[k] = runCatching { pose?.joint(HandJoint.Index.INDEX_TIP)?.position }.getOrNull()
                 ?.takeIf { it.x != 0f || it.y != 0f || it.z != 0f }?.let { frame.convertPositionFrom(it, null) }
+            wholeJoints.forEachIndexed { j, joint ->
+                whole[k * WHOLE + j] = runCatching { pose?.joint(joint)?.position }.getOrNull()
+                    ?.takeIf { it.x != 0f || it.y != 0f || it.z != 0f }?.let { frame.convertPositionFrom(it, null) }
+            }
         }
         return listOf(data.leftPinch, data.rightPinch).mapIndexed { k, p -> one(frame, k, p) }
     }
@@ -71,4 +83,5 @@ class Hands(private val context: Context) {
         closed[k] = if (closed[k]) p.pinchValue > 0.5f else p.pinchValue > 0.85f
         return Pinch(frame.convertPositionFrom(at, null), closed[k], closed[k] && p.pinchValue > 0.75f)
     }
+    companion object { const val WHOLE = 6 }
 }

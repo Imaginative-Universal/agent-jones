@@ -374,6 +374,7 @@ fun GameScreen() {
                 val termScale = FloatArray(HackText.SLOTS)
                 // The cut board's word count as shown, and the board it was last set for.
                 var cutFor: Any? = null
+                var schemaAside = false
                 val outside = com.jamesashley.agentjones.scene.Outside(root, roomScan, context.applicationContext).apply {
                     onCue = { Game.outsideSound(it) }
                     onSound = { name, volume, pan, rate -> Game.outsideSound(name, volume, pan, rate) }
@@ -477,12 +478,24 @@ fun GameScreen() {
                     val prop = if (playing) Game.prop else null
                     val exhibitAt: Vector3? = when (prop) {
                         com.jamesashley.agentjones.core.Prop.SCHEMA, com.jamesashley.agentjones.core.Prop.SCHEMA_KEY, com.jamesashley.agentjones.core.Prop.SCHEMA_WIPE,
-                        com.jamesashley.agentjones.core.Prop.SCHEMA_GUARD -> if (Game.look == Look.FACTORY) Vector3(0.42f, Layout.eye + 0.12f, -1.12f) else null
+                        com.jamesashley.agentjones.core.Prop.SCHEMA_GUARD -> {
+                            // Always in sight while it is up (14 December: the caption's panel, nearer and 0.8 m wide,
+                            // hid its lower part, and it was taken down for the vector database). Over the factory it
+                            // stands above the caption and nearer than it; once the globe comes up it steps out to the
+                            // right, past the globe and the answer cards, and stays there until it is put away.
+                            if (Game.look == Look.CLOUD) schemaAside = true
+                            when {
+                                schemaAside && (Game.look == Look.CLOUD || Game.look == Look.FACTORY) -> Vector3(1.0f, Layout.eye + 0.1f, -0.75f)
+                                Game.look == Look.FACTORY -> Vector3(0.42f, maxOf(Layout.eye + 0.12f, Layout.caption(Look.FACTORY).y + (CAPTION_DP.second + EXHIBIT_A_DP.second) * 0.5f * Layout.mPerDp + 0.04f), -0.94f)
+                                else -> null
+                            }
+                        }
                         com.jamesashley.agentjones.core.Prop.POSTING, com.jamesashley.agentjones.core.Prop.RESUMES, com.jamesashley.agentjones.core.Prop.RESUMES_GONE ->
                             if (Game.look == Look.NOIR && Game.board == null) Vector3(0.06f, Layout.eye + 0.02f, -0.98f) else null
                         com.jamesashley.agentjones.core.Prop.BEACON -> if (Game.look != Look.NETWORK && Game.hack == null) Vector3(0.12f, Layout.eye + 0.06f, -1.2f) else null
                         else -> null
                     }
+                    if (prop == null) schemaAside = false
                     show(EXHIBIT_A, exhibitAt != null, exhibitAt ?: PARKED)
                     val cutUp = playing && Game.board?.id == "c4_cut"
                     val bookUp = prop == com.jamesashley.agentjones.core.Prop.TOM_JONES || prop == com.jamesashley.agentjones.core.Prop.TOM_JONES_READ
@@ -600,7 +613,7 @@ fun GameScreen() {
                     }
                     exhibit.update(dt, if (playing) Game.prop else null, if (screen == Screen.PLAYING) Game.look else Look.DARK, Game.blackout, if (tracked) tracker.eye else null)
                     // Last frame's fingertips (a hand through Kevin scatters him); "fakewave" stands in on the emulator.
-                    outside.hands = if (fakeWave) { waveT += dt; listOf(outside.kevinHead?.let { it + Vector3(0.3f * kotlin.math.sin(waveT * 2.2f), -0.12f + 0.1f * kotlin.math.sin(waveT * 0.9f), 0f) }, null) } else hands.tips.toList()
+                    outside.hands = if (fakeWave) { waveT += dt; listOf(outside.kevinHead?.let { it + Vector3(0.3f * kotlin.math.sin(waveT * 2.2f), -0.12f + 0.1f * kotlin.math.sin(waveT * 0.9f), 0f) }, null) } else hands.whole.toList()
                     outside.update(dt, if (screen == Screen.PLAYING) Game.look else Look.DARK, Game.blackout, if (tracked) tracker.eye else null, faced, scope, if (playing) Game.finding else null)
                     // The viewer's read-out hangs beside it, on its right, turned the same way.
                     outside.viewer.let { v ->
