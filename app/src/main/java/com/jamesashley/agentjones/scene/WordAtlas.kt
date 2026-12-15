@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
  * converted), and making a texture this size takes a second or more on the emulator, so it is made off the main thread
  * and handed over on it. Texture v is 0 at the bottom on PICO; a bitmap's row 0 is its top.
  */
-class WordAtlas {
+class WordAtlas(private val name: String, private val words: (String?) -> List<Lexicon.Word>) {
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "word-atlas").apply { isDaemon = true } }
     private val main = Handler(Looper.getMainLooper())
     private var texture: TextureResource? = null
@@ -34,6 +34,9 @@ class WordAtlas {
 
     /** The language of the texture in use (null before the first one lands). */
     var language: Boolean? = null
+        private set
+    /** The question whose words are painted (see [com.jamesashley.agentjones.core.Queries]); null: the standing set. */
+    var key: String? = null
         private set
 
     /** The atlas rectangle of word [index] of [Lexicon.all]: u0, v0 (bottom left), u1, v1 (top right). */
@@ -51,13 +54,14 @@ class WordAtlas {
     /** Called on the main thread with each new texture. */
     fun onTexture(f: (TextureResource) -> Unit) { listeners += f; texture?.let(f) }
 
-    /** Paints the words in [chinese] if that is not what is shown or being painted already. Main thread. */
-    fun want(chinese: Boolean) {
-        if (language == chinese || painting != null) return
+    /** Paints [key]'s words in [chinese] if that is not what is shown, unless a painting is under way. Main thread. */
+    fun want(chinese: Boolean, key: String? = this.key) {
+        if ((language == chinese && this.key == key) || painting != null) return
         painting = chinese
+        val list = words(key)
         worker.execute {
             val t0 = System.nanoTime()
-            val next = runCatching { make(chinese) }.onFailure { Log.w(Game.TAG, "word atlas: no texture", it) }.getOrNull()
+            val next = runCatching { make(chinese, list) }.onFailure { Log.w(Game.TAG, "word atlas: no texture", it) }.getOrNull()
             val took = (System.nanoTime() - t0) / 1e6
             main.post {
                 painting = null
@@ -65,20 +69,21 @@ class WordAtlas {
                 texture?.let { old -> main.postDelayed({ runCatching { old.close() } }, 500) }
                 texture = next
                 language = chinese
-                Log.i(Game.TAG, "word atlas: ${if (chinese) "zh" else "en"} in %.0f ms off the main thread".format(took))
+                this.key = key
+                Log.i(Game.TAG, "word atlas: $name, ${key ?: "standing"}, ${if (chinese) "zh" else "en"} in %.0f ms off the main thread".format(took))
                 listeners.forEach { it(next) }
             }
         }
     }
 
-    private fun make(chinese: Boolean): TextureResource {
+    private fun make(chinese: Boolean, list: List<Lexicon.Word>): TextureResource {
         val bmp = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         val face = Typeface.create(Typeface.SANS_SERIF, if (chinese) Typeface.NORMAL else Typeface.BOLD)
         val crisp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; typeface = face; textAlign = Paint.Align.CENTER }
         val halo = Paint(crisp).apply { alpha = 150; maskFilter = BlurMaskFilter(7f, BlurMaskFilter.Blur.NORMAL) }
         val room = (CELL_W - 2 * PAD - 16).toFloat()
-        for ((i, w) in Lexicon.all.withIndex()) {
+        for ((i, w) in list.take(Lexicon.all.size).withIndex()) {
             val text = w.text(chinese)
             val x = (i % COLS) * CELL_W + CELL_W / 2f
             val yTop = (i / COLS) * CELL_H
@@ -98,7 +103,7 @@ class WordAtlas {
         val straight = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         straight.isPremultiplied = false
         straight.setPixels(px, 0, SIZE, 0, 0, SIZE, SIZE)
-        val option = TextureCreateOption().apply { name = "words-${if (chinese) "zh" else "en"}"; mipmapMode = TextureMipmapMode.GENERATE_ALL }
+        val option = TextureCreateOption().apply { name = "words-${this@WordAtlas.name}-${if (chinese) "zh" else "en"}"; mipmapMode = TextureMipmapMode.GENERATE_ALL }
         return TextureResource.create(straight, option).apply { toGlobal() }.also { straight.recycle() }
     }
 

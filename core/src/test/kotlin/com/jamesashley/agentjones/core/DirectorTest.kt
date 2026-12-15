@@ -553,4 +553,28 @@ class DirectorTest {
         val wallet = Chapters.all.flatMap { it.beats }.filterIsInstance<Beat.Say>().first { it.line.id == "c2o_j_wallet" }
         assertEquals("Kevin, I found your wallet.", wallet.chat?.en)
     }
+
+    @Test fun everyQuestionHasItsWords() {
+        fun picks(bs: List<Beat>): List<String> = bs.flatMap { b ->
+            when (b) {
+                is Beat.Pick -> listOf(b.id) + b.options.flatMap { picks(it.then) + picks(it.rebuke) }
+                is Beat.If -> picks(b.then) + picks(b.otherwise)
+                is Beat.Sort -> b.envelopes.flatMap { picks(it.before) + picks(it.held) + picks(it.after) }
+                else -> emptyList()
+            }
+        }
+        val ids = Chapters.all.flatMap { picks(it.beats) }.distinct()
+        assertTrue(ids.size >= 15)
+        for (id in ids) {
+            val q = Queries.all[id]
+            assertTrue("no words for $id", q != null)
+            assertEquals("$id", 24, q!!.focus.size)
+            assertEquals("$id", 24, q.focus.map { it.en }.distinct().size)
+            assertEquals(Lexicon.all.size, Queries.globe(id).size)
+            assertEquals(Lexicon.all.size, Queries.walls(id).size)
+            assertEquals(q.focus.first().en, Queries.globe(id).first().en)
+        }
+        // The first question on the way is what the database shows.
+        assertEquals("c1_gift", Director(ChapterOne.chapter).nextPickId)
+    }
 }

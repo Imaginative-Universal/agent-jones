@@ -143,7 +143,11 @@ class Room(private val root: Entity) {
     private var beaconAt = PARKED
     private val mara = Mara(root)
     private lateinit var sky: WordSky
-    private val words = WordAtlas()
+    private val words = WordAtlas("globe") { com.jamesashley.agentjones.core.Queries.globe(it) }
+    /** The walls' words: the same cells, painted with the scene's own words (two in three) and its neighbours'. */
+    private val wallWords = WordAtlas("walls") { com.jamesashley.agentjones.core.Queries.walls(it) }
+    private var wordsKey: String? = null
+    private var wordsKeyAt = 0f
     private lateinit var slot: Entity
     private lateinit var slotMat: UnlitMaterial
     private val orbs = ArrayList<Orb>()
@@ -185,7 +189,8 @@ class Room(private val root: Entity) {
         kotlinx.coroutines.runBlocking { applyWalls(prepareWalls(emptyList())) }
 
         words.want(Game.chinese)
-        sky = WordSky(root, words).also { it.build() }
+        wallWords.want(Game.chinese)
+        sky = WordSky(root, wallWords).also { it.build() }
         globe = Globe(root, words).also { it.build() }
         harness.build()
         beaconMat = glow(CYAN, 0f)
@@ -375,7 +380,13 @@ class Room(private val root: Entity) {
         wasPicking = picking
         val emerging = orbs.any { it.index < options && !it.taken && it.out < 1f }
         val database = !blackout && !title && look == Look.CLOUD
-        words.want(Game.chinese)
+        // The words are those of the question that is coming. Painted ahead of it; if the database is up when the
+        // question changes (the last answer has just gone out), the change waits until it has had time to fade.
+        val nextKey = Game.director?.nextPickId
+        if (nextKey != null && nextKey != wordsKey) { wordsKey = nextKey; wordsKeyAt = time }
+        val settle = !database || time - wordsKeyAt > 2.5f
+        if (settle) { words.want(Game.chinese, wordsKey); wallWords.want(Game.chinese, wordsKey) }
+        else { words.want(Game.chinese); wallWords.want(Game.chinese) }
         globe.update(dt, database, picking, emerging)
         sky.update(dt, database)
         slot.move(if (picking) Layout.slot() else PARKED, Layout.facing(Layout.slot()))

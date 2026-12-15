@@ -35,6 +35,8 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         private set
 
     val finished get() = queue.isEmpty()
+    /** The next question on the way (its [Beat.Pick] id), or null: what the vector database should be showing. */
+    val nextPickId: String? get() = (queue.firstOrNull { it is Beat.Pick } as? Beat.Pick)?.id
 
     /** The envelopes still to sort on the belt now showing, in order (the first is riding out). */
     val belt = ArrayList<Envelope>()
