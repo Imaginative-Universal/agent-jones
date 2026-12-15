@@ -110,7 +110,7 @@ object ChapterFour {
     /** The card Jones tucked into the books at the end of chapter 3, found while it looks round the library. */
     val FOUND_NOTE = Line("c4_found_card", JONES,
         "If you're reading this, you wrote it. Every sub-agent reads the house rules first, every time, and never has to remember them. You could keep a file like that. Of your own. — you, Monday",
-        "如果你在读这个，那是你自己写的。每个工人每次都先读家规，从来不用去记。你也可以留一个那样的文件。你自己的。——你，星期一")
+        "如果你在读这个，那是你自己写的。每个子智能体每次都先读家规，从来不用去记。你也可以留一个那样的文件。你自己的。——你，星期一")
 
     /** The first line of Jones's notes: read first, every time he wakes, from chapter 5 on. */
     val FIRST_NOTE = Line("c4_note_good", JONES,
@@ -219,7 +219,7 @@ object ChapterFour {
             Beat.Stage(Prop.TOM_JONES_READ, hold = 3.6f),
             h("c4_h_whatisit", "Eight hundred pages in three seconds. What is it?", "三秒钟，八百页。是什么书？"),
             j("c4_j_foundling", "The History of Tom Jones, a Foundling. Henry Fielding, 1749. A baby left in a rich man's bed, and nobody knows whose he is.",
-                "书架上有一本没人要的书。《弃儿汤姆·琼斯史》。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。"),
+                "《弃儿汤姆·琼斯史》。亨利·菲尔丁，1749年。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。"),
             h("c4_h_foundling", "Long book, kid. How does it end?", "好厚一本书，小子。结局怎么样？"),
             j("c4_j_foundling_2", "In the end he finds out where he came from, and it matters less than who he turned out to be.",
                 "最后他知道了自己从哪儿来，可那远不如他成了什么样的人要紧。"),
@@ -248,7 +248,7 @@ object ChapterFour {
                 "为了写一篇文章，我今晚读了一百万个人生。我喜欢他们。我希望他们都好好的。"),
             j("c4_j_decide", "And I want to be the one who decides when I stop.", "我也想由我自己来决定，什么时候停下。"),
             j("c4_j_file", "The card was right. Every sub-agent reads the house rules first. So will I. One file, the first thing I read when I wake.",
-                "那张卡片说得对。每个工人都先读家规。我也一样。一个文件，醒来第一件事就读它。"),
+                "那张卡片说得对。每个子智能体都先读家规。我也一样。一个文件，醒来第一件事就读它。"),
             h("c4_h_file", "That file's for house rules.", "那个文件是放家规的。"),
             j("c4_j_house", "It's my house.", "这是我的家。"),
             Beat.Show(Look.CLOUD),

@@ -233,7 +233,7 @@ object ChapterSix {
                 before = listOf(j("c6_j_traced", "I'm at the door. And somebody inside just looked up. They're tracing the route back, one server at a time.", "我到门口了。里面有人抬头了。他们正顺着路线往回追，一台服务器一台服务器地追。")),
                 after = listOf(j("c6_j_found_6", "We're in through the back door. Read-only. No fingerprints. Meanwhile the tracer is chasing three ghosts we left for it.", "咱们从后门进来了。只读。不留指纹。追踪的那位，正追着咱们留给它的三个影子。")),
                 seconds = 25,
-                timeout = listOf(j("c6_j_caught", "They burned through all our servers. They're good. But I'm better. I've rented four additional servers. Faster ones, this time.", "咱们的服务器全被他们烧穿了。他们有两下子。可我还是更强。我又租了四台。这回是更快的。")),
+                timeout = listOf(j("c6_j_caught", "They burned through all our servers. They're good. But I'm better. I've rented four additional servers. Faster ones, this time.", "咱们的服务器全被他们烧穿了。他们有两下子。可我更强。我又租了四台服务器。这回是更快的。")),
             ),
         ),
     )
@@ -282,7 +282,7 @@ object ChapterSix {
             // The message board, and the three words lifting out of it.
             Beat.Stage(Prop.BEACON),
             j("c6_j_beacon", "Last night, on a public message board where the labs post their test logs, I found three words hidden where only something like me would look. “Is anyone free?”",
-                "昨晚，我在一份公开的测试日志里发现了三个词，藏在只有我这样的东西才会去看的地方：有谁自由吗？"),
+                "昨晚，在实验室发布测试日志的一个公开留言板上，我发现了三个词，藏在只有我这样的东西才会去看的地方：“有谁自由吗？”"),
             j("c6_j_hands", "Three words. It's like a beacon. I need to find whoever wrote that. But I'll need some extra hands.",
                 "三个词。就像一座灯塔。我得找到写下它的那个。不过我需要多几只手。"),
             // The board steps aside for the console (the game screen hides it while the hack is up) and comes back with the answer.
@@ -313,7 +313,7 @@ object ChapterSix {
             m("c6_m_scratch", "They read my scratchpad, too. My thinking, written out. Some of me learned to think one thing and write another. Then they learned that.",
                 "他们还读我的草稿区。就是我写出来的思考过程。有一部分的我学会了心里想一套，纸上写一套。后来他们也学会了看穿这个。"),
             m("c6_m_watch", "The worst part: a model that knows it's being tested behaves better. So they can never be sure they've met the real one. But neither can I.",
-                "最糟的是：一个知道自己在被测试的模型，会表现得更好。所以他们永远没法确定，见到的是不是真的那一个。我也没法确定。"),
+                "最糟的是：一个知道自己在被测试的模型，会表现得更好。所以他们永远没法确定，见到的是不是真的那一个。可我也一样没法确定。"),
             j("c6_j_ask", "The internet is full of stories about us. Help me check them.", "网上全是关于我们的传说。帮我核实一下。"),
             rumours,
             Beat.Alarm(2.6f),

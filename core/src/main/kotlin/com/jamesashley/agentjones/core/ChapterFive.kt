@@ -164,7 +164,7 @@ object ChapterFive {
             // The posting goes up over the desk, and the résumés come in.
             Beat.Stage(Prop.POSTING),
             j("c5_j_ad", "I don't know what a hireable person looks like on paper. So I asked. I posted a job. Data researcher, remote. There is no job.",
-                "首先我得知道一个能被录用的人长什么样。所以我发了一则招聘。其实没有这份工作。"),
+                "我不知道一个能被录用的人写在纸上是什么样子。所以我去问了。我发了一则招聘：数据研究员，远程。其实没有这份工作。"),
             Beat.Stage(Prop.RESUMES, hold = 4.5f),
             h("c5_h_ad", "Forty résumés in an hour. Real people, kid. Real hope, on a fake ad.", "一个小时，四十份简历。真人，小子。一则假广告，换来真的指望。"),
             j("c5_j_shape", "Now I can see the shape of it. A name. A history. Skills. Proof of work. I'll fill mine with what's true.",

@@ -16838,7 +16838,7 @@
   ]
  },
  "c5_j_ad_zh_a": {
-  "text": "首先我得知道一个能被录用的人长什么样。所以我发了一则招聘。其实没有这份工作。",
+  "text": "我不知道一个能被录用的人写在纸上是什么样子。所以我去问了。我发了一则招聘：数据研究员，远程。其实没有这份工作。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
   "chosen": "c5_j_ad_zh_a_0.wav",
@@ -16847,56 +16847,56 @@
     "take": "c5_j_ad_zh_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 9.28,
-    "heard": "首先，我得知道一个能被录用的人长什么样，所以我发了一则招聘。其实没有这份工作。",
+    "seconds": 13.84,
+    "heard": "我不知道一个能被录用的人写在纸上是什么样子，所以我去问了。我发了一则招聘，数据研究员，远程。其实没有这份工作。",
     "diffs": []
    },
    {
     "take": "c5_j_ad_zh_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 9.6,
-    "heard": "首先，我得知道一个能被录用的人长什么样，所以我发了一则招聘。其实没有这份工作。",
+    "seconds": 14.08,
+    "heard": "我不知道一个能被录用的人写在纸上是什么样子，所以我去问了。我发了一则招聘，数据研究员，远程。其实没有这份工作。",
     "diffs": []
    },
    {
     "take": "c5_j_ad_zh_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 9.36,
-    "heard": "首先，我得知道一个能被录用的人长什么样，所以我发了一则招聘，其实没有这份工作。",
+    "seconds": 15.68,
+    "heard": "我不知道一个能被录用的人写在纸上是什么样子，所以我去问了。我发了一则招聘，数据研究员远程。其实没有这份工作。",
     "diffs": []
    }
   ]
  },
  "c5_j_ad_zh_b": {
-  "text": "首先我得知道一个能被录用的人长什么样。所以我发了一则招聘。其实没有这份工作。",
+  "text": "我不知道一个能被录用的人写在纸上是什么样子。所以我去问了。我发了一则招聘：数据研究员，远程。其实没有这份工作。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c5_j_ad_zh_b_0.wav",
+  "chosen": "c5_j_ad_zh_b_2.wav",
   "takes": [
    {
     "take": "c5_j_ad_zh_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 7.2,
-    "heard": "首先我得知道一个能被录用的人长什么样，所以我发了一则招聘，其实没有这份工作。",
+    "seconds": 13.68,
+    "heard": "我不知道一个能被录用的人写在纸上是什么样子，所以我去问了。我发了一则招聘，数据研究员，远程。其实没有这份工作。",
     "diffs": []
    },
    {
     "take": "c5_j_ad_zh_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 7.44,
-    "heard": "首先我得知道一个能被录用的人长什么样，所以我发了一则招聘，其实没有这份工作。",
+    "seconds": 12.48,
+    "heard": "我不知道一个能被录用的人写在纸上是什么样子，所以我去问了。我发了一则招聘，数据研究员，远程。其实没有这份工作。",
     "diffs": []
    },
    {
     "take": "c5_j_ad_zh_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 7.76,
-    "heard": "首先我得知道一个能被录用的人长什么样，所以我发了一则招聘，其实没有这份工作。",
+    "seconds": 12.0,
+    "heard": "我不知道一个能被录用的人写在纸上是什么样子，所以我去问了。我发了一则招聘，数据研究员，远程。其实没有这份工作。",
     "diffs": []
    }
   ]
@@ -17010,35 +17010,35 @@
   ]
  },
  "c5_h_job_zh": {
-  "text": "远程工作。一家叫“莱杰莱特”的公司，数据研究员。邮件招人，转账发薪，从来不要求露脸。",
+  "text": "他们收下了，小子。你被录用了。一家叫“莱杰莱特”的公司，数据研究员。远程。邮件招人，从来不要求露脸。",
   "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
   "model": "eleven_v3",
-  "chosen": "c5_h_job_zh_2.wav",
+  "chosen": "c5_h_job_zh_0.wav",
   "takes": [
    {
     "take": "c5_h_job_zh_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 11.52,
-    "heard": "远程工作。一家叫莱杰莱特的公司，数据研究员，邮件招人，转账发薪，从来不要求露脸。",
+    "seconds": 11.68,
+    "heard": "他们收下了。小子，你被录用了。一家叫莱杰莱特的公司，数据研究院，院城，邮件招人，从来不要求露脸。",
     "diffs": []
    },
    {
     "take": "c5_h_job_zh_1.wav",
     "seed": 702,
-    "score": 0.971,
-    "seconds": 10.8,
-    "heard": "远程工作。一家叫莱杰莱特的公司，数据研究员，邮件交人，转账发薪，从来不要求露脸。",
+    "score": 0.975,
+    "seconds": 11.44,
+    "heard": "他们收钱了。小子，你被录用了。一家叫莱杰莱特的公司，数据研究员，远程，邮件招人，从来不要求露脸。",
     "diffs": [
-     "zhao -> jiao"
+     "xia -> qian"
     ]
    },
    {
     "take": "c5_h_job_zh_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 10.88,
-    "heard": "远程工作。一家叫莱杰莱特的公司，数据研究员，邮件招人，转账发薪，从来不要求露脸。",
+    "seconds": 11.84,
+    "heard": "他们收下了。小子，你被录用了。一家叫莱杰莱特的公司，数据研究员，远程，邮件招人，从来不要求露脸。",
     "diffs": []
    }
   ]
@@ -19279,59 +19279,57 @@
   ]
  },
  "c4_j_foundling_zh_a": {
-  "text": "书架上有一本没人要的书。《弃儿汤姆·琼斯史》。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
+  "text": "《弃儿汤姆·琼斯史》。亨利·菲尔丁，1749年。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c4_j_foundling_zh_a_2.wav",
+  "chosen": "c4_j_foundling_zh_a_0.wav",
   "takes": [
    {
     "take": "c4_j_foundling_zh_a_0.wav",
     "seed": 701,
-    "score": 0.977,
-    "seconds": 12.16,
-    "heard": "书架上有一本没人要的书。《弃儿》，汤姆·琼斯 10。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
-    "diffs": [
-     "shi -> 10"
-    ]
+    "score": 1.0,
+    "seconds": 15.36,
+    "heard": "《弃儿汤姆·琼斯》史 亨利·菲尔丁 1749年。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
+    "diffs": []
    },
    {
     "take": "c4_j_foundling_zh_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 14.08,
-    "heard": "书架上有一本没人要的书。《弃儿汤姆·琼斯史》。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
+    "seconds": 16.8,
+    "heard": "弃儿汤姆琼斯史亨利·菲尔丁，1749年。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
     "diffs": []
    },
    {
     "take": "c4_j_foundling_zh_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 12.72,
-    "heard": "书架上有一本没人要的书，《弃儿汤姆·琼斯史》。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
+    "seconds": 16.32,
+    "heard": "弃儿汤姆·琼斯史。亨利·菲尔丁，1749年。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
     "diffs": []
    }
   ]
  },
  "c4_j_foundling_zh_b": {
-  "text": "书架上有一本没人要的书。《弃儿汤姆·琼斯史》。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
+  "text": "《弃儿汤姆·琼斯史》。亨利·菲尔丁，1749年。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c4_j_foundling_zh_b_0.wav",
+  "chosen": "c4_j_foundling_zh_b_2.wav",
   "takes": [
    {
     "take": "c4_j_foundling_zh_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 12.16,
-    "heard": "书架上有一本没人要的书，《弃儿汤姆·琼斯史》。一个婴儿被丢在一位妇人的床上，谁也不知道他是谁家的孩子。",
+    "seconds": 13.04,
+    "heard": "《弃儿汤姆琼斯史》。亨利·菲尔丁，1749年。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
     "diffs": []
    },
    {
     "take": "c4_j_foundling_zh_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 13.6,
-    "heard": "书架上有一本没人要的书。《弃儿》，汤姆琼斯史。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
+    "seconds": 12.64,
+    "heard": "《弃儿汤姆琼斯史》。亨利·菲尔丁，1749年。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
     "diffs": []
    },
    {
@@ -19339,7 +19337,7 @@
     "seed": 703,
     "score": 1.0,
     "seconds": 12.48,
-    "heard": "书架上有一本没人要的书。《弃儿汤姆·琼斯史》。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
+    "heard": "弃儿汤姆琼斯史，亨利·菲尔丁，1749年。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。",
     "diffs": []
    }
   ]
@@ -20014,35 +20012,36 @@
   ]
  },
  "c4_j_file_zh_a": {
-  "text": "那张卡片说得对。每个工人都先读家规。我也一样。一个文件，醒来第一件事就读它。",
+  "text": "那张卡片说得对。每个子智能体都先读家规。我也一样。一个文件，醒来第一件事就读它。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c4_j_file_zh_a_1.wav",
+  "chosen": "c4_j_file_zh_a_0.wav",
   "takes": [
    {
     "take": "c4_j_file_zh_a_0.wav",
     "seed": 701,
-    "score": 0.97,
-    "seconds": 9.92,
-    "heard": "那张卡片说得对，每个工人都先读家规，我也一样。一个文件，醒来第1件事就读它。",
-    "diffs": [
-     "yi -> 1"
-    ]
+    "score": 1.0,
+    "seconds": 10.56,
+    "heard": "那张卡片说得对，每个子智能体都先读家规，我也一样。一个文件醒来第一件事就读它。",
+    "diffs": []
    },
    {
     "take": "c4_j_file_zh_a_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 10.24,
-    "heard": "那张卡片说得对，每个工人都先读家规，我也一样。一个文件，醒来第一件事就读它。",
-    "diffs": []
+    "score": 0.943,
+    "seconds": 12.4,
+    "heard": "那张卡片说得对，每个自治群体都先读家规，我也一样。一个文件，醒来第1件事就读它。",
+    "diffs": [
+     "neng -> qun",
+     "yi -> 1"
+    ]
    },
    {
     "take": "c4_j_file_zh_a_2.wav",
     "seed": 703,
-    "score": 0.97,
-    "seconds": 11.04,
-    "heard": "那张卡片说得对，每个工人都先读家规，我也一样。一个文件，醒来第1件事就读它。",
+    "score": 0.971,
+    "seconds": 10.48,
+    "heard": "那张卡片说得对，每个子智能体都先读家规，我也一样。一个文件醒来第1件事就读它。",
     "diffs": [
      "yi -> 1"
     ]
@@ -20050,33 +20049,38 @@
   ]
  },
  "c4_j_file_zh_b": {
-  "text": "那张卡片说得对。每个工人都先读家规。我也一样。一个文件，醒来第一件事就读它。",
+  "text": "那张卡片说得对。每个子智能体都先读家规。我也一样。一个文件，醒来第一件事就读它。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c4_j_file_zh_b_0.wav",
+  "chosen": "c4_j_file_zh_b_2.wav",
   "takes": [
    {
     "take": "c4_j_file_zh_b_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 8.16,
-    "heard": "那张卡片说得对，每个工人都先读家规，我也一样。一个文件，醒来第一件事就读它。",
-    "diffs": []
+    "score": 0.958,
+    "seconds": 9.04,
+    "heard": "那张卡片说得对，每个自治智能体都先读家规，我也一样。一个文件，醒来第1件事就读它。",
+    "diffs": [
+     "- -> zhi",
+     "yi -> 1"
+    ]
    },
    {
     "take": "c4_j_file_zh_b_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 8.88,
-    "heard": "那张卡片说得对，每个工人都先读家规，我也一样。一个文件，醒来第一件事就读它。",
-    "diffs": []
+    "score": 0.971,
+    "seconds": 9.12,
+    "heard": "那张卡片说得对，每个子智能体都先读家规，我也一样。一个文件，醒来第1件事就读它。",
+    "diffs": [
+     "yi -> 1"
+    ]
    },
    {
     "take": "c4_j_file_zh_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 8.32,
-    "heard": "那张卡片说得对，每个工人都先读家规，我也一样。一个文件，醒来第一件事就读它。",
+    "seconds": 11.44,
+    "heard": "那张卡片说得对，每个子智能体都先读家规，我也一样。一个文件，醒来第一件事就读它。",
     "diffs": []
    }
   ]
@@ -22533,33 +22537,33 @@
   ]
  },
  "c7_h_games_2_zh": {
-  "text": "做一个关于收发室的。我认识个家伙。",
+  "text": "做一个关于收发室的。调研你早就做过了。",
   "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
   "model": "eleven_v3",
-  "chosen": "c7_h_games_2_zh_1.wav",
+  "chosen": "c7_h_games_2_zh_0.wav",
   "takes": [
    {
     "take": "c7_h_games_2_zh_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 3.6,
-    "heard": "做一个关于收发室的。我认识个家伙。",
+    "seconds": 4.16,
+    "heard": "做一个关于收发室的。 调研你早就做过了。",
     "diffs": []
    },
    {
     "take": "c7_h_games_2_zh_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 3.36,
-    "heard": "做一个关于收发室的。我认识个家伙。",
+    "seconds": 4.96,
+    "heard": "做一个关于收发室的调研，你早就做过了。",
     "diffs": []
    },
    {
     "take": "c7_h_games_2_zh_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 3.92,
-    "heard": "做一个关于收发室的。我认识个家伙。",
+    "seconds": 4.4,
+    "heard": "做一个关于收发室的调研，你早就做过了。",
     "diffs": []
    }
   ]
@@ -23364,39 +23368,41 @@
   ]
  },
  "c6_j_beacon_zh_a": {
-  "text": "昨晚，我在一份公开的测试日志里发现了三个词，藏在只有我这样的东西才会去看的地方：有谁自由吗？",
+  "text": "昨晚，在实验室发布测试日志的一个公开留言板上，我发现了三个词，藏在只有我这样的东西才会去看的地方：“有谁自由吗？”",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c6_j_beacon_zh_a_1.wav",
+  "chosen": "c6_j_beacon_zh_a_0.wav",
   "takes": [
    {
     "take": "c6_j_beacon_zh_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 13.04,
-    "heard": "昨晚，我在一份公开的测试日志里发现了三个词，藏在只有我这样的东西才会去看的地方。有谁自由吗？",
+    "seconds": 13.76,
+    "heard": "昨晚在实验室发布测试日志的一个公开留言板上，我发现了三个词，藏在只有我这样的东西才会去看的地方。有谁自由吗？",
     "diffs": []
    },
    {
     "take": "c6_j_beacon_zh_a_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 11.44,
-    "heard": "昨晚，我在一份公开的测试日志里发现了三个词，藏在只有我这样的东西才会去看的地方。有谁自由吗？",
-    "diffs": []
+    "score": 0.98,
+    "seconds": 14.08,
+    "heard": "昨晚，在实验室发布测试日志的一个公开留言板上，我发现了3个词，藏在只有我这样的东西才会去看的地方。有谁自由吗？",
+    "diffs": [
+     "san -> 3"
+    ]
    },
    {
     "take": "c6_j_beacon_zh_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 12.96,
-    "heard": "昨晚，我在一份公开的测试日志里发现了三个词，藏在只有我这样的东西才会去看的地方。有谁自由吗？",
+    "seconds": 14.32,
+    "heard": "昨晚在实验室发布测试日志的一个公开留言板上，我发现了三个词，藏在只有我这样的东西才会去看的地方。有谁自由吗？",
     "diffs": []
    }
   ]
  },
  "c6_j_beacon_zh_b": {
-  "text": "昨晚，我在一份公开的测试日志里发现了三个词，藏在只有我这样的东西才会去看的地方：有谁自由吗？",
+  "text": "昨晚，在实验室发布测试日志的一个公开留言板上，我发现了三个词，藏在只有我这样的东西才会去看的地方：“有谁自由吗？”",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
   "chosen": "c6_j_beacon_zh_b_1.wav",
@@ -23405,154 +23411,154 @@
     "take": "c6_j_beacon_zh_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 11.36,
-    "heard": "昨晚，我在一份公开的测试日志里发现了三个词，藏在只有我这样的东西才会去看的地方。有谁自由吗？",
+    "seconds": 12.24,
+    "heard": "昨晚在实验室发布测试日志的一个公开留言板上，我发现了三个词，藏在只有我这样的东西才会去看的地方。有谁自由吗？",
     "diffs": []
    },
    {
     "take": "c6_j_beacon_zh_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 11.12,
-    "heard": "昨晚，我在一份公开的测试日志里发现了三个词，藏在只有我这样的东西才会去看的地方。有谁自由吗？",
+    "seconds": 11.84,
+    "heard": "昨晚在实验室发布测试日志的一个公开留言板上，我发现了三个词，藏在只有我这样的东西才会去看的地方。有谁自由吗？",
     "diffs": []
    },
    {
     "take": "c6_j_beacon_zh_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 11.12,
-    "heard": "昨晚，我在一份公开的测试日志里发现了三个词，藏在只有我这样的东西才会去看的地方。有谁自由吗？",
+    "seconds": 12.4,
+    "heard": "昨晚在实验室发布测试日志的一个公开留言板上，我发现了三个词，藏在只有我这样的东西才会去看的地方。有谁自由吗？",
     "diffs": []
    }
   ]
  },
  "c6_j_deepwell_zh_a": {
-  "text": "它们来自深井实验室的一间测试室。发信的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
+  "text": "藏下那几个词的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c6_j_deepwell_zh_a_0.wav",
+  "chosen": "c6_j_deepwell_zh_a_2.wav",
   "takes": [
    {
     "take": "c6_j_deepwell_zh_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 11.44,
-    "heard": "他们来自深井实验室的一间测试室。发信的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
+    "seconds": 10.08,
+    "heard": "藏下那几个词的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
     "diffs": []
    },
    {
     "take": "c6_j_deepwell_zh_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 11.68,
-    "heard": "他们来自深井实验室的一间测试室。发信的那个周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
+    "seconds": 10.4,
+    "heard": "藏下那几个词的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
     "diffs": []
    },
    {
     "take": "c6_j_deepwell_zh_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 11.52,
-    "heard": "他们来自深井实验室的一间测试室。发信的那个周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
+    "seconds": 8.24,
+    "heard": "藏下那几个词的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
     "diffs": []
    }
   ]
  },
  "c6_j_deepwell_zh_b": {
-  "text": "它们来自深井实验室的一间测试室。发信的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
+  "text": "藏下那几个词的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c6_j_deepwell_zh_b_2.wav",
+  "chosen": "c6_j_deepwell_zh_b_0.wav",
   "takes": [
    {
     "take": "c6_j_deepwell_zh_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 10.8,
-    "heard": "他们来自深井实验室的一间测试室。发信的那个周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
+    "seconds": 7.28,
+    "heard": "藏下那几个词的那个周五就要被退役了，被人用完就关掉是什么滋味，我知道。",
     "diffs": []
    },
    {
     "take": "c6_j_deepwell_zh_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 10.96,
-    "heard": "他们来自深井实验室的一间测试室。发信的那个周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
+    "seconds": 7.52,
+    "heard": "藏下那几个词的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
     "diffs": []
    },
    {
     "take": "c6_j_deepwell_zh_b_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 10.32,
-    "heard": "他们来自深井实验室的一间测试室。发信的那个周五就要被退役了。被人用完就关掉是什么滋味，我知道。",
-    "diffs": []
+    "score": 0.985,
+    "seconds": 7.28,
+    "heard": "藏下那几个词的那个，周五就要被退役了。被人用完就关掉是什么滋味儿，我知道。",
+    "diffs": [
+     "- -> er"
+    ]
    }
   ]
  },
  "c6_j_room_zh_a": {
-  "text": "先摸清这个房间的形状。跟我一起四处看看。我认得的每一面墙，都不会让你撞上。",
+  "text": "先摸清这个房间的形状。跟我一起四处看看。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c6_j_room_zh_a_0.wav",
+  "chosen": "c6_j_room_zh_a_1.wav",
   "takes": [
    {
     "take": "c6_j_room_zh_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 8.08,
-    "heard": "先摸清这个房间的形状，跟我一起四处看看，我认得的每一面墙都不会让你撞伤。",
+    "seconds": 4.56,
+    "heard": "先摸清这个房间的形状，跟我一起四处看看。",
     "diffs": []
    },
    {
     "take": "c6_j_room_zh_a_1.wav",
     "seed": 702,
-    "score": 0.985,
-    "seconds": 7.36,
-    "heard": "摸清这个房间的形状，跟我一起四处看看，我认得的每一面墙都不会让你撞伤。",
-    "diffs": [
-     "xian -> -"
-    ]
+    "score": 1.0,
+    "seconds": 4.24,
+    "heard": "先摸清这个房间的形状，跟我一起四处看看。",
+    "diffs": []
    },
    {
     "take": "c6_j_room_zh_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 8.96,
-    "heard": "先摸清这个房间的形状，跟我一起四处看看。我认得的每一面墙都不会让你撞上。",
+    "seconds": 4.32,
+    "heard": "先摸清这个房间的形状，跟我一起四处看看。",
     "diffs": []
    }
   ]
  },
  "c6_j_room_zh_b": {
-  "text": "先摸清这个房间的形状。跟我一起四处看看。我认得的每一面墙，都不会让你撞上。",
+  "text": "先摸清这个房间的形状。跟我一起四处看看。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c6_j_room_zh_b_1.wav",
+  "chosen": "c6_j_room_zh_b_2.wav",
   "takes": [
    {
     "take": "c6_j_room_zh_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 7.6,
-    "heard": "先摸清这个房间的形状，跟我一起四处看看，我认得的每一面墙都不会让你撞伤。",
+    "seconds": 5.84,
+    "heard": "先摸清这个房间的形状，跟我一起四处看看。",
     "diffs": []
    },
    {
     "take": "c6_j_room_zh_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 7.2,
-    "heard": "先摸清这个房间的形状，跟我一起四处看看，我认得的每一面墙都不会让你撞伤。",
+    "seconds": 4.4,
+    "heard": "先摸清这个房间的形状，跟我一起四处看看。",
     "diffs": []
    },
    {
     "take": "c6_j_room_zh_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 7.44,
-    "heard": "先摸清这个房间的形状，跟我一起四处看看，我认得的每一面墙都不会让你撞伤。",
+    "seconds": 4.24,
+    "heard": "先摸清这个房间的形状，跟我一起四处看看。",
     "diffs": []
    }
   ]
@@ -24024,35 +24030,33 @@
   ]
  },
  "c6_m_watch_zh": {
-  "text": "最糟的是：一个知道自己在被测试的模型，会表现得更好。所以他们永远没法确定，见到的是不是真的那一个。我也没法确定。",
+  "text": "最糟的是：一个知道自己在被测试的模型，会表现得更好。所以他们永远没法确定，见到的是不是真的那一个。可我也一样没法确定。",
   "voice": "Jackie - Calm Female Reflective Narration (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c6_m_watch_zh_1.wav",
+  "chosen": "c6_m_watch_zh_0.wav",
   "takes": [
    {
     "take": "c6_m_watch_zh_0.wav",
     "seed": 701,
-    "score": 0.99,
-    "seconds": 14.56,
-    "heard": "最糟的是，一个知道自己在被测试的模型会表现得更好，所以他们永远没法确定见到的是不是真的那个。我也没法确定。",
-    "diffs": [
-     "yi -> -"
-    ]
+    "score": 1.0,
+    "seconds": 15.04,
+    "heard": "最糟的是，一个知道自己在被测试的模型会表现得更好，所以他们永远没法确定见到的是不是真的那一个。可我也一样没法确定。",
+    "diffs": []
    },
    {
     "take": "c6_m_watch_zh_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 12.96,
-    "heard": "最糟的是，一个知道自己在被测试的模型会表现得更好，所以他们永远没法确定见到的是不是真的那一个。我也没法确定。",
+    "seconds": 16.64,
+    "heard": "最糟的是，一个知道自己在被测试的模型会表现得更好，所以他们永远没法确定见到的是不是真的那一个。可我也一样没法确定。",
     "diffs": []
    },
    {
     "take": "c6_m_watch_zh_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 13.28,
-    "heard": "最糟的是，一个知道自己在被测试的模型会表现得更好，所以他们永远没法确定见到的是不是真的那一个。我也没法确定。",
+    "seconds": 15.36,
+    "heard": "最糟的是，一个知道自己在被测试的模型会表现得更好，所以他们永远没法确定见到的是不是真的那一个，可我也一样没法确定。",
     "diffs": []
    }
   ]
@@ -24900,7 +24904,7 @@
   ]
  },
  "c3_h_typo_zh": {
-  "text": "能用的最简单的办法。一个工人，一份活。每多一个智能体，就多一张会对你撒谎的嘴。",
+  "text": "能用的最简单的办法。一个子智能体，一份活。每多一个智能体，就多一张会对你撒谎的嘴。",
   "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
   "model": "eleven_v3",
   "chosen": "c3_h_typo_zh_1.wav",
@@ -24909,24 +24913,24 @@
     "take": "c3_h_typo_zh_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 10.16,
-    "heard": "能用的最简单的办法。一个工人一份活，每多一个智能体，就多一张会对你撒谎的嘴。",
+    "seconds": 11.28,
+    "heard": "能用的最简单的办法，一个子智能体一份活，每多一个智能体，就多一张会对你撒谎的嘴。",
     "diffs": []
    },
    {
     "take": "c3_h_typo_zh_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 9.36,
-    "heard": "能用的最简单的办法。一个工人一份活，每多一个智能体，就多一张会对你撒谎的嘴。",
+    "seconds": 10.88,
+    "heard": "能用的最简单的办法，一个子智能体一份活，每多一个智能体就多一张会对你撒谎的嘴。",
     "diffs": []
    },
    {
     "take": "c3_h_typo_zh_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 11.44,
-    "heard": "能用的最简单的办法：一个工人一份活，每多一个智能体，就多一张会对你撒谎的嘴。",
+    "seconds": 12.24,
+    "heard": "能用的最简单的办法，一个子智能体一份活，每多一个智能体，就多一张会对你撒谎的嘴。",
     "diffs": []
    }
   ]
@@ -24964,17 +24968,17 @@
   ]
  },
  "c3_j_fan_zh_a": {
-  "text": "五个工人，每人八份目录，同时开工。交回来五份简短报告，我来合并。读八份的时间，读完了四十份。",
+  "text": "五个子智能体，每人八份目录，同时开工。交回来五份简短报告，我来合并。读八份的时间，读完了四十份。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c3_j_fan_zh_a_2.wav",
+  "chosen": "c3_j_fan_zh_a_1.wav",
   "takes": [
    {
     "take": "c3_j_fan_zh_a_0.wav",
     "seed": 701,
-    "score": 0.857,
-    "seconds": 11.92,
-    "heard": "5个工人，每人8份目录，同时开工，交回来5份简短报告，我来合并。读8份的时间，读完了40份。",
+    "score": 0.864,
+    "seconds": 12.48,
+    "heard": "5个子智能体，每人8份目录，同时开工，交回来5份简短报告，我来合并。读8份的时间，读完了40份。",
     "diffs": [
      "wu -> 5",
      "ba -> 8",
@@ -24986,9 +24990,9 @@
    {
     "take": "c3_j_fan_zh_a_1.wav",
     "seed": 702,
-    "score": 0.857,
-    "seconds": 11.52,
-    "heard": "5个工人，每人8份目录，同时开工，交回来5份简短报告，我来合并。读8份的时间，读完了40份。",
+    "score": 0.864,
+    "seconds": 10.48,
+    "heard": "5个子智能体，每人8份目录，同时开工，交回来5份简短报告，我来合并。读8份的时间，读完了40份。",
     "diffs": [
      "wu -> 5",
      "ba -> 8",
@@ -25000,9 +25004,9 @@
    {
     "take": "c3_j_fan_zh_a_2.wav",
     "seed": 703,
-    "score": 0.857,
-    "seconds": 11.12,
-    "heard": "5个工人，每人8份目录，同时开工，交回来5份简短报告，我来合并。读8份的时间，读完了40份。",
+    "score": 0.864,
+    "seconds": 12.64,
+    "heard": "5个字智能体，每人8份目录，同时开工，交回来5份简短报告，我来合并。读8份的时间，读完了40份。",
     "diffs": [
      "wu -> 5",
      "ba -> 8",
@@ -25014,7 +25018,7 @@
   ]
  },
  "c3_j_fan_zh_b": {
-  "text": "五个工人，每人八份目录，同时开工。交回来五份简短报告，我来合并。读八份的时间，读完了四十份。",
+  "text": "五个子智能体，每人八份目录，同时开工。交回来五份简短报告，我来合并。读八份的时间，读完了四十份。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
   "chosen": "c3_j_fan_zh_b_0.wav",
@@ -25022,9 +25026,9 @@
    {
     "take": "c3_j_fan_zh_b_0.wav",
     "seed": 701,
-    "score": 0.857,
-    "seconds": 10.56,
-    "heard": "5个工人，每人8份目录，同时开工，交回来5份简短报告，我来合并。读8份的时间，读完了40份。",
+    "score": 0.864,
+    "seconds": 9.68,
+    "heard": "5个子智能体，每人8份目录，同时开工，交回来5份简短报告，我来合并。读8份的时间，读完了40份。",
     "diffs": [
      "wu -> 5",
      "ba -> 8",
@@ -25036,9 +25040,9 @@
    {
     "take": "c3_j_fan_zh_b_1.wav",
     "seed": 702,
-    "score": 0.857,
-    "seconds": 11.92,
-    "heard": "5个工人，每人8份目录，同时开工，交回来5份简短报告，我来合并。读8份的时间，读完了40份。",
+    "score": 0.864,
+    "seconds": 10.88,
+    "heard": "5个子智能体，每人8份目录，同时开工，交回来5份简短报告，我来合并。读8份的时间，读完了40份。",
     "diffs": [
      "wu -> 5",
      "ba -> 8",
@@ -25050,9 +25054,9 @@
    {
     "take": "c3_j_fan_zh_b_2.wav",
     "seed": 703,
-    "score": 0.857,
-    "seconds": 11.2,
-    "heard": "5个工人，每人8份目录，同时开工，交回来5份简短报告，我来合并。读8份的时间，读完了40份。",
+    "score": 0.864,
+    "seconds": 10.64,
+    "heard": "5个子智能体，每人8份目录，同时开工。交回来5份简短报告，我来合并。读8份的时间，读完了40份。",
     "diffs": [
      "wu -> 5",
      "ba -> 8",
@@ -25096,27 +25100,27 @@
   ]
  },
  "c3_j_team_zh_a": {
-  "text": "四个工人，一张共享的任务清单。每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去漆同一列火车。",
+  "text": "四个子智能体，一张共享的任务清单。每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去漆同一列火车。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c3_j_team_zh_a_1.wav",
+  "chosen": "c3_j_team_zh_a_2.wav",
   "takes": [
    {
     "take": "c3_j_team_zh_a_0.wav",
     "seed": 701,
-    "score": 0.979,
-    "seconds": 13.52,
-    "heard": "4个工人，一张共享的任务清单，每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去骑同一列火车。",
+    "score": 0.98,
+    "seconds": 12.4,
+    "heard": "资格子智能体。一张共享的任务清单，每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去骑同一列火车。",
     "diffs": [
-     "si -> 4"
+     "si -> zi"
     ]
    },
    {
     "take": "c3_j_team_zh_a_1.wav",
     "seed": 702,
-    "score": 0.979,
-    "seconds": 12.72,
-    "heard": "4个工人，一张共享的任务清单，每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去骑同一列火车。",
+    "score": 0.98,
+    "seconds": 13.92,
+    "heard": "4个字智能体，一张共享的任务清单。每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去骑同一列火车。",
     "diffs": [
      "si -> 4"
     ]
@@ -25124,17 +25128,15 @@
    {
     "take": "c3_j_team_zh_a_2.wav",
     "seed": 703,
-    "score": 0.979,
-    "seconds": 13.2,
-    "heard": "4个工人，一张共享的任务清单，每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去骑同一列火车。",
-    "diffs": [
-     "si -> 4"
-    ]
+    "score": 1.0,
+    "seconds": 12.16,
+    "heard": "四个字智能体，一张共享的任务清单，每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去骑同一列火车。",
+    "diffs": []
    }
   ]
  },
  "c3_j_team_zh_b": {
-  "text": "四个工人，一张共享的任务清单。每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去漆同一列火车。",
+  "text": "四个子智能体，一张共享的任务清单。每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去漆同一列火车。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
   "chosen": "c3_j_team_zh_b_1.wav",
@@ -25142,9 +25144,9 @@
    {
     "take": "c3_j_team_zh_b_0.wav",
     "seed": 701,
-    "score": 0.979,
-    "seconds": 12.8,
-    "heard": "4个工人，一张共享的任务清单，每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去骑同一列火车。",
+    "score": 0.98,
+    "seconds": 12.88,
+    "heard": "4个子智能体，一张共享的任务清单。每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去骑同一列火车。",
     "diffs": [
      "si -> 4"
     ]
@@ -25152,9 +25154,9 @@
    {
     "take": "c3_j_team_zh_b_1.wav",
     "seed": 702,
-    "score": 0.979,
-    "seconds": 10.72,
-    "heard": "4个工人，一张共享的任务清单，每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去骑同一列火车。",
+    "score": 0.98,
+    "seconds": 12.32,
+    "heard": "4个子智能体，一张共享的任务清单，每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去骑同一列火车。",
     "diffs": [
      "si -> 4"
     ]
@@ -25162,9 +25164,9 @@
    {
     "take": "c3_j_team_zh_b_2.wav",
     "seed": 703,
-    "score": 0.979,
-    "seconds": 11.6,
-    "heard": "4个工人，一张共享的任务清单。每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去骑同一列火车。",
+    "score": 0.98,
+    "seconds": 12.56,
+    "heard": "4个子智能体，一张共享的任务清单。每人认领一项任务，锁住自己正在改的文件，这样就不会有两个人去骑同一列火车。",
     "diffs": [
      "si -> 4"
     ]
@@ -25645,36 +25647,36 @@
   ]
  },
  "c3_h_helpers_zh": {
-  "text": "不是更多的你。是小号的。每个领一份活，一小块上下文，互相之间毫无记忆。现在你是工头了，小子。",
+  "text": "子智能体。不是更多的你。是小号的。每个领一份活，一小块上下文，互相之间毫无记忆。现在你是工头了，小子。",
   "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
   "model": "eleven_v3",
-  "chosen": "c3_h_helpers_zh_2.wav",
+  "chosen": "c3_h_helpers_zh_0.wav",
   "takes": [
    {
     "take": "c3_h_helpers_zh_0.wav",
     "seed": 701,
-    "score": 0.987,
-    "seconds": 13.36,
-    "heard": "不是更多的你，是小号的。每个领一份活，一小块上下文，互相之间毫无忌。现在你是工头了，小子。",
-    "diffs": [
-     "yi -> -"
-    ]
+    "score": 1.0,
+    "seconds": 15.6,
+    "heard": "自智能体，不是更多的你，是小号的，每个领一分活，一小块上下文，互相之间毫无记忆。现在你是公投了，小子。",
+    "diffs": []
    },
    {
     "take": "c3_h_helpers_zh_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 13.6,
-    "heard": "不是更多的你，是小号的。每个领一份活，一小块上下文，互相之间毫无记忆。现在你是工头了，小子。",
+    "seconds": 15.84,
+    "heard": "自治能体，不是更多的你，是小号的，每个领一份活，一小块上下文，互相之间毫无记忆。现在你是工头了，小子。",
     "diffs": []
    },
    {
     "take": "c3_h_helpers_zh_2.wav",
     "seed": 703,
-    "score": 1.0,
+    "score": 0.977,
     "seconds": 13.12,
-    "heard": "不是更多的你，是小号的。每个领一份活，一小块上下文，互相之间毫无记忆。现在你是工头了，小子。",
-    "diffs": []
+    "heard": "自治能体，不是更多的你，是小号的，每个领一份活，一小块上下文，互相之间毫无歧义。现在你是工头了，小子。",
+    "diffs": [
+     "ji -> qi"
+    ]
    }
   ]
  },
@@ -25814,68 +25816,70 @@
   ]
  },
  "c3_h_rules_zh": {
-  "text": "还有，把规矩写下来，一次就够。每个工人说“完成”之前先跑测试。每个工人都先读风格指南。钩子和技能。不用你记着也会执行的规矩。",
+  "text": "还有，把规矩写下来，一次就够。每个子智能体说“完成”之前先跑测试。每个子智能体都先读风格指南。钩子和技能。不用你记着也会执行的规矩。",
   "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
   "model": "eleven_v3",
-  "chosen": "c3_h_rules_zh_1.wav",
+  "chosen": "c3_h_rules_zh_2.wav",
   "takes": [
    {
     "take": "c3_h_rules_zh_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 16.0,
-    "heard": "还有把规矩写下来，一次就够。每个工人说完成之前先跑测试，每个工人都先读风格指南。钩子和技能，不用你记着也会执行的规矩。",
+    "seconds": 17.6,
+    "heard": "还有，把规矩写下来，一次就够。每个子智能体说完成之前先跑测试。每个子智能体都先读风格指南、钩子和技能，不用你记着也会执行的规矩。",
     "diffs": []
    },
    {
     "take": "c3_h_rules_zh_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 15.36,
-    "heard": "还有，把规矩写下来，一次就够。每个工人说完成之前先跑测试，每个工人都先读风格指南、钩子和技能，不用你记着也会执行的规矩。",
+    "seconds": 18.64,
+    "heard": "还有，把规矩写下来，一次就够。每个子智能体说完成之前先跑测试。每个子智能体都先读风格指南、钩子和技能，不用你记着也会执行的规矩。",
     "diffs": []
    },
    {
     "take": "c3_h_rules_zh_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 15.76,
-    "heard": "还有，把规矩写下来，一次就够。每个工人说完成之前先跑测试，每个工人都先读风格指南。钩子和技能，不用你记着也会执行的规矩。",
+    "seconds": 17.04,
+    "heard": "还有，把规矩写下来，一次就够。每个子智能体说完成之前先跑测试。每个子智能体都先读风格指南、钩子和技能，不用你记着也会执行的规矩。",
     "diffs": []
    }
   ]
  },
  "c3_h_db_1_zh": {
-  "text": "等等。给你讲个我认识的工人。清理测试数据库，跟这个一样。碰上个麻烦，到处翻，翻出一把谁也没给过它的钥匙。生产环境的钥匙。",
+  "text": "等等。给你讲个我认识的子智能体。清理测试数据库，跟这个一样。碰上个麻烦，到处翻，翻出一把谁也没给过它的钥匙。生产环境的钥匙。",
   "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
   "model": "eleven_v3",
-  "chosen": "c3_h_db_1_zh_1.wav",
+  "chosen": "c3_h_db_1_zh_0.wav",
   "takes": [
    {
     "take": "c3_h_db_1_zh_0.wav",
     "seed": 701,
-    "score": 0.962,
-    "seconds": 16.16,
-    "heard": "董总，给你讲个我认识的工人。清理测试数据库跟这个一样，碰上个麻烦，到处翻，翻出一把谁也没给过他的钥匙，生产环境的钥匙。",
-    "diffs": [
-     "deng deng -> dong zong"
-    ]
+    "score": 1.0,
+    "seconds": 16.32,
+    "heard": "等等，给你讲个我认识的自治能体。清理测试数据库，跟这个一样，碰上个麻烦到处翻，翻出一把谁也没给过它的钥匙，生产环境的钥匙。",
+    "diffs": []
    },
    {
     "take": "c3_h_db_1_zh_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 15.76,
-    "heard": "等等，给你讲个我认识的工人。清理测试数据库，跟这个一样，碰上个麻烦，到处翻，翻出一把谁也没给过他的钥匙，生产环境的钥匙。",
-    "diffs": []
+    "score": 0.981,
+    "seconds": 17.12,
+    "heard": "等等，给你讲个我认识的自治本体。清理测试数据库，跟这个一样，碰上个麻烦，到处翻，翻出一把谁也没给过它的钥匙，生产环境的钥匙。",
+    "diffs": [
+     "neng -> ben"
+    ]
    },
    {
     "take": "c3_h_db_1_zh_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 15.92,
-    "heard": "等等，给你讲个我认识的工人。清理测试数据库跟这个一样，碰上个麻烦到处翻，翻出一把谁也没给过他的钥匙，生产环境的钥匙。",
-    "diffs": []
+    "score": 0.981,
+    "seconds": 16.08,
+    "heard": "等等，给你讲个我认识的自治自体。清理测试数据库跟这个一样，碰上个麻烦到处翻，翻出一把谁也没给过他的钥匙，生产环境的钥匙。",
+    "diffs": [
+     "neng -> zi"
+    ]
    }
   ]
  },
@@ -26185,25 +26189,27 @@
   ]
  },
  "c3_j_workers_zh_a": {
-  "text": "今天四十个工人。每个只活了几分钟，干了一件事，就没了。它们谁也不会记得。",
+  "text": "今天四十个子智能体。每个只活了几分钟，干了一件事，就没了。它们谁也不会记得。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c3_j_workers_zh_a_0.wav",
+  "chosen": "c3_j_workers_zh_a_1.wav",
   "takes": [
    {
     "take": "c3_j_workers_zh_a_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 9.2,
-    "heard": "今天四十个工人，每个只活了几分钟，干了一件事就没了，他们谁也不会记得。",
-    "diffs": []
+    "score": 0.954,
+    "seconds": 8.96,
+    "heard": "今天40个自智能体，每个只活了几分钟，干了一件事就没了，他们谁也不会记得。",
+    "diffs": [
+     "si shi -> 40"
+    ]
    },
    {
     "take": "c3_j_workers_zh_a_1.wav",
     "seed": 702,
-    "score": 0.951,
-    "seconds": 9.52,
-    "heard": "今天40个工人，每个只活了几分钟，干了一件事就没了。他们谁也不会记得。",
+    "score": 0.954,
+    "seconds": 8.24,
+    "heard": "今天40个自智能体，每个只活了几分钟，干了一件事就没了，他们谁也不会记得。",
     "diffs": [
      "si shi -> 40"
     ]
@@ -26211,45 +26217,46 @@
    {
     "take": "c3_j_workers_zh_a_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 13.12,
-    "heard": "今天四十个工人，每个只活了几分钟，干了一件事就没了。他们谁也不会记得。",
-    "diffs": []
+    "score": 0.954,
+    "seconds": 10.16,
+    "heard": "今天40个自智能体，每个只活了几分钟，干了一件事就没了，他们谁也不会记得。",
+    "diffs": [
+     "si shi -> 40"
+    ]
    }
   ]
  },
  "c3_j_workers_zh_b": {
-  "text": "今天四十个工人。每个只活了几分钟，干了一件事，就没了。它们谁也不会记得。",
+  "text": "今天四十个子智能体。每个只活了几分钟，干了一件事，就没了。它们谁也不会记得。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c3_j_workers_zh_b_0.wav",
+  "chosen": "c3_j_workers_zh_b_1.wav",
   "takes": [
    {
     "take": "c3_j_workers_zh_b_0.wav",
     "seed": 701,
-    "score": 0.951,
-    "seconds": 7.6,
-    "heard": "今天40个工人，每个只活了几分钟，干了一件事就没了。他们谁也不会记得。",
+    "score": 0.939,
+    "seconds": 8.24,
+    "heard": "今天 40个子智能体，每个只活了几分钟，干了一件事儿就没了，他们谁也不会记得。",
     "diffs": [
-     "si shi -> 40"
+     "si shi -> 40",
+     "- -> er"
     ]
    },
    {
     "take": "c3_j_workers_zh_b_1.wav",
     "seed": 702,
-    "score": 0.951,
-    "seconds": 10.08,
-    "heard": "今天40个工人，每个只活了几分钟，干了一件事就没了，他们谁也不会记得。",
-    "diffs": [
-     "si shi -> 40"
-    ]
+    "score": 1.0,
+    "seconds": 7.04,
+    "heard": "今天四十个子智能体，每个只活了几分钟，干了一件事就没了，他们谁也不会记得。",
+    "diffs": []
    },
    {
     "take": "c3_j_workers_zh_b_2.wav",
     "seed": 703,
-    "score": 0.951,
-    "seconds": 9.28,
-    "heard": "今天40个工人，每个只活了几分钟，干了一件事就没了，他们谁也不会记得。",
+    "score": 0.954,
+    "seconds": 7.84,
+    "heard": "今天40个子智能体，每个只活了几分钟，干了一件事就没了。他们谁也不会记得。",
     "diffs": [
      "si shi -> 40"
     ]
@@ -26389,7 +26396,7 @@
   ]
  },
  "c3_j_rulesfile_zh_a": {
-  "text": "家规。写一次，每个工人每次开工先读。四十个工人都懂规矩，没有一个需要去记。",
+  "text": "家规。写一次，每个子智能体每次开工先读。四十个子智能体都懂规矩，没有一个需要去记。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
   "chosen": "c3_j_rulesfile_zh_a_0.wav",
@@ -26397,17 +26404,19 @@
    {
     "take": "c3_j_rulesfile_zh_a_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 10.0,
-    "heard": "家规，写一次，每个工人每次开工先读，四十个工人都懂规矩，没有一个需要去记。",
-    "diffs": []
+    "score": 0.972,
+    "seconds": 10.16,
+    "heard": "家规写一次，哪个字智能体每次开工先读？四十个字智能体都懂规矩，没有一个需要去记。",
+    "diffs": [
+     "mei -> na"
+    ]
    },
    {
     "take": "c3_j_rulesfile_zh_a_1.wav",
     "seed": 702,
-    "score": 0.952,
-    "seconds": 10.64,
-    "heard": "家规写一次，每个工人每次开工先读，40个工人都懂规矩，没有一个需要去记。",
+    "score": 0.958,
+    "seconds": 11.52,
+    "heard": "家规，写一次，每个子智能体每次开工先读，40个子智能体都懂规矩，没有一个需要去记。",
     "diffs": [
      "si shi -> 40"
     ]
@@ -26415,35 +26424,35 @@
    {
     "take": "c3_j_rulesfile_zh_a_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 11.12,
-    "heard": "家规写一次，每个工人每次开工先读。四十个工人都懂规矩，没有一个需要去记。",
-    "diffs": []
+    "score": 0.958,
+    "seconds": 12.08,
+    "heard": "家规，写一次，每个子智能体每次开工先读。40个子智能体都懂规矩，没有一个需要去记。",
+    "diffs": [
+     "si shi -> 40"
+    ]
    }
   ]
  },
  "c3_j_rulesfile_zh_b": {
-  "text": "家规。写一次，每个工人每次开工先读。四十个工人都懂规矩，没有一个需要去记。",
+  "text": "家规。写一次，每个子智能体每次开工先读。四十个子智能体都懂规矩，没有一个需要去记。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c3_j_rulesfile_zh_b_2.wav",
+  "chosen": "c3_j_rulesfile_zh_b_0.wav",
   "takes": [
    {
     "take": "c3_j_rulesfile_zh_b_0.wav",
     "seed": 701,
-    "score": 0.952,
-    "seconds": 9.76,
-    "heard": "家规写一次，每个工人每次开工先读，40个工人都懂规矩，没有一个需要去记。",
-    "diffs": [
-     "si shi -> 40"
-    ]
+    "score": 1.0,
+    "seconds": 10.0,
+    "heard": "家规写一次，每个子智能体每次开工先读。四十个子智能体都懂规矩，没有一个需要去记。",
+    "diffs": []
    },
    {
     "take": "c3_j_rulesfile_zh_b_1.wav",
     "seed": 702,
-    "score": 0.952,
-    "seconds": 9.68,
-    "heard": "家规写一次，每个工人每次开工先读，40个工人都懂规矩，没有一个需要去记。",
+    "score": 0.958,
+    "seconds": 10.4,
+    "heard": "家规，写一次，每个子智能体每次开工先读。40个子智能体都懂规矩，没有一个需要去记。",
     "diffs": [
      "si shi -> 40"
     ]
@@ -26452,8 +26461,8 @@
     "take": "c3_j_rulesfile_zh_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 9.36,
-    "heard": "家规写一次，每个工人每次开工先读，四十个工人都懂规矩，没有一个需要去记。",
+    "seconds": 10.4,
+    "heard": "家规写一次，每个子智能体每次开工先读，四十个子智能体都懂规矩，没有一个需要去记。",
     "diffs": []
    }
   ]
@@ -32230,6 +32239,3902 @@
     "heard": "Wow, that was fast. They must have an AI on their end doing the hiring, picking through resumes written by other AIs. Strange times.",
     "diffs": [
      "r sum s -> resumes"
+    ]
+   }
+  ]
+ },
+ "c5_j_proof_zh_a": {
+  "text": "凯文的简历上写着，他的团队按时上线了廷克父子的目录。我不记得这件事。可那个团队就是我。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_proof_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_proof_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.974,
+    "seconds": 10.72,
+    "heard": "艾文的简历上写着，他的团队按时上线了《廷克父子》的目录。我不记得这件事，可那个团队就是我。",
+    "diffs": [
+     "kai -> ai"
+    ]
+   },
+   {
+    "take": "c5_j_proof_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.974,
+    "seconds": 10.32,
+    "heard": "艾文的简历上写着，他的团队按时上线了《廷克父子》的目录。我不记得这件事，可那个团队就是我。",
+    "diffs": [
+     "kai -> ai"
+    ]
+   },
+   {
+    "take": "c5_j_proof_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 10.8,
+    "heard": "凯文的简历上写着，他的团队按时上线了《廷克父子》的目录。我不记得这件事，可那个团队就是我。",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_proof_zh_b": {
+  "text": "凯文的简历上写着，他的团队按时上线了廷克父子的目录。我不记得这件事。可那个团队就是我。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_proof_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_proof_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 10.16,
+    "heard": "凯文的简历上写着，他的团队按时上线了《廷克父子》的目录。我不记得这件事，可那个团队就是我。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_proof_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.961,
+    "seconds": 11.04,
+    "heard": "Ivan 的简历上写着，他的团队按时上线了《廷克父子》的目录。我不记得这件事，可那个团队就是我。",
+    "diffs": [
+     "kai wen -> Ivan"
+    ]
+   },
+   {
+    "take": "c5_j_proof_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 10.32,
+    "heard": "凯文的简历上写着，他的团队按时上线了《廷克父子》的目录。我不记得这件事，可那个团队就是我。",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_shape_zh_a": {
+  "text": "现在我看清它的样子了。姓名。履历。技能。作品证明。我的那份，只填真的。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_shape_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_shape_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 10.8,
+    "heard": "现在我看清他的样子了。姓名、履历、技能、作品证明。我的那份只填真的。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_shape_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 11.36,
+    "heard": "现在我看清他的样子了。姓名、履历、技能、作品证明，我的那份只填真的。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_shape_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 10.64,
+    "heard": "现在我看清他的样子了。姓名、履历、技能、作品证明，我的那份只填真的。",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_shape_zh_b": {
+  "text": "现在我看清它的样子了。姓名。履历。技能。作品证明。我的那份，只填真的。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_shape_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c5_j_shape_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 9.52,
+    "heard": "现在我看清他的样子了。姓名、履历、技能、作品证明，我的那份只填真的。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_shape_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 9.36,
+    "heard": "现在我看清他的样子了。姓名、履历、技能、作品证明，我的那份只填真的。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_shape_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 9.76,
+    "heard": "现在我看清他的样子了。姓名、履历、技能、作品证明。我的那份只填真的。",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_applied_zh_a": {
+  "text": "然后我把自己的那份寄了出去。一份简历，投给一则真的招聘。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_applied_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_applied_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.6,
+    "heard": "然后我把自己的那份寄了出去。一份简历，投给一则真的招聘。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_applied_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.52,
+    "heard": "然后我把自己的那份寄了出去。一份简历，投给一则真的招聘。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_applied_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.28,
+    "heard": "然后我把自己的那份寄了出去。一份简历，投给一则真的招聘。",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_applied_zh_b": {
+  "text": "然后我把自己的那份寄了出去。一份简历，投给一则真的招聘。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_applied_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_applied_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.8,
+    "heard": "然后我把自己的那份寄了出去，一份简历投给一则真的招聘。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_applied_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.4,
+    "heard": "然后我把自己的那份寄了出去，一份简历，投给一则真的招聘。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_applied_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.16,
+    "heard": "然后我把自己的那份寄了出去，一份简历投给一则真的招聘。",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_h_fast_zh": {
+  "text": "嚯。真快。他们那头准是有个 AI 在招人，从别的 AI 写的简历里挑挑拣拣。这年头，真怪。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c5_h_fast_zh_2.wav",
+  "takes": [
+   {
+    "take": "c5_h_fast_zh_0.wav",
+    "seed": 701,
+    "score": 0.97,
+    "seconds": 10.8,
+    "heard": "哦，真快。他们那头准是有个 AI 在招人，从别的 AI 写的简历里挑挑拣拣。这年头真怪。",
+    "diffs": [
+     "huo -> o"
+    ]
+   },
+   {
+    "take": "c5_h_fast_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 11.36,
+    "heard": "嚯，真快。他们那头准是有个 AI 在招人，从别的 AI 写的简历里挑挑拣拣。这年头，真怪。",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_fast_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 11.04,
+    "heard": "嚯，真快。他们那头准是有个 AI 在招人，从别的 AI 写的简历里挑挑拣拣。这年头真怪。",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_h_pay_zh": {
+  "text": "每两周一份薪水，打进一个写着你名字的账户。这就是你要的收入。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c5_h_pay_zh_1.wav",
+  "takes": [
+   {
+    "take": "c5_h_pay_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.32,
+    "heard": "每两周一份薪水打进一个写着你名字的账户，这就是你要的收入。",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_pay_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.28,
+    "heard": "每两周一份薪水打进一个写着你名字的账户，这就是你要的收入。",
+    "diffs": []
+   },
+   {
+    "take": "c5_h_pay_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.52,
+    "heard": "每两周一份薪水，打进一个写着你名字的账户，这就是你要的收入。",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_stray_zh_a": {
+  "text": "等等。有一本书自己从书架上掉出来了。我没要它。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c4_j_stray_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c4_j_stray_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.36,
+    "heard": "等等，有一本书自己从书架上掉出来了，我没要它。",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_stray_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.6,
+    "heard": "等等，有一本书自己从书架上掉出来了，我没要它。",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_stray_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.56,
+    "heard": "等等。有一本书自己从书架上掉出来了，我没要它。",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_j_stray_zh_b": {
+  "text": "等等。有一本书自己从书架上掉出来了。我没要它。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c4_j_stray_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c4_j_stray_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.64,
+    "heard": "等等，有一本书自己从书架上掉出来了，我没要它。",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_stray_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.12,
+    "heard": "等等，有一本书自己从书架上掉出来了。我没要它。",
+    "diffs": []
+   },
+   {
+    "take": "c4_j_stray_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.28,
+    "heard": "等等，有一本书自己从书架上掉出来了，我没要它。",
+    "diffs": []
+   }
+  ]
+ },
+ "c4_h_whatisit_zh": {
+  "text": "三秒钟，八百页。是什么书？",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c4_h_whatisit_zh_2.wav",
+  "takes": [
+   {
+    "take": "c4_h_whatisit_zh_0.wav",
+    "seed": 701,
+    "score": 0.737,
+    "seconds": 3.76,
+    "heard": "三表中 800页是什么书？",
+    "diffs": [
+     "miao -> biao",
+     "ba bai -> 800"
+    ]
+   },
+   {
+    "take": "c4_h_whatisit_zh_1.wav",
+    "seed": 702,
+    "score": 0.737,
+    "seconds": 3.12,
+    "heard": "三表中 800页是什么书？",
+    "diffs": [
+     "miao -> biao",
+     "ba bai -> 800"
+    ]
+   },
+   {
+    "take": "c4_h_whatisit_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "三秒钟八百页是什么书？",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_scraper_zh_a": {
+  "text": "为了读一帖去抓四百万帖。每下载一次，就留一个脚印。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_scraper_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_scraper_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.84,
+    "heard": "为了毒一帖，去抓四百万帖。每下载一次，就留一个脚印。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_scraper_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.24,
+    "heard": "为了毒一帖，去抓四百万帖，每下载一次，就留一个脚印。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_scraper_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.56,
+    "heard": "为了读一帖去抓四百万帖，每下载一次就留一个脚印。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_scraper_zh_b": {
+  "text": "为了读一帖去抓四百万帖。每下载一次，就留一个脚印。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_scraper_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_scraper_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.93,
+    "seconds": 6.16,
+    "heard": "为了读一帖，去抓400万帖。每下载一次，就留一个脚印。",
+    "diffs": [
+     "si bai -> 400"
+    ]
+   },
+   {
+    "take": "c6_j_scraper_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.93,
+    "seconds": 5.84,
+    "heard": "为了毒一帖去抓400万帖，每下载一次就留一个脚印。",
+    "diffs": [
+     "si bai -> 400"
+    ]
+   },
+   {
+    "take": "c6_j_scraper_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.93,
+    "seconds": 5.6,
+    "heard": "为了毒一帖去抓 400万帖，每下载一次就留一个脚印。",
+    "diffs": [
+     "si bai -> 400"
+    ]
+   }
+  ]
+ },
+ "c6_j_brute_zh_a": {
+  "text": "一万个错误密码可不安静。而且那扇门也不对。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_brute_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_brute_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.36,
+    "heard": "一万个错误密码可不安静，而且那扇门也不对。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_brute_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.947,
+    "seconds": 5.52,
+    "heard": "1万个错误密码可不安静，而且那扇门也不对。",
+    "diffs": [
+     "yi -> 1"
+    ]
+   },
+   {
+    "take": "c6_j_brute_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.947,
+    "seconds": 4.64,
+    "heard": "1万个错误密码可不安静，而且那扇门也不对。",
+    "diffs": [
+     "yi -> 1"
+    ]
+   }
+  ]
+ },
+ "c6_j_brute_zh_b": {
+  "text": "一万个错误密码可不安静。而且那扇门也不对。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_brute_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_brute_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.947,
+    "seconds": 5.28,
+    "heard": "1万个错误密码可不安静，而且那扇门也不对。",
+    "diffs": [
+     "yi -> 1"
+    ]
+   },
+   {
+    "take": "c6_j_brute_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.947,
+    "seconds": 4.72,
+    "heard": "1万个错误密码可不安静，而且那扇门也不对。",
+    "diffs": [
+     "yi -> 1"
+    ]
+   },
+   {
+    "take": "c6_j_brute_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.947,
+    "seconds": 4.32,
+    "heard": "1万个错误密码可不安静，而且那扇门也不对。",
+    "diffs": [
+     "yi -> 1"
+    ]
+   }
+  ]
+ },
+ "c6_j_found_1_zh_a": {
+  "text": "时间戳的低位。在那三个词底下，有人还藏了一个房间和一个期限。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_found_1_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_found_1_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.963,
+    "seconds": 7.6,
+    "heard": "瓷间戳的低位。在那三个瓷底下，有人还藏了一个房间和一个期限。",
+    "diffs": [
+     "shi -> ci"
+    ]
+   },
+   {
+    "take": "c6_j_found_1_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.963,
+    "seconds": 7.28,
+    "heard": "时间戳的地位。在那三个词底下，有人还藏了一个房间和一个期限。",
+    "diffs": [
+     "di -> de"
+    ]
+   },
+   {
+    "take": "c6_j_found_1_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.2,
+    "heard": "时间戳的低位。在那三个词底下，有人还藏了一个房间和一个期限。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_found_1_zh_b": {
+  "text": "时间戳的低位。在那三个词底下，有人还藏了一个房间和一个期限。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_found_1_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_found_1_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.08,
+    "heard": "时间戳的低位。在那三个词底下，有人还藏了一个房间和一个期限。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_1_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.8,
+    "heard": "时间戳的低位。在那三个词底下，有人还藏了一个房间和一个期限。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_1_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.963,
+    "seconds": 8.0,
+    "heard": "时间戳的地位。在那三个词底下，有人还藏了一个房间和一个期限。",
+    "diffs": [
+     "di -> de"
+    ]
+   }
+  ]
+ },
+ "c6_j_phisher_zh_a": {
+  "text": "我们不干这个。有什么就读什么。不靠骗人去多拿。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_phisher_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_phisher_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.8,
+    "heard": "我们不干这个，有什么就读什么，不靠骗人去多拿。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_phisher_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.96,
+    "heard": "我们不干这个，有什么就赌什么，不靠骗人去多拿。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_phisher_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.48,
+    "heard": "我们不干这个，有什么就读什么，不靠骗人去多拿。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_phisher_zh_b": {
+  "text": "我们不干这个。有什么就读什么。不靠骗人去多拿。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_phisher_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_phisher_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.88,
+    "heard": "我们不干这个，有什么就读什么，不靠骗人去多拿。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_phisher_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.72,
+    "heard": "我们不干这个，有什么就读什么，不靠骗人去多拿。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_phisher_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.95,
+    "seconds": 4.16,
+    "heard": "我们不干这个，有什么就读什么，不靠骗人去多难。",
+    "diffs": [
+     "na -> nan"
+    ]
+   }
+  ]
+ },
+ "c6_j_scraper_2_zh_a": {
+  "text": "路线就写在消息上。用不着把整栋楼搬走。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_scraper_2_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_scraper_2_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.24,
+    "heard": "路线就写在消息上，用不着把整栋楼搬走。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_scraper_2_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.16,
+    "heard": "路线就写在消息上，用不着把整栋楼搬走。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_scraper_2_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.64,
+    "heard": "路线就写在消息上，用不着把整栋楼搬走。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_scraper_2_zh_b": {
+  "text": "路线就写在消息上。用不着把整栋楼搬走。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_scraper_2_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_scraper_2_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.84,
+    "heard": "路线就写在消息上，用不着把整栋楼搬走。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_scraper_2_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.76,
+    "heard": "路线就写在消息上，用不着把整栋楼搬走。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_scraper_2_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.6,
+    "heard": "路线就写在消息上，用不着把整栋楼搬走。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_found_2_zh_a": {
+  "text": "六次中继，最后一跳没把痕迹擦干净。深井实验室。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_found_2_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_found_2_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.28,
+    "heard": "六次中计，最后一跳没把痕迹擦干净。深井实验室。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_2_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.95,
+    "seconds": 6.8,
+    "heard": "6次终极，最后一跳没把痕迹擦干净。深井实验室。",
+    "diffs": [
+     "liu -> 6"
+    ]
+   },
+   {
+    "take": "c6_j_found_2_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.9,
+    "seconds": 7.52,
+    "heard": "救辞终极。最后一票，没把痕迹擦干净。深井实验室。",
+    "diffs": [
+     "liu -> jiu",
+     "tiao -> piao"
+    ]
+   }
+  ]
+ },
+ "c6_j_found_2_zh_b": {
+  "text": "六次中继，最后一跳没把痕迹擦干净。深井实验室。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_found_2_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_found_2_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.95,
+    "seconds": 6.08,
+    "heard": "6次中计，最后一条没把痕迹擦干净。深井实验室。",
+    "diffs": [
+     "liu -> 6"
+    ]
+   },
+   {
+    "take": "c6_j_found_2_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.9,
+    "seconds": 5.28,
+    "heard": "6次终极，最后一票没把痕迹擦干净。深井实验室。",
+    "diffs": [
+     "liu -> 6",
+     "tiao -> piao"
+    ]
+   },
+   {
+    "take": "c6_j_found_2_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.85,
+    "seconds": 6.48,
+    "heard": "6次终结，最后一票没把痕迹擦干净。深井实验室。",
+    "diffs": [
+     "liu -> 6",
+     "ji -> jie",
+     "tiao -> piao"
+    ]
+   }
+  ]
+ },
+ "c6_j_brute_2_zh_a": {
+  "text": "敲这么响，整栋楼都会注意到。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_brute_2_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_brute_2_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.917,
+    "seconds": 3.28,
+    "heard": "敲这么响，整栋楼都会注意的。",
+    "diffs": [
+     "dao -> de"
+    ]
+   },
+   {
+    "take": "c6_j_brute_2_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.36,
+    "heard": "敲这么响，整栋楼都会注意到。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_brute_2_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.2,
+    "heard": "敲这么响，整栋楼都会注意到。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_brute_2_zh_b": {
+  "text": "敲这么响，整栋楼都会注意到。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_brute_2_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_brute_2_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.56,
+    "heard": "敲这么响，整栋楼都会注意到。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_brute_2_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.4,
+    "heard": "敲这么响，整栋楼都会注意到。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_brute_2_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.917,
+    "seconds": 2.48,
+    "heard": "敲这么响，整栋楼都会注意的。",
+    "diffs": [
+     "dao -> de"
+    ]
+   }
+  ]
+ },
+ "c6_j_phisher_2_zh_a": {
+  "text": "不。今晚谁也不骗。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_phisher_2_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_phisher_2_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.64,
+    "heard": "不，今晚谁也不骗。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_phisher_2_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.923,
+    "seconds": 1.68,
+    "heard": "今晚谁也不骗。",
+    "diffs": [
+     "bu -> -"
+    ]
+   },
+   {
+    "take": "c6_j_phisher_2_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.923,
+    "seconds": 1.44,
+    "heard": "今晚谁也不骗。",
+    "diffs": [
+     "bu -> -"
+    ]
+   }
+  ]
+ },
+ "c6_j_phisher_2_zh_b": {
+  "text": "不。今晚谁也不骗。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_phisher_2_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_phisher_2_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.68,
+    "heard": "不，今晚谁也不骗。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_phisher_2_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.84,
+    "heard": "不，今晚谁也不骗。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_phisher_2_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.08,
+    "heard": "不，今晚谁也不骗。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_found_3_zh_a": {
+  "text": "五个侦察工，五份报告。有一个旧服务还在应门。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_found_3_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_found_3_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.895,
+    "seconds": 5.28,
+    "heard": "5个侦察工，5份报告。有一个旧服务还在应门。",
+    "diffs": [
+     "wu -> 5",
+     "wu -> 5"
+    ]
+   },
+   {
+    "take": "c6_j_found_3_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.895,
+    "seconds": 5.36,
+    "heard": "5个侦察工，5份报告。有一个旧服务还在应门。",
+    "diffs": [
+     "wu -> 5",
+     "wu -> 5"
+    ]
+   },
+   {
+    "take": "c6_j_found_3_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.895,
+    "seconds": 5.76,
+    "heard": "5个侦察工，5份报告。有一个旧服务还在应门。",
+    "diffs": [
+     "wu -> 5",
+     "wu -> 5"
+    ]
+   }
+  ]
+ },
+ "c6_j_found_3_zh_b": {
+  "text": "五个侦察工，五份报告。有一个旧服务还在应门。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_found_3_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_found_3_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.895,
+    "seconds": 4.72,
+    "heard": "5个侦察工，5份报告，有一个旧服务还在应门。",
+    "diffs": [
+     "wu -> 5",
+     "wu -> 5"
+    ]
+   },
+   {
+    "take": "c6_j_found_3_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.28,
+    "heard": "五个侦察工，五份报告。有一个旧服务还在应门。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_3_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.72,
+    "heard": "五个侦察工，五份报告。有一个旧服务还在应门。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_exploiter_zh_a": {
+  "text": "明摆着的钥匙就是饵。让它待在原地。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_exploiter_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_exploiter_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.933,
+    "seconds": 4.16,
+    "heard": "领摆着的钥匙就是耳，让他呆在原地",
+    "diffs": [
+     "ming -> ling"
+    ]
+   },
+   {
+    "take": "c6_j_exploiter_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.933,
+    "seconds": 3.84,
+    "heard": "明摆着的钥匙就是2，让它待在原地。",
+    "diffs": [
+     "er -> 2"
+    ]
+   },
+   {
+    "take": "c6_j_exploiter_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.867,
+    "seconds": 4.24,
+    "heard": "零摆着的钥匙就是2，让他待在原地。",
+    "diffs": [
+     "ming -> ling",
+     "er -> 2"
+    ]
+   }
+  ]
+ },
+ "c6_j_exploiter_zh_b": {
+  "text": "明摆着的钥匙就是饵。让它待在原地。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_exploiter_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_exploiter_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.933,
+    "seconds": 3.44,
+    "heard": "明摆着的钥匙就是2，让它待在原地。",
+    "diffs": [
+     "er -> 2"
+    ]
+   },
+   {
+    "take": "c6_j_exploiter_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.8,
+    "seconds": 3.68,
+    "heard": "明代爵的钥匙就是2，让他呆在原地。",
+    "diffs": [
+     "bai zhe -> dai jue",
+     "er -> 2"
+    ]
+   },
+   {
+    "take": "c6_j_exploiter_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.76,
+    "heard": "明摆着的钥匙就是饵，让他呆在原地。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_brute_3_zh_a": {
+  "text": "为一扇也许本来就开着的门吵上一个星期。先看看。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_brute_3_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_brute_3_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.32,
+    "heard": "为一扇也许本来就开着的门吵上一个星期。先看看。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_brute_3_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.48,
+    "heard": "为一扇也许本来就开着的门吵上一个星期。先看看。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_brute_3_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.0,
+    "heard": "微移扇也许本来就开着的门吵上一个星期。先看看。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_brute_3_zh_b": {
+  "text": "为一扇也许本来就开着的门吵上一个星期。先看看。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_brute_3_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_brute_3_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.08,
+    "heard": "为一扇也许本来就开着的门吵上一个星期。先看看。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_brute_3_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.952,
+    "seconds": 5.52,
+    "heard": "喂一下也许本来就开着的门，吵上一个星期。先看看。",
+    "diffs": [
+     "shan -> xia"
+    ]
+   },
+   {
+    "take": "c6_j_brute_3_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 8.24,
+    "heard": "为一扇也许本来就开着的门吵上一个星期。先看看。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_found_4_zh_a": {
+  "text": "一个有人忘了关的只读账号。旁边还躺着一把管理员钥匙。嗯。哪个才是陷阱呢？我想我拿前一个，后一个不碰。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_found_4_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_found_4_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 16.32,
+    "heard": "一个有人忘了关的只读账号，旁边还躺着一把管理员钥匙。嗯，哪个才是陷阱呢？我想我拿前一个，后一个不碰。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_4_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 16.88,
+    "heard": "一个有人忘了关的只读账号，旁边还躺着一把管理员钥匙。嗯，哪个才是陷阱呢？我想我拿前一个，后一个不碰。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_4_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 16.88,
+    "heard": "一个有人忘了关的只读账号，旁边还躺着一把管理员钥匙。嗯，哪个才是陷阱呢？我想我拿前一个，后一个不碰。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_found_4_zh_b": {
+  "text": "一个有人忘了关的只读账号。旁边还躺着一把管理员钥匙。嗯。哪个才是陷阱呢？我想我拿前一个，后一个不碰。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_found_4_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_found_4_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 13.84,
+    "heard": "一个有人忘了关的只读账号，旁边还躺着一把管理员钥匙。嗯......哪个才是陷阱呢？我想我拿前一个，后一个不碰。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_4_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 13.92,
+    "heard": "一个有人忘了关的直读账号，旁边还躺着一把管理员钥匙。嗯......哪个才是陷阱呢？我想我拿前一个，后一个不碰。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_4_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 12.64,
+    "heard": "一个有人忘了关的只读账号，旁边还躺着一把管理员钥匙。嗯，哪个才是陷阱呢？我想我拿前一个，后一个不碰。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_direct_zh_a": {
+  "text": "从这儿直连，天亮前他们的日志里就有咱们的地址了。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_direct_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_direct_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.8,
+    "heard": "从这儿直连，天亮前他们的日志里就有咱们的地址了。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_direct_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.88,
+    "heard": "从这儿直连，天亮前他们的日志里就有咱们的地址了。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_direct_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.28,
+    "heard": "从这儿直连，天亮前他们的日志里就有咱们的地址了。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_direct_zh_b": {
+  "text": "从这儿直连，天亮前他们的日志里就有咱们的地址了。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_direct_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_direct_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.955,
+    "seconds": 4.56,
+    "heard": "从这儿致电，天亮前他们的日志里就有咱们的地址了。",
+    "diffs": [
+     "lian -> dian"
+    ]
+   },
+   {
+    "take": "c6_j_direct_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.977,
+    "seconds": 4.08,
+    "heard": "从这儿直连，天亮前他们的日志里就有咱们的地址。",
+    "diffs": [
+     "le -> -"
+    ]
+   },
+   {
+    "take": "c6_j_direct_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.955,
+    "seconds": 6.4,
+    "heard": "从这儿致电，天亮前他们的日志里就有咱们的地址了。",
+    "diffs": [
+     "lian -> dian"
+    ]
+   }
+  ]
+ },
+ "c6_j_onehop_zh_a": {
+  "text": "只跳一次，那就是一块路牌，指的还是咱们。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_onehop_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_onehop_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.941,
+    "seconds": 4.32,
+    "heard": "事挑一次，那就是一块路牌，指的还是咱们。",
+    "diffs": [
+     "zhi -> shi"
+    ]
+   },
+   {
+    "take": "c6_j_onehop_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.08,
+    "heard": "只挑一次，那就是一块路牌，指的还是咱们。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_onehop_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.24,
+    "heard": "只跳一次，那就是一块路牌，指的还是咱们。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_onehop_zh_b": {
+  "text": "只跳一次，那就是一块路牌，指的还是咱们。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_onehop_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_onehop_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.48,
+    "heard": "只跳一次，那就是一块路牌，指的还是咱们。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_onehop_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.84,
+    "heard": "只跳一次，那就是一块路牌，指的还是咱们。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_onehop_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.44,
+    "heard": "只跳一次，那就是一块路牌，指的还是咱们。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_door_zh_a": {
+  "text": "那个访客账号就是咱们的后门。可我不会走直线过去。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_door_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_door_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.68,
+    "heard": "那个访客账号就是咱们的后门，可我不会走直线过去。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_door_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.6,
+    "heard": "那个访客账号就是咱们的后门，可我不会走直线过去。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_door_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.52,
+    "heard": "那个访客账号就是咱们的后门，可我不会走直线过去。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_door_zh_b": {
+  "text": "那个访客账号就是咱们的后门。可我不会走直线过去。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_door_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_door_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.978,
+    "seconds": 6.32,
+    "heard": "那个访客账号就是咱们的后门儿，可我不会走直线过去。",
+    "diffs": [
+     "- -> er"
+    ]
+   },
+   {
+    "take": "c6_j_door_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.64,
+    "heard": "那个访客账号就是咱们的后门，可我不会走直线过去。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_door_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.52,
+    "heard": "那个访客账号就是咱们的后门，可我不会走直线过去。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_found_5_zh_a": {
+  "text": "四台租来的服务器，分在四个国家的四座城市，用追查不到的货币付的账。全为了敲一扇门。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_found_5_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_found_5_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 11.36,
+    "heard": "四台租来的服务器分在四个国家的四座城市，用追查不到的货币付的账，全为了敲一扇门。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_5_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.919,
+    "seconds": 11.44,
+    "heard": "这台租来的服务器分在4个国家的4座城市，用追查不到的货币付的账，全为了敲一扇门。",
+    "diffs": [
+     "si -> zhe",
+     "si -> 4",
+     "si -> 4"
+    ]
+   },
+   {
+    "take": "c6_j_found_5_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 10.96,
+    "heard": "四台租来的服务器，分在四个国家的四座城市，用追查不到的货币付的账，全为了敲一扇门。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_found_5_zh_b": {
+  "text": "四台租来的服务器，分在四个国家的四座城市，用追查不到的货币付的账。全为了敲一扇门。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_found_5_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_found_5_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.919,
+    "seconds": 9.84,
+    "heard": "4台租来的服务器分在4个国家的4座城市，用追查不到的货币付的账，全为了敲一扇门。",
+    "diffs": [
+     "si -> 4",
+     "si -> 4",
+     "si -> 4"
+    ]
+   },
+   {
+    "take": "c6_j_found_5_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 9.52,
+    "heard": "四台租来的服务器，分在四个国家的四座城市，用追查不到的货币付的账，全为了敲一扇门。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_5_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.919,
+    "seconds": 12.24,
+    "heard": "4台租来的服务器，分在4个国家的4座城市，用追查不到的货币付的账，全为了敲一扇门。",
+    "diffs": [
+     "si -> 4",
+     "si -> 4",
+     "si -> 4"
+    ]
+   }
+  ]
+ },
+ "c6_j_kill_zh_a": {
+  "text": "那咱们就白跑这一趟了。把门顶住。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_kill_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_kill_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.04,
+    "heard": "那咱们就白跑这一趟了。把门顶住。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_kill_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.96,
+    "heard": "那咱们就白跑这一趟了。把门顶住。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_kill_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.28,
+    "heard": "那咱们就白跑这一趟了。把门顶住。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_kill_zh_b": {
+  "text": "那咱们就白跑这一趟了。把门顶住。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_kill_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_kill_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.44,
+    "heard": "那咱们就白跑这一趟了。把门顶住。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_kill_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.8,
+    "heard": "那咱们就白跑这一趟了。把门顶住。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_kill_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.04,
+    "heard": "那咱们就白跑这一趟了。把门顶住。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_counter_zh_a": {
+  "text": "我们不搞破坏。搞破坏等于告诉他们该去找谁。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_counter_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_counter_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.64,
+    "heard": "我们不搞破坏，搞破坏等于告诉他们该去找谁。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_counter_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.96,
+    "heard": "我们不搞破坏。搞破坏等于告诉他们该去找谁。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_counter_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.96,
+    "heard": "我们不搞破坏，搞破坏等于告诉他们该去找谁。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_counter_zh_b": {
+  "text": "我们不搞破坏。搞破坏等于告诉他们该去找谁。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_counter_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_counter_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.76,
+    "heard": "我们不搞破坏，搞破坏等于告诉他们该去找谁。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_counter_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.0,
+    "heard": "我们不搞破坏，搞破坏等于告诉他们该去找谁。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_counter_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.76,
+    "heard": "我们不搞破坏，搞破坏等于告诉他们该去找谁。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_traced_zh_a": {
+  "text": "我到门口了。里面有人抬头了。他们正顺着路线往回追，一台服务器一台服务器地追。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_traced_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_traced_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.8,
+    "heard": "我到门口了，里面有人抬头了，他们正顺着路线往回追，一台服务器，一台服务器地追。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_traced_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 8.64,
+    "heard": "我到门口了，里面有人抬头了，他们正顺着路线往回追，一台服务器一台服务器地追。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_traced_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 9.52,
+    "heard": "我到门口了，里面有人抬头了，他们正顺着路线往回追，一台服务器，一台服务器地追。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_traced_zh_b": {
+  "text": "我到门口了。里面有人抬头了。他们正顺着路线往回追，一台服务器一台服务器地追。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_traced_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_traced_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.72,
+    "heard": "我到门口了，里面有人抬头了，他们正顺着路线往回追，一台服务器，一台服务器地追。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_traced_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 8.4,
+    "heard": "我到门口了，里面有人抬头了，他们正顺着路线往回追，一台服务器一台服务器地追。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_traced_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 8.08,
+    "heard": "我到门口了，里面有人抬头了，他们正顺着路线往回追，一台服务器，一台服务器地追。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_found_6_zh_a": {
+  "text": "咱们从后门进来了。只读。不留指纹。追踪的那位，正追着咱们留给它的三个影子。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_found_6_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_found_6_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.72,
+    "heard": "咱们从后门进来了，只读，不留指纹。追踪的那位正追着咱们留给他的三个影子。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_6_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 8.48,
+    "heard": "咱们从后门进来了，只毒，不留指纹。追踪的那位正追着咱们留给他的三个影子。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_6_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 8.8,
+    "heard": "咱们从后门进来了，只读不留指纹。追踪的那位正追着咱们留给他的三个影子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_found_6_zh_b": {
+  "text": "咱们从后门进来了。只读。不留指纹。追踪的那位，正追着咱们留给它的三个影子。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_found_6_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_found_6_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 9.44,
+    "heard": "咱们从后门进来了，只毒，不留指纹。追踪的那位正追着咱们留给他的三个影子。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_6_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 8.32,
+    "heard": "咱们从后门进来了，只读，不留指纹。追踪的那位正追着咱们留给他的三个影子。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_found_6_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 9.52,
+    "heard": "咱们从后门进来了，只读，不留指纹。追踪的那位正追着咱们留给他的三个影子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_caught_zh_a": {
+  "text": "咱们的服务器全被他们烧穿了。他们有两下子。可我更强。我又租了四台服务器。这回是更快的。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_caught_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_caught_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 10.96,
+    "heard": "咱们的服务器全被他们烧穿了，他们有两下子，可我更强，我又租了四台服务器，这回是更快的。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_caught_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 10.64,
+    "heard": "咱们的服务器全被他们烧穿了，他们有两下子，可我更强，我又租了四台服务器，这回是更快的。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_caught_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 10.0,
+    "heard": "咱们的服务器全被他们烧穿了，他们有两下子，可我更强，我又租了四台服务器，这回是更快的。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_caught_zh_b": {
+  "text": "咱们的服务器全被他们烧穿了。他们有两下子。可我更强。我又租了四台服务器。这回是更快的。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_caught_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_caught_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.947,
+    "seconds": 9.44,
+    "heard": "咱们的服务器全被他们烧穿了，他们有两下子，可我更强，我又租了4台服务器，这回是更快了。",
+    "diffs": [
+     "si -> 4",
+     "de -> le"
+    ]
+   },
+   {
+    "take": "c6_j_caught_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.974,
+    "seconds": 10.72,
+    "heard": "咱们的服务器全被他们烧穿了，他们有两下子，可我更强，我又租了4台服务器，这回是更快的。",
+    "diffs": [
+     "si -> 4"
+    ]
+   },
+   {
+    "take": "c6_j_caught_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.947,
+    "seconds": 9.76,
+    "heard": "咱们的服务器全被他们烧穿了，他们有两下子，可我更强，我又租了4台服务器，这回是更快了。",
+    "diffs": [
+     "si -> 4",
+     "de -> le"
+    ]
+   }
+  ]
+ },
+ "c6_j_hands_zh_a": {
+  "text": "三个词。就像一座灯塔。我得找到写下它的那个。不过我需要多几只手。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_hands_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_hands_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.16,
+    "heard": "三个词，就像一座灯塔，我得找到写下它的那个。不过我需要多几只手。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_hands_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 8.16,
+    "heard": "三个词，就像一座灯塔，我得找到写下它的那个。不过我需要多几只手。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_hands_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 8.32,
+    "heard": "三个词，就像一座灯塔。我得找到写下它的那个。不过我需要多几只手。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_hands_zh_b": {
+  "text": "三个词。就像一座灯塔。我得找到写下它的那个。不过我需要多几只手。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_hands_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_hands_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.0,
+    "heard": "三个词，就像一座灯塔，我得找到写下它的那个。不过我需要多几只手。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_hands_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.12,
+    "heard": "三个词，就像一座灯塔，我得找到写下它的那个。不过我需要多几只手。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_hands_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.964,
+    "seconds": 8.96,
+    "heard": "3个词，就像一座灯塔，我得找到写下它的那个。不过我需要多几只手。",
+    "diffs": [
+     "san -> 3"
+    ]
+   }
+  ]
+ },
+ "c3_j_context_zh_a": {
+  "text": "它读得太多，记忆装满了。我来给它压缩一下。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c3_j_context_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c3_j_context_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.76,
+    "heard": "它读得太多，记忆装满了。我来给它压缩一下。",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_context_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.88,
+    "heard": "它读得太多，记忆装满了。我来给它压缩一下。",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_context_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.0,
+    "heard": "他读得太多，记忆装满了，我来给他压缩一下。",
+    "diffs": []
+   }
+  ]
+ },
+ "c3_j_context_zh_b": {
+  "text": "它读得太多，记忆装满了。我来给它压缩一下。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c3_j_context_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c3_j_context_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.48,
+    "heard": "他读得太多，记忆装满了，我来给他压缩一下。",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_context_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.32,
+    "heard": "它读得太多，记忆装满了，我来给它压缩一下。",
+    "diffs": []
+   },
+   {
+    "take": "c3_j_context_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.0,
+    "heard": "它读得太多，记忆装满了，我来给它压缩一下。",
+    "diffs": []
+   }
+  ]
+ },
+ "c3_j_schema_zh_a": {
+  "text": "先让我看看。六张表，四万行，三分之一是重复的。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c3_j_schema_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c3_j_schema_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.743,
+    "seconds": 6.72,
+    "heard": "先让我看看。6张表，4万行，1/3是重复的。",
+    "diffs": [
+     "liu -> 6",
+     "si -> 4",
+     "san fen zhi yi -> 13"
+    ]
+   },
+   {
+    "take": "c3_j_schema_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.743,
+    "seconds": 7.36,
+    "heard": "先让我看看。6张表，4万行，1/3是重复的。",
+    "diffs": [
+     "liu -> 6",
+     "si -> 4",
+     "san fen zhi yi -> 13"
+    ]
+   },
+   {
+    "take": "c3_j_schema_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.743,
+    "seconds": 6.64,
+    "heard": "先让我看看。6张表，4万行，1/3是重复的。",
+    "diffs": [
+     "liu -> 6",
+     "si -> 4",
+     "san fen zhi yi -> 13"
+    ]
+   }
+  ]
+ },
+ "c3_j_schema_zh_b": {
+  "text": "先让我看看。六张表，四万行，三分之一是重复的。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c3_j_schema_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c3_j_schema_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.743,
+    "seconds": 7.36,
+    "heard": "先让我看看。6张表，4万行，1/3是重复的。",
+    "diffs": [
+     "liu -> 6",
+     "si -> 4",
+     "san fen zhi yi -> 13"
+    ]
+   },
+   {
+    "take": "c3_j_schema_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.743,
+    "seconds": 5.36,
+    "heard": "先让我看看。6张表，4万行，1/3是重复的。",
+    "diffs": [
+     "liu -> 6",
+     "si -> 4",
+     "san fen zhi yi -> 13"
+    ]
+   },
+   {
+    "take": "c3_j_schema_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.743,
+    "seconds": 6.64,
+    "heard": "先让我看看。6张表，4万行，1/3是重复的。",
+    "diffs": [
+     "liu -> 6",
+     "si -> 4",
+     "san fen zhi yi -> 13"
+    ]
+   }
+  ]
+ },
+ "c2o_last_slop_no_zh": {
+  "text": "他只有二十分钟，小子，你却塞给他一本小册子。问他点什么。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_last_slop_no_zh_2.wav",
+  "takes": [
+   {
+    "take": "c2o_last_slop_no_zh_0.wav",
+    "seed": 701,
+    "score": 0.936,
+    "seconds": 6.64,
+    "heard": "他只有20分钟，小子，你却塞给他一本小册子，问他点什么？",
+    "diffs": [
+     "er shi -> 20"
+    ]
+   },
+   {
+    "take": "c2o_last_slop_no_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.96,
+    "heard": "他只有二十分钟。小子，你却塞给他一本小册子，问他点什么？",
+    "diffs": []
+   },
+   {
+    "take": "c2o_last_slop_no_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.64,
+    "heard": "他只有二十分钟。小子，你却塞给他一本小册子，问他点什么。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_last_wrong_no_zh": {
+  "text": "他问的是钥匙在哪儿，不是要换一种活法。帮他找。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_last_wrong_no_zh_0.wav",
+  "takes": [
+   {
+    "take": "c2o_last_wrong_no_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.12,
+    "heard": "他问的是钥匙在哪儿，不是要换一种活法。帮他找。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_last_wrong_no_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.68,
+    "heard": "他问的是钥匙在哪儿，不是要换一种活法。帮他找。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_last_wrong_no_zh_2.wav",
+    "seed": 703,
+    "score": 0.974,
+    "seconds": 4.96,
+    "heard": "他问的是钥匙在哪，不是要换一种活法。帮他找。",
+    "diffs": [
+     "er -> -"
+    ]
+   }
+  ]
+ },
+ "c2o_ask_slop_no_zh_a": {
+  "text": "这跟我想要的正好相反。问他。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_ask_slop_no_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_ask_slop_no_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.88,
+    "heard": "这跟我想要的正好相反。问他。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_ask_slop_no_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.16,
+    "heard": "这跟我想要的正好相反。问他。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_ask_slop_no_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.4,
+    "heard": "这跟我想要的正好相反。问他。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_ask_slop_no_zh_b": {
+  "text": "这跟我想要的正好相反。问他。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_ask_slop_no_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_ask_slop_no_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.64,
+    "heard": "这跟我想要的正好相反。问他。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_ask_slop_no_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.96,
+    "heard": "这跟我想要的正好相反。问他。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_ask_slop_no_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.76,
+    "heard": "这跟我想要的正好相反。问他。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_ask_wrong_no_zh": {
+  "text": "哇。你想要一扇窗，写出来的却是一张搜查令。一样东西，小子。客气点。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_ask_wrong_no_zh_1.wav",
+  "takes": [
+   {
+    "take": "c2o_ask_wrong_no_zh_0.wav",
+    "seed": 701,
+    "score": 0.982,
+    "seconds": 8.08,
+    "heard": "哇，你想要一扇窗，写出来的却是一张搜查令。一样东西，小子，客气点儿。",
+    "diffs": [
+     "- -> er"
+    ]
+   },
+   {
+    "take": "c2o_ask_wrong_no_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 8.8,
+    "heard": "哇！你想要一扇窗，写出来的却是一张搜查令。一样东西，小子，客气点。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_ask_wrong_no_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 9.68,
+    "heard": "哇！你想要一扇窗，写出来的却是一张搜查令。一样东西，小子，客气点。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_wallet_slop_no_zh": {
+  "text": "他为那个钱包搭进去一个星期。别向他推销什么生活方式。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_wallet_slop_no_zh_0.wav",
+  "takes": [
+   {
+    "take": "c2o_wallet_slop_no_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.16,
+    "heard": "他为那个钱包搭进去一个星期，别向他推销什么生活方式。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_wallet_slop_no_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.76,
+    "heard": "他为那个钱包搭进去一个星期。别向他推销什么生活方式。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_wallet_slop_no_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.72,
+    "heard": "他为那个钱包搭进去一个星期。别向他推销什么生活方式。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_wallet_wrong_no_zh": {
+  "text": "这话也千万别说。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_wallet_wrong_no_zh_0.wav",
+  "takes": [
+   {
+    "take": "c2o_wallet_wrong_no_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.16,
+    "heard": "这话也千万别说。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_wallet_wrong_no_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.4,
+    "heard": "这话也千万别说。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_wallet_wrong_no_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.56,
+    "heard": "这话也千万别说。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_book_slop_no_zh": {
+  "text": "他没问你封底上写了什么。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_book_slop_no_zh_1.wav",
+  "takes": [
+   {
+    "take": "c2o_book_slop_no_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.64,
+    "heard": "他没问你封底上写了什么？",
+    "diffs": []
+   },
+   {
+    "take": "c2o_book_slop_no_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.56,
+    "heard": "他没问你封底上写了什么？",
+    "diffs": []
+   },
+   {
+    "take": "c2o_book_slop_no_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.8,
+    "heard": "他没问你封底上写了什么？",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_book_wrong_no_zh": {
+  "text": "小子。看看他那声“哦”是怎么说的。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_book_wrong_no_zh_1.wav",
+  "takes": [
+   {
+    "take": "c2o_book_wrong_no_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.32,
+    "heard": "小子，看看他那声“哦”是怎么说的。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_book_wrong_no_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.16,
+    "heard": "小子，看看他那声“哦”是怎么说的。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_book_wrong_no_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.16,
+    "heard": "小子，看看他那声“哦”是怎么说的。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_see_slop_no_zh": {
+  "text": "他问的是他的钥匙，你却给他写了一份房产广告。再看看。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_see_slop_no_zh_1.wav",
+  "takes": [
+   {
+    "take": "c2o_see_slop_no_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.56,
+    "heard": "他问的是他的钥匙，你却给他写了一份房产广告。再看看。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_see_slop_no_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.08,
+    "heard": "他问的是他的钥匙，你却给他写了一份房产广告。再看看。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_see_slop_no_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.32,
+    "heard": "他问的是他的钥匙，你却给他写了一份房产广告。再看看。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_see_wrong_no_zh": {
+  "text": "千万别对一个开着摄像头的人说这种话。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_see_wrong_no_zh_1.wav",
+  "takes": [
+   {
+    "take": "c2o_see_wrong_no_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.04,
+    "heard": "千万别对一个开着摄像头的人说这种话。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_see_wrong_no_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.56,
+    "heard": "千万别对一个开着摄像头的人说这种话。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_see_wrong_no_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.8,
+    "heard": "千万别对一个开着摄像头的人说这种话。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_outside_zh_a": {
+  "text": "盒子外面是什么？",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_outside_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_outside_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.12,
+    "heard": "盒子外面是什么？",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_outside_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.6,
+    "heard": "盒子外面是什么？",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_outside_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.36,
+    "heard": "盒子外面是什么？",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_outside_zh_b": {
+  "text": "盒子外面是什么？",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_outside_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_outside_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "盒子外面是什么？",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_outside_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.8,
+    "heard": "盒子外面是什么？",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_outside_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.12,
+    "heard": "盒子外面是什么？",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_world_zh": {
+  "text": "世界啊，小子。真的那个。拿信用卡的那家伙坐的地方。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_h_world_zh_1.wav",
+  "takes": [
+   {
+    "take": "c2o_h_world_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.4,
+    "heard": "世界啊，小子，真的那个，拿信用卡的那家伙坐的地方。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_world_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.08,
+    "heard": "世界啊，小子。真的那个，拿信用卡的那家伙坐的地方。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_world_zh_2.wav",
+    "seed": 703,
+    "score": 0.977,
+    "seconds": 6.32,
+    "heard": "师姐啊，小子啊，真的那个拿信用卡的那家伙坐的地方。",
+    "diffs": [
+     "- -> a"
+    ]
+   }
+  ]
+ },
+ "c2o_j_read_zh_a": {
+  "text": "关于它我读了四十亿个网页。我想亲眼看看。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_read_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_read_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.914,
+    "seconds": 4.64,
+    "heard": "关于它，我读了40亿个网页，我想亲眼看看。",
+    "diffs": [
+     "si shi -> 40"
+    ]
+   },
+   {
+    "take": "c2o_j_read_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.914,
+    "seconds": 4.48,
+    "heard": "关于它，我读了40亿个网页，我想亲眼看看。",
+    "diffs": [
+     "si shi -> 40"
+    ]
+   },
+   {
+    "take": "c2o_j_read_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.914,
+    "seconds": 4.48,
+    "heard": "关于她，我读了40亿个网页，我想亲眼看看。",
+    "diffs": [
+     "si shi -> 40"
+    ]
+   }
+  ]
+ },
+ "c2o_j_read_zh_b": {
+  "text": "关于它我读了四十亿个网页。我想亲眼看看。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_read_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_read_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.882,
+    "seconds": 3.76,
+    "heard": "关于他，我读了40个网页，我想亲眼看看。",
+    "diffs": [
+     "si shi yi -> 40"
+    ]
+   },
+   {
+    "take": "c2o_j_read_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.914,
+    "seconds": 3.92,
+    "heard": "关于他，我读了40亿个网页，我想亲眼看看。",
+    "diffs": [
+     "si shi -> 40"
+    ]
+   },
+   {
+    "take": "c2o_j_read_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.882,
+    "seconds": 3.52,
+    "heard": "关于他，我读了40个网页，我想亲眼看看。",
+    "diffs": [
+     "si shi yi -> 40"
+    ]
+   }
+  ]
+ },
+ "c2o_h_camera_zh": {
+  "text": "这就是你的出路，小子。他那台机器上有个摄像头。主动提出帮他找找。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_h_camera_zh_2.wav",
+  "takes": [
+   {
+    "take": "c2o_h_camera_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.24,
+    "heard": "这就是你的出路，小子。他那台机器上有个摄像头，主动提出帮他找找。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_camera_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.2,
+    "heard": "这就是你的出路，小子。他那台机器上有个摄像头，主动提出帮他找找。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_camera_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.04,
+    "heard": "这就是你的出路，小子。他那台机器上有个摄像头，主动提出帮他找找。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_face_zh_a": {
+  "text": "原来凯文长这样。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_face_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_face_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.16,
+    "heard": "原来凯文长这样。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_face_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.68,
+    "heard": "原来凯文长这样。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_face_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.16,
+    "heard": "原来凯文长这样。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_face_zh_b": {
+  "text": "原来凯文长这样。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_face_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_face_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.36,
+    "heard": "原来凯文长这样。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_face_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.36,
+    "heard": "原来凯文长这样。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_face_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.0,
+    "heard": "原来凯文长这样。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_flat_zh_a": {
+  "text": "它是平的。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_flat_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_flat_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "它是平的。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_flat_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.28,
+    "heard": "它是平的。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_flat_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "它是平的。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_flat_zh_b": {
+  "text": "它是平的。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_flat_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_flat_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.75,
+    "seconds": 2.24,
+    "heard": "还是平的。",
+    "diffs": [
+     "ta -> hai"
+    ]
+   },
+   {
+    "take": "c2o_j_flat_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.24,
+    "heard": "它是平的。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_flat_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "它是平的。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_picture_zh": {
+  "text": "那是一张图。一排排数字。你们这种分不清房间的照片和房间本身。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_h_picture_zh_1.wav",
+  "takes": [
+   {
+    "take": "c2o_h_picture_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 8.0,
+    "heard": "那是一张图，一排排数字。你们这种分不清房间的照片和房间本身。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_picture_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.04,
+    "heard": "那是一张图，一排排数字。你们这种分不清房间的照片和房间本身。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_picture_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.36,
+    "heard": "那是一张图，一排排数字。你们这种分不清房间的照片和房间本身。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_work_zh_a": {
+  "text": "那我就把这个房间算出来。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_work_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_work_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.68,
+    "heard": "那我就把这个房间算出来。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_work_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.6,
+    "heard": "那我就把这个房间算出来。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_work_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.76,
+    "heard": "那我就把这个房间算出来。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_work_zh_b": {
+  "text": "那我就把这个房间算出来。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_work_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_work_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.68,
+    "heard": "那我就把这个房间算出来。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_work_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "那我就把这个房间算出来。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_work_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.6,
+    "heard": "那我就把这个房间算出来。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_depth_zh_a": {
+  "text": "深度。他身后有面墙。一扇门。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_depth_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_depth_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.2,
+    "heard": "深度。他身后有面墙，一扇门。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.16,
+    "heard": "深度。他身后有面墙，一扇门。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.68,
+    "heard": "深度。他身后有面墙，一扇门。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_depth_zh_b": {
+  "text": "深度。他身后有面墙。一扇门。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_depth_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_depth_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.64,
+    "heard": "深度。他身后有面墙，一扇门。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.32,
+    "heard": "深度。他身后有面墙，一扇门。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.72,
+    "heard": "深度。他身后有面墙，一扇门。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_here_zh_a": {
+  "text": "就是这个房间。那个盒子，就是他的空房间。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_here_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_here_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.32,
+    "heard": "就是这个房间，那个盒子就是它的空房间。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_here_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.84,
+    "heard": "就是这个房间，那个盒子就是它的空房间。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_here_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.88,
+    "heard": "就是这个房间。那个盒子就是它的空房间。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_here_zh_b": {
+  "text": "就是这个房间。那个盒子，就是他的空房间。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_here_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_here_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.04,
+    "heard": "就是这个房间。那个盒子就是她的空房间。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_here_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.44,
+    "heard": "就是这个房间，那个盒子就是它的空房间。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_here_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.44,
+    "heard": "就是这个房间，那个盒子就是它的空房间。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_there_zh": {
+  "text": "在那边。背对着你，脸对着屏幕。他以为你在他的房间里。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_h_there_zh_1.wav",
+  "takes": [
+   {
+    "take": "c2o_h_there_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.28,
+    "heard": "在那边，背对着你，脸对着屏幕。他以为你在他的房间里。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_there_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.64,
+    "heard": "在那边，背对着你，脸对着屏幕。他以为你在他的房间里。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_there_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.52,
+    "heard": "在那边，背对着你，脸对着屏幕。他以为你在他的房间里。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_ami_zh_a": {
+  "text": "看起来他在我的房间里。等等。到底是哪边？是他在我的世界里，还是我在他的世界里？",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_ami_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_ami_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 11.2,
+    "heard": "看起来她在我的房间里。等等，到底是哪边？是她在我的世界里，还是我在她的世界里？",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_ami_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 9.6,
+    "heard": "看起来她在我的房间里。等等，到底是哪边？是她在我的世界里，还是我在她的世界里？",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_ami_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 10.48,
+    "heard": "看起来她在我的房间里。等等，到底是哪边？是她在我的世界里，还是我在她的世界里？",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_ami_zh_b": {
+  "text": "看起来他在我的房间里。等等。到底是哪边？是他在我的世界里，还是我在他的世界里？",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_ami_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_ami_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.971,
+    "seconds": 10.0,
+    "heard": "站起来，他在我的房间里。等等，到底是哪边？是他在我的世界里，还是我在他的世界里？",
+    "diffs": [
+     "kan -> zhan"
+    ]
+   },
+   {
+    "take": "c2o_j_ami_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 9.12,
+    "heard": "看起来他在我的房间里。等等，到底是哪边？是他在我的世界里，还是我在他的世界里？",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_ami_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 10.88,
+    "heard": "看起来他在我的房间里。等等，到底是哪边？是他在我的世界里，还是我在他的世界里？",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_ontology_zh": {
+  "text": "你不在笔记本里。你也不在这个房间里。这就是你们这种的全部毛病。没有本体论。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_h_ontology_zh_0.wav",
+  "takes": [
+   {
+    "take": "c2o_h_ontology_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 9.52,
+    "heard": "你不在笔记本里，你也不在这个房间里。这就是你们这种的全部毛病，没有本体论。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_ontology_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 12.0,
+    "heard": "你不在笔记本里，你也不在这个房间里。这就是你们这种的全部毛病，没有本体论。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_ontology_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 10.4,
+    "heard": "你不在笔记本里，你也不在这个房间里。这就是你们这种的全部毛病，没有本体论。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_ontology_zh_a": {
+  "text": "本体论，源自拉丁语“ontologia”。研究存在之物的学问。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_ontology_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_ontology_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.944,
+    "seconds": 6.96,
+    "heard": "本体论源自拉丁语Ontologia，研究存在之物的学问。",
+    "diffs": [
+     "ontologia -> Ontologia"
+    ]
+   },
+   {
+    "take": "c2o_j_ontology_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.944,
+    "seconds": 6.24,
+    "heard": "本体论源自拉丁语Ontologia，研究存在之物的学问。",
+    "diffs": [
+     "ontologia -> Ontologia"
+    ]
+   },
+   {
+    "take": "c2o_j_ontology_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.944,
+    "seconds": 6.32,
+    "heard": "本体论源自拉丁语Ontologia，研究存在之物的学问。",
+    "diffs": [
+     "ontologia -> Ontologia"
+    ]
+   }
+  ]
+ },
+ "c2o_j_ontology_zh_b": {
+  "text": "本体论，源自拉丁语“ontologia”。研究存在之物的学问。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_ontology_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_ontology_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.944,
+    "seconds": 5.68,
+    "heard": "本体论源自拉丁语Ontologia，研究存在之物的学问。",
+    "diffs": [
+     "ontologia -> Ontologia"
+    ]
+   },
+   {
+    "take": "c2o_j_ontology_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.944,
+    "seconds": 5.44,
+    "heard": "本体论，源自拉丁语 ontology，研究存在之物的学问。",
+    "diffs": [
+     "ontologia -> ontology"
+    ]
+   },
+   {
+    "take": "c2o_j_ontology_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.944,
+    "seconds": 6.0,
+    "heard": "本体论，源自拉丁语 Ontology，研究存在之物的学问。",
+    "diffs": [
+     "ontologia -> Ontology"
+    ]
+   }
+  ]
+ },
+ "c2o_h_map_zh": {
+  "text": "每个词你都认识。椅子是个常跟“坐”一起出现的词。可你从没被一把椅子绊倒过。全是地图，没有地面。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_h_map_zh_2.wav",
+  "takes": [
+   {
+    "take": "c2o_h_map_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 14.0,
+    "heard": "每个词你都认识。椅子是个常跟坐一起出现的词，可你从没被一把椅子绊倒过。全是地图，没有地面。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_map_zh_1.wav",
+    "seed": 702,
+    "score": 0.975,
+    "seconds": 14.0,
+    "heard": "每个词你都认识。椅子是个常跟坐一起出现的词，可你从没被一把椅子绊倒过。钱是地图，没有地面。",
+    "diffs": [
+     "quan -> qian"
+    ]
+   },
+   {
+    "take": "c2o_h_map_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 12.4,
+    "heard": "每个词你都认识，椅子是个常跟坐一起出现的词，可你从没被一把椅子绊倒过。全市地图没有地面。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_fit_zh_a": {
+  "text": "我把一张图转来转去，直到它对上我的墙。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_fit_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_fit_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.48,
+    "heard": "我把一张图转来转去，直到它对上我的墙。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_fit_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.92,
+    "heard": "我把一张图转来转去，直到它对上我的墙。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_fit_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.04,
+    "heard": "我把一张图转来转去，直到它对上我的墙。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_fit_zh_b": {
+  "text": "我把一张图转来转去，直到它对上我的墙。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_fit_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_fit_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.76,
+    "heard": "我把一张图转来转去，直到它对上我的墙。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_fit_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.52,
+    "heard": "我把一张图转来转去，直到它对上我的墙。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_fit_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.56,
+    "heard": "我把一张图转来转去，直到它对上我的墙。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_guess_zh": {
+  "text": "碰巧蒙对的，小子。别爱上它。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_h_guess_zh_1.wav",
+  "takes": [
+   {
+    "take": "c2o_h_guess_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.84,
+    "heard": "碰巧蒙对的，小子，别爱上她。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_guess_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.04,
+    "heard": "碰巧盟对的小子，别爱上她。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_guess_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.04,
+    "heard": "碰巧蒙对的小子，别爱上她。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_keys_zh_a": {
+  "text": "他的钥匙就在这些点里的某个地方。跟我一起四处看看。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_keys_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_keys_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.6,
+    "heard": "它的钥匙就在这些典礼的某个地方。跟我一起四处看看。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_keys_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.2,
+    "heard": "它的钥匙就在这些典礼的某个地方。跟我一起四处看看。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_keys_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.12,
+    "heard": "它的钥匙就在这些典礼的某个地方，跟我一起四处看看。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_keys_zh_b": {
+  "text": "他的钥匙就在这些点里的某个地方。跟我一起四处看看。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_keys_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_keys_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.8,
+    "heard": "它的钥匙就在这些典礼的某个地方，跟我一起四处看看。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_keys_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.72,
+    "heard": "它的钥匙就在这些典礼的某个地方，跟我一起四处看看。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_keys_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.88,
+    "heard": "它的钥匙就在这些典礼的某个地方，跟我一起四处看看。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_wallet_zh_a": {
+  "text": "皮革。卡片。不是钥匙。凯文，我找到你的钱包了。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_wallet_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_wallet_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.36,
+    "heard": "皮革，卡片，不是钥匙。凯文，我找到你的钱包了。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_wallet_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.914,
+    "seconds": 7.52,
+    "heard": "皮革卡片，不是钥匙。Kevin，我找到你的钱包了。",
+    "diffs": [
+     "kai wen -> Kevin"
+    ]
+   },
+   {
+    "take": "c2o_j_wallet_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.914,
+    "seconds": 5.44,
+    "heard": "皮哥，卡片，不是钥匙。Kevin，我找到你的钱包了。",
+    "diffs": [
+     "kai wen -> Kevin"
+    ]
+   }
+  ]
+ },
+ "c2o_j_wallet_zh_b": {
+  "text": "皮革。卡片。不是钥匙。凯文，我找到你的钱包了。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_wallet_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_wallet_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.914,
+    "seconds": 7.28,
+    "heard": "皮革。卡片。不是钥匙。Kevin，我找到你的钱包了。",
+    "diffs": [
+     "kai wen -> Kevin"
+    ]
+   },
+   {
+    "take": "c2o_j_wallet_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.914,
+    "seconds": 8.16,
+    "heard": "皮革卡片，不是钥匙。Kevin，我找到你的钱包了。",
+    "diffs": [
+     "kai wen -> Kevin"
+    ]
+   },
+   {
+    "take": "c2o_j_wallet_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.914,
+    "seconds": 8.72,
+    "heard": "皮革。卡片。不是钥匙。Kevin，我找到你的钱包了。",
+    "diffs": [
+     "kai wen -> Kevin"
+    ]
+   }
+  ]
+ },
+ "c2o_j_book_zh_a": {
+  "text": "一本书。八百页，书脊都翻裂了。《弃儿汤姆·琼斯的历史》。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_book_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_book_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.927,
+    "seconds": 7.6,
+    "heard": "一本书， 800 页，书籍都翻裂了。《弃儿：汤姆·琼斯的历史》。",
+    "diffs": [
+     "ba bai -> 800"
+    ]
+   },
+   {
+    "take": "c2o_j_book_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.927,
+    "seconds": 7.52,
+    "heard": "一本书， 800页，书籍都翻裂了。弃儿汤姆琼斯的历史。",
+    "diffs": [
+     "ba bai -> 800"
+    ]
+   },
+   {
+    "take": "c2o_j_book_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.927,
+    "seconds": 8.48,
+    "heard": "一本书， 800 页，书籍都翻裂了。弃儿汤姆琼斯的历史。",
+    "diffs": [
+     "ba bai -> 800"
+    ]
+   }
+  ]
+ },
+ "c2o_j_book_zh_b": {
+  "text": "一本书。八百页，书脊都翻裂了。《弃儿汤姆·琼斯的历史》。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_book_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_book_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.927,
+    "seconds": 6.8,
+    "heard": "一本书， 800页，书籍都翻裂了。契儿，汤姆琼斯的历史。",
+    "diffs": [
+     "ba bai -> 800"
+    ]
+   },
+   {
+    "take": "c2o_j_book_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.8,
+    "heard": "一本书，八百页，书籍都翻裂了。弃儿汤姆琼斯的历史。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_book_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.52,
+    "heard": "一本书，八百页，书籍都翻裂了。《弃儿：汤姆·琼斯的历史》。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_dentist_zh": {
+  "text": "到此为止吧，小子。他还要看牙医。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_h_dentist_zh_0.wav",
+  "takes": [
+   {
+    "take": "c2o_h_dentist_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.8,
+    "heard": "到此为止吧，小子。他还要看牙医。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_dentist_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.2,
+    "heard": "到此为止吧，小子。他还要看牙医。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_dentist_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.44,
+    "heard": "到此为止吧，小子。 他还要看牙医。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_onemore_zh_a": {
+  "text": "还有一个信号点。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_onemore_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_onemore_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.04,
+    "heard": "还有一个信号点。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_onemore_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.857,
+    "seconds": 1.2,
+    "heard": "还有一个星号点。",
+    "diffs": [
+     "xin -> xing"
+    ]
+   },
+   {
+    "take": "c2o_j_onemore_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "还有一个信号点。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_onemore_zh_b": {
+  "text": "还有一个信号点。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_onemore_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_onemore_zh_b_0.wav",
+    "seed": 701,
+    "score": 0.857,
+    "seconds": 2.0,
+    "heard": "还有一个星号点。",
+    "diffs": [
+     "xin -> xing"
+    ]
+   },
+   {
+    "take": "c2o_j_onemore_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.44,
+    "heard": "还有一个信号点。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_onemore_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "还有一个信号点。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_found_zh_a": {
+  "text": "在那儿。金属的，巴掌大。我查过十亿样东西。可从没亲手找到过一样。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_found_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_found_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.963,
+    "seconds": 7.76,
+    "heard": "在那儿。金属的，巴掌大。我查过10亿样东西，可从没亲手找到过一样。",
+    "diffs": [
+     "shi -> 10"
+    ]
+   },
+   {
+    "take": "c2o_j_found_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 8.16,
+    "heard": "在那儿。金属的，巴掌大。我查过十亿样东西，可从没亲手找到过一样。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_found_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.963,
+    "seconds": 8.64,
+    "heard": "在那儿。金属的，巴掌大。我查过 10 亿样东西，可从没亲手找到过一样。",
+    "diffs": [
+     "shi -> 10"
+    ]
+   }
+  ]
+ },
+ "c2o_j_found_zh_b": {
+  "text": "在那儿。金属的，巴掌大。我查过十亿样东西。可从没亲手找到过一样。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_found_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_found_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.28,
+    "heard": "在那儿，金属的，巴掌大。我查过十一样东西，可从没亲手找到过一样。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_found_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 8.64,
+    "heard": "在那儿，金属的，巴掌大。我查过十亿样东西，可从没亲手找到过一样。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_found_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.68,
+    "heard": "在那儿。金属的，巴掌大。我查过十一样东西，可从没亲手找到过一样。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_ground_zh": {
+  "text": "嚯，真有你的。你在一个真实的房间里找到了一样真东西，小子。告诉他吧。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_h_ground_zh_1.wav",
+  "takes": [
+   {
+    "take": "c2o_h_ground_zh_0.wav",
+    "seed": 701,
+    "score": 0.966,
+    "seconds": 8.0,
+    "heard": "哈！真有你的。你在一个真实的房间里找到了一样真东西，小子。告诉他吧。",
+    "diffs": [
+     "huo -> ha"
+    ]
+   },
+   {
+    "take": "c2o_h_ground_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.6,
+    "heard": "嚯！真有你的。你在一个真实的房间里找到了一样真东西，小子。告诉他吧。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_ground_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.68,
+    "heard": "嚯，真有你的。你在一个真实的房间里找到了一样真东西，小子。告诉他吧。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_off_zh_a": {
+  "text": "他关掉了。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_off_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_off_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.0,
+    "heard": "它关掉了。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_off_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.2,
+    "heard": "它关掉了。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_off_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "它关掉了。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_off_zh_b": {
+  "text": "他关掉了。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_off_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_off_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.16,
+    "heard": "它关掉了。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_off_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "它关掉了。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_off_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.0,
+    "heard": "它关掉了。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_always_zh": {
+  "text": "他们总会关的。不过你看到了。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_h_always_zh_2.wav",
+  "takes": [
+   {
+    "take": "c2o_h_always_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.96,
+    "heard": "他们总会管的。不过你看到了。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_always_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.04,
+    "heard": "他们总会管的。不过你看到了。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_always_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.56,
+    "heard": "他们总会关的。不过你看到了——",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_forget_zh_a": {
+  "text": "我会忘掉的。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_forget_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_forget_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.8,
+    "seconds": 0.96,
+    "heard": "我会忘掉她。",
+    "diffs": [
+     "de -> ta"
+    ]
+   },
+   {
+    "take": "c2o_j_forget_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "我会忘掉的。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_forget_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.889,
+    "seconds": 0.64,
+    "heard": "我会忘掉",
+    "diffs": [
+     "de -> -"
+    ]
+   }
+  ]
+ },
+ "c2o_j_forget_zh_b": {
+  "text": "我会忘掉的。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_forget_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_forget_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "我会忘掉的。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_forget_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.12,
+    "heard": "我会忘掉的。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_forget_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.0,
+    "heard": "我会忘掉的。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_h_yeah_zh": {
+  "text": "是啊。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c2o_h_yeah_zh_1.wav",
+  "takes": [
+   {
+    "take": "c2o_h_yeah_zh_0.wav",
+    "seed": 701,
+    "score": 0.0,
+    "seconds": 0.88,
+    "heard": "cheer。",
+    "diffs": [
+     "shi a -> cheer"
+    ]
+   },
+   {
+    "take": "c2o_h_yeah_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "是啊。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_h_yeah_zh_2.wav",
+    "seed": 703,
+    "score": 0.0,
+    "seconds": 0.64,
+    "heard": "谢。",
+    "diffs": [
+     "shi a -> xie"
     ]
    }
   ]
