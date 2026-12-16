@@ -22,8 +22,9 @@ private val VIOLET_HOT = Color4(1f, 0.85f, 1f, 1f)
  */
 class Mara(private val root: Entity) {
     private lateinit var pivot: Entity
-    private lateinit var coreMat: UnlitMaterial
-    private lateinit var ringMat: UnlitMaterial
+    /** Brightness setters for the core and the ring: light materials when the graphs load, else flat opacity. */
+    private lateinit var coreFade: (Float) -> Unit
+    private lateinit var ringFade: (Float) -> Unit
     private val moons = ArrayList<Entity>()
     private lateinit var ring: Entity
     private var shown = 0f
@@ -33,14 +34,22 @@ class Mara(private val root: Entity) {
     fun build() {
         pivot = Entity().place(PARKED)
         root.addChild(pivot)
-        coreMat = glow(VIOLET_HOT, 0.9f)
-        pivot.addChild(ModelEntity(MeshResource.createSphere(0.03f), coreMat).place(Vector3(0f, 0f, 0f)).also { it.components.set(SortAsUIElementComponent(-400f)) })
-        ringMat = glow(VIOLET, 0.7f)
-        ring = meshEntity("mara_ring", ringMat) {
+        // Her core: violet glass with light inside (Orb) in a glow (Halo); her ring a line of light (Tube).
+        val orb = Shaders.params("Orb") { set("Core", VIOLET); set("Glass", Color4(0.05f, 0.02f, 0.07f, 1f)) }
+        val coreMat = glow(VIOLET_HOT, 0.9f)
+        pivot.addChild(ModelEntity(MeshResource.createSphere(0.03f), orb?.material ?: coreMat).place(Vector3(0f, 0f, 0f)).also { it.components.set(SortAsUIElementComponent(-400f)) })
+        val halo = if (orb != null) Shaders.params("Halo") { set("Color", VIOLET); set("Inner", 0.45f) } else null
+        halo?.let { h -> pivot.addChild(ModelEntity(MeshResource.createSphere(0.066f), h.material).place(Vector3(0f, 0f, 0f))) }
+        coreFade = if (orb != null) { v -> orb.set("Gain", 0.4f + 1.6f * v, 0.01f); orb.set("Charge", v, 0.01f); halo?.set("Gain", 0.15f + 0.35f * v, 0.01f) } else { v -> coreMat.setOpacity(v) }
+        val tube = Shaders.params("Tube") { set("Color", VIOLET); set("Pulse", 0.6f); set("Density", 12f); set("Speed", 0.08f) }
+        val ringMat = glow(VIOLET, 0.7f)
+        ringFade = if (tube != null) { v -> tube.set("Gain", 1.4f * v, 0.01f) } else { v -> ringMat.setOpacity(v) }
+        val w = if (tube != null) 2.6f else 1f
+        ring = meshEntity("mara_ring", tube?.material ?: ringMat) {
             val seg = 40; val r = 0.065f
             for (k in 0 until seg) {
                 val a0 = k * 2 * Math.PI.toFloat() / seg; val a1 = (k + 1) * 2 * Math.PI.toFloat() / seg
-                strip(Vector3(cos(a0) * r, 0f, sin(a0) * r), Vector3(cos(a1) * r, 0f, sin(a1) * r), 0.004f, UP)
+                strip(Vector3(cos(a0) * r, 0f, sin(a0) * r), Vector3(cos(a1) * r, 0f, sin(a1) * r), 0.004f * w, UP, u0 = k * r * 2 * Math.PI.toFloat() / seg)
             }
         }.place(Vector3(0f, 0f, 0f))
         ring.components.set(SortAsUIElementComponent(-401f))
@@ -61,8 +70,8 @@ class Mara(private val root: Entity) {
         if (shown < 0.01f) { pivot.move(PARKED); return }
         val at = Layout.mara() + Vector3(0f, 0.01f * sin(time * 1.3f), 0f)
         pivot.move(at, Layout.facing(at), shown * (1.5f + 0.35f * level))
-        coreMat.setOpacity(0.55f + 0.45f * level)
-        ringMat.setOpacity(0.5f + 0.3f * level)
+        coreFade(0.55f + 0.45f * level)
+        ringFade(0.5f + 0.3f * level)
         ring.move(Vector3(0f, 0f, 0f), Quat(Vector3(1f, 0f, 0.3f).normalized(), 0.5f) * Quat(UP, time * 0.6f))
         for ((k, m) in moons.withIndex()) {
             val a = time * (1.4f + 0.35f * k) + k * 2.1f

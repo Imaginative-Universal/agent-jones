@@ -139,6 +139,10 @@ class Room(private val root: Entity) {
     private val lit = ArrayList<Entity>()
     private lateinit var litMat: UnlitMaterial
     private lateinit var traceMat: UnlitMaterial
+    /** The lit signals as lines of light with current running along them (the Tube graph); null: flat [litMat]. */
+    private var litTube: Params? = null
+    /** How wide the lit signals are drawn: lines of light fade to their edges, so they are drawn wider. */
+    @Volatile private var hotWidth = 0.009f
     /** The walls drawn now are the scanned ones. */
     var realWalls = false
         private set
@@ -196,6 +200,8 @@ class Room(private val root: Entity) {
 
         traceMat = glow(CYAN, 0.22f)
         litMat = glow(CYAN_HOT, 0f)
+        litTube = Shaders.params("Tube") { set("Color", CYAN_HOT); set("Gain", 0f); set("Pulse", 1f); set("Density", 1.6f); set("Speed", 0.35f) }
+        if (litTube != null) hotWidth = 0.02f
         sparks.build()
         kotlinx.coroutines.runBlocking { applyWalls(prepareWalls(emptyList())) }
 
@@ -262,7 +268,7 @@ class Room(private val root: Entity) {
             if (m.dim[i].isEmpty) continue
             newTraces += meshEntity("traces$i", traceMat, m.dim[i]).place(PARKED)
             val hot = m.hot[i].takeUnless { it.isEmpty } ?: MeshBuilder().apply { square(PARKED, 0.001f, Vector3(1f, 0f, 0f), UP) }
-            newLit += meshEntity("lit$i", litMat, hot).place(PARKED)
+            newLit += meshEntity("lit$i", litTube?.material ?: litMat, hot).place(PARKED)
             pause()
         }
         (traces + lit).forEach { runCatching { it.removeFromParent() } }
@@ -351,6 +357,7 @@ class Room(private val root: Entity) {
             val neon = look == Look.NETWORK
             traceMat.setBaseColor(if (neon) MAGENTA else CYAN)
             litMat.setBaseColor(if (neon) MAGENTA_HOT else CYAN_HOT)
+            litTube?.set("Color", if (neon) MAGENTA_HOT else CYAN_HOT)
         }
         // An alarm floods the dark red in pulses and turns the circuits red; once it fades the look's colours return.
         if (alarm > 0.001f) {
@@ -358,6 +365,7 @@ class Room(private val root: Entity) {
             domeMat.setBaseColor(Color4(0.006f + 0.28f * alarm, 0f, 0.014f * (1f - alarm), 1f))
             traceMat.setBaseColor(mix(if (look == Look.NETWORK) MAGENTA else CYAN, RED, alarm))
             litMat.setBaseColor(mix(if (look == Look.NETWORK) MAGENTA_HOT else CYAN_HOT, RED, alarm))
+            litTube?.set("Color", mix(if (look == Look.NETWORK) MAGENTA_HOT else CYAN_HOT, RED, alarm))
         } else if (alarmed) { alarmed = false; tinted = null }
         darkness = ease(darkness, wantDark, dt, if (wantDark > darkness) 0.25f else 1.2f)
         domeMat.setOpacity(darkness)
@@ -381,6 +389,7 @@ class Room(private val root: Entity) {
             traces[i].fade(circuits * flicker(i))
         }
         litMat.setOpacity(circuits * (0.15f + 0.55f * (0.5f + 0.5f * sin(time * 1.7f))))
+        litTube?.set("Gain", circuits * (0.45f + 0.35f * (0.5f + 0.5f * sin(time * 1.7f))), 0.01f)
         sparks.update(dt, circuits, look == Look.NETWORK, busy = credits)
 
         val picking = options > 0 && !blackout
@@ -503,7 +512,12 @@ class Room(private val root: Entity) {
         }
         fun draw(b: MeshBuilder, subset: List<List<Pair<Int, Int>>>, width: Float) {
             for (p in subset) {
-                for (k in 0 until p.size - 1) b.strip(at(p[k].first, p[k].second), at(p[k + 1].first, p[k + 1].second), width, n)
+                // u runs on round the corners, so the current in a line of light flows down the whole path.
+                var u = 0f
+                for (k in 0 until p.size - 1) {
+                    val a = at(p[k].first, p[k].second); val e = at(p[k + 1].first, p[k + 1].second)
+                    b.strip(a, e, width, n, u0 = u); u += (e - a).len()
+                }
                 b.square(at(p.first().first, p.first().second), 0.022f, along, UP)
                 b.square(at(p.last().first, p.last().second), 0.03f, along, UP)
             }
@@ -524,7 +538,7 @@ class Room(private val root: Entity) {
         val hot = paths.filterIndexed { i, _ -> i % 4 == wall % 4 }
         // The traces as points too, for the pulses that run along them (WallSparks), just off the wall.
         val lines = paths.map { p -> p.map { (c, r) -> at(c, r) + n * 0.004f } }
-        return Triple({ b -> draw(b, paths, 0.007f); frame(b) }, { b -> draw(b, hot, 0.009f) }, lines)
+        return Triple({ b -> draw(b, paths, 0.007f); frame(b) }, { b -> draw(b, hot, hotWidth) }, lines)
     }
 }
 

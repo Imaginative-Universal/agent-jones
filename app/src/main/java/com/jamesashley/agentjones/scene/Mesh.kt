@@ -8,6 +8,7 @@ import com.pico.spatial.core.ecs.ModelEntity
 import com.pico.spatial.core.ecs.OpacityControllerComponent
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
+import com.pico.spatial.core.ecs.resource.Material
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.MeshModel
 import com.pico.spatial.core.ecs.resource.MeshResource
@@ -76,12 +77,16 @@ class MeshBuilder {
         indices += i; indices += i + 2; indices += i + 3
     }
 
-    /** A strip [width] wide from [a] to [b], lying in the plane whose normal is [n]. */
-    fun strip(a: Vector3, b: Vector3, width: Float, n: Vector3) {
+    /**
+     * A strip [width] wide from [a] to [b], lying in the plane whose normal is [n]. Its uv runs u along it in metres
+     * (from [u0]) and v across it, 0 to 1: the `Tube` graph draws a line of light from them.
+     */
+    fun strip(a: Vector3, b: Vector3, width: Float, n: Vector3, u0: Float = 0f) {
         val d = b - a
-        if (d.len() < 1e-6f) return
+        val l = d.len()
+        if (l < 1e-6f) return
         val side = d.cross(n).normalized() * (width / 2)
-        quad(a - side, b - side, b + side, a + side)
+        quadUv(a - side, b - side, b + side, a + side, Vector2(u0, 0f), Vector2(u0 + l, 0f), Vector2(u0 + l, 1f), Vector2(u0, 1f))
     }
 
     /**
@@ -136,10 +141,14 @@ class MeshBuilder {
         strip(a, b, width, d.cross(n1).normalized())
     }
 
-    /** A square [size] across centred on [c], in the plane spanned by [u] and [v] (unit vectors). */
+    /**
+     * A square [size] across centred on [c], in the plane spanned by [u] and [v] (unit vectors). Its uv is v 0.5 all
+     * over, the middle of a line of light (the Tube graph), so a pad on a lit trace shows solid.
+     */
     fun square(c: Vector3, size: Float, u: Vector3, v: Vector3) {
         val h = size / 2
-        quad(c - u * h - v * h, c + u * h - v * h, c + u * h + v * h, c - u * h + v * h)
+        val m = Vector2(0f, 0.5f)
+        quadUv(c - u * h - v * h, c + u * h - v * h, c + u * h + v * h, c - u * h + v * h, m, m, m, m)
     }
 
     /** A small cube centred on [c]: a point of the cloud, seen from any side. */
@@ -166,10 +175,10 @@ fun glow(color: Color4, opacity: Float = 1f): UnlitMaterial = UnlitMaterial.crea
     setCullingMode(MaterialCullingMode.NONE)
 }
 
-fun meshEntity(name: String, material: UnlitMaterial, build: MeshBuilder.() -> Unit): Entity =
+fun meshEntity(name: String, material: Material, build: MeshBuilder.() -> Unit): Entity =
     meshEntity(name, material, MeshBuilder().apply(build))
 
-fun meshEntity(name: String, material: UnlitMaterial, b: MeshBuilder): Entity {
+fun meshEntity(name: String, material: Material, b: MeshBuilder): Entity {
     Log.i(Game.TAG, "mesh $name: ${b.quads} quads")
     return ModelEntity(b.build(name), material)
 }

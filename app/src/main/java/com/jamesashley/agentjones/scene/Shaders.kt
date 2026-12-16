@@ -4,6 +4,8 @@ import android.util.Log
 import com.jamesashley.agentjones.Game
 import com.pico.spatial.core.ecs.resource.AssetBundle
 import com.pico.spatial.core.ecs.resource.ShaderGraphMaterial
+import com.pico.spatial.core.math.Color3
+import com.pico.spatial.core.math.Color4
 
 /**
  * Agent Jones's Shader Graph materials, from the bundle tools/shaders/pack.ps1 writes (Hologram: the chapter 5
@@ -30,6 +32,9 @@ object Shaders {
             .getOrNull()
     }
 
+    /** [load] wrapped in a [Params] with [init] set, or null. */
+    fun params(name: String, init: Params.() -> Unit = {}): Params? = load(name)?.let { Params(it).apply(init) }
+
     /** A new instance of the material called [name], or null. Main thread. */
     fun load(name: String): ShaderGraphMaterial? {
         val b = bundle() ?: return null
@@ -43,5 +48,30 @@ object Shaders {
         }
         Log.w(Game.TAG, "shaders: $name did not load")
         return null
+    }
+}
+
+/**
+ * A Shader Graph material whose parameters are set every frame: each value is sent only when it has changed, so a
+ * frame that changes nothing costs nothing. Colours are sent as they are: a graph's unlit output reaches the display
+ * without re-encoding (amber sent as linear came out red on the emulator, 16 December), so the game's palette values
+ * look the same in a graph as on an UnlitMaterial. A Color3 parameter does not pass 1: put gains in floats.
+ */
+class Params(val material: ShaderGraphMaterial) {
+    private val floats = HashMap<String, Float>()
+    private val colours = HashMap<String, Color4>()
+
+    fun set(name: String, v: Float, eps: Float = 0.003f) {
+        val old = floats[name]
+        if (old != null && kotlin.math.abs(old - v) <= eps) return
+        floats[name] = v
+        runCatching { material.setParameter(name, v) }
+    }
+
+    fun set(name: String, c: Color4) {
+        val old = colours[name]
+        if (old != null && old.red == c.red && old.green == c.green && old.blue == c.blue) return
+        colours[name] = c
+        runCatching { material.setParameter(name, Color3(c.red, c.green, c.blue)) }
     }
 }

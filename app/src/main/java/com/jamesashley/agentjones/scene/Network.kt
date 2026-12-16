@@ -6,6 +6,10 @@ import com.jamesashley.agentjones.TagView
 import com.jamesashley.agentjones.core.Beat
 import com.jamesashley.agentjones.core.NodeKind
 import com.pico.spatial.core.ecs.CollisionComponent
+import com.pico.spatial.core.ecs.EnvironmentLightingSettingsComponent
+import com.pico.spatial.core.ecs.PointLightComponent
+import com.pico.spatial.core.ecs.resource.BlendingMode
+import com.pico.spatial.core.ecs.resource.PhysicallyBasedMaterial
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.HoverEffectComponent
 import com.pico.spatial.core.ecs.InteractableComponent
@@ -37,12 +41,18 @@ import kotlin.random.Random
 class Network(private val root: Entity) {
     var tags: List<Entity?> = emptyList()
 
-    private class NodeView(val entity: Entity, val material: UnlitMaterial) { var id: String? = null }
+    /**
+     * A node: a glass ball with light inside ([orb], the `Orb` graph) in a glow ([halo]); when the graphs did not load,
+     * the flat [material] of old.
+     */
+    private class NodeView(val entity: Entity, val material: UnlitMaterial, val orb: Params?, val halo: Params?) { var id: String? = null }
 
     private val nodes = ArrayList<NodeView>()
     private val hunters = ArrayList<Entity>()
     private val hunterPos = ArrayList<Vector3>()
     private lateinit var halo: Entity
+    private lateinit var jonesLight: Entity
+    private lateinit var chargeLight: Entity
     private var haloPos = PARKED
     private var links: Entity? = null
     private var hot: Entity? = null
@@ -77,6 +87,9 @@ class Network(private val root: Entity) {
     private val plasmaCore = ArrayList<Pair<Entity, UnlitMaterial>>()
     private val spots = ArrayList<Pair<Entity, UnlitMaterial>>()
     private val flashes = ArrayList<Pair<Entity, UnlitMaterial>>()
+    /** With the graphs: each plasma segment one line of light (core and glow in one), and each flash a burst of glow. */
+    private val plasmaTube = ArrayList<Pair<Entity, Params>>()
+    private val flashGlow = ArrayList<Params?>()
     private val flashT = FloatArray(MAX_NODES)
     private val flashRed = BooleanArray(MAX_NODES)
     private val sparks = Sparks(root)
@@ -85,50 +98,81 @@ class Network(private val root: Entity) {
     private val bends = FloatArray(FILAMENTS * FIL_SEGS * 2)
 
     fun build() {
-        val sphere = MeshResource.createSphere(0.028f)
+        val sphere = MeshResource.createSphere(NODE_R)
+        val haloMesh = MeshResource.createSphere(NODE_R * HALO_X)
         for (i in 0 until MAX_NODES) {
             val m = glow(PLAIN, 0.9f)
-            val e = ModelEntity(sphere, m).place(PARKED)
+            val orb = Shaders.params("Orb")
+            val e = ModelEntity(sphere, orb?.material ?: m).place(PARKED)
+            // The room's reflection in the glass, dimmed as the network darkens the room.
+            if (orb != null) e.components.set(EnvironmentLightingSettingsComponent(ENV_DIM))
+            val halo = if (orb == null) null else Shaders.params("Halo") { set("Inner", 1f / HALO_X); set("Gain", 0.2f) }
+            halo?.let { h -> e.addChild(ModelEntity(haloMesh, h.material).place(Vector3(0f, 0f, 0f))) }
             e.components.set(InteractableComponent())
             // A 7 cm tap box: at 12 cm a hand still reaching counted as a tap, and the marker hopped before the finger got there.
             e.components.set(CollisionComponent(collisionShape = listOf(ShapeResource.createBox(Vector3(0.07f, 0.07f, 0.07f))), physicsMaterial = PhysicsMaterialResource()))
             e.components.set(HoverEffectComponent())
             e.components.set(SortAsUIElementComponent(-420f))
             root.addChild(e)
-            nodes += NodeView(e, m)
+            nodes += NodeView(e, m, orb, halo)
         }
         val red = glow(RED, 0.95f)
         repeat(MAX_HUNTERS) {
-            val h = meshEntity("hunter$it", red) {
+            // A hunter: a block of dark red metal, its seams lit, on three spikes of red light. Flat red when the graphs
+            // did not load.
+            val spikes = Shaders.params("Tube") { set("Color", RED); set("Gain", 1.2f); set("Pulse", 0.8f); set("Density", 8f); set("Speed", 0.25f) }
+            val h = if (spikes == null) meshEntity("hunter$it", red) {
                 cube(Vector3(0f, 0f, 0f), 0.045f)
                 rod(Vector3(-0.045f, 0f, 0f), Vector3(0.045f, 0f, 0f), 0.006f)
                 rod(Vector3(0f, -0.045f, 0f), Vector3(0f, 0.045f, 0f), 0.006f)
                 rod(Vector3(0f, 0f, -0.045f), Vector3(0f, 0f, 0.045f), 0.006f)
-            }.place(PARKED)
+            } else meshEntity("hunter$it", spikes.material) {
+                rod(Vector3(-0.06f, 0f, 0f), Vector3(0.06f, 0f, 0f), 0.016f)
+                rod(Vector3(0f, -0.06f, 0f), Vector3(0f, 0.06f, 0f), 0.016f)
+                rod(Vector3(0f, 0f, -0.06f), Vector3(0f, 0f, 0.06f), 0.016f)
+            }.also { s ->
+                s.addChild(ModelEntity(MeshResource.createBox(Vector3(0.04f, 0.04f, 0.04f), 0.004f), PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
+                    setBaseColor(Color4(0.35f, 0.03f, 0.03f, 1f)); setMetallic(1f); setRoughness(0.28f); setEmissiveColor(Color4(0.45f, 0.02f, 0.02f, 1f))
+                }).place(Vector3(0f, 0f, 0f)).apply { components.set(EnvironmentLightingSettingsComponent(ENV_DIM)) })
+            }
+            h.place(PARKED)
             h.components.set(SortAsUIElementComponent(-410f))
             root.addChild(h); hunters += h; hunterPos += PARKED
         }
-        halo = meshEntity("halo", glow(JONES, 0.95f)) {
+        halo = meshEntity("halo", Shaders.params("Tube") { set("Color", JONES); set("Gain", 1.3f) }?.material ?: glow(JONES, 0.95f)) {
             val seg = 28; val r = 0.06f
             for (k in 0 until seg) {
                 val a0 = k * 2 * Math.PI.toFloat() / seg; val a1 = (k + 1) * 2 * Math.PI.toFloat() / seg
-                strip(Vector3(kotlin.math.cos(a0) * r, kotlin.math.sin(a0) * r, 0f), Vector3(kotlin.math.cos(a1) * r, kotlin.math.sin(a1) * r, 0f), 0.014f, Vector3(0f, 0f, 1f))
+                strip(Vector3(kotlin.math.cos(a0) * r, kotlin.math.sin(a0) * r, 0f), Vector3(kotlin.math.cos(a1) * r, kotlin.math.sin(a1) * r, 0f), 0.022f, Vector3(0f, 0f, 1f))
             }
         }.place(PARKED)
         halo.components.set(SortAsUIElementComponent(-405f))
         root.addChild(halo)
+        // Real light: cyan from Jones's node, violet (red on a guarded ball) from the ball a hand is charging. Both
+        // light the glass of the balls round them.
+        jonesLight = Entity().place(PARKED).apply { components.set(PointLightComponent(JONES, 0f, 0.9f)) }
+        chargeLight = Entity().place(PARKED).apply { components.set(PointLightComponent(PLASMA_GLOW, 0f, 0.7f)) }
+        root.addChild(jonesLight); root.addChild(chargeLight)
         val aura = MeshResource.createSphere(0.055f)
         val flash = MeshResource.createSphere(0.1f)
         repeat(MAX_NODES) {
             val a = glow(SPARK, 0f); val e = ModelEntity(aura, a).place(PARKED)
             e.components.set(SortAsUIElementComponent(-421f)); root.addChild(e); auras += e to a
-            val f = glow(SPARK, 0f); val fe = ModelEntity(flash, f).place(PARKED)
-            fe.components.set(SortAsUIElementComponent(-404f)); root.addChild(fe); flashes += fe to f
+            val f = glow(SPARK, 0f)
+            val fg = if (nodes.firstOrNull()?.orb != null) Shaders.params("Halo") { set("Inner", 0f); set("Gain", 0f) } else null
+            val fe = ModelEntity(flash, fg?.material ?: f).place(PARKED)
+            fe.components.set(SortAsUIElementComponent(-404f)); root.addChild(fe); flashes += fe to f; flashGlow += fg
         }
         // Plasma segments: unit rods along +Y, stretched and turned each frame.
         val wide = MeshBuilder().apply { rod(Vector3(0f, 0f, 0f), Vector3(0f, 1f, 0f), 0.009f) }.build("plasmaGlow")
         val thin = MeshBuilder().apply { rod(Vector3(0f, 0f, 0f), Vector3(0f, 1f, 0f), 0.0022f) }.build("plasmaCore")
-        repeat(FILAMENTS * FIL_SEGS) {
+        val tubeRod = MeshBuilder().apply { rod(Vector3(0f, 0f, 0f), Vector3(0f, 1f, 0f), 0.016f) }.build("plasmaTube")
+        if (nodes.firstOrNull()?.orb != null) repeat(FILAMENTS * FIL_SEGS) {
+            val t = Shaders.params("Tube") { set("Gain", 0f) } ?: return@repeat
+            val te = ModelEntity(tubeRod, t.material).place(PARKED)
+            te.components.set(SortAsUIElementComponent(-406f)); root.addChild(te); plasmaTube += te to t
+        }
+        if (plasmaTube.size != FILAMENTS * FIL_SEGS) repeat(FILAMENTS * FIL_SEGS) {
             val g = glow(PLASMA_GLOW, 0f); val ge = ModelEntity(wide, g).place(PARKED)
             ge.components.set(SortAsUIElementComponent(-406f)); root.addChild(ge); plasmaGlow += ge to g
             val c = glow(PLASMA_CORE, 0f); val ce = ModelEntity(thin, c).place(PARKED)
@@ -193,7 +237,10 @@ class Network(private val root: Entity) {
             hot?.removeFromParent(); hot = null; hotFrom = null
             nodes.forEach { it.id = null; it.entity.move(PARKED) }
             if (r != null) {
-                links = meshEntity("links", glow(LINK, 0.45f)) { r.links.forEach { (a, b) -> rod(where(r, a), where(r, b), 0.004f) } }.also {
+                // A rebuilt mesh needs a fresh material (removing an entity closes its material), and a graph's later
+                // instances load in about a millisecond.
+                val tube = Shaders.params("Tube") { set("Color", LINK); set("Gain", 0.7f) }
+                links = meshEntity("links", tube?.material ?: glow(LINK, 0.45f)) { r.links.forEach { (a, b) -> rod(where(r, a), where(r, b), if (tube != null) 0.012f else 0.004f) } }.also {
                     it.components.set(SortAsUIElementComponent(-430f)); root.addChild(it.place(Vector3(0f, 0f, 0f)))
                 }
                 val rnd = Random(3)
@@ -207,8 +254,9 @@ class Network(private val root: Entity) {
                 haloPos = at?.let { where(r, it) } ?: PARKED
                 for (k in hunterPos.indices) hunterPos[k] = hunterAt.getOrNull(k)?.let { where(r, it) + Vector3(0f, 0.065f, 0f) } ?: PARKED
             } else {
-                halo.move(PARKED); hunters.forEach { it.move(PARKED) }
+                halo.move(PARKED); hunters.forEach { it.move(PARKED) }; jonesLight.move(PARKED); chargeLight.move(PARKED)
                 (auras + plasmaGlow + plasmaCore + spots + flashes).forEach { (e, m) -> e.move(PARKED); m.setOpacity(0f) }
+                plasmaTube.forEach { (e, p) -> e.move(PARKED); p.set("Gain", 0f) }
                 return
             }
         }
@@ -217,7 +265,9 @@ class Network(private val root: Entity) {
         if (at != hotFrom) {
             hotFrom = at
             hot?.removeFromParent(); hot = null
-            if (at != null) hot = meshEntity("hotLinks", glow(HOT, 0.9f)) { r.neighbours(at).forEach { rod(where(r, at), where(r, it), 0.007f) } }.also {
+            // The ways Jones can go: brighter lines with pulses running away from his node toward each.
+            val tube = Shaders.params("Tube") { set("Color", HOT); set("Gain", 1.1f); set("Pulse", 1f); set("Density", 3f); set("Speed", 0.45f) }
+            if (at != null) hot = meshEntity("hotLinks", tube?.material ?: glow(HOT, 0.9f)) { r.neighbours(at).forEach { rod(where(r, at), where(r, it), if (tube != null) 0.02f else 0.007f) } }.also {
                 it.components.set(SortAsUIElementComponent(-428f)); root.addChild(it.place(Vector3(0f, 0f, 0f)))
             }
         }
@@ -232,16 +282,41 @@ class Network(private val root: Entity) {
             val c = charge[i]
             val guarded = n.id in hunterAt
             val col = if (n.id == at) JONES else base
-            v.material.setBaseColor(if (c > 0f) mix(col, if (guarded) RED else PLASMA_CORE, c * 0.8f) else col)
             val pulse = if (open && n.id in reach) 0.75f + 0.25f * sin(time * 6f) else 0.55f
-            // Charged, the ball turns to glass like a plasma globe's, so the filaments show inside it.
-            v.material.setOpacity(if (n.id == at) 1f - 0.5f * c else (pulse + c).coerceAtMost(1f) * (1f - 0.6f * c))
+            val orb = v.orb
+            if (orb != null) {
+                // Glass: gold balls (the goal and the honeypot, alike on purpose) are polished metal, a crowd's frosted.
+                when (n.kind) {
+                    NodeKind.GOAL, NodeKind.HONEYPOT -> { orb.set("Glass", GOLD_METAL); orb.set("Metal", 1f); orb.set("Rough", 0.16f) }
+                    NodeKind.CROWD -> { orb.set("Glass", FROST); orb.set("Metal", 0f); orb.set("Rough", 0.45f) }
+                    NodeKind.PLAIN -> { orb.set("Glass", DARK_GLASS); orb.set("Metal", 0f); orb.set("Rough", 0.06f) }
+                }
+                orb.set("Core", if (c > 0f) mix(col, if (guarded) RED else PLASMA_GLOW, c * 0.6f) else col)
+                orb.set("Charge", c)
+                val gain = if (n.id == at) 1.6f else 0.55f + pulse * 0.8f
+                orb.set("Gain", gain + 0.6f * c, 0.01f)
+                v.halo?.set("Color", if (guarded && c > 0.1f) RED else col)
+                v.halo?.set("Gain", (0.1f + 0.22f * gain + 0.35f * c).coerceAtMost(0.75f), 0.01f)
+            } else {
+                v.material.setBaseColor(if (c > 0f) mix(col, if (guarded) RED else PLASMA_CORE, c * 0.8f) else col)
+                // Charged, the ball turns to glass like a plasma globe's, so the filaments show inside it.
+                v.material.setOpacity(if (n.id == at) 1f - 0.5f * c else (pulse + c).coerceAtMost(1f) * (1f - 0.6f * c))
+            }
             val size = if (n.id == at) 1.5f else if (i == looked) 1.7f else if (n.id in reach && open) 1.25f + 0.15f * sin(time * 6f) else 1f
             v.entity.move(where(r, n.id), null, size * (1f + 0.25f * c))
         }
         val target = at?.let { where(r, it) } ?: PARKED
         haloPos = if (haloPos.y < -50f) target else lerp(haloPos, target, (dt * 7f).coerceAtMost(1f))
         halo.move(haloPos, Layout.facing(haloPos), 1f + 0.08f * sin(time * 4f))
+        jonesLight.move(haloPos)
+        jonesLight.components[PointLightComponent::class.java]?.let { if (kotlin.math.abs(it.intensity - JONES_LUX) > 1f) it.intensity = JONES_LUX }
+        chargeLight.move(humAt ?: PARKED)
+        chargeLight.components[PointLightComponent::class.java]?.let { l ->
+            val want = CHARGE_LUX * hum
+            if (kotlin.math.abs(l.intensity - want) > 20f) l.intensity = want
+            val tint = if (humGuarded) RED else PLASMA_GLOW
+            if (l.color.red != tint.red || l.color.blue != tint.blue) l.color = tint
+        }
         for ((k, h) in hunters.withIndex()) {
             val goal = hunterAt.getOrNull(k)?.let { where(r, it) + Vector3(0f, 0.065f, 0f) } ?: PARKED
             hunterPos[k] = if (hunterPos[k].y < -50f || goal.y < -50f) goal else lerp(hunterPos[k], goal, (dt * 4f).coerceAtMost(1f))
@@ -285,7 +360,8 @@ class Network(private val root: Entity) {
             val c = charge[i]
             if (c > hum) { hum = c; humGuarded = nasty; humAt = p }
             val col = if (guarded) RED else PLASMA_CORE
-            if (c > 0.02f) {
+            // The flat aura is the old look; a glass orb shows its charge itself (core, filaments, glow).
+            if (c > 0.02f && nodes[i].orb == null) {
                 aura.move(p, null, 1f + 0.25f * c + 0.08f * sin(time * 40f + i))
                 auraMat.setBaseColor(if (guarded) RED else PLASMA_GLOW); auraMat.setOpacity(0.28f * c * (0.8f + 0.2f * sin(time * 53f + i * 3)))
             } else { aura.move(PARKED); auraMat.setOpacity(0f) }
@@ -335,8 +411,10 @@ class Network(private val root: Entity) {
                 flashT[i] = (flashT[i] - dt / 0.35f).coerceAtLeast(0f)
                 val f = flashT[i]
                 flash.move(p, null, 0.4f + 2.2f * (1f - f))
-                flashMat.setBaseColor(if (flashRed[i]) RED else WHITE); flashMat.setOpacity(0.7f * f * f)
-            } else { flash.move(PARKED); flashMat.setOpacity(0f) }
+                val fg = flashGlow.getOrNull(i)
+                if (fg != null) { fg.set("Color", if (flashRed[i]) RED else SPARK); fg.set("Gain", 0.95f * f * f, 0.01f) }
+                else { flashMat.setBaseColor(if (flashRed[i]) RED else WHITE); flashMat.setOpacity(0.7f * f * f) }
+            } else { flash.move(PARKED); flashMat.setOpacity(0f); flashGlow.getOrNull(i)?.set("Gain", 0f) }
         }
         for (k in fil until FILAMENTS) parkFilament(k)
         for (k in spot until spots.size) spots[k].let { (e, m) -> e.move(PARKED); m.setOpacity(0f) }
@@ -371,6 +449,16 @@ class Network(private val root: Entity) {
             val seg = next - prev
             val sl = seg.len()
             val i = k * FIL_SEGS + s
+            if (plasmaTube.isNotEmpty()) {
+                val (te, tp) = plasmaTube[i]
+                if (sl < 1e-4f) { te.move(PARKED); prev = next; continue }
+                te.move(prev, rotateUpTo(seg * (1f / sl)), null)
+                te.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(1f, sl, 1f))
+                tp.set("Color", glow)
+                tp.set("Gain", (0.55f + 0.6f * bright) * flicker, 0.02f)
+                prev = next
+                continue
+            }
             val (ge, gm) = plasmaGlow[i]; val (ce, cm) = plasmaCore[i]
             if (sl < 1e-4f) { ge.move(PARKED); ce.move(PARKED); prev = next; continue }
             val rot = rotateUpTo(seg * (1f / sl))
@@ -386,6 +474,7 @@ class Network(private val root: Entity) {
     private fun parkFilament(k: Int) {
         for (s in 0 until FIL_SEGS) {
             val i = k * FIL_SEGS + s
+            if (plasmaTube.isNotEmpty()) { plasmaTube[i].let { (e, p) -> e.move(PARKED); p.set("Gain", 0f) }; continue }
             plasmaGlow[i].let { (e, m) -> e.move(PARKED); m.setOpacity(0f) }
             plasmaCore[i].let { (e, m) -> e.move(PARKED); m.setOpacity(0f) }
         }
@@ -419,6 +508,16 @@ class Network(private val root: Entity) {
         private val SPARK = Color4(0.85f, 0.97f, 1f, 1f)
         private val WHITE = Color4(1f, 1f, 1f, 1f)
         const val MAX_NODES = 12
+        /** A node's radius, and its glow's as a multiple of it. */
+        const val NODE_R = 0.028f
+        const val HALO_X = 2.2f
+        /** How much of the room's light the glass reflects (the network darkens the room). */
+        const val ENV_DIM = 0.35f
+        const val JONES_LUX = 2500f
+        const val CHARGE_LUX = 5000f
+        private val DARK_GLASS = Color4(0.05f, 0.03f, 0.07f, 1f)
+        private val GOLD_METAL = Color4(1f, 0.78f, 0.36f, 1f)
+        private val FROST = Color4(0.35f, 0.36f, 0.4f, 1f)
         const val MAX_HUNTERS = 2
         private val PLAIN = Color4(0.85f, 0.3f, 1f, 1f)
         private val GOLD = Color4(1f, 0.8f, 0.3f, 1f)

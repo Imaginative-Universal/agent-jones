@@ -130,8 +130,99 @@ def beam():
     return additive(g, color)
 
 
+def wrapped_time(g):
+    t = g.node("ND_time_float", "float", {})
+    return t, g.sub(t, g.mul(g.floor(g.mul(t, 1 / 200)), 200.0))
+
+
+def facing(g):
+    """1 face on, 0 at the silhouette (the complement of graph.fresnel)."""
+    return g.sub(1.0, g.fresnel())
+
+
+def alpha_blend(g, color, opacity, culling="NONE"):
+    """Alpha-blended unlit light. Not additive: kusama-pico found ADD draws nothing over bare passthrough (the
+    compositor reads alpha), and Jones's rooms are often the real room."""
+    g.node("ND__unlit_surfaceshader", "surfaceshader", {"color": ("color3", color), "opacity": ("float", g.clamp(opacity))}, name="Surface")
+    g.blending, g.depth_write, g.culling = "TRANSPARENT", 0, culling
+    return g
+
+
+def white3(g, k):
+    return g.node("ND_combine3_color3", "color3", {"in1": ("float", k), "in2": ("float", k), "in3": ("float", k)})
+
+
+def orb():
+    """A charged node of chapter 6's network as a solid glass ball with light inside, like a plasma globe: dark tinted
+    glass (opaque PBR, polished, a clear coat, so the room's light and the environment streak across it), a glowing
+    core seen through the face of the ball and faint filaments that writhe inside it. Charge (0..1) is a hand coming
+    near: the core swells and the filaments brighten. Core is the light's colour, Gain its strength (a Color3 does not
+    pass 1, so strength goes in Gain); Glass the tint of the glass and Rough its roughness (gold balls are metal)."""
+    g = Graph("Orb", {"Core": ("color3", (0.85, 0.3, 1.0)), "Gain": ("float", 1.0), "Charge": ("float", 0.0),
+                      "Glass": ("color3", (0.02, 0.012, 0.03)), "Rough": ("float", 0.06), "Metal": ("float", 0.0)})
+    _, tw = wrapped_time(g)
+    f = facing(g)
+    f2 = g.mul(f, f)
+    f4 = g.mul(f2, f2)
+    core = f4                                          # f^4: a bright core deep in the ball
+    n = g.normalize(g.node("ND_normal_vector3", "vector3", {"space": ("string", "object")}))
+    nx, ny, nz = g.sep3(n)
+    # Two warped sine fields over the ball's own directions; their zero lines are the filaments.
+    a = g.sin(g.add(g.add(g.mul(nx, 7.0), g.mul(g.sin(g.add(g.mul(ny, 6.0), g.mul(tw, 1.3))), 1.6)), g.mul(tw, 0.9)))
+    b = g.sin(g.sub(g.add(g.mul(nz, 8.0), g.mul(g.sin(g.sub(g.mul(nx, 5.0), g.mul(tw, 1.1))), 1.8)), g.mul(tw, 0.7)))
+    la = g.sub(1.0, g.smoothstep(g.absf(a), 0.0, 0.11))
+    lb = g.sub(1.0, g.smoothstep(g.absf(b), 0.0, 0.11))
+    fil = g.mul(g.maxf(la, lb), f2)
+    ch = g.p("Charge")
+    amount = g.add(g.mul(core, g.add(0.8, g.mul(ch, 1.2))), g.mul(fil, g.add(0.3, g.mul(ch, 1.1))))
+    amount = g.mul(amount, g.p("Gain"))
+    hot = g.mul(g.mul(g.mul(core, core), g.add(0.15, ch)), g.mul(g.p("Gain"), 0.5))
+    emissive = g.color_add(g.color_scale(g.p("Core"), amount), white3(g, hot))
+    g.node("ND__pbr_surfaceshader", "surfaceshader", {
+        "baseColor": ("color3", g.p("Glass")), "emissiveColor": ("color3", emissive),
+        "roughness": ("float", g.p("Rough")), "metallic": ("float", g.p("Metal")), "specular": ("float", 1.0),
+        "clearcoat": ("float", 1.0), "clearcoatRoughness": ("float", 0.03)}, name="Surface")
+    g.blending, g.depth_write, g.culling = "OPAQUE", 1, "BACK"
+    return g
+
+
+def halo():
+    """The glow round a light, since PICO has no bloom: worn by a sphere shell a few times the size of the light,
+    brightest where it is seen through its middle and gone at its silhouette, with a whiter centre. Color, Gain."""
+    g = Graph("Halo", {"Color": ("color3", (0.85, 0.3, 1.0)), "Gain": ("float", 0.35), "Inner": ("float", 0.45)})
+    f = facing(g)
+    f2 = g.mul(f, f)
+    soft = g.mul(f2, f)                                # f^3: a soft disc
+    # Inner: the light's radius over the shell's. The shell's front would lay its glow over the light itself and
+    # turn a dark glass ball milky, so the glow is cut out where the ball stands in front of it: a point of the shell
+    # with facing f is seen sqrt(1 - f^2) of the shell's radius from its centre.
+    seen = g.sqrt(g.clamp(g.sub(1.0, f2)))
+    ring = g.smoothstep(seen, g.mul(g.p("Inner"), 0.92), g.mul(g.p("Inner"), 1.08))
+    color = g.p("Color")
+    return alpha_blend(g, color, g.mul(g.mul(soft, ring), g.p("Gain")), culling="BACK")
+
+
+def tube():
+    """A line of light (links, traces, filaments) on strips whose uv runs u along in metres and v across, 0 to 1
+    (MeshBuilder.strip): a hot white core, a soft coloured glow to the edges, and pulses of current running along.
+    Color, Gain; Pulse the pulses' strength (0 none), Density pulses per metre, Speed in metres a second."""
+    g = Graph("Tube", {"Color": ("color3", (0.75, 0.25, 0.95)), "Gain": ("float", 1.0), "Pulse": ("float", 0.0),
+                       "Density": ("float", 2.0), "Speed": ("float", 0.6)})
+    t, _ = wrapped_time(g)
+    u, v = g.uv(0)
+    a = g.sub(1.0, g.absf(g.sub(g.mul(v, 2.0), 1.0)))   # 0 at the edges, 1 down the middle
+    glow = g.mul(a, a)
+    core = g.smoothstep(a, 0.72, 0.96)
+    p = frac(g, g.sub(g.mul(u, g.p("Density")), g.mul(t, g.mul(g.p("Speed"), g.p("Density")))))
+    pulse = g.mul(g.mul(g.smoothstep(p, 0.0, 0.03), g.sub(1.0, g.smoothstep(p, 0.03, 0.3))), g.p("Pulse"))
+    opacity = g.mul(g.mul(g.add(g.mul(glow, 0.5), core), g.add(1.0, g.mul(pulse, 1.5))), g.p("Gain"))
+    whiten = g.clamp(g.add(g.mul(core, 0.75), g.mul(pulse, 0.4)))
+    color = g.color_add(g.color_scale(g.p("Color"), g.sub(1.0, whiten)), white3(g, whiten))
+    return alpha_blend(g, color, opacity)
+
+
 def main():
-    graphs = [hologram(), beam()]
+    graphs = [hologram(), beam(), orb(), halo(), tube()]
     os.makedirs(SCENES, exist_ok=True)
     os.makedirs(os.path.join(PROJECT, "Sources", "Textures"), exist_ok=True)
     with open(os.path.join(PROJECT, "AgentJonesShaders.spatialproject"), "w", newline="\n") as f:

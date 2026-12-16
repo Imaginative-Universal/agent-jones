@@ -341,6 +341,8 @@ fun GameScreen() {
                 board[0] = bd
                 booted(3)
                 scope.launch { Lighting.attach(root); bd.loadModels() }
+                // Testing the graphics pass: a "lab" file puts a row of test objects below the title (scene/Lab.kt).
+                if (context.getExternalFilesDir(null)?.resolve("lab")?.exists() == true) scope.launch { com.jamesashley.agentjones.scene.Lab(root).build(scope) }
                 val nw = com.jamesashley.agentjones.scene.Network(root).apply { build(); tags = tagPanels }
                 network[0] = nw
                 booted(4)

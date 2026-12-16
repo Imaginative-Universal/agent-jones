@@ -6,7 +6,7 @@ import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelEntity
 import com.pico.spatial.core.ecs.SortAsUIElementComponent
 import com.pico.spatial.core.ecs.resource.MeshResource
-import com.pico.spatial.core.ecs.resource.UnlitMaterial
+import com.pico.spatial.core.ecs.resource.Material
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
@@ -27,7 +27,8 @@ private const val SIZE = 1.3f
  */
 class Harness(private val root: Entity) {
     private val parts = ArrayList<Part>()
-    private class Part(val entity: Entity, val material: UnlitMaterial, val base: Float)
+    /** A part, and how to set its brightness (0..1+): a line of light's gain, or the flat old look's opacity. */
+    private class Part(val entity: Entity, val base: Float, val fade: (Float) -> Unit)
 
     private lateinit var cage: Part
     private lateinit var inner: Part
@@ -104,48 +105,67 @@ class Harness(private val root: Entity) {
             ico += Vector3(0f, a, b); ico += Vector3(a, b, 0f); ico += Vector3(b, 0f, a)
         }
         val scale = r / sqrt(1f + phi * phi)
-        cage = part("harness_cage", glow(AMBER, 0.75f), 0.75f) {
+        cage = part("harness_cage", AMBER, 0.75f) { w ->
             for (i in ico.indices) for (j in i + 1 until ico.size) {
-                if (kotlin.math.abs((ico[i] - ico[j]).len() - 2f) < 0.01f) rod(ico[i] * scale, ico[j] * scale, 0.0026f)
+                if (kotlin.math.abs((ico[i] - ico[j]).len() - 2f) < 0.01f) rod(ico[i] * scale, ico[j] * scale, 0.0026f * w)
             }
         }
         val o = 0.032f
         val oct = listOf(Vector3(o, 0f, 0f), Vector3(-o, 0f, 0f), Vector3(0f, o, 0f), Vector3(0f, -o, 0f), Vector3(0f, 0f, o), Vector3(0f, 0f, -o))
-        inner = part("harness_inner", glow(AMBER_HOT, 0.6f), 0.6f) {
+        inner = part("harness_inner", AMBER_HOT, 0.6f) { w ->
             for (i in oct.indices) for (j in i + 1 until oct.size) {
-                if ((oct[i] + oct[j]).len() > 1e-4f) rod(oct[i], oct[j], 0.0022f)
+                if ((oct[i] + oct[j]).len() > 1e-4f) rod(oct[i], oct[j], 0.0022f * w)
             }
         }
-        brim = part("harness_brim", glow(AMBER, 0.45f), 0.45f) {
+        brim = part("harness_brim", AMBER, 0.45f) { w ->
             val n = 48; val rr = 0.088f
             for (k in 0 until n) {
                 val a0 = k * 2 * Math.PI.toFloat() / n; val a1 = (k + 1) * 2 * Math.PI.toFloat() / n
-                rod(Vector3(rr * kotlin.math.cos(a0), 0f, rr * sin(a0)), Vector3(rr * kotlin.math.cos(a1), 0f, rr * sin(a1)), 0.0022f)
+                rod(Vector3(rr * kotlin.math.cos(a0), 0f, rr * sin(a0)), Vector3(rr * kotlin.math.cos(a1), 0f, rr * sin(a1)), 0.0022f * w)
             }
             // Four ticks on the ring, so its turning shows.
             for (k in 0 until 4) {
                 val a = k * Math.PI.toFloat() / 2
                 val c = Vector3(kotlin.math.cos(a), 0f, sin(a))
-                rod(c * (rr - 0.008f), c * (rr + 0.008f), 0.004f)
+                rod(c * (rr - 0.008f), c * (rr + 0.008f), 0.004f * w)
             }
         }
-        core = sphere(0.017f, glow(AMBER_HOT, 1f), 1f)
-        halo = sphere(0.05f, glow(AMBER, 0.04f), 0.04f)
+        // The core: a ball of amber glass with light in it (the network's Orb graph), in a soft glow (Halo).
+        val orb = Shaders.params("Orb") { set("Core", AMBER); set("Glass", Color4(0.08f, 0.04f, 0.01f, 1f)); set("Rough", 0.05f) }
+        core = if (orb != null) sphere(0.017f, orb.material, 1f) { orb.set("Gain", 0.6f + 1.4f * it, 0.01f); orb.set("Charge", (it - 0.7f).coerceIn(0f, 1f) * 3f, 0.01f) }
+            else glow(AMBER_HOT, 1f).let { m -> sphere(0.017f, m, 1f) { m.setOpacity(it) } }
+        val glowMat = if (orb != null) Shaders.params("Halo") { set("Color", AMBER); set("Inner", 0.3f) } else null
+        halo = if (glowMat != null) sphere(0.06f, glowMat.material, 0.04f) { glowMat.set("Gain", (it * 6f).coerceAtMost(0.7f), 0.01f) }
+            else glow(AMBER, 0.04f).let { m -> sphere(0.05f, m, 0.04f) { m.setOpacity(it) } }
         parts += listOf(cage, inner, brim, core, halo)
     }
 
-    private fun sphere(radius: Float, m: UnlitMaterial, base: Float): Part {
+    private fun sphere(radius: Float, m: Material, base: Float, fade: (Float) -> Unit): Part {
         val e = ModelEntity(MeshResource.createSphere(radius), m)
         e.components.set(SortAsUIElementComponent(DRAW_ORDER))
         root.addChild(e.place(PARKED))
-        return Part(e, m, base)
+        return Part(e, base, fade)
     }
 
-    private fun part(name: String, m: UnlitMaterial, base: Float, b: MeshBuilder.() -> Unit): Part {
-        val e = meshEntity(name, m, b)
+    /**
+     * Lines of [color]: lines of light (the Tube graph) drawn [b] with widths times 2.4 (the light fades to its edges),
+     * or the flat old look if the graph did not load. [b] is handed the width factor.
+     */
+    private fun part(name: String, color: Color4, base: Float, b: MeshBuilder.(Float) -> Unit): Part {
+        val tube = Shaders.params("Tube") { set("Color", color) }
+        val e: Entity
+        val fade: (Float) -> Unit
+        if (tube != null) {
+            e = meshEntity(name, tube.material) { b(2.4f) }
+            fade = { tube.set("Gain", it * 1.5f, 0.01f) }
+        } else {
+            val m = glow(color, base)
+            e = meshEntity(name, m) { b(1f) }
+            fade = { m.setOpacity(it) }
+        }
         e.components.set(SortAsUIElementComponent(DRAW_ORDER))
         root.addChild(e.place(PARKED))
-        return Part(e, m, base)
+        return Part(e, base, fade)
     }
 
     /**
@@ -195,11 +215,11 @@ class Harness(private val root: Entity) {
         core.entity.move(at, null, grow * (0.8f + 0.9f * level))
         halo.entity.move(at, null, grow * (1f + 0.7f * level))
 
-        cage.material.setOpacity(shown * flick * (cage.base + 0.25f * level))
-        inner.material.setOpacity(shown * flick * (inner.base + 0.4f * level))
-        brim.material.setOpacity(shown * flick * (brim.base + 0.35f * level))
-        core.material.setOpacity(shown * flick * (0.7f + 0.3f * level))
-        halo.material.setOpacity(shown * flick * (halo.base + 0.1f * level))
+        cage.fade(shown * flick * (cage.base + 0.25f * level))
+        inner.fade(shown * flick * (inner.base + 0.4f * level))
+        brim.fade(shown * flick * (brim.base + 0.35f * level))
+        core.fade(shown * flick * (0.7f + 0.3f * level))
+        halo.fade(shown * flick * (halo.base + 0.1f * level))
     }
 
     /**
