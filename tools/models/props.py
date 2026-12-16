@@ -353,17 +353,98 @@ def noir_desk():
     export("noir_desk")
 
 
+def kraft_tex(rgb, seed, n=256):
+    """Kraft card (linear rgb in, as every texture here): fibre flecks, a faint corrugation ripple, soft blotches."""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:n, 0:n] / n
+    fleck = (rng.random((n, n)) > 0.985) * (rng.random((n, n)) - 0.5) * 0.5
+    ripple = 0.025 * np.sin(2 * np.pi * y * 40)
+    k = 1.0 + 0.1 * (noise(n, 8, rng) - 0.5) + 0.08 * (noise(n, 48, rng) - 0.5) + fleck + ripple
+    return np.clip(np.array(rgb)[None, None, :] * k[..., None], 0, 1)
+
+
+def rubber_tex(rgb, seed, n=256):
+    """Belt rubber: a fine cross-hatch and scuffs."""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:n, 0:n] / n
+    hatch = 0.5 + 0.5 * np.sin(2 * np.pi * (x + y) * 64) * np.sin(2 * np.pi * (x - y) * 64)
+    k = 0.9 + 0.12 * hatch + 0.2 * (noise(n, 12, rng) - 0.5)
+    return np.clip(np.array(rgb)[None, None, :] * k[..., None], 0, 1)
+
+
+def mail_desk():
+    """
+    Chapter 2's mailroom desk, origin at the desk top, built to scene/Desk.kt's numbers (keep them in step): top x
+    -0.56..0.68, app z -0.36..-0.86; the belt's top at 0.025 between x -0.5 and 0.52 round z -0.72, 0.17 wide (the
+    app lays moving slats on it); the inbox hopper at its right end; four card trays 0.22 x 0.17 centred at z -0.48,
+    x -0.36, -0.12, 0.12, 0.36, front walls 0.034 high and back walls 0.05. The legs are the app's (sized to the floor).
+    """
+    clear()
+    MATS.clear()
+    top = mat("top", (0.26, 0.15, 0.075), 0.55, tex=lambda c: wood_tex(c, 12), size=0.9)
+    apron = mat("apron", (0.1, 0.06, 0.03), 0.6, tex=lambda c: wood_tex(c, 13, 256), size=0.6)
+    rubber = mat("rubber", (0.018, 0.018, 0.02), 0.8, tex=lambda c: rubber_tex(c, 14), size=0.2)
+    steel = mat("steel", (0.55, 0.56, 0.58), 0.3, metal=1.0, tex=lambda c: brushed_tex(c, 15), size=0.2)
+    card = mat("card", (0.3, 0.18, 0.085), 0.85, tex=lambda c: kraft_tex(c, 16), size=0.3)
+    cardIn = mat("cardIn", (0.38, 0.25, 0.13), 0.85, tex=lambda c: kraft_tex(c, 17), size=0.3)
+    dark = mat("dark", (0.04, 0.035, 0.03), 0.9)
+    W, R, F, B = 0.56, 0.12, -0.36, -0.86
+    # The top, 3 cm thick, its surface at 0, and an apron under the front and back edges.
+    box(app(R / 2, -0.015, (F + B) / 2), (W * 2 + R, abs(B - F), 0.03), top, 0.004)
+    for z in (F - 0.03, B + 0.03):
+        box(app(R / 2, -0.07, z), (W * 2 + R - 0.08, 0.02, 0.08), apron, 0.003)
+    # The belt: a steel bed with side rails and end rollers, the rubber's top at H.
+    H, BZ, BW, BL, BR = 0.025, -0.72, 0.17, -0.5, 0.52
+    bx = (BL + BR) / 2; blen = BR - BL
+    box(app(bx, 0.008, BZ), (blen, BW + 0.03, 0.016), steel, 0.002)
+    box(app(bx, H - 0.004, BZ), (blen - 0.01, BW, 0.008), rubber, 0.002)
+    for s in (-1, 1):
+        box(app(bx, 0.022, BZ + s * (BW / 2 + 0.01)), (blen, 0.012, 0.03), steel, 0.002)
+    for x in (BL + 0.012, BR - 0.012):
+        cyl(app(x, 0.014, BZ), 0.012, BW + 0.02, steel, axis="Y", verts=20)
+    # The inbox hopper: a card box with an open slot facing the belt, a letter's edge showing in it.
+    x0, x1, z0, z1, y1 = BR - 0.02, W + R - 0.02, BZ + 0.1, BZ - 0.1, 0.16
+    hx = (x0 + x1) / 2; hw = x1 - x0
+    t = 0.006
+    box(app(hx, y1 / 2, z0 - t / 2), (hw, t, y1), card, 0.002)
+    box(app(hx, y1 / 2, z1 + t / 2), (hw, t, y1), card, 0.002)
+    box(app(x1 - t / 2, y1 / 2, BZ), (t, 0.2, y1), card, 0.002)
+    box(app(hx, y1 - t / 2, BZ), (hw, 0.2, t), card, 0.002)
+    box(app(x0 + t / 2, (y1 + 0.06) / 2, BZ), (t, 0.2, y1 - 0.06), card, 0.002)  # above the slot
+    for s in (-1, 1):
+        box(app(x0 + t / 2, 0.03, BZ + s * 0.0875), (t, 0.025, 0.06), card, 0.002)  # beside the slot
+    box(app(x0 + 0.04, 0.03, BZ), (0.08, 0.15, 0.06), dark)  # the dark inside, seen through the slot
+    box(app(x0 + 0.02, 0.034, BZ), (0.05, 0.14, 0.003), mat("paper", (0.8, 0.75, 0.62), 0.8), 0.001)
+    # The trays: card floor and walls, a taller back.
+    TZ, TW, TD, TH, TB, TT = -0.48, 0.22, 0.17, 0.034, 0.05, 0.008
+    for x in (-0.36, -0.12, 0.12, 0.36):
+        box(app(x, 0.0015, TZ), (TW, TD, 0.003), cardIn, 0.001)
+        box(app(x, TH / 2, TZ + TD / 2 - TT / 2), (TW, TT, TH), card, 0.002)
+        box(app(x, TB / 2, TZ - TD / 2 + TT / 2), (TW, TT, TB), card, 0.002)
+        for s in (-1, 1):
+            # Side walls slope from the front's height to the back's.
+            bpy.ops.mesh.primitive_cube_add(size=1, location=app(x + s * (TW / 2 - TT / 2), 0, TZ))
+            o = bpy.context.object
+            o.scale = (TT, TD, 1)
+            bpy.ops.object.transform_apply(scale=True)
+            for v in o.data.vertices:
+                front = v.co.y < 0  # Blender -y is app +z, the front
+                v.co.z = (0.0 if v.co.z < 0 else (TH if front else TB))
+            finish(o, card, 0.002)
+    export("mail_desk")
+
+
 def sheet():
     """Renders every exported prop side by side for a look before shipping."""
     clear()
-    for i, name in enumerate(["robot_0", "robot_3", "crate", "bench", "noir_desk"]):
+    for i, name in enumerate(["robot_0", "robot_3", "crate", "bench", "noir_desk", "mail_desk"]):
         bpy.ops.import_scene.gltf(filepath=str(OUT / f"{name}.glb"))
         o = bpy.context.selected_objects[0]
         size = max(o.dimensions)
         o.scale = (1 / size,) * 3
         o.location = (i * 1.3, 0, 0)
         o.rotation_euler = (0, 0, math.radians(25))
-    bpy.ops.object.camera_add(location=(2.6, -6.5, 2.6), rotation=(math.radians(70), 0, 0))
+    bpy.ops.object.camera_add(location=(3.25, -7.5, 2.9), rotation=(math.radians(70), 0, 0))
     bpy.context.scene.camera = bpy.context.object
     bpy.context.object.data.lens = 40
     bpy.ops.object.light_add(type="SUN", location=(0, 0, 5), rotation=(math.radians(40), 0, math.radians(30)))
@@ -375,7 +456,7 @@ def sheet():
     sc = bpy.context.scene
     engines = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items]
     sc.render.engine = next((e for e in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE") if e in engines), engines[0])
-    sc.render.resolution_x, sc.render.resolution_y = 1600, 600
+    sc.render.resolution_x, sc.render.resolution_y = 1900, 600
     sc.render.filepath = str(OUT / "props_sheet.png")
     bpy.ops.render.render(write_still=True)
 
@@ -385,5 +466,6 @@ for i in range(len(TOY)):
 crate()
 bench()
 noir_desk()
+mail_desk()
 sheet()
 print("done")

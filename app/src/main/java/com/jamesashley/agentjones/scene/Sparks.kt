@@ -22,6 +22,10 @@ class Sparks(private val root: Entity) {
     private val sparks = ArrayList<Spark>()
     private val rnd = Random(5)
     private var next = 0
+    /** A soft flash of light where each burst starts (the Halo graph), swelling and fading; none if it fails to load. */
+    private class Flash(val e: Entity, val p: Params) { var life = 0f; var at = PARKED }
+    private val flashes = ArrayList<Flash>()
+    private var nextFlash = 0
 
     fun build() {
         repeat(COUNT) {
@@ -30,6 +34,14 @@ class Sparks(private val root: Entity) {
             e.components.set(SortAsUIElementComponent(-300f))
             root.addChild(e)
             sparks += Spark(e, m)
+        }
+        val ball = MeshResource.createSphere(0.05f)
+        repeat(FLASHES) {
+            val p = Shaders.params("Halo") { set("Inner", 0f); set("Gain", 0f) } ?: return
+            val e = ModelEntity(ball, p.material).place(PARKED)
+            e.components.set(SortAsUIElementComponent(-301f))
+            root.addChild(e)
+            flashes += Flash(e, p)
         }
     }
 
@@ -40,9 +52,20 @@ class Sparks(private val root: Entity) {
             s.pos = at; s.vel = Vector3(cos(a) * sp, up * sp * 1.6f, sin(a) * sp); s.life = 1f
             s.mat.setBaseColor(color)
         }
+        flashes.getOrNull(nextFlash)?.let { fl ->
+            nextFlash = (nextFlash + 1) % flashes.size
+            fl.life = 1f; fl.at = at; fl.p.set("Color", color); fl.e.move(at, null, 0.6f)
+        }
     }
 
     fun update(dt: Float) {
+        for (fl in flashes) {
+            if (fl.life <= 0f) continue
+            fl.life -= dt / FLASH_S
+            if (fl.life <= 0f) { fl.e.move(PARKED); fl.p.set("Gain", 0f); continue }
+            fl.e.move(fl.at, null, 0.6f + 1.4f * (1f - fl.life))
+            fl.p.set("Gain", 1.2f * fl.life * fl.life, 0.01f)
+        }
         for (s in sparks) {
             if (s.life <= 0f) continue
             s.life -= dt / LIFE_S
@@ -57,5 +80,7 @@ class Sparks(private val root: Entity) {
     private companion object {
         const val COUNT = 48
         const val LIFE_S = 0.9f
+        const val FLASHES = 4
+        const val FLASH_S = 0.4f
     }
 }

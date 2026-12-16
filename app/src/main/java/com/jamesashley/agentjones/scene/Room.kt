@@ -177,6 +177,11 @@ class Room(private val root: Entity) {
     private var alarmed = false
     private var circuits = 0f
     private var time = 0f
+    /** The scan line that sweeps up the walls as the circuits come on: its graph, entity, the walls' height, its clock. */
+    private var scanTube: Params? = null
+    private var scanLine: Entity? = null
+    private var scanTall = Layout.ROOM_TALL
+    private var scanT = -1f
 
     private class Orb(val entity: Entity, val material: UnlitMaterial, val index: Int) {
         var pos = PARKED
@@ -202,6 +207,7 @@ class Room(private val root: Entity) {
         litMat = glow(CYAN_HOT, 0f)
         litTube = Shaders.params("Tube") { set("Color", CYAN_HOT); set("Gain", 0f); set("Pulse", 1f); set("Density", 1.6f); set("Speed", 0.35f) }
         if (litTube != null) hotWidth = 0.02f
+        scanTube = Shaders.params("Tube") { set("Color", CYAN_HOT); set("Gain", 0f); set("Pulse", 0.3f); set("Density", 3f); set("Speed", 2f) }
         sparks.build()
         kotlinx.coroutines.runBlocking { applyWalls(prepareWalls(emptyList())) }
 
@@ -244,7 +250,8 @@ class Room(private val root: Entity) {
     }
 
     /** Circuit meshes for a set of walls, filled in (off the main thread) but not yet made into entities. */
-    class WallMeshes(val dim: List<MeshBuilder>, val hot: List<MeshBuilder>, val real: Boolean, val paths: List<List<Vector3>> = emptyList())
+    class WallMeshes(val dim: List<MeshBuilder>, val hot: List<MeshBuilder>, val real: Boolean, val paths: List<List<Vector3>> = emptyList(),
+                     val scan: MeshBuilder = MeshBuilder(), val tall: Float = Layout.ROOM_TALL)
 
     /** Lays out the circuits for [spans] (the virtual room if empty). Pure: safe on a background thread. */
     fun prepareWalls(spans: List<WallSpan>): WallMeshes {
@@ -255,7 +262,16 @@ class Room(private val root: Entity) {
             val (d, h, p) = circuitWall(span, i, rnd, use)
             dim += MeshBuilder().apply(d); hot += MeshBuilder().apply(h); paths += p
         }
-        return WallMeshes(dim, hot, spans.isNotEmpty(), paths)
+        // The scan line: a line of light along the foot of every wall, with a wide soft band round it; [update] lifts it
+        // up the walls when the circuits come on.
+        val scan = MeshBuilder()
+        for (span in use) {
+            val hw = span.width / 2; val o = span.normal * 0.014f
+            val a = span.base - span.along * hw + o; val b = span.base + span.along * hw + o
+            scan.strip(a, b, 0.022f, span.normal)
+            scan.strip(a, b, 0.16f, span.normal)
+        }
+        return WallMeshes(dim, hot, spans.isNotEmpty(), paths, scan, use.maxOf { it.height })
     }
 
     /**
@@ -271,6 +287,9 @@ class Room(private val root: Entity) {
             newLit += meshEntity("lit$i", litTube?.material ?: litMat, hot).place(PARKED)
             pause()
         }
+        scanLine?.let { runCatching { it.removeFromParent() } }
+        scanLine = scanTube?.let { t -> meshEntity("scan", t.material, m.scan).place(PARKED).also { it.components.set(SortAsUIElementComponent(-499f)); root.addChild(it) } }
+        scanTall = m.tall
         (traces + lit).forEach { runCatching { it.removeFromParent() } }
         traces.clear(); lit.clear(); traces += newTraces; lit += newLit
         // Drawn after the dome and before everything else, so the panels are never crossed by a trace.
@@ -381,7 +400,21 @@ class Room(private val root: Entity) {
             look == Look.NETWORK -> 0.5f
             else -> 1f
         }
+        // Coming on from dark, the circuits are scanned in: a line of light runs up every wall as they appear.
+        if (circuits < 0.02f && wantCircuits >= 0.25f && scanT < 0f) { scanT = 0f; Log.i(Game.TAG, "room: circuits scan in") }
         circuits = if (wantCircuits < circuits) ease(circuits, wantCircuits, dt, 0.15f) else ease(circuits, wantCircuits, dt, 1.4f)
+        scanLine?.let { line ->
+            if (scanT >= 0f) {
+                scanT += dt
+                val k = scanT / SCAN_S
+                if (k >= 1f) { scanT = -1f; line.move(PARKED); scanTube?.set("Gain", 0f) }
+                else {
+                    line.move(Vector3(0f, scanTall * (k * (2f - k)), 0f))
+                    scanTube?.set("Color", if (look == Look.NETWORK) MAGENTA_HOT else CYAN_HOT)
+                    scanTube?.set("Gain", 1.6f * sin(Math.PI.toFloat() * k).coerceAtLeast(0f) * (1f - 0.5f * k), 0.01f)
+                }
+            }
+        }
         val wallsOn = circuits > 0.01f
         for (i in traces.indices) {
             val at = if (wallsOn) Vector3(0f, 0f, 0f) else PARKED
@@ -543,3 +576,6 @@ class Room(private val root: Entity) {
 }
 
 private fun mix(a: Color4, b: Color4, k: Float) = Color4(a.red + (b.red - a.red) * k, a.green + (b.green - a.green) * k, a.blue + (b.blue - a.blue) * k, 1f)
+
+/** Seconds the scan line takes to run up the walls as the circuits come on. */
+private const val SCAN_S = 1.8f

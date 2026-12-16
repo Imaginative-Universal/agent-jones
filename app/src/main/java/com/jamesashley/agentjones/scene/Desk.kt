@@ -41,6 +41,12 @@ private val HOT = Color4(0.25f, 0.95f, 1f, 1f)
  */
 class Desk(private val root: Entity) {
     private val parts = ArrayList<Entity>()
+    /** The flat stand-ins for the modelled desk (props/mail_desk.glb): taken away once it loads ([loadModel]). */
+    private val flat = ArrayList<Entity>()
+    /** The legs, down to the floor: scaled to the desk's height above it whenever the desk is shown. */
+    private lateinit var legs: Entity
+    /** The letter's soft shadow on the desk (it is a panel and casts none). */
+    private val shade = Shade(root)
     private lateinit var slats: Entity
     private lateinit var grab: Entity
     private val piles = ArrayList<Entity>()
@@ -78,15 +84,25 @@ class Desk(private val root: Entity) {
 
     fun build() {
         val top = glowSolid(KRAFT); val side = glowSolid(KRAFT_DARK)
-        parts += meshEntity("deskTop", top) {
+        flat += meshEntity("deskTop", top) {
             quad(Vector3(-W, 0f, F), Vector3(W + R, 0f, F), Vector3(W + R, 0f, B), Vector3(-W, 0f, B))
         }.sorted(-450f)
-        parts += meshEntity("deskFront", side) {
+        flat += meshEntity("deskFront", side) {
             quad(Vector3(-W, -0.06f, F), Vector3(W + R, -0.06f, F), Vector3(W + R, 0f, F), Vector3(-W, 0f, F))
-            // Two legs, seen from the front, down to the floor.
-            for (x in listOf(-W + 0.04f, W + R - 0.08f)) quad(Vector3(x, -Layout.eye, F + 0.02f), Vector3(x + 0.04f, -Layout.eye, F + 0.02f), Vector3(x + 0.04f, -0.06f, F + 0.02f), Vector3(x, -0.06f, F + 0.02f))
         }.sorted(-449f)
-        parts += meshEntity("belt", glowSolid(BELT)) {
+        // Four square legs from the top's underside (-0.03) down 1 m; [update] scales them to reach the floor.
+        legs = meshEntity("deskLegs", glowSolid(Color4(0.16f, 0.11f, 0.07f, 1f))) {
+            val s = 0.02f
+            for (x in listOf(-W + 0.05f, W + R - 0.05f)) for (z in listOf(F - 0.05f, B + 0.05f)) {
+                fun p(dx: Float, y: Float, dz: Float) = Vector3(x + dx, y, z + dz)
+                quad(p(-s, -1f, s), p(s, -1f, s), p(s, 0f, s), p(-s, 0f, s))
+                quad(p(s, -1f, -s), p(-s, -1f, -s), p(-s, 0f, -s), p(s, 0f, -s))
+                quad(p(s, -1f, s), p(s, -1f, -s), p(s, 0f, -s), p(s, 0f, s))
+                quad(p(-s, -1f, -s), p(-s, -1f, s), p(-s, 0f, s), p(-s, 0f, -s))
+            }
+        }.sorted(-449f)
+        parts += legs
+        flat += meshEntity("belt", glowSolid(BELT)) {
             quad(Vector3(BELT_L, H, BZ + BW / 2), Vector3(BELT_R, H, BZ + BW / 2), Vector3(BELT_R, H, BZ - BW / 2), Vector3(BELT_L, H, BZ - BW / 2))
             quad(Vector3(BELT_L, 0f, BZ + BW / 2), Vector3(BELT_R, 0f, BZ + BW / 2), Vector3(BELT_R, H, BZ + BW / 2), Vector3(BELT_L, H, BZ + BW / 2))
         }.sorted(-440f)
@@ -99,12 +115,12 @@ class Desk(private val root: Entity) {
         }.sorted(-435f)
         parts += slats
         // The inbox hopper at the belt's start: a cardboard box with a slot, an envelope's edge showing.
-        parts += meshEntity("hopper", glowSolid(CARD)) {
+        flat += meshEntity("hopper", glowSolid(CARD)) {
             val x0 = BELT_R - 0.02f; val x1 = W + R - 0.02f; val z0 = BZ + 0.1f; val z1 = BZ - 0.1f; val y1 = 0.16f
             quad(Vector3(x0, 0f, z0), Vector3(x1, 0f, z0), Vector3(x1, y1, z0), Vector3(x0, y1, z0))
             quad(Vector3(x0, y1, z0), Vector3(x1, y1, z0), Vector3(x1, y1, z1), Vector3(x0, y1, z1))
         }.sorted(-430f)
-        parts += meshEntity("hopperSlot", glowSolid(BELT)) {
+        flat += meshEntity("hopperSlot", glowSolid(BELT)) {
             val x0 = BELT_R - 0.02f
             quad(Vector3(x0 - 0.001f, H, BZ + 0.075f), Vector3(x0 - 0.001f, H, BZ - 0.075f), Vector3(x0 - 0.001f, 0.06f, BZ - 0.075f), Vector3(x0 - 0.001f, 0.06f, BZ + 0.075f))
         }.sorted(-429f)
@@ -113,22 +129,22 @@ class Desk(private val root: Entity) {
             // a back wall a little taller, and a flat rim round the top that meets itself at the corners.
             val hw = TW / 2; val hd = TD / 2; val t = TRAY_WALL
             fun v(dx: Float, y: Float, dz: Float) = Vector3(x + dx, y, TZ + dz)
-            parts += meshEntity("tray$i", glowSolid(TRAY_FLOOR)) {
+            flat += meshEntity("tray$i", glowSolid(TRAY_FLOOR)) {
                 quad(v(-hw + t, 0.003f, hd - t), v(hw - t, 0.003f, hd - t), v(hw - t, 0.003f, -hd + t), v(-hw + t, 0.003f, -hd + t))
             }.sorted(-428f)
-            parts += meshEntity("trayInside$i", glowSolid(TRAY_INSIDE)) {
+            flat += meshEntity("trayInside$i", glowSolid(TRAY_INSIDE)) {
                 // The inner faces of the back and side walls, seen from above and in front.
                 quad(v(-hw + t, 0.003f, -hd + t), v(hw - t, 0.003f, -hd + t), v(hw - t, TRAY_BACK, -hd + t), v(-hw + t, TRAY_BACK, -hd + t))
                 quad(v(-hw + t, 0.003f, hd - t), v(-hw + t, 0.003f, -hd + t), v(-hw + t, TRAY_BACK, -hd + t), v(-hw + t, TRAY_H, hd - t))
                 quad(v(hw - t, 0.003f, -hd + t), v(hw - t, 0.003f, hd - t), v(hw - t, TRAY_H, hd - t), v(hw - t, TRAY_BACK, -hd + t))
             }.sorted(-427.5f)
-            parts += meshEntity("trayFront$i", glowSolid(CARD)) {
+            flat += meshEntity("trayFront$i", glowSolid(CARD)) {
                 // The outer front face, and the outer sides.
                 quad(v(-hw, 0f, hd), v(hw, 0f, hd), v(hw, TRAY_H, hd), v(-hw, TRAY_H, hd))
                 quad(v(-hw, 0f, -hd), v(-hw, 0f, hd), v(-hw, TRAY_H, hd), v(-hw, TRAY_BACK, -hd))
                 quad(v(hw, 0f, hd), v(hw, 0f, -hd), v(hw, TRAY_BACK, -hd), v(hw, TRAY_H, hd))
             }.sorted(-427f)
-            parts += meshEntity("trayRim$i", glowSolid(CARD_RIM)) {
+            flat += meshEntity("trayRim$i", glowSolid(CARD_RIM)) {
                 // The rim: mitred along the front and sides at the front wall's height, the back edge on the taller back wall.
                 quad(v(-hw, TRAY_H, hd), v(hw, TRAY_H, hd), v(hw - t, TRAY_H, hd - t), v(-hw + t, TRAY_H, hd - t))
                 quad(v(hw, TRAY_BACK, -hd), v(-hw, TRAY_BACK, -hd), v(-hw + t, TRAY_BACK, -hd + t), v(hw - t, TRAY_BACK, -hd + t))
@@ -149,6 +165,7 @@ class Desk(private val root: Entity) {
             strip(Vector3(x - TW / 2, y, TZ - TD / 2), Vector3(x + TW / 2, y, TZ + TD / 2), 0.025f, n)
         }.sorted(-425f)
         parts += tape
+        parts += flat
         (parts + piles).forEach { root.addChild(it.place(PARKED)) }
         hotMat = glow(HOT, 0f)
         // The glow round the tray a letter would drop into: one frame just outside the rim, its corners joined, and a
@@ -162,6 +179,24 @@ class Desk(private val root: Entity) {
         grab.components.set(InteractableComponent())
         grab.components.set(CollisionComponent(collisionShape = listOf(ShapeResource.createBox(Vector3(ENV_W, ENV_H, 0.04f))), physicsMaterial = PhysicsMaterialResource()))
         root.addChild(grab)
+        shade.build()
+    }
+
+    /**
+     * The modelled desk (props/mail_desk.glb, made by tools/models/props.py to this class's numbers): wood top, a steel
+     * belt bed with rubber and rollers, a card hopper and card trays, textured. It replaces the flat stand-ins; the
+     * moving slats, the piles, the tape and the glow stay drawn here. If it fails to load the flat desk stays.
+     */
+    suspend fun loadModel() {
+        val model = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { Entity.load(uriString = "asset://props/mail_desk.glb") }
+                .onFailure { android.util.Log.w(com.jamesashley.agentjones.Game.TAG, "desk: model failed", it) }.getOrNull()
+        } ?: return
+        flat.forEach { parts.remove(it); root.removeChild(it) }
+        flat.clear()
+        root.addChild(model.place(if (shown) deskOrigin() else PARKED))
+        parts += model
+        android.util.Log.i(com.jamesashley.agentjones.Game.TAG, "desk: model loaded")
     }
 
     private fun Entity.sorted(order: Float): Entity = also { it.components.set(SortAsUIElementComponent(order)) }
@@ -235,9 +270,10 @@ class Desk(private val root: Entity) {
         if (on != shown) {
             shown = on
             for (p in parts) p.move(if (on) o else PARKED, Quat.identity())
+            if (on) legs.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(1f, (o.y - Layout.floor - 0.03f).coerceIn(0.2f, 1.3f), 1f))
             if (!on) { for (p in piles) p.move(PARKED); grab.move(PARKED); label?.move(PARKED); trayLabels?.move(PARKED); hotTray.move(PARKED); hotGlow = 0f }
         }
-        if (!on) { current = null; return false }
+        if (!on) { current = null; shade.hide(); return false }
         tape.move(if (calendar) PARKED else o)
         trayLabels?.let { val at = o + Vector3(0f, 0.045f, TZ + TD / 2 + 0.05f); it.move(at, tilt(at)) }
         for ((i, p) in piles.withIndex()) {
@@ -257,7 +293,7 @@ class Desk(private val root: Entity) {
             falling = 0f
         }
         val env = current
-        if (env == null) { grab.move(PARKED); label?.move(PARKED); hotTray.move(PARKED); hotGlow = 0f; return false }
+        if (env == null) { grab.move(PARKED); label?.move(PARKED); hotTray.move(PARKED); hotGlow = 0f; shade.hide(); return false }
         val home = belt(o)
         when {
             filing != null -> {
@@ -308,6 +344,11 @@ class Desk(private val root: Entity) {
         val rot = tilt(pos, if (filing != null) (fileT / 0.3f).coerceIn(0f, 1f) else 0f)
         grab.move(pos, rot)
         label?.move(pos + rot.rotateVector(Vector3(0f, 0f, -0.016f)), rot)
+        // Its shadow on the desk, or on the pile in the tray it is falling into.
+        val l = pos - o
+        val onBelt = kotlin.math.abs(l.z - BZ) < BW / 2 + 0.02f && l.x > BELT_L && l.x < BELT_R
+        val under = filing?.let { o.y + 0.006f * (counts[it.ordinal] + 1) } ?: (o.y + if (onBelt) H else 0f)
+        if (falling > 0f) shade.hide() else shade.show(pos, under, ENV_W, 0.1f, atan2(-pos.x, -pos.z), 0.6f)
         return fell
     }
 

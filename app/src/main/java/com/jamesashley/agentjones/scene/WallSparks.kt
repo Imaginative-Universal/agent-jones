@@ -21,7 +21,7 @@ class WallSparks(private val root: Entity) {
     /** One trace, as points in the root's frame, with the distance along it at each point. */
     private class Path(val pts: List<Vector3>, val at: FloatArray) { val length get() = at.last() }
 
-    private class Spark(val head: Entity, val halo: Entity, val tail: List<Entity>) {
+    private class Spark(val head: Entity, val halo: Entity, val tail: List<Entity>, val glow: Params? = null) {
         var path: Path? = null
         var s = 0f
         var speed = 1f
@@ -46,7 +46,12 @@ class WallSparks(private val root: Entity) {
             fun ball(r: Float, m: UnlitMaterial) = ModelEntity(MeshResource.createSphere(r), m).also {
                 it.components.set(SortAsUIElementComponent(-499f)); root.addChild(it.place(PARKED))
             }
-            sparks += Spark(ball(0.014f, hot), ball(0.04f, soft), (1..TAIL).map { k -> ball(0.011f * (1f - k / (TAIL + 3f)), hot) })
+            // The head's glow: a soft light round it (the Halo graph), or a faint flat ball if that fails to load.
+            val g = Shaders.params("Halo") { set("Inner", 0f); set("Gain", 0f) }
+            val halo = if (g != null) ModelEntity(MeshResource.createSphere(0.045f), g.material).also {
+                it.components.set(SortAsUIElementComponent(-499f)); root.addChild(it.place(PARKED))
+            } else ball(0.04f, soft)
+            sparks += Spark(ball(0.014f, hot), halo, (1..TAIL).map { k -> ball(0.011f * (1f - k / (TAIL + 3f)), hot) }, g)
         }
     }
 
@@ -67,6 +72,7 @@ class WallSparks(private val root: Entity) {
             neon = network
             hot.setBaseColor(if (network) CORE_NEON else CORE)
             soft.setBaseColor(if (network) GLOW_NEON else GLOW)
+            sparks.forEach { it.glow?.set("Color", if (network) GLOW_NEON else GLOW) }
         }
         if (strength < 0.05f || paths.isEmpty()) {
             // Put away once, not every frame: most of the game shows no circuits.
@@ -95,7 +101,8 @@ class WallSparks(private val root: Entity) {
             sp.head.move(head, null, 1f + 2.5f * fl)
             sp.head.fade(bright * (1f - fl))
             sp.halo.move(head, null, 1f + 1.5f * fl)
-            sp.halo.fade(bright * 0.16f * (1f - fl))
+            if (sp.glow != null) sp.glow.set("Gain", bright * 0.9f * (1f - fl) + 0.6f * fl * (1f - fl), 0.01f)
+            else sp.halo.fade(bright * 0.16f * (1f - fl))
             for ((k, e) in sp.tail.withIndex()) {
                 val back = (k + 1) * GAP * (1f - fl)
                 if (sp.s - back < 0f) { e.move(PARKED); continue }

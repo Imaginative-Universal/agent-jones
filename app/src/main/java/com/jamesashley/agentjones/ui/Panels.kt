@@ -39,6 +39,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -66,7 +67,10 @@ private val bodyWeight get() = if (Game.chinese) FontWeight.Medium else FontWeig
 private fun t(u: Ui) = u.text(Game.chinese)
 
 @Composable
-private fun Glass(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun Glass(modifier: Modifier = Modifier, key: Any? = Unit, content: @Composable () -> Unit) {
+    // Scanned in when it opens (or [key] changes): the panel shows from the top down behind a bright line.
+    val reveal = remember { Animatable(0f) }
+    LaunchedEffect(key) { reveal.snapTo(0f); reveal.animateTo(1f, tween(REVEAL_MS, easing = LinearEasing)) }
     // Read the tick so the frame redraws with the panel: the noir look changes [Ink]'s colours, which Compose cannot
     // see, and a skipped Glass kept its cyan frame in black-and-white chapter 5.
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
@@ -74,6 +78,17 @@ private fun Glass(modifier: Modifier = Modifier, content: @Composable () -> Unit
     val accent = Ink.Cyan; val line = Ink.Line
     Box(
         modifier.clip(shape)
+            .drawWithContent {
+                val r = reveal.value
+                if (r >= 1f) { drawContent(); return@drawWithContent }
+                val k = r * (2f - r)
+                val y = size.height * k
+                clipRect(bottom = y) { this@drawWithContent.drawContent() }
+                val band = 26.dp.toPx()
+                drawRect(Brush.verticalGradient(listOf(Color.Transparent, accent.copy(alpha = 0.35f * (1f - k))), startY = y - band, endY = y),
+                    topLeft = androidx.compose.ui.geometry.Offset(0f, y - band), size = androidx.compose.ui.geometry.Size(size.width, band))
+                drawLine(accent.copy(alpha = 1f - 0.6f * k), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 2.5.dp.toPx())
+            }
             .background(Brush.verticalGradient(0f to Ink.Raised, 0.35f to Ink.Ground))
             .border(2.dp, line, shape)
             .drawBehind { panelChrome(accent, line) },
@@ -84,6 +99,9 @@ private fun Glass(modifier: Modifier = Modifier, content: @Composable () -> Unit
  * Film-interface chrome behind a panel's content: a hairline rule inset from the border, bright corner brackets, and a
  * tick scale along the top right. Drawn, not laid out, so no panel's text moves.
  */
+/** How long a panel takes to scan in, ms. */
+private const val REVEAL_MS = 560
+
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.panelChrome(accent: Color, line: Color) {
     val w = size.width; val h = size.height
     val inset = 9.dp.toPx(); val arm = 26.dp.toPx(); val sw = 2.5.dp.toPx()
@@ -208,7 +226,7 @@ fun ChatPanel() {
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     val d = Game.director
     val zh = Game.chinese
-    Glass(Modifier.fillMaxSize()) {
+    Glass(Modifier.fillMaxSize(), key = Game.chapterIndex) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

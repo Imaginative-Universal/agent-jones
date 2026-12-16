@@ -121,6 +121,8 @@ class Board(private val root: Entity) {
     private val bins = ArrayList<Entity>()
     private val binMats = ArrayList<UnlitMaterial>()
     private val sparks = Sparks(root)
+    /** Soft shadows on the noir desk under the scraps (panels cast none); built once the scraps are counted. */
+    private val shades = ArrayList<Shade>()
     private lateinit var puddle: Entity
     private lateinit var puddleMat: UnlitMaterial
     /** The words on the card being carried on the cut board (0 none). */
@@ -319,6 +321,7 @@ class Board(private val root: Entity) {
 
         (factory + robots + crates + shelves + noir + bins).forEach { root.addChild(it.place(PARKED)) }
         sparks.build()
+        repeat(MAX_PIECES) { shades += Shade(root).also { it.build() } }
 
         for (i in 0 until MAX_PIECES) {
             val g = ModelEntity(MeshResource.createBox(Vector3(0.001f, 0.001f, 0.001f)), glow(KRAFT, 0f)).place(PARKED)
@@ -631,6 +634,7 @@ class Board(private val root: Entity) {
                 carriedWords = 0
                 pieces.forEach { it.grab.move(PARKED); it.id = null }
                 doc?.move(PARKED)
+                shades.forEach { it.hide() }
                 progress = 0f
                 return
             }
@@ -745,8 +749,12 @@ class Board(private val root: Entity) {
             val at = if (style == Look.FACTORY) p.pos + Vector3(0f, 0.085f, 0f) else p.pos + rot.rotateVector(Vector3(0f, 0f, -0.016f))
             val keptScale = if (k == null) 1f else if (melt > 0f) 0.85f else if (b.id == CUT && k == "cut") 0.9f else 0.62f
             tags[used]?.move(at, if (style == Look.FACTORY) face(at) else rot, keptScale * if (ready) 1.1f else 1f)
+            // On the noir desk each scrap throws a soft shadow, sharper as it is brought down to the wood.
+            if (style == Look.NOIR && k == null) shades.getOrNull(i)?.show(at, Layout.desk().y, 0.16f * keptScale, 0.1f * keptScale, kotlin.math.atan2(-at.x, -at.z))
+            else shades.getOrNull(i)?.hide()
             used++
         }
+        for (i in pieces.indices) if (i >= b.pieces.size || pieces[i].gone) shades.getOrNull(i)?.hide()
         if (style == Look.FACTORY || style == Look.NETWORK) {
             for ((i, sl) in b.slots.withIndex()) {
                 if (used >= tags.size) break

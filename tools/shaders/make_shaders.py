@@ -239,8 +239,19 @@ def pool():
     return alpha_blend(g, color, opacity)
 
 
+def shade():
+    """A soft contact shadow under a card or a letter lying near a surface: on a quad with uv 0..1, dark in the middle
+    and fading to nothing at the round edge (scale the quad to make it oval). Color (near black), Gain (its darkness)."""
+    g = Graph("Shade", {"Color": ("color3", (0.0, 0.0, 0.0)), "Gain": ("float", 0.5)})
+    u, v = g.uv(0)
+    x = g.sub(g.mul(u, 2.0), 1.0); y = g.sub(g.mul(v, 2.0), 1.0)
+    d2 = g.add(g.mul(x, x), g.mul(y, y))
+    f = g.clamp(g.sub(1.0, d2))
+    return alpha_blend(g, g.p("Color"), g.mul(g.mul(f, f), g.p("Gain")))
+
+
 def main():
-    graphs = [hologram(), beam(), orb(), halo(), tube(), pool()]
+    graphs = [hologram(), beam(), orb(), halo(), tube(), pool(), shade()]
     os.makedirs(SCENES, exist_ok=True)
     os.makedirs(os.path.join(PROJECT, "Sources", "Textures"), exist_ok=True)
     with open(os.path.join(PROJECT, "AgentJonesShaders.spatialproject"), "w", newline="\n") as f:
