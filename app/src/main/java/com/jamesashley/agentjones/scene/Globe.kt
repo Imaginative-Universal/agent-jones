@@ -42,6 +42,13 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
     private lateinit var focusMat: UnlitMaterial
     private lateinit var litArcMat: UnlitMaterial
     private lateinit var beamMat: UnlitMaterial
+    /** The light-graph versions (null: the flat look): a glass body, an atmosphere, current in the lit arcs and beam. */
+    private var bodyMat: UnlitMaterial? = null
+    private var glass: Entity? = null
+    private var glassIn = 0f
+    private var atmosphere: Params? = null
+    private var litTube: Params? = null
+    private var beamTube: Params? = null
 
     private var shown = 0f
     private var focus = 0f
@@ -86,7 +93,16 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
 
         // The body: dark, nearly opaque, and it writes depth, so the far side's points and arcs are hidden behind it
         // (the off-the-page occluder pattern). Sorted before the surface so it is drawn first.
-        add(pivot, ModelEntity(MeshResource.createSphere(r * 0.985f), mat(Color4(0.02f, 0.10f, 0.15f, 1f), 0.94f, depth = true)), -450f)
+        val body = mat(Color4(0.02f, 0.10f, 0.15f, 1f), 0.94f, depth = true)
+        bodyMat = body
+        add(pivot, ModelEntity(MeshResource.createSphere(r * 0.985f), body), -450f)
+        // Under it, once the globe is fully up, a ball of dark glass (Orb, with a faint core): opaque, so it cannot fade
+        // in itself; the flat body above fades out over it instead, and the room shows in its reflections.
+        Shaders.params("Orb") {
+            set("Core", Color4(0.1f, 0.6f, 0.8f, 1f)); set("Gain", 0.12f); set("Glass", Color4(0.01f, 0.04f, 0.06f, 1f)); set("Rough", 0.08f)
+        }?.let { o ->
+            glass = ModelEntity(MeshResource.createSphere(r * 0.98f), o.material).also { add(pivot, it, -451f); it.move(PARKED) }
+        }
 
         val rnd = Random(2027)
         // Topic clusters; cluster 0 (on the local +Z equator) is "gifts and anniversaries", the one the question finds.
@@ -168,6 +184,9 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
 
         // Arcs: links between related meanings. Most stay inside a topic; some leap between topics.
         val arcs = MeshBuilder(); val lit = MeshBuilder(); val rose = MeshBuilder()
+        // The lit arcs carry current (Tube) and are drawn wider for it, the light fading to their edges.
+        litTube = Shaders.params("Tube") { set("Color", G_HOT); set("Gain", 0f); set("Pulse", 1f); set("Density", 6f); set("Speed", 0.12f) }
+        val lw = if (litTube != null) 2.2f else 1f
         repeat(90) { i ->
             val a = clusters[rnd.nextInt(clusters.size)]
             val far = i % 3 == 0
@@ -177,17 +196,20 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
             val q = (b + bu * (rnd.gauss() * 0.2f) + bv * (rnd.gauss() * 0.2f)).normalized()
             if ((p - q).len() < 0.08f) return@repeat
             val target = when { i % 11 == 0 -> rose; i % 4 == 0 -> lit; else -> arcs }
-            arc(target, p, q, if (far) 0.1f else 0.04f, if (target === arcs) 0.0012f else 0.0018f)
+            arc(target, p, q, if (far) 0.1f else 0.04f, if (target === arcs) 0.0012f else if (target === lit) 0.0018f * lw else 0.0018f)
         }
         // The found cluster's links fan out to every other topic.
-        for (c in clusters.drop(1).take(6)) arc(lit, clusters[0], c, 0.07f, 0.0016f)
+        for (c in clusters.drop(1).take(6)) arc(lit, clusters[0], c, 0.07f, 0.0016f * lw)
         add(pivot, ModelEntity(arcs.build("globe_arcs"), mat(G_ICE, 0.35f)), -300f)
         litArcMat = mat(G_HOT, 0f)
-        add(pivot, ModelEntity(lit.build("globe_lit"), litArcMat), -300f)
+        add(pivot, ModelEntity(lit.build("globe_lit"), litTube?.material ?: litArcMat), -300f)
         add(pivot, ModelEntity(rose.build("globe_rose"), mat(G_ROSE, 0.5f)), -300f)
 
         // Face-on: the atmosphere halo, the reticle ring with its ticks, and two long survey lines.
         val n = Vector3(0f, 0f, 1f)
+        // The atmosphere: a glow just outside the body's edge, brightest at the rim and fading outward (Halo).
+        atmosphere = Shaders.params("Halo") { set("Color", G_CYAN); set("Inner", 0.86f); set("Gain", 0f) }
+        atmosphere?.let { add(billboard, ModelEntity(MeshResource.createSphere(r * 1.15f), it.material), -449f) }
         add(billboard, meshEntity("globe_halo", mat(G_CYAN, 0.22f)) {
             for ((k, rad) in listOf(1.0f, 1.012f, 1.028f, 1.05f, 1.08f).withIndex()) {
                 val w = 0.004f - k * 0.0006f
@@ -224,10 +246,12 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
 
         // The query beam, from the chat's edge to the cluster's place in front of the globe.
         beamMat = mat(G_HOT, 0f)
-        beam = meshEntity("globe_beam", beamMat) {
+        beamTube = Shaders.params("Tube") { set("Color", G_HOT); set("Gain", 0f); set("Pulse", 1f); set("Density", 5f); set("Speed", 1.2f) }
+        val bw = if (beamTube != null) 2.4f else 1f
+        beam = meshEntity("globe_beam", beamTube?.material ?: beamMat) {
             val from = Layout.chat() + Vector3(0.3f, 0.05f, 0f)
-            strip(from, front(), 0.003f, Vector3(0f, 0f, 1f))
-            strip(from + Vector3(0f, 0.006f, 0f), front() + Vector3(0f, 0.004f, 0f), 0.001f, Vector3(0f, 0f, 1f))
+            strip(from, front(), 0.003f * bw, Vector3(0f, 0f, 1f))
+            strip(from + Vector3(0f, 0.006f, 0f), front() + Vector3(0f, 0.004f, 0f), 0.001f * bw, Vector3(0f, 0f, 1f))
         }.place(PARKED)
         beam.components.set(SortAsUIElementComponent(-300f))
         root.addChild(beam)
@@ -267,8 +291,17 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
         orbit.move(if (on) c else PARKED, yawQuat(faceYaw()) * Quat(Vector3(0f, 0f, 1f), -0.55f) * Quat(Vector3(1f, 0f, 0f), 1.2f) * yawQuat(time * 0.35f), scale)
         beam.move(if (beamOn > 0.01f) Vector3(0f, 0f, 0f) else PARKED)
 
-        for ((m, base) in parts) m.setOpacity(if (!wordsReady && m in textured) 0f else base * shown)
-        litArcMat.setOpacity(shown * (0.15f + 0.35f * (0.5f + 0.5f * sin(time * 2.1f)) + 0.4f * focus))
+        glassIn = ease(glassIn, if (glass != null && shown > 0.95f) 1f else 0f, dt, 0.3f)
+        glass?.move(if (glassIn > 0.001f) Vector3(0f, 0f, 0f) else PARKED)
+        for ((m, base) in parts) m.setOpacity(when {
+            !wordsReady && m in textured -> 0f
+            m === bodyMat -> base * shown * (1f - 0.9f * glassIn)
+            else -> base * shown
+        })
+        atmosphere?.set("Gain", shown * (1.6f + 0.6f * focus), 0.01f)
+        val litLevel = shown * (0.15f + 0.35f * (0.5f + 0.5f * sin(time * 2.1f)) + 0.4f * focus)
+        litArcMat.setOpacity(litLevel); litTube?.set("Gain", 1.4f * litLevel, 0.01f)
+        beamTube?.set("Gain", 1.5f * beamOn, 0.01f)
         focusMat.setBaseColor(if (focus > 0.5f) G_HOT else G_CYAN)
         if (wordsReady) focusMat.setOpacity(shown * (0.8f + 0.2f * focus * (0.6f + 0.4f * sin(time * 6f))))
         beamMat.setOpacity(beamOn * (0.55f + 0.35f * sin(time * 18f)))
@@ -288,11 +321,13 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
     private fun arc(b: MeshBuilder, a: Vector3, c: Vector3, lift: Float, width: Float) {
         val segs = 20
         var prev = a * (r * 1.006f)
+        var u = 0f
         for (k in 1..segs) {
             val t = k / segs.toFloat()
             val d = lerp(a, c, t).normalized()
             val p = d * (r * (1.006f + lift * sin(PI.toFloat() * t)))
-            b.strip(prev, p, width, d)
+            b.strip(prev, p, width, d, u0 = u)
+            u += (p - prev).len()
             prev = p
         }
     }

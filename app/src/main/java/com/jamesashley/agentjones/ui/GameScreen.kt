@@ -317,6 +317,9 @@ fun GameScreen() {
                 Game.introStep = 0
                 suspend fun booted(step: Int) { Game.introStep = step; delay(30) }
                 booted(0)
+                // The light graphs' first loads (Orb took 1.2 s on the headset, 16 Dec), each with a frame between, so
+                // the main thread is never held long enough for an ANR; later instances load in about 0 ms.
+                for (g in listOf("Tube", "Halo", "Orb")) { com.jamesashley.agentjones.scene.Shaders.params(g); delay(30) }
                 val r = Room(root)
                 r.build()
                 booted(1)

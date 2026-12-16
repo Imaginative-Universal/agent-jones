@@ -221,8 +221,26 @@ def tube():
     return alpha_blend(g, color, opacity)
 
 
+def pool():
+    """A pool of light a lit thing throws on the floor or a wall, drawn because the room cannot receive the light:
+    on a quad with uv 0..1, brightest in the middle and falling off softly to the round edge, with a faint ring of
+    light slowly widening through it. Color, Gain."""
+    g = Graph("Pool", {"Color": ("color3", (0.75, 0.25, 0.95)), "Gain": ("float", 0.5)})
+    _, tw = wrapped_time(g)
+    u, v = g.uv(0)
+    x = g.sub(g.mul(u, 2.0), 1.0); y = g.sub(g.mul(v, 2.0), 1.0)
+    d2 = g.add(g.mul(x, x), g.mul(y, y))                    # 0 in the middle, 1 at the round edge
+    f = g.clamp(g.sub(1.0, d2))
+    soft = g.mul(g.mul(f, f), f)
+    ring_at = frac(g, g.mul(tw, 0.25))                      # a ring crossing outward every 4 s
+    ring = g.mul(g.sub(1.0, g.smoothstep(g.absf(g.sub(d2, ring_at)), 0.0, 0.05)), g.mul(f, 0.35))
+    opacity = g.mul(g.add(soft, ring), g.p("Gain"))
+    color = g.color_add(g.color_scale(g.p("Color"), g.sub(1.0, g.mul(soft, 0.3))), white3(g, g.mul(soft, 0.3)))
+    return alpha_blend(g, color, opacity)
+
+
 def main():
-    graphs = [hologram(), beam(), orb(), halo(), tube()]
+    graphs = [hologram(), beam(), orb(), halo(), tube(), pool()]
     os.makedirs(SCENES, exist_ok=True)
     os.makedirs(os.path.join(PROJECT, "Sources", "Textures"), exist_ok=True)
     with open(os.path.join(PROJECT, "AgentJonesShaders.spatialproject"), "w", newline="\n") as f:

@@ -8,13 +8,19 @@ workbench), noir_desk.glb (desk, banker's lamp, telephone, blotter) and a contac
 
 Axes: Blender is Z-up and the glTF exporter maps Blender (x, y, z) to glTF (x, z, -y), so a prop's front faces
 Blender -Y (glTF +Z, toward the player in the app) and app coordinates (x, y, z) are built at Blender (x, -z, y).
-Materials are flat PBR colours with bevels (no textures); metallic stays 0 (see 3D-ASSET-WORKFLOW.md).
+Materials are PBR with bevels. Wood, painted tin and brushed metal carry small textures painted here with numpy
+(wood grain, lithograph print with worn spots, brushing streaks), projected onto each part at a fixed real-world
+scale (cube projection) and embedded in the GLB as JPEG. Metal parts are metallic: the rule against metallic in
+3D-ASSET-WORKFLOW.md is for generated models, whose metal channel is noise; these are scripted.
 """
 import math
 import sys
 from pathlib import Path
 
+import tempfile
+
 import bpy
+import numpy as np
 from mathutils import Vector
 
 OUT = Path(sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else ".").resolve()
@@ -28,12 +34,81 @@ def app(x, y, z):
 
 def clear():
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    PROJECT.clear()
 
 
 MATS = {}
+# Texture projection size per material (metres covered by the whole texture); a material not listed has no texture.
+PROJECT = {}
+TEXDIR = Path(tempfile.gettempdir()) / "agentjones_props_tex"
+TEXDIR.mkdir(exist_ok=True)
 
 
-def mat(name, rgb, rough=0.45, emit=None):
+def noise(n, cells, rng):
+    """Smooth value noise, n x n, from a cells x cells random grid, bilinear and wrapping. 0..1."""
+    g = rng.random((cells, cells))
+    x = np.arange(n) * cells / n
+    i = np.floor(x).astype(int); f = x - i
+    f = f * f * (3 - 2 * f)
+    a = g[i % cells][:, i % cells]; b = g[i % cells][:, (i + 1) % cells]
+    c = g[(i + 1) % cells][:, i % cells]; d = g[(i + 1) % cells][:, (i + 1) % cells]
+    fx = f[None, :]; fy = f[:, None]
+    return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
+
+
+def to_srgb(c):
+    c = np.clip(c, 0, 1)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
+
+
+def wood_tex(rgb, seed, n=512):
+    """Wood grain along u: growth rings bent by noise, fine fibres, a darker late-wood line. Linear rgb around [rgb]."""
+    rng = np.random.default_rng(seed)
+    v = np.linspace(0, 1, n, endpoint=False)[:, None]
+    warp = noise(n, 3, rng) * 0.9 + noise(n, 16, rng) * 0.12
+    rings = np.sin(2 * np.pi * (v * 24 + warp))
+    late = np.clip((rings - 0.55) / 0.45, 0, 1) ** 2
+    fibre = noise(n, 64, rng)
+    fibre = np.repeat(fibre[:, :8].mean(axis=1, keepdims=True), n, axis=1) * 0.5 + fibre * 0.5  # streaks along u
+    k = 1.0 - 0.22 * late + 0.22 * (fibre - 0.5) + 0.08 * (noise(n, 6, rng) - 0.5)
+    return np.clip(np.array(rgb)[None, None, :] * k[..., None], 0, 1)
+
+
+def tin_tex(rgb, seed, n=256):
+    """Lithographed tin: the print colour with a fine halftone grain, two pinstripes, and worn spots of bare tin."""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:n, 0:n] / n
+    dots = 0.5 + 0.5 * np.sin(2 * np.pi * x * 48) * np.sin(2 * np.pi * y * 48)
+    c = np.array(rgb)[None, None, :] * (0.93 + 0.07 * dots[..., None])
+    stripe = ((np.abs(y - 0.2) < 0.012) | (np.abs(y - 0.8) < 0.012))[..., None]
+    c = np.where(stripe, np.array([0.85, 0.78, 0.45]), c)
+    wear = (noise(n, 14, rng) * 0.6 + noise(n, 60, rng) * 0.4) > 0.8
+    return np.where(wear[..., None], np.array(TIN) * 0.9, c)
+
+
+def brushed_tex(rgb, seed, n=256):
+    """Brushed metal: fine streaks along u."""
+    rng = np.random.default_rng(seed)
+    streak = rng.random((n, 1)) * 0.6 + noise(n, 32, rng) * 0.4
+    k = 0.92 + 0.16 * (streak - 0.5) + 0.04 * (noise(n, 4, rng) - 0.5)
+    return np.clip(np.array(rgb)[None, None, :] * k[..., None], 0, 1)
+
+
+def image(name, rgb_lin):
+    """A texture from a linear-rgb array, stored as an sRGB image and saved for the exporter."""
+    h, w, _ = rgb_lin.shape
+    img = bpy.data.images.new(name, w, h, alpha=False)
+    px = np.ones((h, w, 4), dtype=np.float32)
+    px[..., :3] = to_srgb(rgb_lin)
+    img.pixels.foreach_set(px.ravel())
+    img.filepath_raw = str(TEXDIR / f"{name}.png")
+    img.file_format = "PNG"
+    img.save()
+    return img
+
+
+def mat(name, rgb, rough=0.45, emit=None, metal=0.0, tex=None, size=0.5):
+    """A PBR material. [tex] paints its base colour (a function of rgb), projected [size] metres to the texture."""
     if name in MATS:
         return MATS[name]
     m = bpy.data.materials.new(name)
@@ -41,16 +116,30 @@ def mat(name, rgb, rough=0.45, emit=None):
     p = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     p.inputs["Base Color"].default_value = (*rgb, 1)
     p.inputs["Roughness"].default_value = rough
-    p.inputs["Metallic"].default_value = 0.0
+    p.inputs["Metallic"].default_value = metal
     if emit:
         p.inputs["Emission Color"].default_value = (*emit, 1)
         p.inputs["Emission Strength"].default_value = 1.0
+    if tex:
+        node = m.node_tree.nodes.new("ShaderNodeTexImage")
+        node.image = image(f"{name}_{len(bpy.data.images)}", tex(rgb))
+        m.node_tree.links.new(node.outputs["Color"], p.inputs["Base Color"])
+        PROJECT[name] = size
     MATS[name] = m
     return m
 
 
 def finish(o, m, bevel=0.0, seg=2, smooth=True):
     o.data.materials.append(m)
+    if m.name in PROJECT:
+        # Texture at a fixed scale in metres, whatever the part's size.
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.cube_project(cube_size=PROJECT[m.name], scale_to_bounds=False, correct_aspect=False)
+        bpy.ops.object.mode_set(mode="OBJECT")
     if bevel > 0:
         b = o.modifiers.new("bevel", "BEVEL")
         b.width = bevel
@@ -106,8 +195,9 @@ def export(name):
     bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.object.convert(target="MESH")  # apply modifiers
     bpy.ops.object.join()
+    fmt = bpy.ops.export_scene.gltf.get_rna_type().properties["export_image_format"].enum_items.keys()
     bpy.ops.export_scene.gltf(filepath=str(OUT / f"{name}.glb"), export_format="GLB", use_selection=True,
-                              export_apply=True, export_yup=True)
+                              export_apply=True, export_yup=True, export_image_format="JPEG" if "JPEG" in fmt else "AUTO")
     tris = sum(len(p.vertices) - 2 for p in bpy.context.object.data.polygons)
     print(f"{name}: {tris} triangles, {len(bpy.context.object.data.vertices)} vertices")
 
@@ -123,8 +213,8 @@ def robot(i):
     """A wind-up tin robot, 0.17 m to the antenna's base; the app puts its status LED on top at 0.178 m."""
     clear()
     MATS.clear()
-    body = mat("body", TOY[i], 0.35)
-    tin = mat("tin", TIN, 0.3)
+    body = mat("body", TOY[i], 0.32, metal=0.35, tex=lambda c: tin_tex(c, 10 + i), size=0.12)
+    tin = mat("tin", TIN, 0.26, metal=0.9, tex=lambda c: brushed_tex(c, 20 + i), size=0.1)
     dark = mat("dark", DARK, 0.6)
     eye = mat("eye", (1.0, 0.92, 0.55), 0.2)
     # Legs and feet.
@@ -162,8 +252,8 @@ def crate():
     """A 6 cm wooden crate: dark frame edges and pale slats."""
     clear()
     MATS.clear()
-    slat = mat("slat", (0.66, 0.5, 0.32), 0.7)
-    frame = mat("frame", (0.42, 0.29, 0.17), 0.7)
+    slat = mat("slat", (0.66, 0.5, 0.32), 0.7, tex=lambda c: wood_tex(c, 3, 256), size=0.12)
+    frame = mat("frame", (0.42, 0.29, 0.17), 0.7, tex=lambda c: wood_tex(c, 4, 256), size=0.12)
     s = 0.06
     box((0, 0, 0), (s * 0.94, s * 0.94, s * 0.94), slat, 0.002)
     e = 0.008
@@ -192,9 +282,9 @@ def bench():
     """The factory workbench: top surface at 0.6 m, x -0.64..0.64, app z -0.6..-1.18, four legs, an apron, a shelf."""
     clear()
     MATS.clear()
-    top = mat("top", (0.70, 0.55, 0.38), 0.55)
-    leg = mat("leg", (0.40, 0.29, 0.19), 0.6)
-    steel = mat("steel", (0.35, 0.36, 0.38), 0.4)
+    top = mat("top", (0.70, 0.55, 0.38), 0.5, tex=lambda c: wood_tex(c, 5), size=0.8)
+    leg = mat("leg", (0.40, 0.29, 0.19), 0.6, tex=lambda c: wood_tex(c, 6, 256), size=0.5)
+    steel = mat("steel", (0.35, 0.36, 0.38), 0.32, metal=1.0, tex=lambda c: brushed_tex(c, 7), size=0.15)
     zc = -0.89
     box(app(0, 0.58, zc), (1.28, 0.58, 0.04), top, 0.006)
     for sx in (-1, 1):
@@ -214,9 +304,9 @@ def noir_desk():
     """The noir desk, origin at its top surface: top x -0.62..0.62, app z -0.4..-0.86; a banker's lamp, a phone."""
     clear()
     MATS.clear()
-    wood = mat("wood", (0.07, 0.07, 0.07), 0.3)
-    edge = mat("edge", (0.025, 0.025, 0.025), 0.4)
-    brass = mat("brass", (0.4, 0.4, 0.38), 0.3)
+    wood = mat("wood", (0.07, 0.07, 0.07), 0.3, tex=lambda c: wood_tex(c, 8), size=0.9)
+    edge = mat("edge", (0.025, 0.025, 0.025), 0.4, tex=lambda c: wood_tex(c, 9, 256), size=0.6)
+    brass = mat("brass", (0.4, 0.4, 0.38), 0.28, metal=1.0, tex=lambda c: brushed_tex(c, 11), size=0.1)
     glass = mat("glass", (0.12, 0.12, 0.12), 0.45)
     blot = mat("blotter", (0.04, 0.04, 0.04), 0.9)
     bake = mat("bakelite", (0.05, 0.05, 0.05), 0.25)

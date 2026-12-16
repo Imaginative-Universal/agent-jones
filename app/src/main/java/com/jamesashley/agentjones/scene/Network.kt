@@ -21,6 +21,7 @@ import com.pico.spatial.core.ecs.resource.ShapeResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
+import com.pico.spatial.core.math.Vector2
 import com.pico.spatial.core.math.Vector3
 import android.util.Log
 import kotlin.math.sin
@@ -45,7 +46,8 @@ class Network(private val root: Entity) {
      * A node: a glass ball with light inside ([orb], the `Orb` graph) in a glow ([halo]); when the graphs did not load,
      * the flat [material] of old.
      */
-    private class NodeView(val entity: Entity, val material: UnlitMaterial, val orb: Params?, val halo: Params?) { var id: String? = null }
+    /** A node; [pool] the light it throws on the floor, drawn (the real floor cannot receive it), with the graphs only. */
+    private class NodeView(val entity: Entity, val material: UnlitMaterial, val orb: Params?, val halo: Params?, val pool: Pair<Entity, Params>?) { var id: String? = null }
 
     private val nodes = ArrayList<NodeView>()
     private val hunters = ArrayList<Entity>()
@@ -100,6 +102,12 @@ class Network(private val root: Entity) {
     fun build() {
         val sphere = MeshResource.createSphere(NODE_R)
         val haloMesh = MeshResource.createSphere(NODE_R * HALO_X)
+        // A 1 m square on the floor, uv 0..1 across it, for the pools of light (the Pool graph), scaled per node.
+        val poolMesh = MeshBuilder().apply {
+            val h = 0.5f
+            quadUv(Vector3(-h, 0f, -h), Vector3(h, 0f, -h), Vector3(h, 0f, h), Vector3(-h, 0f, h),
+                Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
+        }.build("nodePool")
         for (i in 0 until MAX_NODES) {
             val m = glow(PLAIN, 0.9f)
             val orb = Shaders.params("Orb")
@@ -114,7 +122,10 @@ class Network(private val root: Entity) {
             e.components.set(HoverEffectComponent())
             e.components.set(SortAsUIElementComponent(-420f))
             root.addChild(e)
-            nodes += NodeView(e, m, orb, halo)
+            val pool = if (orb == null) null else Shaders.params("Pool") { set("Gain", 0f) }?.let { pp ->
+                ModelEntity(poolMesh, pp.material).place(PARKED).also { it.components.set(SortAsUIElementComponent(-440f)); root.addChild(it) } to pp
+            }
+            nodes += NodeView(e, m, orb, halo, pool)
         }
         val red = glow(RED, 0.95f)
         repeat(MAX_HUNTERS) {
@@ -255,6 +266,7 @@ class Network(private val root: Entity) {
                 for (k in hunterPos.indices) hunterPos[k] = hunterAt.getOrNull(k)?.let { where(r, it) + Vector3(0f, 0.065f, 0f) } ?: PARKED
             } else {
                 halo.move(PARKED); hunters.forEach { it.move(PARKED) }; jonesLight.move(PARKED); chargeLight.move(PARKED)
+                nodes.forEach { it.pool?.first?.move(PARKED) }
                 (auras + plasmaGlow + plasmaCore + spots + flashes).forEach { (e, m) -> e.move(PARKED); m.setOpacity(0f) }
                 plasmaTube.forEach { (e, p) -> e.move(PARKED); p.set("Gain", 0f) }
                 return
@@ -277,7 +289,7 @@ class Network(private val root: Entity) {
         if (open) Gaze.note(r.nodes.getOrNull(looked)?.id ?: "-")
         feel(dt, r, hunterAt, tips)
         for ((i, v) in nodes.withIndex()) {
-            val n = r.nodes.getOrNull(i) ?: continue
+            val n = r.nodes.getOrNull(i) ?: run { v.pool?.first?.move(PARKED); null } ?: continue
             val base = when (n.kind) { NodeKind.GOAL, NodeKind.HONEYPOT -> GOLD; NodeKind.CROWD -> CROWD; NodeKind.PLAIN -> PLAIN }
             val c = charge[i]
             val guarded = n.id in hunterAt
@@ -297,6 +309,14 @@ class Network(private val root: Entity) {
                 orb.set("Gain", gain + 0.6f * c, 0.01f)
                 v.halo?.set("Color", if (guarded && c > 0.1f) RED else col)
                 v.halo?.set("Gain", (0.1f + 0.22f * gain + 0.35f * c).coerceAtMost(0.75f), 0.01f)
+                // Its light on the floor below: wider and fainter the higher the ball floats.
+                v.pool?.let { (pe, pp) ->
+                    val p = where(r, n.id)
+                    val h = (p.y - Layout.floor).coerceIn(0.2f, 2.5f)
+                    pe.move(Vector3(p.x, Layout.floor + 0.006f, p.z), null, 0.3f + 0.22f * h)
+                    pp.set("Color", if (guarded && c > 0.1f) RED else col)
+                    pp.set("Gain", ((0.22f * gain + 0.4f * c) / (0.6f + h)).coerceAtMost(0.6f), 0.01f)
+                }
             } else {
                 v.material.setBaseColor(if (c > 0f) mix(col, if (guarded) RED else PLASMA_CORE, c * 0.8f) else col)
                 // Charged, the ball turns to glass like a plasma globe's, so the filaments show inside it.

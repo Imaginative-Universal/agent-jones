@@ -330,7 +330,16 @@ class Desk(private val root: Entity) {
 
     fun reset() { counts.fill(0); current = null; filing = null; falling = 0f; dragging = false; held = null }
 
-    private fun glowSolid(c: Color4): UnlitMaterial = glow(c, 1f)
+    /**
+     * A solid part: matte lit card, paper and rubber (PBR, so the room's light and the rig shade it), or the old flat
+     * colour if the material cannot be made. Each face keeps its own shade from the flat look, now under real light.
+     */
+    private fun glowSolid(c: Color4): com.pico.spatial.core.ecs.resource.Material = runCatching {
+        com.pico.spatial.core.ecs.resource.PhysicallyBasedMaterial.create(com.pico.spatial.core.ecs.resource.BlendingMode.OPAQUE).apply {
+            setBaseColor(c); setRoughness(0.85f); setMetallic(0f)
+            setCullingMode(com.pico.spatial.core.ecs.resource.MaterialCullingMode.NONE)
+        } as com.pico.spatial.core.ecs.resource.Material
+    }.getOrElse { glow(c, 1f) }
 
     companion object {
         /** Desk half-width to the left of centre, extra on the right for the hopper, front and back edges (z). */

@@ -67,9 +67,51 @@ private fun t(u: Ui) = u.text(Game.chinese)
 
 @Composable
 private fun Glass(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    // Read the tick so the frame redraws with the panel: the noir look changes [Ink]'s colours, which Compose cannot
+    // see, and a skipped Glass kept its cyan frame in black-and-white chapter 5.
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    val shape = RoundedCornerShape(22.dp)
+    val accent = Ink.Cyan; val line = Ink.Line
     Box(
-        modifier.clip(RoundedCornerShape(22.dp)).background(Ink.Ground).border(2.dp, Ink.Line, RoundedCornerShape(22.dp)),
+        modifier.clip(shape)
+            .background(Brush.verticalGradient(0f to Ink.Raised, 0.35f to Ink.Ground))
+            .border(2.dp, line, shape)
+            .drawBehind { panelChrome(accent, line) },
     ) { content() }
+}
+
+/**
+ * Film-interface chrome behind a panel's content: a hairline rule inset from the border, bright corner brackets, and a
+ * tick scale along the top right. Drawn, not laid out, so no panel's text moves.
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.panelChrome(accent: Color, line: Color) {
+    val w = size.width; val h = size.height
+    val inset = 9.dp.toPx(); val arm = 26.dp.toPx(); val sw = 2.5.dp.toPx()
+    val hair = line.copy(alpha = 0.55f)
+    // The inner rule, broken at the corners where the brackets sit.
+    val gap = arm + 6.dp.toPx()
+    drawLine(hair, androidx.compose.ui.geometry.Offset(inset + gap, inset), androidx.compose.ui.geometry.Offset(w - inset - gap, inset), 1f)
+    drawLine(hair, androidx.compose.ui.geometry.Offset(inset + gap, h - inset), androidx.compose.ui.geometry.Offset(w - inset - gap, h - inset), 1f)
+    drawLine(hair, androidx.compose.ui.geometry.Offset(inset, inset + gap), androidx.compose.ui.geometry.Offset(inset, h - inset - gap), 1f)
+    drawLine(hair, androidx.compose.ui.geometry.Offset(w - inset, inset + gap), androidx.compose.ui.geometry.Offset(w - inset, h - inset - gap), 1f)
+    // Corner brackets.
+    val glow = accent.copy(alpha = 0.18f)
+    for ((x, y, dx, dy) in listOf(floatArrayOf(inset, inset, 1f, 1f), floatArrayOf(w - inset, inset, -1f, 1f),
+            floatArrayOf(inset, h - inset, 1f, -1f), floatArrayOf(w - inset, h - inset, -1f, -1f)).map { it.toList() }) {
+        val c = androidx.compose.ui.geometry.Offset(x, y)
+        for ((col, width) in listOf(glow to sw * 3f, accent to sw)) {
+            drawLine(col, c, androidx.compose.ui.geometry.Offset(x + dx * arm, y), width)
+            drawLine(col, c, androidx.compose.ui.geometry.Offset(x, y + dy * arm), width)
+        }
+    }
+    // A tick scale on the top edge, right of centre: every 6 dp, a longer one every fifth.
+    val step = 6.dp.toPx(); val x0 = w * 0.62f; val n = ((w - inset - gap - x0) / step).toInt().coerceAtMost(24)
+    for (k in 0..n) {
+        val x = x0 + k * step
+        val len = if (k % 5 == 0) 7.dp.toPx() else 3.5.dp.toPx()
+        drawLine(accent.copy(alpha = if (k % 5 == 0) 0.7f else 0.35f), androidx.compose.ui.geometry.Offset(x, inset + 3.dp.toPx()),
+            androidx.compose.ui.geometry.Offset(x, inset + 3.dp.toPx() + len), 1.2.dp.toPx())
+    }
 }
 
 @Composable

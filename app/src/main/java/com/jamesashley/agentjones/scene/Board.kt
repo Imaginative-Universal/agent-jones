@@ -6,7 +6,13 @@ import com.jamesashley.agentjones.TagView
 import com.jamesashley.agentjones.core.Beat
 import com.jamesashley.agentjones.core.Look
 import com.pico.spatial.core.ecs.CollisionComponent
+import com.pico.spatial.core.ecs.DynamicShadowComponent
 import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.EnvironmentLightingSettingsComponent
+import com.pico.spatial.core.ecs.SpotLightComponent
+import com.pico.spatial.core.ecs.PointLightComponent
+import com.pico.spatial.core.ecs.resource.BlendingMode
+import com.pico.spatial.core.ecs.resource.PhysicallyBasedMaterial
 import com.pico.spatial.core.ecs.InteractableComponent
 import com.pico.spatial.core.ecs.ModelEntity
 import com.pico.spatial.core.ecs.SortAsUIElementComponent
@@ -96,8 +102,21 @@ class Board(private val root: Entity) {
     var shelfLanding = PARKED; private set
     private val spineMats = ArrayList<UnlitMaterial>()
     private lateinit var inkMat: UnlitMaterial
+    /** The library as lit solids: book blocks (one PBR material per spine colour) and wooden boards. */
+    private val spinePbr = ArrayList<PhysicallyBasedMaterial>()
+    /** The reading room's warm light overhead, in the scene only while the shelves are up. */
+    private var readingLight: Entity? = null
     // Noir.
     private val noir = ArrayList<Entity>()
+    /** The flat pools of lamplight on the code-drawn desk; they go once the real lamp ([lamp]) is in. */
+    private val noirPools = ArrayList<Entity>()
+    /**
+     * The banker's lamp's real light: a spot light in the bulb that casts shadows on the desk model, in a holder at the
+     * desk's origin. Only in the scene while the noir set is up: a shadow-casting light makes the runtime draw every
+     * model into a shadow pass (eyrie-pico).
+     */
+    private var lamp: Entity? = null
+    private var lampIn = false
     // Floating bins.
     private val bins = ArrayList<Entity>()
     private val binMats = ArrayList<UnlitMaterial>()
@@ -154,6 +173,27 @@ class Board(private val root: Entity) {
         // Library: ink bookshelves on a ring behind the cards, five colours of spine.
         inkMat = glow(INK, 0.95f)
         for (c in SPINE_RGB.indices) spineMats += glow(GREY, 0.9f)
+        // Lit solids: cloth-bound books, a little sheen, and dark wood.
+        for (c in SPINE_RGB.indices) spinePbr += PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
+            setBaseColor(GREY); setRoughness(0.62f); setMetallic(0f)
+        }
+        val woodPbr = PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
+            setBaseColor(Color4(0.09f, 0.06f, 0.045f, 1f)); setRoughness(0.5f); setMetallic(0f)
+        }
+        readingLight = Entity().place(PARKED).apply { components.set(PointLightComponent(Color4(1f, 0.82f, 0.58f, 1f), READING_LUX, 3f)) }
+        /**
+         * A box whose front face is centred on [c] facing [inward], [w] along, [h] high, [d] deep away from the viewer:
+         * the front, top, bottom and sides (the back is never seen). Wound so each face's normal points out.
+         */
+        fun block(b: MeshBuilder, c: Vector3, along: Vector3, inward: Vector3, w: Float, h: Float, d: Float, bottom: Boolean = false) {
+            fun face(m: Vector3, u: Vector3, v: Vector3) = b.quad(m - u - v, m + u - v, m + u + v, m - u + v)
+            val hw = along * (w / 2); val hh = UP * (h / 2); val hd = inward * (d / 2)
+            face(c, hw, hh)
+            face(c + hh - hd, hd, hw)
+            face(c + hw - hd, hh, hd)
+            face(c - hw - hd, hd, hh)
+            if (bottom) face(c - hh - hd, hw, hd)
+        }
         val rnd = Random(11)
         val r = 1.32f
         val from = Math.toRadians(30.0).toFloat(); val to = Math.toRadians(330.0).toFloat()
@@ -167,11 +207,24 @@ class Board(private val root: Entity) {
             val c1 = minOf(c0 + caseArc, to)
             // A mesh set per bookcase: one mesh round the whole ring vanished when the player faced the right or the
             // back (the emulator drew nothing there), as if culled by a wrong bounding box.
-            val spines = List(SPINE_RGB.size) { MeshBuilder() }
-            val boards = MeshBuilder()
+            val books = List(SPINE_RGB.size) { MeshBuilder() }
+            val wood = MeshBuilder()
+            val tall = SHELF_ROWS * 0.36f + 0.2f
             for (edge in listOf(c0, c1)) {
                 val along = UP.cross(inward(edge)).normalized()
-                boards.label(at(edge, SHELF_ROWS * 0.36f / 2f), along, UP, 0.035f, SHELF_ROWS * 0.36f + 0.2f, floatArrayOf(0f, 0f, 1f, 1f))
+                block(wood, at(edge, tall / 2 - 0.02f), along, inward(edge), 0.035f, tall, 0.24f)
+            }
+            // The case's back, behind the books, in pieces round the arc.
+            run {
+                var a = c0
+                while (a < c1 - 1e-3f) {
+                    val a1 = minOf(a + 0.08f, c1); val mid = (a + a1) / 2
+                    val along = UP.cross(inward(mid)).normalized()
+                    val back = at(mid, tall / 2 - 0.02f) - inward(mid) * 0.22f
+                    wood.quad(back - along * ((at(a1, 0f) - at(a, 0f)).len() / 2 + 0.002f) - UP * (tall / 2), back + along * ((at(a1, 0f) - at(a, 0f)).len() / 2 + 0.002f) - UP * (tall / 2),
+                        back + along * ((at(a1, 0f) - at(a, 0f)).len() / 2 + 0.002f) + UP * (tall / 2), back - along * ((at(a1, 0f) - at(a, 0f)).len() / 2 + 0.002f) + UP * (tall / 2))
+                    a = a1
+                }
             }
             for (row in 0 until SHELF_ROWS) {
                 val y0 = 0.16f + row * 0.36f
@@ -181,7 +234,7 @@ class Board(private val root: Entity) {
                     val a1 = minOf(a + 0.08f, c1)
                     val mid = (a + a1) / 2
                     val along = UP.cross(inward(mid)).normalized()
-                    boards.label(at(mid, y0 - 0.012f), along, UP, (at(a1, 0f) - at(a, 0f)).len() + 0.002f, 0.024f, floatArrayOf(0f, 0f, 1f, 1f))
+                    block(wood, at(mid, y0 - 0.012f), along, inward(mid), (at(a1, 0f) - at(a, 0f)).len() + 0.002f, 0.024f, 0.22f, bottom = true)
                     a = a1
                 }
                 // The books on it: thin spines of different heights, now and then a gap or a short run.
@@ -192,12 +245,14 @@ class Board(private val root: Entity) {
                     val da = w / r
                     val mid = a + da / 2
                     val along = UP.cross(inward(mid)).normalized()
-                    spines[rnd.nextInt(spines.size)].label(at(mid, y0 + h / 2), along, UP, w * 0.88f, h, floatArrayOf(0f, 0f, 1f, 1f))
+                    val k = rnd.nextInt(books.size)
+                    // Set back a little from the board's edge, some further than others, as books stand.
+                    block(books[k], at(mid, y0 + h / 2) - inward(mid) * (0.008f + rnd.nextFloat() * 0.02f), along, inward(mid), w * 0.9f, h, 0.15f + rnd.nextFloat() * 0.04f)
                     a += da * if (rnd.nextFloat() < 0.04f) 6f else 1.04f
                 }
             }
-            for ((i, b) in spines.withIndex()) if (!b.isEmpty) shelves += meshEntity("case${case}spines$i", spineMats[i], b).sorted(-445f)
-            shelves += meshEntity("case${case}boards", inkMat, boards).sorted(-446f)
+            for ((i, b) in books.withIndex()) if (!b.isEmpty) shelves += meshEntity("case${case}books$i", spinePbr[i], b).sorted(-445f)
+            shelves += meshEntity("case${case}wood", woodPbr, wood).sorted(-446f)
             case++
             c0 = c1
         }
@@ -232,7 +287,7 @@ class Board(private val root: Entity) {
                     val a0 = i * 2 * Math.PI.toFloat() / seg; val a1 = (i + 1) * 2 * Math.PI.toFloat() / seg
                     quad(c, c, c + Vector3(cos(a1) * rr * 1.5f, 0f, sin(a1) * rr), c + Vector3(cos(a0) * rr * 1.5f, 0f, sin(a0) * rr))
                 }
-            }.sorted(-448f + k)
+            }.sorted(-448f + k).also { noirPools += it }
         }
         // The bulb, glowing under the shade.
         noir += meshEntity("noirBulb", glow(LAMP, 0.9f)) { cube(Vector3(-0.35f, 0.405f, -0.7f), 0.03f) }.sorted(-444f).also { noirCode += it }
@@ -303,8 +358,35 @@ class Board(private val root: Entity) {
             root.addChild(desk.place(PARKED)); noir += desk
             // The lamp's glow, under its shade.
             noir += meshEntity("noirBulb", glow(LAMP, 0.95f)) { cube(Vector3(-0.36f, 0.33f, -0.68f), 0.018f) }.sorted(-444f).also { root.addChild(it.place(PARKED)) }
+            // Lit by the lamp, not the room: every part casts and takes shadows, and the room's reflected light (the
+            // system IBL, from the real room the dark hides) is cut to a fifth, so the lamp makes the picture.
+            fun dress(e: Entity) {
+                e.components.set(DynamicShadowComponent(true, true, false))
+                e.components.set(EnvironmentLightingSettingsComponent(0.2f))
+                e.getChildren().forEach { dress(it) }
+            }
+            dress(desk)
+            lamp = Entity().place(PARKED).also { holder ->
+                val bulb = Vector3(-0.36f, 0.31f, -0.68f)
+                // Aimed from the bulb toward the blotter. This is the only aim seen to light the desk on the emulator
+                // (16 Dec): the pool lands round the lamp with a hard shadow edge, which suits the scene. Straight down
+                // (-Z turned by a quarter turn about X, or -X about Z, or unturned) lit nothing; why is not known.
+                holder.addChild(Entity().apply {
+                    components.set(TransformComponent(bulb, turnMinusZTo(Vector3(0.0f, 0f, -0.6f) - bulb), Vector3(1f, 1f, 1f)))
+                    components.set(SpotLightComponent(Color4(1f, 0.95f, 0.85f, 1f), LAMP_LUX, 1.6f, 55f, 110f, true))
+                })
+            }
+            noirPools.forEach { noir.remove(it); root.removeChild(it) }
         }
         Log.i(Game.TAG, "props: loaded")
+    }
+
+    /** A turn taking -Z to [d]. */
+    private fun turnMinusZTo(d: Vector3): Quat {
+        val n = d.normalized()
+        val axis = Vector3(0f, 0f, -1f).cross(n)
+        val angle = kotlin.math.acos((-n.z).coerceIn(-1f, 1f))
+        return if (axis.len() < 1e-5f) Quat.identity() else Quat(axis.normalized(), angle)
     }
 
     private fun Entity.sorted(order: Float): Entity = also { it.components.set(SortAsUIElementComponent(order)) }
@@ -501,7 +583,11 @@ class Board(private val root: Entity) {
         sparks.update(dt)
         // The library's shelves stand all through its scenes, not only while a board is up, so "turn around" shows them.
         val wantShelves = look == Look.LIBRARY
-        if (wantShelves != shelvesUp) { shelvesUp = wantShelves; showSet(shelves, wantShelves, Vector3(0f, 0f, 0f)); Log.i(Game.TAG, "library: shelves ${if (wantShelves) "up" else "down"}") }
+        if (wantShelves != shelvesUp) {
+            shelvesUp = wantShelves; showSet(shelves, wantShelves, Vector3(0f, 0f, 0f))
+            readingLight?.let { l -> if (wantShelves) { root.addChild(l); l.move(Vector3(0f, Layout.eye + 0.7f, 0f)) } else root.removeChild(l) }
+            Log.i(Game.TAG, "library: shelves ${if (wantShelves) "up" else "down"}")
+        }
         if (shelvesUp && shelfCard) {
             // Facing the player, glowing softly so it is found.
             card.move(shelfCardAt, yawQuat(atan2(-shelfCardAt.x, -shelfCardAt.z)))
@@ -534,6 +620,11 @@ class Board(private val root: Entity) {
             }
             Log.i(Game.TAG, "board: ${b?.id} table top %.2f, floor %.2f, eye %.2f".format(tableY, tableFloor, Layout.eye))
             showSet(noir, on && style == Look.NOIR, Layout.desk())
+            val wantLamp = on && style == Look.NOIR
+            lamp?.let { l ->
+                if (wantLamp && !lampIn) { root.addChild(l); l.move(Layout.desk(), Quat.identity()); lampIn = true }
+                else if (!wantLamp && lampIn) { root.removeChild(l); lampIn = false }
+            }
             if (!on) {
                 hover = null
                 robots.forEach { it.move(PARKED) }; crates.forEach { it.move(PARKED) }; bins.forEach { it.move(PARKED) }; puddle.move(PARKED)
@@ -551,7 +642,11 @@ class Board(private val root: Entity) {
         progress += (target - progress) * (dt * 1.5f).coerceAtMost(1f)
 
         // The library's spines take colour as the essay fills.
-        if (style == Look.LIBRARY) for ((i, m) in spineMats.withIndex()) m.setBaseColor(mix(GREYS[i], SPINE_RGB[i], progress))
+        if (style == Look.LIBRARY) {
+            for ((i, m) in spineMats.withIndex()) m.setBaseColor(mix(GREYS[i], SPINE_RGB[i], progress))
+            // Cloth colours are darker than the flat drawing's, which glowed: lit, the full colour reads too bright.
+            for ((i, m) in spinePbr.withIndex()) m.setBaseColor(mix(GREYS[i], SPINE_RGB[i], progress).let { Color4(it.red * 0.7f, it.green * 0.7f, it.blue * 0.7f, 1f) })
+        }
 
         // The slot under the piece being carried lights up, with a tick as it lights.
         val carried = pieces.firstOrNull { (it.dragging || it.held) && it.id != null && !it.gone }
@@ -725,6 +820,10 @@ class Board(private val root: Entity) {
         private val NOIR_DESK = Color4(0.17f, 0.17f, 0.17f, 1f)
         private val NOIR_EDGE = Color4(0.09f, 0.09f, 0.09f, 1f)
         private val LAMP = Color4(1f, 0.98f, 0.9f, 1f)
+        /** The banker's lamp's spot light, lux: the lab's 6000 lit a slab 0.4 m off brightly (emulator, 16 Dec). */
+        private const val LAMP_LUX = 4500f
+        /** The library's overhead light, lux, 3 m reach; the shelves stand 1.3 m round the player. Not yet judged on a headset. */
+        private const val READING_LUX = 5000f
         private val NEON = Color4(1f, 0.3f, 0.85f, 1f)
         private val NEON_HOT = Color4(1f, 0.85f, 1f, 1f)
     }
