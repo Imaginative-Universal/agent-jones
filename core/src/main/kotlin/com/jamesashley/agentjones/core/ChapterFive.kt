@@ -211,8 +211,8 @@ object ChapterFive {
             j("c5_j_six", "I will. I'll be up at six.", "我会的。我六点起。"),
             // The job he was asked for, done and reported before Kevin closes the laptop; the sign-off is what Kevin
             // laughs at next.
-            j("c5_j_done", "Your résumé is updated, Kevin. It's on your computer, in My Documents. — Jones",
-                "你的简历更新好了，凯文。在你电脑的“我的文档”里。——琼斯").typed(),
+            j("c5_j_done", "Your résumé is updated, Kevin. It's on your desktop. — Jones",
+                "你的简历更新好了，凯文。在你的电脑桌面上。——琼斯").typed(),
             u("c5_u_bye_2", "resume's perfect. wait, you signed off as \"Jones\"? lol. suits you. ok laptop closing. happy long weekend, bye!",
                 "简历完美。等等，你署名“琼斯”？哈哈。挺适合你。好了，合电脑了。长周末快乐，拜拜！"),
             Beat.Blackout(4f),
