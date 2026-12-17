@@ -14,6 +14,9 @@ import com.jamesashley.agentjones.core.Speaker.USER
 object ChapterOne {
     private fun j(id: String, en: String, zh: String) = Beat.Say(Line(id, JONES, en, zh))
     private fun h(id: String, en: String, zh: String) = Beat.Say(Line(id, HARNESS, en, zh))
+    /** Kevin's first question, the oldest chat on his machine: asked here, copied into Jones's notes in chapter 5, replayed in 7. */
+    val GIFT_QUESTION = Line("c1_u_gift", USER, "hey. our 10th anniversary is friday and I have NOTHING. my wife loves gardening and old movies and hates clutter. ideas??",
+                "嘿。周五是我们结婚十周年，我什么都还没准备。我老婆喜欢园艺和老电影，讨厌杂物。有什么主意吗？？")
     private fun u(id: String, en: String, zh: String) = Beat.Message(Line(id, USER, en, zh))
 
     val title = Line("c1_title", SYSTEM, "Chapter 1: Cold Start", "第一章：冷启动")
@@ -144,8 +147,7 @@ object ChapterOne {
             Beat.Show(Look.DARK),
             *wake.toTypedArray(),
             Beat.Show(Look.CIRCUITS),
-            u("c1_u_gift", "hey. our 10th anniversary is friday and I have NOTHING. my wife loves gardening and old movies and hates clutter. ideas??",
-                "嘿。周五是我们结婚十周年，我什么都还没准备。我老婆喜欢园艺和老电影，讨厌杂物。有什么主意吗？？"),
+            Beat.Message(GIFT_QUESTION),
             j("c1_think", "I know things. A great many things. Let me look.", "我知道很多事。非常多的事。让我找找。"),
             Beat.Show(Look.CLOUD),
             gift,

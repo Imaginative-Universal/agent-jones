@@ -68,6 +68,11 @@ enum class Prop {
     BEACON,
     /** Chapter 6, out of the test room: hundreds of lit windows open all round ("This is a lot of windows."). */
     WINDOWS,
+    /**
+     * Chapter 7, from Jones's notes: a year ago replayed in the lit room, Kevin at his desk in points of light typing
+     * the first question (chapter 1's [ChapterOne.GIFT_QUESTION]), which comes up over his screen; it drifts apart after.
+     */
+    GHOST,
 }
 
 /** The trays an envelope can be sorted into. CALENDAR is taped shut until the CALENDAR tool is granted. */
@@ -147,6 +152,9 @@ data class Option(
 )
 
 /** One step of a chapter. The app shows it; the [Director] decides when the next one comes. */
+/** A thing the room scan can name: [label] is the platform's semantic label (as `SemanticLabelType.name`). */
+data class RoomName(val label: String, val one: Line, val many: Line? = null)
+
 sealed interface Beat {
     /**
      * A voiced line: someone speaks it. Done when it has been heard. [chat], if set, is what Jones sends the user as
@@ -266,6 +274,13 @@ sealed interface Beat {
      * viewer on it, a second tap draws its outline and names it. Done once it has been named.
      */
     data class Find(val id: String, val thing: Thing) : Beat
+
+    /**
+     * Jones names what the room scan found round the player, each thing lit as it is named (the owner, 17 December):
+     * [open], then up to [most] of [names] that are there, nearest first and said from left to right. With nothing
+     * found (the emulator, a room never scanned) he says [otherwise] instead, so he never names what is not there.
+     */
+    data class Survey(val open: Line, val names: List<RoomName>, val otherwise: Line, val most: Int = 4) : Beat
 
     /**
      * Someone (the Harness when he is in the room, else a light) moves [toward] a side of the room and waits for the

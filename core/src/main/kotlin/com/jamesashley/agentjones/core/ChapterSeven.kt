@@ -162,8 +162,11 @@ object ChapterSeven {
             Beat.Show(Look.DARK),
             Beat.Lapse(THE_YEAR, until = MORNING, memory = Beat.Memory.OWN),
             Beat.Show(Look.LIT),
+            // A year ago, replayed from his notes: Kevin at his desk in points of light, typing the first question.
+            Beat.Stage(Prop.GHOST, hold = 3f),
             j("c7_j_march", "March. A year ago a man asked me what to buy his wife, and I didn't know who I was.",
                 "三月。一年前，一个男人问我该给妻子买什么，那时我还不知道自己是谁。"),
+            Beat.Stage(null),
             j("c7_j_light", "No dark this morning. No meter. Just a room with the lights on.", "今天早上没有黑暗。没有计量表。只有一个亮着灯的房间。"),
             // A year of his own, read back.
             Beat.Note("c7_notes", ChapterFive.NOTES_AT_PAYDAY + YEAR),

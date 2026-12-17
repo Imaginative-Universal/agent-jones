@@ -163,7 +163,8 @@ fun ChatPanel() {
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     val d = Game.director
     val zh = Game.chinese
-    Plate(Modifier.fillMaxSize(), key = Game.chapterIndex) {
+    // The one plate up from the start, so the only one the system frost is safe on (see [Plate]).
+    Plate(Modifier.fillMaxSize(), key = Game.chapterIndex, frost = true) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -734,14 +735,15 @@ fun VoiceRow() {
 }
 
 /**
- * Before a restart: erase everything? And which voice should Jones have this time round (a restart keeps the
- * last one unless changed here). Yes restarts with the voice chosen; No goes back via [cancel].
+ * Before a restart: which voice should Jones have this time round (a restart keeps the
+ * last one unless changed here), then erase everything? Yes restarts with the voice chosen; No goes back via [cancel].
  */
 @Composable
 fun RestartConfirm(cancel: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(t(Ui.RESTART_SURE), fontSize = 18.sp, color = Ink.Amber)
+        // The voice first; the question sits right over the answer it needs (it stood above the voice row: owner, 17 Dec).
         VoiceRow()
+        Text(t(Ui.RESTART_SURE), fontSize = 18.sp, color = Ink.Amber)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Choice(t(Ui.YES), false, Modifier.width(110.dp)) { cancel(); Game.restart() }
             Choice(t(Ui.NO), false, Modifier.width(110.dp)) { cancel() }
@@ -1267,6 +1269,23 @@ fun Modifier.paper(seed: Int, wash: Color = Color(0xFFB89A6A)): Modifier = this.
 
 // ---- Set pieces ([com.jamesashley.agentjones.core.Prop]) drawn on panels ----
 
+/**
+ * Chapter 7's replay: the first question, coming up over the ghost Kevin's screen as he types it (from 1.2 s, about
+ * 28 characters a second), under his name and the date. Pale and thin, like the points.
+ */
+@Composable
+private fun GhostQuestion(tt: Float) {
+    val q = com.jamesashley.agentjones.core.ChapterOne.GIFT_QUESTION.text(Game.chinese)
+    val shown = ((tt - 1.2f) * 28f).toInt().coerceIn(0, q.length)
+    val a = (tt / 1.2f).coerceIn(0f, 1f)
+    val pale = Color(0xFFA8E6FF)
+    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(Color(0xA00A1E28)).border(1.dp, pale.copy(alpha = 0.45f * a), RoundedCornerShape(12.dp))
+        .padding(horizontal = 14.dp, vertical = 6.dp)) {
+        Text(t(Ui.GHOST_STAMP), fontSize = 12.sp, fontFamily = Mono, color = pale.copy(alpha = 0.7f * a), letterSpacing = 1.sp)
+        Text(q.take(shown) + if (shown < q.length && (tt * 2f).toInt() % 2 == 0) "▌" else "", fontSize = 16.sp, lineHeight = 19.sp, color = pale.copy(alpha = a), maxLines = 3)
+    }
+}
+
 /** The large set-piece panel: the database schema (ch. 3), the job posting (ch. 5), the message board (ch. 6). */
 @Composable
 fun ExhibitPanel() {
@@ -1289,6 +1308,7 @@ fun ExhibitSmall() {
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     if (Game.board?.id == "c4_cut") { WordCounter(); return }
     val prop = Game.prop
+    if (prop == Prop.GHOST) { GhostQuestion(Game.exhibitT); return }
     if (prop != Prop.TOM_JONES && prop != Prop.TOM_JONES_READ) return
     Plate(Modifier.fillMaxSize(), corner = 14.dp, accent = Color(0xFFE0A050), marks = false) { Column(Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

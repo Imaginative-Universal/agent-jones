@@ -31,6 +31,9 @@ const val HAND_PERMISSION = "com.picovr.permission.HAND_TRACKING"
  * One flat wall to draw circuits on, in the root's frame: [base] the middle of its bottom edge, [along] its horizontal
  * direction, [normal] facing into the room (towards the player), [width] and [height] in metres.
  */
+/** A kind of thing the room scan found: [label] (`SemanticLabelType.name`), how many, the nearest's centre, every outline. */
+class RoomThing(val label: String, val count: Int, val centre: Vector3, val outlines: List<List<Vector3>>)
+
 class WallSpan(val base: Vector3, val along: Vector3, val normal: Vector3, val width: Float, val height: Float) {
     /** A coarse fingerprint (10 cm), to tell a changed scan from the same one read again. */
     val key get() = listOf(base.x, base.y, base.z, width, height).joinToString(",") { "%.1f".format(it) }
@@ -144,6 +147,28 @@ class Walls(private val context: Context) {
         .filter { it.planeOrientation == PlaneOrientation.HORIZONTAL_UPWARD && it.semantics == SemanticLabelType.FLOOR }
         .mapNotNull { runCatching { world(frame, it, Vector3(0f, 0f, 0f)).y }.getOrNull() }.filter { kotlin.math.abs(it) < 1.2f }
         .minByOrNull { kotlin.math.abs(it) }
+
+    /**
+     * The labelled things round the player in [frame], one entry a kind: how many there seem to be (planes of the
+     * same label within 0.9 m of each other count as one thing: a sofa gives a seat, a back and arms), the nearest
+     * one's centre, and every plane's outline, so all of them can be lit. Walls, floor, ceiling and people are left out.
+     */
+    fun things(frame: Entity): List<RoomThing> {
+        val skip = setOf(SemanticLabelType.UNKNOWN, SemanticLabelType.FLOOR, SemanticLabelType.CEILING, SemanticLabelType.WALL,
+            SemanticLabelType.HUMAN, SemanticLabelType.VIRTUAL_WALL, SemanticLabelType.OPENING, SemanticLabelType.BEAM)
+        class P(val label: String, val pts: List<Vector3>, val c: Vector3)
+        val planes = anchors.values.toList().filter { it.semantics !in skip }.mapNotNull { a ->
+            val pts = runCatching { a.vertices.map { world(frame, a, it) } }.getOrNull()?.takeIf { it.size >= 3 } ?: return@mapNotNull null
+            val c = pts.fold(Vector3(0f, 0f, 0f)) { s, p -> s + p } * (1f / pts.size)
+            if (Vector3(c.x, 0f, c.z).len() > 6f) null else P(a.semantics.name, pts, c)
+        }
+        return planes.groupBy { it.label }.map { (label, ps) ->
+            val groups = ArrayList<MutableList<P>>()
+            for (p in ps) groups.firstOrNull { g -> g.any { (it.c - p.c).len() < 0.9f } }?.add(p) ?: groups.add(mutableListOf(p))
+            val centres = groups.map { g -> g.fold(Vector3(0f, 0f, 0f)) { s, p -> s + p.c } * (1f / g.size) }
+            RoomThing(label, groups.size, centres.minBy { Vector3(it.x, 0f, it.z).len() }, ps.map { it.pts })
+        }
+    }
 
     fun describe(): String =
         "${anchors.size} planes (${anchors.values.groupBy { "${it.planeOrientation}/${it.semantics}" }.mapValues { it.value.size }})"

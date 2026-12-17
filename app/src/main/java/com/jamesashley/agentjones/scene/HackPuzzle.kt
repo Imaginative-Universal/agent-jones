@@ -25,10 +25,13 @@ import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.acos
+import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 private val P_CYAN = Color4(0.35f, 0.95f, 1f, 1f)
 private val P_ICE = Color4(0.85f, 0.97f, 1f, 1f)
@@ -87,6 +90,15 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
     private var traceE: Entity? = null
     private var trailE: Entity? = null
     private var watchMat: UnlitMaterial? = null
+    // The terrain table under the globe (see [buildTable]).
+    private var tablePv: Entity? = null
+    private var tableT = 0f
+    private var tableChainE: Entity? = null
+    private var tableChainMesh: MeshResource? = null
+    private var tableTraceE: Entity? = null
+    /** One material for every rebuild of the table's route (a new one each time piled up closed materials in [tableMats]: a crash). */
+    private var tableChainMat: UnlitMaterial? = null
+    private val tableMats = ArrayList<Pair<UnlitMaterial, Float>>()
 
     // Drags
     private var dragging: Target? = null
@@ -128,7 +140,8 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
     private fun takeDown() {
         holder?.let { runCatching { it.removeFromParent() } }
         for (m in owned) runCatching { m.close() }
-        chainMesh?.let { runCatching { it.close() } }; previewMesh?.let { runCatching { it.close() } }
+        chainMesh?.let { runCatching { it.close() } }; previewMesh?.let { runCatching { it.close() } }; tableChainMesh?.let { runCatching { it.close() } }
+        tablePv = null; tableChainE = null; tableChainMesh = null; tableTraceE = null; tableChainMat = null; tableMats.clear(); tableT = 0f
         owned.clear(); targets.clear(); ringE.clear(); ringMat.clear(); ringShown.clear(); doors.clear(); spots.clear(); textMats.clear()
         holder = null; mode = null; pivot = null; chainE = null; chainMesh = null; chainKey = ""; previewE = null; previewMesh = null; previewKey = ""
         traceE = null; trailE = null; coreMat = null; slotMat = null; watchMat = null; dragging = null; labelMeshes.clear()
@@ -358,7 +371,8 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
     private var homeNameMesh: MeshResource? = null
     private var namesMesh: MeshResource? = null
     private var haloMesh: MeshResource? = null
-    private fun globeReady() = gridMesh != null && capsMesh != null && landMeshes.size == LAND_CHUNKS && namesMesh != null && homeNameMesh != null && haloMesh != null
+    private fun globeReady() = gridMesh != null && capsMesh != null && landMeshes.size == LAND_CHUNKS && namesMesh != null && homeNameMesh != null && haloMesh != null &&
+        tableLand.size == LAND_CHUNKS && tableBase != null && tableWatch != null && peakMesh != null
 
     /** Makes the next missing piece of the globe: the land dots in [LAND_CHUNKS] pieces, then the grid, then the watch rings. */
     private fun prebuildGlobe() {
@@ -410,12 +424,64 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
                 for (k in 0 until 24) { val a = k * 2 * PI.toFloat() / 24; val l = if (k % 6 == 0) 0.016f else 0.007f; rod(Vector3(sin(a), cos(a), 0f) * (R * 1.1f), Vector3(sin(a), cos(a), 0f) * (R * 1.1f + l), 0.0015f) }
             }.build("hackHalo")
             what = "halo"
+        } else if (tableLand.size < LAND_CHUNKS) {
+            val all = land ?: loadLand().also { land = it }
+            val k = tableLand.size
+            val part = all.subList(all.size * k / LAND_CHUNKS, all.size * (k + 1) / LAND_CHUNKS)
+            tableLand += MeshBuilder().apply {
+                for ((lon, lat) in part) square(mapAt(lon, lat, height(lon, lat)), 0.0034f, Vector3(1f, 0f, 0f), Vector3(0f, 0f, -1f))
+            }.build("hackTableLand$k")
+            what = "table land ${k + 1}/$LAND_CHUNKS"
+        } else if (tableBase == null) {
+            // The table's frame, its graticule every 30 degrees, and a fine sea of dots every 6 degrees.
+            tableBase = MeshBuilder().apply {
+                val hw = TW / 2; val hd = TD / 2
+                val c = listOf(Vector3(-hw, 0f, -hd), Vector3(hw, 0f, -hd), Vector3(hw, 0f, hd), Vector3(-hw, 0f, hd))
+                for (i in 0 until 4) rod(c[i], c[(i + 1) % 4], 0.0024f)
+                for (i in 0 until 4) { val d = (c[(i + 1) % 4] - c[i]).normalized(); rod(c[i], c[i] + d * 0.05f, 0.005f); rod(c[(i + 1) % 4], c[(i + 1) % 4] - d * 0.05f, 0.005f) }
+                for (lon in -150..150 step 30) rod(mapAt(lon.toFloat(), -88f, 0f), mapAt(lon.toFloat(), 88f, 0f), 0.0008f)
+                for (lat in -60..60 step 30) rod(mapAt(-180f, lat.toFloat(), 0f), mapAt(180f, lat.toFloat(), 0f), 0.0008f)
+                for (lon in -177..177 step 6) for (lat in -84..84 step 6) square(mapAt(lon.toFloat(), lat.toFloat(), 0f), 0.0016f, Vector3(1f, 0f, 0f), Vector3(0f, 0f, -1f))
+            }.build("hackTableBase")
+            what = "table base"
+        } else if (tableWatch == null) {
+            // The watched links as red circles on the table, at their midpoints.
+            val pls = routePuzzle()?.places?.associateBy { it.id } ?: emptyMap()
+            tableWatch = MeshBuilder().apply {
+                for ((a, b) in WATCHED) {
+                    val pa = pls[a] ?: continue; val pb = pls[b] ?: continue
+                    val m = slerp(unit(pa.lon, pa.lat), unit(pb.lon, pb.lat), 0.5f).normalized()
+                    val (lon, lat) = lonLat(m)
+                    val c = mapAt(lon, lat, height(lon, lat) + 0.002f)
+                    val rad = 0.03f
+                    for (k in 0 until 32) {
+                        val u0 = k * 2 * PI.toFloat() / 32; val u1 = (k + 1) * 2 * PI.toFloat() / 32
+                        rod(c + Vector3(cos(u0), 0f, sin(u0)) * rad, c + Vector3(cos(u1), 0f, sin(u1)) * rad, 0.0016f)
+                    }
+                    rod(c + Vector3(-rad * 0.5f, 0f, 0f), c + Vector3(rad * 0.5f, 0f, 0f), 0.0009f)
+                    rod(c + Vector3(0f, 0f, -rad * 0.5f), c + Vector3(0f, 0f, rad * 0.5f), 0.0009f)
+                }
+            }.build("hackTableWatch")
+            what = "table watch"
+        } else if (peakMesh == null) {
+            // A relay as a peak: rings of dots narrowing as they rise, a mast of light up the middle.
+            peakMesh = MeshBuilder().apply {
+                val rings = 7
+                for (j in 0 until rings) {
+                    val f = j / rings.toFloat()
+                    val rad = 0.024f * (1 - f); val y = PEAK_H * 0.8f * f.pow(0.7f)
+                    val n = 16 - j * 2
+                    for (k in 0 until n) { val a = k * 2 * PI.toFloat() / n + j * 0.4f; square(Vector3(cos(a) * rad, y, sin(a) * rad), 0.003f, Vector3(1f, 0f, 0f), Vector3(0f, 0f, -1f)) }
+                }
+                rod(Vector3(0f, 0f, 0f), Vector3(0f, PEAK_H, 0f), 0.0016f)
+                cube(Vector3(0f, PEAK_H, 0f), 0.006f)
+            }.build("hackPeak")
+            what = "peak"
         } else {
             val pls = routePuzzle()?.places?.associateBy { it.id } ?: emptyMap()
             // Watched regions: red rings over the links the route must not take.
-            val watched = listOf("you" to "door", "you" to "gru", "you" to "lon", "rek" to "nbo", "gru" to "sin", "nbo" to "door", "lon" to "nbo", "mex" to "gru", "syd" to "sin", "cai" to "sin")
             capsMesh = MeshBuilder().apply {
-                for ((a, b) in watched) {
+                for ((a, b) in WATCHED) {
                     val pa = pls[a] ?: continue; val pb = pls[b] ?: continue
                     val m = slerp(unit(pa.lon, pa.lat), unit(pb.lon, pb.lat), 0.5f).normalized()
                     val any = if (abs(m.y) < 0.9f) UP else Vector3(1f, 0f, 0f)
@@ -431,6 +497,106 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             what = "watch rings"
         }
         Log.i(Game.TAG, "hack globe: made $what in ${(System.nanoTime() - t0) / 1_000_000} ms")
+    }
+
+    /** The links the route must not take; each is a red ring on the globe and a red circle on the table. */
+    private val WATCHED = listOf("you" to "door", "you" to "gru", "you" to "lon", "rek" to "nbo", "gru" to "sin", "nbo" to "door", "lon" to "nbo", "mex" to "gru", "syd" to "sin", "cai" to "sin")
+
+    // ---------------------------------------------------------------- the terrain table
+
+    /**
+     * Under the globe, the same world laid flat as a table of light: the land dots raised into terrain (higher the
+     * further inland), each place a peak with a mast, the watched links as red circles, the route drawn over it as the
+     * player draws it on the globe, and the trace walking home in the decoy job. A view only: every tap is on the globe.
+     * It opens out of the globe when the route job starts. (The owner asked for both, globe and table, 17 Dec; one may go.)
+     */
+    private fun tableCentre() = Vector3(0f, Layout.eye - 0.46f, -0.76f)
+    private val TW = 0.84f
+    private val TD = 0.42f
+    private val TABLE_TILT = 0.22f
+    private val PEAK_H = 0.075f
+    private val tableLand = ArrayList<MeshResource>()
+    private var tableBase: MeshResource? = null
+    private var tableWatch: MeshResource? = null
+    private var peakMesh: MeshResource? = null
+    private var relief: FloatArray? = null
+
+    private fun mapAt(lon: Float, lat: Float, y: Float) = Vector3(lon / 180f * TW / 2, y, -lat / 90f * TD / 2)
+    private fun lonLat(u: Vector3): Pair<Float, Float> =
+        Math.toDegrees(atan2(u.x.toDouble(), u.z.toDouble())).toFloat() to Math.toDegrees(asin(u.y.coerceIn(-1f, 1f).toDouble())).toFloat()
+
+    /** The land's height at a point: how much land is round it (a blurred count on a 2-degree grid), so the interiors rise. */
+    private fun height(lon: Float, lat: Float): Float {
+        val g = relief ?: run {
+            val gw = 180; val gh = 90
+            var a = FloatArray(gw * gh)
+            for ((lo, la) in land ?: loadLand().also { land = it }) {
+                val x = ((lo + 180f) / 2f).toInt().coerceIn(0, gw - 1); val y = ((la + 90f) / 2f).toInt().coerceIn(0, gh - 1)
+                a[y * gw + x] += 1f
+            }
+            repeat(3) {
+                val b = FloatArray(gw * gh)
+                for (y in 0 until gh) for (x in 0 until gw) {
+                    var s = 0f; var n = 0
+                    for (dy in -2..2) for (dx in -2..2) { val yy = y + dy; if (yy < 0 || yy >= gh) continue; s += a[yy * gw + (x + dx + gw) % gw]; n++ }
+                    b[y * gw + x] = s / n
+                }
+                a = b
+            }
+            val top = a.maxOrNull()?.takeIf { it > 0f } ?: 1f
+            FloatArray(a.size) { a[it] / top }.also { relief = it }
+        }
+        val x = ((lon + 180f) / 2f).toInt().coerceIn(0, 179); val y = ((lat + 90f) / 2f).toInt().coerceIn(0, 89)
+        return 0.004f + 0.034f * sqrt(g[y * 180 + x])
+    }
+
+    private fun buildTable(h: Entity, route: com.jamesashley.agentjones.core.Puzzle.Route) {
+        val tp = Entity().place(globeCentre(), Quat.identity(), 0.1f); h.addChild(tp); tablePv = tp
+        fun mat(c: Color4, o: Float) = glow(c, o).also { tableMats += it to o }
+        // A dark plate under it all, so the light reads against the room.
+        val plate = mat(Color4(0.01f, 0.05f, 0.08f, 1f), 0.55f)
+        tp.addChild(sorted(ModelEntity(mesh("hackTablePlate") { quad(Vector3(-TW / 2 - 0.02f, -0.002f, TD / 2 + 0.02f), Vector3(TW / 2 + 0.02f, -0.002f, TD / 2 + 0.02f), Vector3(TW / 2 + 0.02f, -0.002f, -TD / 2 - 0.02f), Vector3(-TW / 2 - 0.02f, -0.002f, -TD / 2 - 0.02f)) }, plate), -460f).place(Vector3(0f, 0f, 0f)))
+        tp.addChild(sorted(ModelEntity(tableBase!!, mat(P_CYAN, 0.22f)), -303f).place(Vector3(0f, 0f, 0f)))
+        val landMat = mat(P_CYAN, 0.55f)
+        for (m in tableLand) tp.addChild(sorted(ModelEntity(m, landMat), -300f).place(Vector3(0f, 0f, 0f)))
+        tp.addChild(sorted(ModelEntity(tableWatch!!, watchMat ?: mat(P_RED, 0.4f)), -299f).place(Vector3(0f, 0f, 0f)))
+        // The peaks share the globe pins' materials, so they light together.
+        for (pl in route.places) {
+            val pin = spots[pl.id]?.second ?: continue
+            tp.addChild(sorted(ModelEntity(peakMesh!!, pin), -298f).place(mapAt(pl.lon, pl.lat, height(pl.lon, pl.lat))))
+        }
+        tableTraceE = sorted(ModelEntity(MeshResource.createSphere(0.008f).also { owned += it }, glow(P_RED, 1f)), -296f).place(PARKED).also { tp.addChild(it) }
+        tableChainMat = mat(P_GREEN, 0.9f)
+        tableT = 0f
+    }
+
+    /** The route on the table: arches between the peaks' tops, the short way round (split where it crosses the edge). */
+    private fun rebuildTableChain(ids: List<String>) {
+        tableChainE?.let { runCatching { it.removeFromParent() } }; tableChainMesh?.let { runCatching { it.close() } }
+        tableChainE = null; tableChainMesh = null
+        if (ids.size < 2) return
+        val m = MeshBuilder().apply {
+            for (k in 0 until ids.size - 1) {
+                val a = places[ids[k]] ?: continue; val b = places[ids[k + 1]] ?: continue
+                var dl = b.lon - a.lon
+                if (dl > 180f) dl -= 360f; if (dl < -180f) dl += 360f
+                val ha = height(a.lon, a.lat) + PEAK_H; val hb = height(b.lon, b.lat) + PEAK_H
+                var prev: Vector3? = null
+                val n = 32
+                for (i in 0..n) {
+                    val t = i / n.toFloat()
+                    var lon = a.lon + dl * t
+                    if (lon > 180f) lon -= 360f; if (lon < -180f) lon += 360f
+                    val p = mapAt(lon, a.lat + (b.lat - a.lat) * t, ha + (hb - ha) * t + 0.05f * sin(PI.toFloat() * t))
+                    val q = prev
+                    if (q != null && abs(p.x - q.x) < TW / 2) rod(q, p, 0.0028f)
+                    prev = p
+                }
+            }
+        }.build("hackTableChain")
+        tableChainMesh = m
+        val cm = tableChainMat ?: return
+        tableChainE = sorted(ModelEntity(m, cm), -298f).place(Vector3(0f, 0f, 0f)).also { tablePv?.addChild(it) }
     }
 
     private fun buildGlobe() {
@@ -469,6 +635,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         tappable(slab, Vector3(2.2f * R, 2.2f * R, 0.02f), Target.Body)
         h.addChild(slab)
         traceE = sorted(ModelEntity(MeshResource.createSphere(0.009f).also { owned += it }, glow(P_RED, 1f)), -296f).place(PARKED).also { pv.addChild(it) }
+        runCatching { buildTable(h, route) }.onFailure { Log.w(Game.TAG, "hack table: did not build", it) }
         // Face the Atlantic: home, Reykjavik and São Paulo in front; Singapore and the door round the back.
         yaw = Math.toRadians(35.0).toFloat(); yawTo = yaw
     }
@@ -479,7 +646,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         chainKey = key
         chainE?.let { runCatching { it.removeFromParent() } }; chainMesh?.let { runCatching { it.close() } }
         chainE = null; chainMesh = null
-        if (ids.size < 2) return
+        if (ids.size < 2) { rebuildTableChain(ids); return }
         val m = MeshBuilder().apply {
             for (k in 0 until ids.size - 1) {
                 val a = places[ids[k]] ?: continue; val b = places[ids[k + 1]] ?: continue
@@ -488,6 +655,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         }.build("hackChain")
         chainMesh = m
         chainE = sorted(ModelEntity(m, glow(P_GREEN, 0.95f)), -298f).place(Vector3(0f, 0f, 0f)).also { pivot?.addChild(it) }
+        rebuildTableChain(ids)
     }
 
     private fun rebuildPreview(from: String?, to: String?, safe: Boolean) {
@@ -557,6 +725,29 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             tr.fade(dim)
         } else tr?.move(PARKED)
         if (wordsReady) textMats.forEach { it.setOpacity(dim) }
+        // The table opens out of the globe over a second and a half, and keeps the trace in step with it.
+        tablePv?.let { tp ->
+            tableT += dt
+            val k = (tableT / 1.5f).coerceIn(0f, 1f).let { 1 - (1 - it) * (1 - it) * (1 - it) }
+            val c0 = globeCentre(); val c1 = tableCentre()
+            tp.move(c0 + (c1 - c0) * k, Quat(Vector3(1f, 0f, 0f), TABLE_TILT * k), 0.1f + 0.9f * k)
+            for ((m, o) in tableMats) m.setOpacity(o * dim * k)
+            val tt = tableTraceE
+            if (decoys != null && tt != null && tr != null) {
+                val chainBack = path.asReversed()
+                val leg = play.heading().coerceAtMost(chainBack.size - 2)
+                val a = places[chainBack[leg]]!!; val b = places[chainBack[leg + 1]]!!
+                val at = if (play.holdLeft > 0f) 1f else play.legDone()
+                var dl = b.lon - a.lon
+                if (dl > 180f) dl -= 360f; if (dl < -180f) dl += 360f
+                var lon = a.lon + dl * at
+                if (lon > 180f) lon -= 360f; if (lon < -180f) lon += 360f
+                val lat = a.lat + (b.lat - a.lat) * at
+                val y = height(a.lon, a.lat) + PEAK_H + (height(b.lon, b.lat) - height(a.lon, a.lat)) * at + 0.05f * sin(PI.toFloat() * at)
+                tt.move(mapAt(lon, lat, y), null, 1f + 0.4f * pulse)
+                tt.fade(dim * k)
+            } else tt?.move(PARKED)
+        }
     }
 
     // ---------------------------------------------------------------- input

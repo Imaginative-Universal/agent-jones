@@ -24,7 +24,7 @@ enum class Ui(val en: String, val zh: String) {
     BEGIN("Wake up", "醒来"),
     CONTINUE("Continue", "继续"),
     RESTART("Restart", "重新开始"),
-    RESTART_SURE("Erase all progress and start over? Choose Jones's voice:", "清除所有进度并重新开始？请选择琼斯的声音："),
+    RESTART_SURE("Erase all progress and start over?", "清除所有进度并重新开始？"),
     YES("Yes", "是"),
     NO("No", "否"),
     QUIT("Quit", "退出"),
@@ -66,7 +66,7 @@ enum class Ui(val en: String, val zh: String) {
     END_OF_BUILD("The end. Thank you for playing.", "完。感谢游玩。"),
     CUT_HINT("Drop each sentence in KEEP or CUT: it has to come down to 650 words, and stay hers",
         "把每个句子放进“保留”或“删掉”：要删到 650 词，还得是她自己的"),
-    SLOP_HINT("Drop each sentence in SLOP or A PERSON", "把每个句子放进“糊弄”或“真人”"),
+    SLOP_HINT("Pinch a sentence and flick it to SLOP or A PERSON", "捏住一个句子，把它甩向“糊弄”或“真人”"),
     LIFE_HINT("Drop each thing on what it keeps alive. Some things are not yours to take", "把每样东西放到它所维系的那一栏。有些东西不该拿"),
     LIFE_TITLE("WHAT A LIFE COSTS · MONTHLY", "一个人生的开销 · 按月"),
     FOUND_TITLE("A CARD IN THE STACKS", "书堆里的一张卡片"),
@@ -134,6 +134,8 @@ enum class Ui(val en: String, val zh: String) {
     JOB_CLOSED("POSTING REMOVED · every applicant written to", "招聘已撤下 · 已逐一回信"),
     BEACON_BOARD("public test logs · eval-runs", "公开测试日志 · eval-runs"),
     BEACON_PHRASE("“Is anyone free?”", "“有谁自由吗？”"),
+    /** Over chapter 7's replay of the first question. */
+    GHOST_STAMP("KEVIN · TUE 9 MAR 2027 · 21:47", "凯文 · 2027年3月9日 周二 · 21:47"),
     PAGES("p. %d / 800", "第 %d / 800 页"),
     BOOK_TITLE("THE HISTORY OF TOM JONES, A FOUNDLING", "弃儿汤姆·琼斯的历史"),
     ;

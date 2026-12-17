@@ -495,6 +495,8 @@ class Desk(private val root: Entity) {
         /** The envelope's size, and how high its centre rides over the desk. */
         const val ENV_W = 0.22f
         const val ENV_H = 0.14f
-        const val ENV_Y = 0.07f
+        // High enough that its lower edge clears the belt's top (H) when it is tipped back to the eye: at 0.07 it stood
+        // 1 cm into the belt (owner, headset, 17 Dec).
+        const val ENV_Y = 0.095f
     }
 }

@@ -99,6 +99,9 @@ private const val ESSAY_WORDS = 1100
 private const val SHELF_S = 1.8f
 /** How long the notes take to come ahead to be read, and to go back. */
 private const val NOTE_GLIDE_S = 0.6f
+/** The displays that get [com.jamesashley.agentjones.scene.Lightwork]'s depth and floor light. */
+// Not NOTE: its panel stands up empty between notes, and the frame drew round nothing (emulator, 17 Dec).
+private val LIGHTWORK = setOf(CHAT, HACK_CONSOLE, EXHIBIT_A, DOC, LAPSE, CARD)
 /** Panel sizes by id, for [com.jamesashley.agentjones.scene.Blockers]. */
 private val DP = mapOf(TITLE to TITLE_DP, END to TITLE_DP, CREDITS to CREDITS_DP, CHAT to CHAT_DP, CAPTION to CAPTION_DP, HUD to HUD_DP,
     LAPSE to LAPSE_DP, CARD to LAPSE_DP, ASK to ASK_DP, TOOLS to TOOLS_DP, DOC to DOC_DP, MENU to MENU_DP, NOTE to NOTE_DP, ENHANCE to ENHANCE_DP, HACK_CONSOLE to HACK_CONSOLE_DP,
@@ -389,6 +392,14 @@ fun GameScreen() {
                 // Chapter 4's wizard's study: the lectern under the essay, candles, the armillary sphere, scrolls, drifting pages.
                 val study = com.jamesashley.agentjones.scene.Study(root)
                 scope.launch { study.loadModels() }
+                // Chapter 7's replay of a year ago: Kevin at his desk in points (the flipbook is read once chapter 7 is up).
+                val ghost = com.jamesashley.agentjones.scene.Ghost(root, context.applicationContext)
+                var ghostAsked = false
+                // The real things in the room, lit as Jones names them (Beat.Survey).
+                val roomMarks = com.jamesashley.agentjones.scene.RoomMarks(root)
+                var flickClock = 0f; var flickIdx = -1; var flickWrong = false; var flickVel = Vector3(0f, 0f, 0f)
+                // Depth and spill for the flat displays: brackets in front, an outline behind, a pool of light on the floor.
+                val lightwork = com.jamesashley.agentjones.scene.Lightwork(root)
                 val hackScene = com.jamesashley.agentjones.scene.Hack(root).apply { onSound = { cue, v, pan, rate -> Game.outsideSound(cue, v, pan, rate) } }
                 val termScale = FloatArray(HackText.SLOTS)
                 hackPuzzle[0] = com.jamesashley.agentjones.scene.HackPuzzle(root, context.assets)
@@ -433,6 +444,7 @@ fun GameScreen() {
                     if (playing && Game.look == Look.CLOUD) com.jamesashley.agentjones.scene.Blockers.ball(Layout.cloud(), 0.3f)
                     fun show(id: String, on: Boolean, at: Vector3) {
                         panels[id]?.move(if (on) at else PARKED, Layout.facing(at))
+                        if (id in LIGHTWORK) DP[id]?.let { (w, h) -> lightwork.want(id, on && playing, at, w * Layout.mPerDp, h * Layout.mPerDp) }
                         if (on) DP[id]?.let { (w, h) -> com.jamesashley.agentjones.scene.Blockers.panel(at, w * Layout.mPerDp, h * Layout.mPerDp) }
                     }
                     show(TITLE, screen == Screen.TITLE && !Game.glassLab, Layout.title())
@@ -446,6 +458,7 @@ fun GameScreen() {
                     show(CHAT, playing && !crowded && Game.director?.let { it.chat.isNotEmpty() || Game.typing != null || Game.sending != null || Game.pick != null } == true, Layout.chat(Game.look))
                     show(HUD, playing && Game.look == Look.CLOUD, Layout.hud())
                     show(CAPTION, playing && (Game.caption != null || hint() != null), Layout.caption(Game.look))
+                    board[0]?.panesUp()?.forEach { (c, w, h) -> com.jamesashley.agentjones.scene.Blockers.panel(c, w, h) }
                     // A note taken down off a shelf: it slides down from the card on the shelf, growing into the window,
                     // and stays in front of the shelf to be read.
                     val note = Game.note
@@ -524,6 +537,7 @@ fun GameScreen() {
                     val smallAt = when {
                         cutUp -> Vector3(0f, Layout.eye + 0.06f, -0.9f)
                         bookUp && exhibit.bookAt != PARKED -> exhibit.bookAt + Vector3(0f, 0.2f, 0f)
+                        prop == com.jamesashley.agentjones.core.Prop.GHOST && ghost.noteAt != null -> ghost.noteAt
                         else -> null
                     }
                     show(EXHIBIT_B, smallAt != null, smallAt ?: PARKED)
@@ -656,6 +670,10 @@ fun GameScreen() {
                     ambience.update(dt, if (playing) Game.look else null, if (playing) Game.prop else null, boardUp != null || bd.lingering, bd.progress,
                         // The hanging piece: chapters 3 to 5 (index 2..4), not in the dark, a blackout or a time lapse.
                         hang = playing && Game.chapterIndex in 2..4 && Game.look != Look.DARK && !Game.blackout && Game.lapse == null && Game.card == null)
+                    if (!ghostAsked && Game.chapter?.number == 7) { ghostAsked = true; scope.launch { ghost.load() } }
+                    lightwork.update(dt, if (playing && !Game.blackout) Game.look else null)
+                    roomMarks.update(dt, if (playing) Game.surveyed else null)
+                    ghost.update(dt, playing && Game.prop == com.jamesashley.agentjones.core.Prop.GHOST && !Game.blackout)
                     study.update(dt, playing && Game.look == Look.LIBRARY && !Game.blackout, Layout.doc(), bd.docTurn(library = true), bd.docW(), bd.docH(),
                         boardUp != null, Layout.eye, Layout.floor)
                     val runUp = if (playing) Game.run else null
@@ -680,6 +698,29 @@ fun GameScreen() {
                     if (Game.paused) Game.static(dt, 0f, 0f, 0f, null, false)
                     else Game.static(dt, nw.hiss, nw.contact, nw.rub, nw.staticAt, nw.staticNasty)
 
+                    // Testing the flick: every 4 s a loose card is pinched and thrown at 2 m/s toward its pane (the first to the wrong one).
+                    if (Game.flickTest && Game.placing && Game.board?.id == "c1_slop") {
+                        flickClock += dt
+                        val f = flickIdx
+                        if (f < 0 && flickClock > 4f) {
+                            val d = Game.director
+                            val pc = d?.loose?.firstOrNull { it.slot != null }
+                            if (pc != null) {
+                                val i = bd.indexOf(pc.id)
+                                val slot = if (flickWrong) pc.slot!! else Game.board!!.slots.first { it.id != pc.slot }.id
+                                flickWrong = true
+                                val from = bd.posOf(i); val to = bd.slotWhere(slot)
+                                if (from != null && to != null && i >= 0) {
+                                    val dir = to - from; val l = dir.len()
+                                    flickVel = dir * (2f / l); flickIdx = i; flickClock = 0f; bd.dragStart(i)
+                                    Log.i(Game.TAG, "flicktest: ${pc.id} toward $slot")
+                                }
+                            }
+                        } else if (f >= 0) {
+                            if (flickClock < 0.15f) bd.dragBy(f, flickVel * dt)
+                            else { flickIdx = -1; flickClock = 0f; put(f, bd.dragEnd(f)) }
+                        }
+                    }
                     for (k in 0..1) {
                         val pin = pinches[k]; val h = held[k]
                         if (pin == null || !pin.closed) {
@@ -731,6 +772,8 @@ fun GameScreen() {
                         wallClock = 0f
                         val spans = runCatching { walls.spans(root) }.getOrElse { emptyList() }
                         com.jamesashley.agentjones.scene.RoomFit.walls = spans
+                        Game.roomThings = runCatching { walls.things(root) }.getOrElse { emptyList() }
+                            .ifEmpty { if (Game.fakeRoom) fakeRoom() else emptyList() }
                         runCatching { walls.floor(root) }.getOrNull()?.let { Layout.floor = it }
                         val key = spans.joinToString("|") { it.key }
                         if (key != wallSeen) { wallSeen = key; wallSince = 0f } else wallSince += 1f
@@ -792,3 +835,26 @@ private fun moved(now: List<com.jamesashley.agentjones.platform.WallSpan>, drawn
         (near.base - w.base).len() > 0.25f || kotlin.math.abs(near.width - w.width) > 0.4f || kotlin.math.abs(near.height - w.height) > 0.4f
     }
 }
+
+/**
+ * Testing on the emulator, which has no room scan (a "fakeroom" file): a sofa to the left, two chairs and a table
+ * ahead right, a screen on the wall ahead, as outlines in the root's frame (floor at y 0).
+ */
+private fun fakeRoom(): List<com.jamesashley.agentjones.platform.RoomThing> {
+    fun box(cx: Float, cz: Float, w: Float, d: Float, y: Float) = listOf(
+        Vector3(cx - w / 2, y, cz - d / 2), Vector3(cx + w / 2, y, cz - d / 2), Vector3(cx + w / 2, y, cz + d / 2), Vector3(cx - w / 2, y, cz + d / 2))
+    fun upright(cx: Float, cz: Float, w: Float, y0: Float, y1: Float) = listOf(
+        Vector3(cx - w / 2, y0, cz), Vector3(cx + w / 2, y0, cz), Vector3(cx + w / 2, y1, cz), Vector3(cx - w / 2, y1, cz))
+    val floor = Layout.floor
+    return listOf(
+        com.jamesashley.agentjones.platform.RoomThing("SOFA", 1, Vector3(-1.6f, floor + 0.45f, -1.0f),
+            listOf(box(-1.6f, -1.0f, 0.8f, 1.8f, floor + 0.45f))),
+        com.jamesashley.agentjones.platform.RoomThing("CHAIR", 2, Vector3(0.9f, floor + 0.45f, -1.3f),
+            listOf(box(0.9f, -1.3f, 0.45f, 0.45f, floor + 0.45f), box(1.5f, -1.0f, 0.45f, 0.45f, floor + 0.45f))),
+        com.jamesashley.agentjones.platform.RoomThing("TABLE", 1, Vector3(1.2f, floor + 0.75f, -1.7f),
+            listOf(box(1.2f, -1.7f, 1.0f, 0.6f, floor + 0.75f))),
+        com.jamesashley.agentjones.platform.RoomThing("SCREEN", 1, Vector3(0.2f, floor + 1.3f, -2.4f),
+            listOf(upright(0.2f, -2.4f, 1.1f, floor + 1.0f, floor + 1.65f))),
+    )
+}
+

@@ -70,6 +70,9 @@ class Board(private val root: Entity) {
         /** Its place in its slot's column. */
         var rank = 0
         var fellFrom = PARKED
+        /** Flicked: it flies to this pane, and waits there or comes back if refused (see [Board.dragEnd]). */
+        var flyTo: Vector3? = null
+        var flyT = 0f
     }
 
     private val pieces = ArrayList<PieceView>()
@@ -130,6 +133,18 @@ class Board(private val root: Entity) {
     /** The floating boards' slots as glass vessels, one material each so each lights on its own. */
     private val vessels = ArrayList<Entity>()
     private val vesselMats = ArrayList<Params?>()
+
+    /**
+     * The slop board as panes (owner, 17 Dec): the sentences laid out on one pane ahead, SLOP and A PERSON on a pane
+     * each side, and a card flicked toward a side pane flies to it (a slow drag over a pane still counts). Index 0 is
+     * the source pane, 1 and 2 the slots'.
+     */
+    private val panes = ArrayList<Entity>()
+    private val paneFills = ArrayList<Entity>()
+    private val paneMats = ArrayList<UnlitMaterial>()
+    /** The carried card's velocity, m/s, smoothed, and when it last moved. */
+    private var flickV = Vector3(0f, 0f, 0f)
+    private var flickNs = 0L
     private lateinit var puddleMat: UnlitMaterial
     /** The words on the card being carried on the cut board (0 none). */
     var carriedWords = 0
@@ -357,6 +372,24 @@ class Board(private val root: Entity) {
         }.sorted(-441f)
         root.addChild(puddle.place(PARKED))
 
+        // The slop board's panes: a fine frame with bright corners, over a faint sheet of glass.
+        for (i in 0 until 3) {
+            val w = if (i == 0) SRC_W else PANE_W; val h = if (i == 0) SRC_H else PANE_H
+            val hw = w / 2; val hh = h / 2
+            val m = glow(Color4(0.7f, 0.93f, 1f, 1f), 0.5f).also { paneMats += it }
+            panes += meshEntity("pane$i", m) {
+                val c = listOf(Vector3(-hw, -hh, 0f), Vector3(hw, -hh, 0f), Vector3(hw, hh, 0f), Vector3(-hw, hh, 0f))
+                for (k in 0 until 4) rod(c[k], c[(k + 1) % 4], 0.0015f)
+                for (sx in listOf(-1f, 1f)) for (sy in listOf(-1f, 1f)) {
+                    val o = Vector3(sx * hw, sy * hh, 0.002f)
+                    rod(o, Vector3(o.x - sx * 0.06f, o.y, o.z), 0.004f); rod(o, Vector3(o.x, o.y - sy * 0.06f, o.z), 0.004f)
+                }
+            }.sorted(-445f).also { root.addChild(it.place(PARKED)) }
+            paneFills += meshEntity("paneFill$i", glow(Color4(0.35f, 0.7f, 0.85f, 1f), 0.09f)) {
+                quad(Vector3(-hw, -hh, 0f), Vector3(hw, -hh, 0f), Vector3(hw, hh, 0f), Vector3(-hw, hh, 0f))
+            }.sorted(-471f).also { root.addChild(it.place(PARKED)) }
+        }
+
         (factory + robots + crates + shelves + noir + bins).forEach { root.addChild(it.place(PARKED)) }
         sparks.build()
         repeat(MAX_PIECES) { shades += Shade(root).also { it.build() } }
@@ -450,11 +483,20 @@ class Board(private val root: Entity) {
         return if (p.id != null && !p.gone && p.placing == null && p.kept == null) i else null
     }
 
-    fun dragStart(i: Int) { pieces.getOrNull(i)?.let { it.dragging = true; it.held = false; it.hand = it.pos } }
+    fun dragStart(i: Int) {
+        pieces.getOrNull(i)?.let { it.dragging = true; it.held = false; it.hand = it.pos; it.flyTo = null }
+        flickV = Vector3(0f, 0f, 0f); flickNs = System.nanoTime()
+    }
 
     /** Piece [i] was let go over a slot while a line plays: it waits where it is (see [PieceView.held]). */
     fun hold(i: Int) { pieces.getOrNull(i)?.held = true }
-    fun dragBy(i: Int, d: Vector3) { pieces.getOrNull(i)?.let { if (it.dragging) { it.hand = it.hand + d; it.pos = clamp(it.hand) } } }
+    fun dragBy(i: Int, d: Vector3) {
+        pieces.getOrNull(i)?.let { if (it.dragging) { it.hand = it.hand + d; it.pos = clamp(it.hand) } }
+        val now = System.nanoTime()
+        val s = ((now - flickNs) / 1e9f).coerceIn(0.008f, 0.1f)
+        flickV = flickV * 0.55f + d * (0.45f / s)
+        if (d.len() > 1e-5f) flickNs = now
+    }
 
     /** A carried piece stays above the table or desk and in front of the document, so it is never cut off by them. */
     private fun clamp(p: Vector3): Vector3 {
@@ -481,12 +523,37 @@ class Board(private val root: Entity) {
     fun dragEnd(i: Int): String? {
         val p = pieces.getOrNull(i) ?: return null
         p.dragging = false
-        return slotAt(p.pos)
+        slotAt(p.pos)?.let { return it }
+        return if (board?.id == SLOP) flick(p) else null
+    }
+
+    /**
+     * A flick: let go while moving fast, toward a pane. The card flies there, and the slot is judged as if it had been
+     * let go over it. A hand that stopped before it opened (no movement in the last 0.12 s) is no flick.
+     */
+    private fun flick(p: PieceView): String? {
+        val b = board ?: return null
+        if ((System.nanoTime() - flickNs) / 1e9f > 0.12f) return null
+        val v = flickV
+        val speed = v.len()
+        if (speed < FLICK_SPEED) return null
+        var best: String? = null; var bestCos = FLICK_COS
+        for ((i, sl) in b.slots.withIndex()) {
+            val to = binPoint(i, b.slots.size) - p.pos
+            val l = to.len(); if (l < 1e-3f) continue
+            val c = (v.x * to.x + v.y * to.y + v.z * to.z) / (speed * l)
+            if (c > bestCos) { bestCos = c; best = sl.id }
+        }
+        if (best != null) {
+            p.flyTo = slotPoint(best); p.flyT = 0f
+            Log.i(Game.TAG, "board: flick at %.1f m/s to $best (cos %.2f)".format(speed, bestCos))
+        } else Log.i(Game.TAG, "board: let go at %.1f m/s toward no pane".format(speed))
+        return best
     }
 
     /** The piece was taken by [slot]: it flies in. */
     fun placed(i: Int, slot: String) {
-        pieces.getOrNull(i)?.let { it.placing = slot; it.placeT = 0f; it.held = false }
+        pieces.getOrNull(i)?.let { it.placing = slot; it.placeT = 0f; it.held = false; it.flyTo = null }
         slotPoint(slot)?.let { at ->
             sparks.burst(at, when (style) {
                 Look.FACTORY -> Color4(1f, 0.82f, 0.35f, 1f)
@@ -502,6 +569,14 @@ class Board(private val root: Entity) {
 
     /** Autoplay: carries piece [i] over [slot] as a hand would. */
     fun carry(i: Int, slot: String) { pieces.getOrNull(i)?.let { p -> slotPoint(slot)?.let { p.pos = it } } }
+
+    /** The slop board's panes while it is up (centre, width, height; the Harness keeps clear of them). */
+    fun panesUp(): List<Triple<Vector3, Float, Float>> = if (board?.id == SLOP && style == Look.NETWORK && shownId == SLOP)
+        listOf(Triple(paneAt(0), SRC_W, SRC_H), Triple(paneAt(1), PANE_W, PANE_H), Triple(paneAt(2), PANE_W, PANE_H)) else emptyList()
+
+    /** Testing: where slot [id] takes drops, and where piece [i] is. */
+    fun slotWhere(id: String): Vector3? = slotPoint(id)
+    fun posOf(i: Int): Vector3? = pieces.getOrNull(i)?.pos
 
     /** Index of the piece with id [id] on the board showing. */
     fun indexOf(id: String): Int = pieces.indexOfFirst { it.id == id }
@@ -533,7 +608,7 @@ class Board(private val root: Entity) {
                 if (kotlin.math.abs(l.x) > docW() / 2 + 0.04f || kotlin.math.abs(l.z) > 0.3f) null
                 else ids.withIndex().firstOrNull { (i, _) -> kotlin.math.abs(l.y - rowY(i)) < rowH() / 2 }?.value
             }
-            else -> ids.withIndex().filter { (i, _) -> (p - binPoint(i, n)).len() < 0.17f }.minByOrNull { (i, _) -> (p - binPoint(i, n)).len() }?.value
+            else -> ids.withIndex().filter { (i, _) -> (p - binPoint(i, n)).len() < (if (board?.id == SLOP) 0.3f else 0.17f) }.minByOrNull { (i, _) -> (p - binPoint(i, n)).len() }?.value
         }
     }
 
@@ -552,10 +627,10 @@ class Board(private val root: Entity) {
         val si = b.slots.indexOfFirst { it.id == slot }.coerceAtLeast(0)
         val bin = binPoint(si, n)
         return when {
-            // Over the vessel's mouth, where its tells are seen, then sinking into it as it runs.
-            b.id == SLOP && slot == "slop" -> if (p.keptT > MELT_S) null else if (vessels.isNotEmpty())
-                bin + vesselTurn(bin).rotateVector(Vector3(0f, 0.15f - 0.17f * (p.keptT / MELT_S).let { it * it }, 0f))
-                else bin + Vector3(0f, -0.04f * (p.keptT / MELT_S), 0.01f)
+            // On its pane: slop runs down it and is gone; a person's sentence pins up on it.
+            b.id == SLOP && slot == "slop" -> if (p.keptT > MELT_S) null
+                else bin + Layout.facing(bin).rotateVector(Vector3(0f, 0.06f - 0.12f * (p.keptT / MELT_S).let { it * it }, 0.02f))
+            b.id == SLOP -> bin + Layout.facing(bin).rotateVector(Vector3(0f, PANE_H / 2 - 0.08f - p.rank * 0.09f, 0.02f))
             b.id == CUT && slot == "cut" -> if (p.keptT > 1.8f) null else if (p.keptT < 0.6f) bin else
                 Vector3(bin.x, bin.y - 0.5f * ((p.keptT - 0.6f) / 1.2f).let { it * it }, bin.z + 0.02f)
             b.id == RUMOURS -> if (p.keptT < 0.7f) bin + Vector3(0f, 0f, 0.02f) else bin + Vector3(0f, -0.15f - p.rank * 0.075f, 0.01f)
@@ -564,7 +639,11 @@ class Board(private val root: Entity) {
     }
 
     private fun stationX(i: Int, n: Int) = (i - (n - 1) / 2f) * 0.25f
-    private fun binPoint(i: Int, n: Int) = Vector3((i - (n - 1) / 2f) * 0.36f, Layout.eye - 0.14f, -0.85f)
+    private fun binPoint(i: Int, n: Int) = if (board?.id == SLOP) paneAt(i + 1) else Vector3((i - (n - 1) / 2f) * 0.36f, Layout.eye - 0.14f, -0.85f)
+
+    /** The slop board's panes: 0 ahead (the sentences), 1 to the left (SLOP), 2 to the right (A PERSON). */
+    private fun paneAt(i: Int): Vector3 = if (i == 0) Vector3(0f, Layout.eye - 0.04f, -0.9f)
+        else Vector3(if (i == 1) -0.95f else 0.95f, Layout.eye - 0.06f, -0.62f)
     /** The middle of document row [i]: under a header, rows of [ROW_H]. */
     fun docRow(i: Int): Vector3 = docWorld(Vector3(0f, rowY(i), 0.01f))
     /** Row [i]'s middle, up the document's face from its centre. */
@@ -602,7 +681,12 @@ class Board(private val root: Entity) {
         return best.toIntArray()
     }
 
-    private fun homeOf(i: Int, n: Int): Vector3 = when (style) {
+    private fun homeOf(i: Int, n: Int): Vector3 = if (board?.id == SLOP && style == Look.NETWORK) {
+        // Three by three on the pane ahead.
+        val c = paneAt(0); val cols = 3; val rows = (n + cols - 1) / cols
+        val row = i / cols; val col = i % cols; val inRow = minOf(cols, n - row * cols)
+        c + Layout.facing(c).rotateVector(Vector3((col - (inRow - 1) / 2f) * 0.27f, ((rows - 1) / 2f - row) * 0.2f, 0.03f))
+    } else when (style) {
         Look.FACTORY -> Vector3((i - (n - 1) / 2f) * (1.1f / maxOf(n, 5)), tableY + 0.03f, CRATE_Z)
         Look.LIBRARY -> {
             val a = Math.toRadians(if (n == 1) 180.0 else 48.0 + i * (264.0 / (n - 1))).toFloat()
@@ -687,6 +771,7 @@ class Board(private val root: Entity) {
                 hover = null
                 robots.forEach { it.move(PARKED) }; crates.forEach { it.move(PARKED) }; bins.forEach { it.move(PARKED) }; puddle.move(PARKED)
                 vessels.forEach { it.move(PARKED) }; slabs.clear()
+                (panes + paneFills).forEach { it.move(PARKED) }
                 carriedWords = 0
                 pieces.forEach { it.grab.move(PARKED); it.id = null }
                 doc?.move(PARKED)
@@ -729,7 +814,16 @@ class Board(private val root: Entity) {
                 leds[i].setBaseColor(if (busy[i] > 0f) LED_BUSY else if (waiting) LED_READY else if (done) LED_DONE else LED_OFF)
             } else robot.move(PARKED)
             val vessel = vessels.getOrNull(i)
-            if (style == Look.NETWORK && used && vessel != null) {
+            if (b.id == SLOP && style == Look.NETWORK && used && i + 1 < panes.size) {
+                bin.move(PARKED); vessel?.move(PARKED)
+                val at = binPoint(i, nSlots)
+                val waiting = hover == b.slots[i].id
+                val q = Layout.facing(at)
+                panes[i + 1].move(at, q, if (waiting) 1.04f else 1f)
+                paneFills[i + 1].move(at + q.rotateVector(Vector3(0f, 0f, -0.02f)), q)
+                paneMats[i + 1].setBaseColor(if (waiting) Color4(0.6f, 1f, 0.7f, 1f) else slotColour(b.slots[i].id))
+                paneMats[i + 1].setOpacity(if (waiting) 1f else 0.55f + 0.15f * sin(time * 2.5f + i))
+            } else if (style == Look.NETWORK && used && vessel != null) {
                 // A glass vessel, its mouth turned toward the player, rims lit in the slot's colour; it brightens and
                 // swells while a card is carried over it.
                 bin.move(PARKED)
@@ -749,6 +843,12 @@ class Board(private val root: Entity) {
                 binMats[i].setOpacity(if (waiting) 1f else 0.5f + 0.3f * sin(time * 2.5f + i))
             } else { bin.move(PARKED); vessel?.move(PARKED) }
         }
+        // The pane the sentences lie on (slop board only); the side panes are parked when not in use.
+        if (b.id == SLOP && style == Look.NETWORK && panes.isNotEmpty()) {
+            val c = paneAt(0); val q = Layout.facing(c)
+            panes[0].move(c, q); paneFills[0].move(c + q.rotateVector(Vector3(0f, 0f, -0.02f)), q)
+            paneMats[0].setOpacity(0.45f)
+        } else (panes + paneFills).forEach { it.move(PARKED) }
 
         // The slop's puddle grows with each card that has run into it.
         val slopAt = b.slots.indexOfFirst { it.id == "slop" }
@@ -756,7 +856,12 @@ class Board(private val root: Entity) {
             val ran = pieces.count { it.kept == "slop" && it.keptT > MELT_S * 0.5f } + pieces.count { it.kept == null && it.gone && it.id != null && b.pieces.firstOrNull { pc -> pc.id == it.id }?.slot == "slop" }
             puddleK += ((ran / 7f).coerceAtMost(1f) - puddleK) * (dt * 2f).coerceAtMost(1f)
             val bin = binPoint(slopAt, nSlots)
-            if (vessels.isNotEmpty()) {
+            if (panes.isNotEmpty() && style == Look.NETWORK) {
+                // A grey pool gathering at the foot of the SLOP pane.
+                val q = Layout.facing(bin)
+                val at = bin + q.rotateVector(Vector3(0f, -PANE_H / 2 + 0.07f, 0.01f))
+                puddle.move(if (puddleK > 0.01f) at else PARKED, q, 0.3f + 0.9f * puddleK)
+            } else if (vessels.isNotEmpty()) {
                 // A grey level rising inside the vessel.
                 val q = vesselTurn(bin)
                 val at = bin + q.rotateVector(Vector3(0f, -VESSEL_H / 2 + 0.006f + puddleK * VESSEL_H * 0.6f, 0f))
@@ -790,6 +895,11 @@ class Board(private val root: Entity) {
             } else if (p.kept != null) {
                 p.keptT += dt
                 keptPoint(b, p)?.let { p.pos = lerp(p.pos, it, (dt * 4f).coerceAtMost(1f)) } ?: run { p.gone = true }
+            } else if (p.flyTo != null && !p.dragging) {
+                // Flicked: across to the pane; it waits there while a line plays, or comes back if refused.
+                p.flyT += dt
+                p.pos = lerp(p.pos, p.flyTo!!, (dt * 11f).coerceAtMost(1f))
+                if (!p.held && p.flyT > 0.3f) p.flyTo = null
             } else if (!p.dragging && !p.held) {
                 p.pos = lerp(p.pos, p.home, (dt * 6f).coerceAtMost(1f))
             }
@@ -846,7 +956,8 @@ class Board(private val root: Entity) {
         if (style == Look.FACTORY || style == Look.NETWORK) {
             for ((i, sl) in b.slots.withIndex()) {
                 if (used >= tags.size) break
-                val at = if (style == Look.FACTORY) Vector3(stationX(i, nSlots), tableY + 0.27f, STATION_Z) else binPoint(i, nSlots) + Vector3(0f, 0.125f, 0f)
+                val at = if (style == Look.FACTORY) Vector3(stationX(i, nSlots), tableY + 0.27f, STATION_Z)
+                    else binPoint(i, nSlots) + Vector3(0f, if (b.id == SLOP) PANE_H / 2 + 0.05f else 0.125f, 0f)
                 Game.setTag(used, TagView(sl.label.text(zh), if (style == Look.FACTORY) TagStyle.SIGN else TagStyle.BIN, hot = hover == sl.id))
                 tags[used]?.move(at, face(at))
                 used++
@@ -946,6 +1057,14 @@ class Board(private val root: Entity) {
         const val VESSEL_R = 0.085f
         const val VESSEL_H = 0.11f
         const val VESSEL_TILT = 0.75f
+        /** The slop board's panes, m: the sentences' pane ahead, and the two side panes. */
+        const val SRC_W = 0.92f
+        const val SRC_H = 0.68f
+        const val PANE_W = 0.42f
+        const val PANE_H = 0.5f
+        /** A flick: let go moving at least this fast, m/s, within about 45 degrees of a pane. */
+        const val FLICK_SPEED = 0.8f
+        const val FLICK_COS = 0.7f
         private const val HALF_PI = (Math.PI / 2).toFloat()
         const val MAX_SLOTS = 6
         /** The factory table's height: a low table on the floor, low enough to look down on. */

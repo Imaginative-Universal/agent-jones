@@ -35102,5 +35102,1003 @@
     "diffs": []
    }
   ]
+ },
+ "c2o_j_depth_open_en_a": {
+  "text": "Depth.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_depth_open_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_depth_open_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "depth.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_open_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "depth.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_open_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "depth.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_door_en_a": {
+  "text": "A door.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_door_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_door_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "A door.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_door_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "A door.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_door_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "A door.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_doors_en_a": {
+  "text": "Doors.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_doors_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_doors_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "Doors.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_doors_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "Doors.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_doors_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "Doors.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_window_en_a": {
+  "text": "A window.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_window_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_window_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "A window.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_window_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "A window.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_window_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "A window.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_windows_en_a": {
+  "text": "Windows.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_windows_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_windows_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "windows.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_windows_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "windows.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_windows_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "Windows.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_table_en_a": {
+  "text": "A table.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_table_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_table_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "A table.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_table_en_a_1.wav",
+    "seed": 702,
+    "score": 0.8,
+    "seconds": 0.98,
+    "heard": "on a table.",
+    "diffs": [
+     "- -> on"
+    ]
+   },
+   {
+    "take": "c2o_j_room_table_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "A table.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_tables_en_a": {
+  "text": "Tables.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_tables_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_tables_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "tables.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_tables_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "tables.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_tables_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "Tables.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_sofa_en_a": {
+  "text": "A sofa.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_sofa_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_sofa_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "a sofa.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_sofa_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "A sofa.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_sofa_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "a sofa.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_sofas_en_a": {
+  "text": "Sofas.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_sofas_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_sofas_en_a_0.wav",
+    "seed": 701,
+    "score": 0.0,
+    "seconds": 0.98,
+    "heard": "sofus.",
+    "diffs": [
+     "sofas -> sofus"
+    ]
+   },
+   {
+    "take": "c2o_j_room_sofas_en_a_1.wav",
+    "seed": 702,
+    "score": 0.0,
+    "seconds": 0.98,
+    "heard": "sofus.",
+    "diffs": [
+     "sofas -> sofus"
+    ]
+   },
+   {
+    "take": "c2o_j_room_sofas_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "sofas.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_chair_en_a": {
+  "text": "A chair.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_chair_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_chair_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "A chair.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chair_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "A chair.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chair_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "A chair.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_chairs_en_a": {
+  "text": "Chairs.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_chairs_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_chairs_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "chairs.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chairs_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "chairs.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chairs_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "chairs.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_bed_en_a": {
+  "text": "A bed.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_bed_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_bed_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "A bed.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_bed_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "a bed.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_bed_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "A bed.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_beds_en_a": {
+  "text": "Beds.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_beds_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_beds_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "beds.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_beds_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "beds.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_beds_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "beds.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_cabinet_en_a": {
+  "text": "A cabinet.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_cabinet_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_cabinet_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "a cabinet.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinet_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "a cabinet.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinet_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "A cabinet.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_cabinets_en_a": {
+  "text": "Cabinets.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_cabinets_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_cabinets_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "cabinets.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinets_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "cabinets.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinets_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "cabinets.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_screen_en_a": {
+  "text": "A screen.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_screen_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_screen_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "a screen.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screen_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "a screen.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screen_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "a screen.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_screens_en_a": {
+  "text": "Screens.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_screens_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_screens_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "screens.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screens_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "screens.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screens_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "screens.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_lamp_en_a": {
+  "text": "A lamp.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_lamp_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_lamp_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "A lamp.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamp_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "A lamp.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamp_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "a lamp.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_lamps_en_a": {
+  "text": "Lamps.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_lamps_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_lamps_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "lamps.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamps_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "lamps.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamps_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "lamps.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_plant_en_a": {
+  "text": "A plant.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_plant_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_plant_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "A plant.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plant_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "A plant.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plant_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "A plant.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_plants_en_a": {
+  "text": "Plants.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_plants_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_plants_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "plants.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plants_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "plants.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plants_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "plants.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_curtain_en_a": {
+  "text": "A curtain.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_curtain_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_curtain_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "A curtain.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtain_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "a curtain.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtain_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "a curtain.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_curtains_en_a": {
+  "text": "Curtains.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_curtains_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_curtains_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "Curtains.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtains_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "curtains.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtains_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "curtains.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_art_en_a": {
+  "text": "A picture on the wall.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_art_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_art_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.72,
+    "heard": "A picture on the wall.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_art_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.67,
+    "heard": "a picture on the wall.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_art_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "A picture on the wall.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_arts_en_a": {
+  "text": "Pictures on the walls.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_arts_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_arts_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.49,
+    "heard": "Pictures on the walls.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_arts_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.9,
+    "heard": "pictures on the walls.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_arts_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.72,
+    "heard": "Pictures on the walls.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_fridge_en_a": {
+  "text": "A fridge.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_fridge_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_fridge_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "A fridge.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_fridge_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "A fridge.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_fridge_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.07,
+    "heard": "a fridge.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_washer_en_a": {
+  "text": "A washing machine.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_washer_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_washer_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "a washing machine.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_washer_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "a washing machine.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_washer_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "A washing machine.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_aircon_en_a": {
+  "text": "An air conditioner.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_aircon_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_aircon_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.35,
+    "heard": "an air conditioner.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_aircon_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.53,
+    "heard": "an air conditioner.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_aircon_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.58,
+    "heard": "an air conditioner.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_stairs_en_a": {
+  "text": "Stairs.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_stairs_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_stairs_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "stairs.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_stairs_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "Stairs.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_stairs_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "stairs.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_pillar_en_a": {
+  "text": "A pillar.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_pillar_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_pillar_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "A pillar.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillar_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "A pillar.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillar_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "A pillar.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_pillars_en_a": {
+  "text": "Pillars.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_pillars_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_pillars_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "pillars.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillars_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "Pillars.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillars_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "Pillars.",
+    "diffs": []
+   }
+  ]
  }
 }

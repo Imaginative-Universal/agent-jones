@@ -340,6 +340,21 @@ object Game {
     /** [ms] of reading time, at the player's reading speed. */
     private fun read(ms: Long): Long = (ms * reading.factor).toLong()
 
+    /** A line said on its own (no chat, no typing): its caption up while the voice plays, then [after] ms. */
+    private suspend fun speak(line: Line, after: Long = 250) {
+        caption = com.jamesashley.agentjones.core.Legacy.asSpoken(line, voiceId)
+        skipping = false
+        voice.play(line, chinese, voiceId) ?: hold(read((Pacing.seconds(caption ?: line, chinese) * 1000).toLong()), skippable = true)
+        skipping = false
+        caption = null
+        hold(after)
+    }
+
+    /** What the room scan has found (kinds of thing, from [com.jamesashley.agentjones.platform.Walls.things]). */
+    @Volatile var roomThings: List<com.jamesashley.agentjones.platform.RoomThing> = emptyList()
+    /** The thing being named now ([Beat.Survey]): the scene lights it. */
+    @Volatile var surveyed: com.jamesashley.agentjones.platform.RoomThing? = null
+
     fun setVoice(id: String) {
         val changed = id != voiceId
         voiceId = id
@@ -745,7 +760,7 @@ object Game {
                     }
                     is Beat.Place -> {
                         delay(50) // waits for place()
-                        if (autoplay) autoPlace(b)
+                        if (autoplay && !manualBoard) autoPlace(b)
                     }
                     is Beat.Run -> {
                         delay(50) // waits for hop()
@@ -785,7 +800,7 @@ object Game {
                     is Beat.Talk -> talk(d, b)
                     is Beat.Ask -> {
                         delay(50) // waits for askUser()
-                        if (autoplay) { autoWaited += 50; if (autoWaited > AUTO_WAIT_MS) { autoWaited = 0; askUser() } }
+                        if (autoplay && !manualAsk) { autoWaited += 50; if (autoWaited > AUTO_WAIT_MS) { autoWaited = 0; askUser() } }
                     }
                     is Beat.Note -> if (b.lines.isEmpty()) d.done() else {
                         // Read the file: long enough for its newest line, never under four seconds.
@@ -801,6 +816,30 @@ object Game {
                         // A set piece that needs a moment to play before the next line.
                         Log.i(TAG, "stage: ${b.prop} (held %.1f s)".format(b.hold))
                         hold((b.hold * 1000).toLong())
+                        d.done()
+                    }
+                    is Beat.Survey -> {
+                        // What the room scan found, nearest first, said from left to right as the player faces.
+                        val known = b.names.associateBy { it.label }
+                        val yaw = com.jamesashley.agentjones.scene.Gaze.yaw
+                        fun rel(t: com.jamesashley.agentjones.platform.RoomThing): Float {
+                            var a = kotlin.math.atan2(-t.centre.x, -t.centre.z) - yaw
+                            while (a > Math.PI) a -= (2 * Math.PI).toFloat(); while (a < -Math.PI) a += (2 * Math.PI).toFloat()
+                            return a
+                        }
+                        val found = roomThings.filter { it.label in known }.sortedBy { it.centre.let { c -> kotlin.math.hypot(c.x, c.z) } }
+                            .take(b.most).sortedByDescending { rel(it) }
+                        Log.i(TAG, "survey: ${roomThings.size} kinds of thing in the room; naming ${found.joinToString { "${it.label} x${it.count}" }.ifEmpty { "none" }}")
+                        if (found.isEmpty()) speak(b.otherwise) else {
+                            speak(b.open, after = 120)
+                            for (t in found) {
+                                val n = known.getValue(t.label)
+                                surveyed = t
+                                speak(n.many?.takeIf { t.count > 1 } ?: n.one, after = 350)
+                            }
+                            surveyed = null
+                            hold(300)
+                        }
                         d.done()
                     }
                     is Beat.Find -> {
@@ -973,6 +1012,15 @@ object Game {
     private var autoWaited = 0L
     private var manualHack = false
     private var manualTalk = false
+    private var manualAsk = false
+    /** Testing a board by hand: a "manualboard" file leaves its cards to the player while the rest autoplays. */
+    private var manualBoard = false
+    /** Testing the slop board's flick: a "flicktest" file throws its cards by a scripted hand (the first one wrong). */
+    var flickTest = false
+        private set
+    /** Testing the survey on the emulator (no room scan there): a "fakeroom" file gives it a made-up room. */
+    var fakeRoom = false
+        private set
     /** A `slowboard` file beside `autoplay`: boards and answers are played five times slower, to watch (and capture) each drop. */
     private var slowBoard = false
     /** Testing the design refresh: a `glasslab` file shows its spikes in place of the title (scene/GlassLab.kt). */
@@ -1070,6 +1118,11 @@ object Game {
         manualHack = context.getExternalFilesDir(null)?.resolve("manualhack")?.exists() == true
         // Recording the therapist session by hand: a "manualtalk" file leaves its answers to the player.
         manualTalk = context.getExternalFilesDir(null)?.resolve("manualtalk")?.exists() == true
+        // Testing the permission card: a "manualask" file leaves it up for the player to press.
+        manualAsk = context.getExternalFilesDir(null)?.resolve("manualask")?.exists() == true
+        manualBoard = context.getExternalFilesDir(null)?.resolve("manualboard")?.exists() == true
+        flickTest = context.getExternalFilesDir(null)?.resolve("flicktest")?.exists() == true
+        fakeRoom = context.getExternalFilesDir(null)?.resolve("fakeroom")?.exists() == true
         slowBoard = context.getExternalFilesDir(null)?.resolve("slowboard")?.exists() == true
         Log.i(TAG, "autoplay: on")
         // Testing a set piece: a "skipto" file ("<chapter> <line id>") starts that chapter and runs its script, unplayed,

@@ -1,15 +1,17 @@
 package com.jamesashley.agentjones.ui
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -47,12 +49,20 @@ fun Plate(
     key: Any? = Unit,
     accent: Color = Ink.Cyan,
     corner: Dp = 26.dp,
-    frost: Boolean = true,
+    // Off by default: the system frost hides the whole panel when its content first appears after the panel was made
+    // (the permission card, captions and menu were invisible on the headset and emulator, 17 Dec; the card showed
+    // with it off). Only the chat, composed from the start, keeps it.
+    frost: Boolean = false,
     marks: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val open = remember { Animatable(0f) }
-    LaunchedEffect(key) { open.snapTo(0f); open.animateTo(1f, tween(OPEN_MS, easing = Settle)) }
+    // The opening runs on the clock, not on Compose's frame clock: an Animatable started while its panel was still parked
+    // out of sight stopped part way, and the permission card, the captions and the menu stayed two lines of light with
+    // nothing between (headset and emulator, 17 Dec). A plain coroutine wakes regardless and the state change redraws.
+    val start = remember(key) { System.nanoTime() }
+    var now by remember(key) { mutableLongStateOf(start) }
+    LaunchedEffect(key) { while (now - start < OPEN_MS * 1_000_000L) { delay(16); now = System.nanoTime() } }
+    val openK = Settle.transform(((now - start) / (OPEN_MS * 1_000_000f)).coerceIn(0f, 1f))
     // Read the tick so the frame redraws with the panel: the noir look changes [Ink]'s colours, which Compose cannot see.
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     val shape = RoundedCornerShape(corner)
@@ -60,7 +70,7 @@ fun Plate(
     Box(
         modifier
             .drawWithContent {
-                val k = open.value
+                val k = openK
                 if (k >= 1f) { drawContent(); return@drawWithContent }
                 val mid = size.height / 2f
                 val half = mid * k
