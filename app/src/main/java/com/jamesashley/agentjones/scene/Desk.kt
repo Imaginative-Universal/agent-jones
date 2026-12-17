@@ -5,6 +5,7 @@ import com.jamesashley.agentjones.core.Tray
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.InteractableComponent
+import com.pico.spatial.core.ecs.ModelComponent
 import com.pico.spatial.core.ecs.ModelEntity
 import com.pico.spatial.core.ecs.SortAsUIElementComponent
 import com.pico.spatial.core.ecs.resource.MeshResource
@@ -259,6 +260,60 @@ class Desk(private val root: Entity) {
     /** The envelope on the belt now: null when none. Returns true the frame it falls off the end. */
     private fun deskOrigin() = Layout.desk()
 
+    /** The glass desk (the refresh) is up: its trays are [chutes], lit by [update]. */
+    private var glassy = false
+    private var calendarOpen = false
+    private val chuteMats = ArrayList<Params>()
+
+    /**
+     * The glass desk of the refresh, in place of the flat stand-ins and the modelled wooden one: a frosted glass top
+     * with a lit edge, the belt a dark glass bed with lines of light running along it, the hopper and the four trays
+     * glass chutes whose rims light (the tray a letter is over brightens; the taped calendar tray's rim is coral).
+     * False if the `Slab` graph is not there (the caller loads the wooden model instead).
+     */
+    fun loadGlass(): Boolean {
+        fun slab(edge: Color4, hw: Float, hh: Float, gain: Float = 1f): Params? = Shaders.params("Slab")?.apply {
+            set("HW", hw); set("HH", hh); set("Glass", Slabs.GLASS); set("Edge", edge); set("EdgeGain", gain); set("Rough", 0.3f)
+        }
+        val face = floatArrayOf(0f, 0f, 0f, 0f)
+        val up = Quat(Vector3(1f, 0f, 0f), -Math.PI.toFloat() / 2)   // a slab's face (+Z) turned to face up
+        val group = Entity()
+        val dw = 2 * W + R; val dd = F - B
+        val top = slab(Slabs.AQUA, dw / 2, dd / 2, 0.6f) ?: return false
+        group.addChild(ModelEntity(TextPlate.slab("deskGlass", dw, dd, 0.02f, face), top.material).place(Vector3(R / 2, -0.01f, (F + B) / 2), up))
+        val bl = BELT_R - BELT_L
+        slab(Slabs.AQUA, bl / 2, BW / 2, 0.7f)?.let { m ->
+            m.set("Glass", Color4(0.015f, 0.03f, 0.04f, 1f))
+            group.addChild(ModelEntity(TextPlate.slab("beltGlass", bl, BW, H, face), m.material).place(Vector3((BELT_L + BELT_R) / 2, H / 2, BZ), up))
+        }
+        slab(Slabs.AQUA, 1f, 0.16f)?.let { m ->
+            val x0 = BELT_R - 0.02f; val x1 = W + R - 0.02f
+            group.addChild(ModelEntity(Slabs.chute("hopperGlass", x1 - x0, 0.2f, 0.16f), m.material).place(Vector3((x0 + x1) / 2, 0.08f, BZ)))
+        }
+        for ((i, x) in TRAY_X.withIndex()) {
+            val m = slab(Slabs.AQUA, 1f, TRAY_BACK) ?: continue
+            chuteMats += m
+            group.addChild(ModelEntity(Slabs.chute("trayGlass$i", TW, TD, TRAY_BACK), m.material).place(Vector3(x, TRAY_BACK / 2, TZ)))
+        }
+        // The belt's slats become the lines of light running along it; the filed piles, stacks of pale light; the legs dark glass.
+        fun swap(e: Entity, m: com.pico.spatial.core.ecs.resource.Material) =
+            e.components[ModelComponent::class.java]?.let { mc -> e.components.set(ModelComponent(mc.mesh, m)) }
+        swap(slats, glow(HOT, 0.55f))
+        piles.forEach { swap(it, glow(Color4(0.7f, 0.95f, 1f, 1f), 0.45f)) }
+        runCatching {
+            com.pico.spatial.core.ecs.resource.PhysicallyBasedMaterial.create(com.pico.spatial.core.ecs.resource.BlendingMode.OPAQUE).apply {
+                setBaseColor(Color4(0.04f, 0.07f, 0.09f, 1f)); setRoughness(0.2f); setMetallic(0.3f)
+            }
+        }.getOrNull()?.let { swap(legs, it) }
+        flat.forEach { parts.remove(it); root.removeChild(it) }
+        flat.clear()
+        root.addChild(group.place(if (shown) deskOrigin() else PARKED))
+        parts += group
+        glassy = true
+        android.util.Log.i(com.jamesashley.agentjones.Game.TAG, "desk: glass, ${chuteMats.size} chutes")
+        return true
+    }
+
     /**
      * One frame. [envelope] the one at the head of the belt (null: none), [running] the belt moves (a sort is open
      * and nothing else is playing), [fast] permissions are bypassed and it moves faster, [calendar] the calendar tray
@@ -266,12 +321,13 @@ class Desk(private val root: Entity) {
      */
     fun update(dt: Float, on: Boolean, envelope: Envelope?, running: Boolean, fast: Boolean, calendar: Boolean): Boolean {
         time += dt
+        calendarOpen = calendar
         val o = deskOrigin()
         if (on != shown) {
             shown = on
             for (p in parts) p.move(if (on) o else PARKED, Quat.identity())
             if (on) legs.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(1f, (o.y - Layout.floor - 0.03f).coerceIn(0.2f, 1.3f), 1f))
-            if (!on) { for (p in piles) p.move(PARKED); grab.move(PARKED); label?.move(PARKED); trayLabels?.move(PARKED); hotTray.move(PARKED); hotGlow = 0f }
+            if (!on) { for (p in piles) p.move(PARKED); grab.move(PARKED); hideLetter(); trayLabels?.move(PARKED); hotTray.move(PARKED); hotGlow = 0f }
         }
         if (!on) { current = null; shade.hide(); return false }
         tape.move(if (calendar) PARKED else o)
@@ -293,7 +349,7 @@ class Desk(private val root: Entity) {
             falling = 0f
         }
         val env = current
-        if (env == null) { grab.move(PARKED); label?.move(PARKED); hotTray.move(PARKED); hotGlow = 0f; shade.hide(); return false }
+        if (env == null) { grab.move(PARKED); hideLetter(); hotTray.move(PARKED); hotGlow = 0f; shade.hide(); return false }
         val home = belt(o)
         when {
             filing != null -> {
@@ -311,12 +367,12 @@ class Desk(private val root: Entity) {
                 }
                 if (fileT >= LANDED) {
                     android.util.Log.i(com.jamesashley.agentjones.Game.TAG, "desk: letter landed in ${filing} after %.2f s, ${if (bounced) "one bounce" else "no bounce"}".format(fallT))
-                    counts[t]++; filing = null; current = null; grab.move(PARKED); label?.move(PARKED); return false }
+                    counts[t]++; filing = null; current = null; grab.move(PARKED); hideLetter(); return false }
             }
             falling > 0f -> {
                 falling += dt
                 pos = pos + Vector3(-0.15f * dt, -1.2f * falling * dt * 2f, 0f)
-                if (falling > 0.6f) { falling = 0f; current = null; grab.move(PARKED); label?.move(PARKED); return false }
+                if (falling > 0.6f) { falling = 0f; current = null; grab.move(PARKED); hideLetter(); return false }
             }
             dragging || held != null -> {}
             else -> {
@@ -335,6 +391,17 @@ class Desk(private val root: Entity) {
             hotMat.setBaseColor(if (near == Tray.CALENDAR && !calendar) TAPE else HOT)
         } else if (hotGlow == 0f) hotTray.move(PARKED)
         hotMat.setOpacity(hotGlow * (0.75f + 0.25f * kotlin.math.sin(time * 8f)))
+        if (glassy) {
+            // The glass trays light themselves: the frame is not needed.
+            hotTray.move(PARKED)
+            for ((i, m) in chuteMats.withIndex()) {
+                val taped = i == Tray.CALENDAR.ordinal && !calendar
+                val hot = if (near?.ordinal == i) hotGlow else 0f
+                m.set("Edge", if (taped) Slabs.CORAL else Slabs.AQUA)
+                m.set("Hot", 0.12f + 0.08f * sin(time * 1.7f + i) + hot * (0.75f + 0.25f * sin(time * 8f)))
+                m.set("EdgeGain", 1f + hot * 0.8f)
+            }
+        }
         if (dragging && dt > 0f && lastPos.y > -50f) {
             val v = (pos - lastPos) * (1f / dt)
             vel = vel + (v - vel) * (dt * 20f).coerceAtMost(1f)
@@ -343,7 +410,7 @@ class Desk(private val root: Entity) {
         // Falling into a tray it tips over flat, face up, as paper does.
         val rot = tilt(pos, if (filing != null) (fileT / 0.3f).coerceIn(0f, 1f) else 0f)
         grab.move(pos, rot)
-        label?.move(pos + rot.rotateVector(Vector3(0f, 0f, -0.016f)), rot)
+        showLetter(env, pos + rot.rotateVector(Vector3(0f, 0f, -0.016f)), rot, near)
         // Its shadow on the desk, or on the pile in the tray it is falling into.
         val l = pos - o
         val onBelt = kotlin.math.abs(l.z - BZ) < BW / 2 + 0.02f && l.x > BELT_L && l.x < BELT_R
@@ -353,6 +420,23 @@ class Desk(private val root: Entity) {
     }
 
     private fun belt(o: Vector3) = o + Vector3(0f, ENV_Y, BZ)
+
+    /** The letter as a glass slab (with the glass desk): its sender lit above its subject; the panel until it is built. */
+    private val letter by lazy { Slabs(root, "letter") }
+
+    private fun showLetter(env: Envelope, at: Vector3, rot: Quat, near: Tray?) {
+        if (!glassy) { label?.move(at, rot); return }
+        val zh = com.jamesashley.agentjones.Game.chinese
+        letter.show("${env.id}-$zh", listOf(TextPlate.Card(env.subject.text(zh), ENV_W, ENV_H, title = env.from.text(zh), chinese = zh)),
+            listOf(TextPlate.Page.PLAIN), depth = 0.008f)
+        letter.update()
+        if (!letter.ready(0)) { label?.move(at, rot); return }
+        label?.move(PARKED)
+        val edge = if (near == Tray.CALENDAR && !calendarOpen) Slabs.CORAL else Slabs.AQUA
+        letter.put(0, at, rot, Slabs.Look(hot = if (dragging || held != null) 0.6f + 0.4f * hotGlow else 0.15f, edge = edge))
+    }
+
+    private fun hideLetter() { label?.move(PARKED); if (glassy) letter.hide(0) }
 
     /** Faces the eye, tipped back: a panel lying at desk height turned up to be read. */
     private fun tilt(p: Vector3, flat: Float = 0f): Quat {

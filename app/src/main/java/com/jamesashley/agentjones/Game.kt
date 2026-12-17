@@ -253,37 +253,49 @@ object Game {
         private set
     var hackTick by mutableIntStateOf(0)
         private set
-    /** The command of the sub-agent sent last (make-believe Python, shown on the console), or null. */
+    /** The command of the sub-agent at work (make-believe Python, shown on the console), or null. */
     var hackCmd by mutableStateOf<String?>(null)
         private set
-    /** The countdown of a timed job, in tenths of a second, or -1 when there is none. */
+    /** The trace's walk home in the decoy job, in tenths of a second left, or -1 when no job runs against it. */
     var hackLeft by mutableIntStateOf(-1)
         private set
-    private var hackLeftMs = 0L
-    private var hackLeftAtSend = 0L
-    private var hackTimedKey: String? = null
-    /** The sub-agent sent last and refused (its card flashes red), and when. */
+    /** The last slip (its name; the console and a red window show it), and when. */
     var hackRefused by mutableStateOf<String?>(null)
         private set
     @Volatile var hackRefusedAt = 0L
         private set
+    /** The puzzle of the job up now, as played so far (read by the 3D puzzle each frame). */
+    val hackPlay: com.jamesashley.agentjones.core.Play? get() = director?.hackPlay
+    /** Bumped on every move that lands, so the 3D puzzle knows to redraw. */
+    @Volatile var hackMoves = 0
+        private set
 
-    /** The player sent sub-agent [i] of the job up now. */
-    fun sendAgent(i: Int) {
+    /** The player made a move in the hack's puzzle. */
+    fun hackMove(m: com.jamesashley.agentjones.core.Move) {
         val d = director ?: return
         val b = d.current as? Beat.Hack ?: return
         if (paused || d.hackSent) return
-        val agent = b.stages.getOrNull(d.hackStage)?.agents?.getOrNull(i) ?: return
-        val before = d.hackTrace
-        val ok = d.send(agent)
-        Log.i(TAG, "hack: job ${d.hackStage + 1} sent ${agent.id} ${if (ok) "to work" else "refused, trace $before -> ${d.hackTrace}"}")
-        hackCmd = agent.cmd
-        if (ok) { hackMs = 0; hackTick = 0; hackRefused = null; hackLeftAtSend = hackLeftMs; sfx.outside("hk_send", 0.6f) }
-        else {
-            hackRefused = agent.id; hackRefusedAt = System.nanoTime(); sfx.outside("hk_warn", 0.6f)
-            // A wrong pick against the clock costs time as well.
-            if (hackLeft >= 0) hackLeftMs = (hackLeftMs - 5000).coerceAtLeast(0)
+        settleHack(d, b, d.hackMove(m), m.toString())
+    }
+
+    private fun settleHack(d: com.jamesashley.agentjones.core.Director, b: Beat.Hack, o: com.jamesashley.agentjones.core.Outcome, what: String) {
+        val stage = b.stages.getOrNull(d.hackStage)
+        when (o) {
+            com.jamesashley.agentjones.core.Outcome.Nothing -> return
+            com.jamesashley.agentjones.core.Outcome.Moved -> sfx.outside("step", 0.3f, 0f, 1.3f)
+            com.jamesashley.agentjones.core.Outcome.Solved -> {
+                hackCmd = stage?.agent?.cmd; hackMs = 0; hackTick = 0; hackRefused = null
+                sfx.outside("hk_send", 0.6f)
+            }
+            is com.jamesashley.agentjones.core.Outcome.Slipped -> {
+                hackRefused = o.slip.name; hackRefusedAt = System.nanoTime(); sfx.outside("hk_warn", 0.6f)
+            }
+            com.jamesashley.agentjones.core.Outcome.Caught -> {
+                hackRefused = "CAUGHT"; hackRefusedAt = System.nanoTime(); sfx.outside("miss", 0.6f)
+            }
         }
+        Log.i(TAG, "hack: job ${d.hackStage + 1} $what -> $o, trace ${d.hackTrace}")
+        hackMoves++
         tick++
     }
 
@@ -548,8 +560,8 @@ object Game {
     const val CREDITS_MS = 92_000L
 
     fun stop() {
-        sfx.buzz(0f, 1f, 0f); sfx.sizzle(0f, 0f, false)
-        runCatching { neck?.hum(0f, 1f, false); neck?.sizzle(0f, null, false) }
+        sfx.buzz(0f, 1f, 0f); sfx.sizzle(0f, 1f, 0f, false)
+        runCatching { neck?.hum(0f, 1f, false); neck?.sizzle(0f, 1f, null, false) }
         loop?.cancel(); loop = null
         voice.stop()
         music.stop()
@@ -590,29 +602,30 @@ object Game {
     }
 
     private var buzzLevel = 0f
+    private var bedLevel = 0f
     /**
-     * Each frame: the static's hum while a hand is near a charged ball, [charge] 0..1 from the nearest; [guarded] for a
-     * security ball or a honeypot, which buzz harder and nastier. It plays from the base of the skull (the spatial
-     * source at the neck), low enough to be felt as a light shock, and starts as soon as the hand is in reach (25 cm),
-     * well short of a touch. Without the spatial source, the flat hum panned toward the ball.
+     * Each frame, the static's sound (the phantom touch, second pass, after the research in AGENTS.md): silence on the
+     * way in, then [hiss] (0..1, a fingertip inside 15 cm) as a faint rising hiss; inside a ball, [contact] (0..1, how
+     * deep) brings in the contact's buzz (harmonics pulsed 30 times a second) and a crackle bed whose loudness and
+     * density follow [rub] (0..1, how fast the fingertip moves in it). All from the fingertip [at], dry; [harsh] for a
+     * security ball or a honeypot. Quick in (the touch must not lag), slower out. Without the spatial sources, flat,
+     * panned toward [at].
      */
-    fun buzz(dt: Float, charge: Float, guarded: Boolean, at: Vector3?) {
-        val want = if (charge < 0.01f) 0f else (0.14f + 0.6f * charge * charge) * (if (guarded) 1.35f else 1f)
-        // Quick to swell, a little slower to die away, so it does not chatter at the edge of reach.
-        buzzLevel += (want - buzzLevel) * (dt * (if (want > buzzLevel) 14f else 6f)).coerceAtMost(1f)
-        val level = buzzLevel.coerceAtMost(1f)
-        val rate = 0.92f + 0.25f * charge + (if (guarded) 0.12f else 0f)
-        if (neck?.hum(level, rate, guarded) == true) sfx.buzz(0f, rate, 0f)
-        else sfx.buzz(level, rate, pan = at?.let(::panOf) ?: 0f, harsh = guarded)
+    fun static(dt: Float, hiss: Float, contact: Float, rub: Float, at: Vector3?, harsh: Boolean) {
+        val bedWant = if (contact > 0f) 0.3f + 0.55f * maxOf(rub, 0.4f * contact) else 0.16f * hiss * hiss
+        val buzzWant = if (contact > 0f) (0.3f + 0.5f * contact) * (if (harsh) 1.3f else 1f) else 0f
+        bedLevel += (bedWant - bedLevel) * (dt * (if (bedWant > bedLevel) 40f else 10f)).coerceAtMost(1f)
+        buzzLevel += (buzzWant - buzzLevel) * (dt * (if (buzzWant > buzzLevel) 40f else 12f)).coerceAtMost(1f)
+        val bed = bedLevel.coerceAtMost(1f); val buzz = buzzLevel.coerceAtMost(1f)
+        val bedRate = 0.9f + 0.35f * rub
+        val pan = at?.let(::panOf) ?: 0f
+        if (neck?.hum(buzz, 1f, harsh, at) == true) sfx.buzz(0f, 1f, 0f) else sfx.buzz(buzz, 1f, pan, harsh)
+        if (neck?.sizzle(bed, bedRate, at, harsh) == true) sfx.sizzle(0f, 1f, 0f, false) else sfx.sizzle(bed, bedRate, pan, harsh)
     }
 
-    /**
-     * Each frame: the sizzle of the plasma's beams on a fingertip, [level] 0 (none locked) .. 1 (touching), from [at];
-     * [harsh] for a security ball or a honeypot. In step with the beams: it stops the frame they let go.
-     */
-    fun sizzle(level: Float, at: Vector3?, harsh: Boolean) {
-        if (neck?.sizzle(level, at, harsh) == true) sfx.sizzle(0f, 0f, false)
-        else sfx.sizzle(level, at?.let(::panOf) ?: 0f, harsh)
+    /** The arc from a ball snapping as the fingertip is drawn back out, at [at]. */
+    fun release(at: Vector3) {
+        if (neck?.grain(3, at, 0.55f) != true) sfx.crackleOnly(0, panOf(at))
     }
 
     /** How hard a touch of static is. */
@@ -622,11 +635,18 @@ object Game {
     fun shock(at: Vector3, kind: Shock) {
         val pan = panOf(at)
         // The thump from the base of the skull when the spatial source is up; otherwise the flat one, centred.
-        if (neck?.thump(kind.ordinal) == true) sfx.crackleOnly(kind.ordinal, pan) else sfx.zap(kind.ordinal, pan)
+        // The crack and crackle from the fingertip itself, dry (second pass); the thump still at the neck.
+        val crackled = neck?.grain(kind.ordinal, at, GRAIN_VOLUME[kind.ordinal]) == true
+        if (neck?.thump(kind.ordinal) != true) sfx.zap(kind.ordinal, pan)
+        else if (!crackled) sfx.crackleOnly(kind.ordinal, pan)
     }
 
     /** The spatial neck thump (set by the scene once built), or null. */
     var neck: com.jamesashley.agentjones.scene.Neck? = null
+
+    private val GRAIN_VOLUME = floatArrayOf(0.6f, 0.85f, 1f)
+    /** The touch's grains (per kind, several takes), for the fingertip source. */
+    val grainFiles: List<List<String>> get() = sfx.grainFiles
 
     /** The neck thump files, for the scene to load. */
     val neckFiles: List<String> get() = sfx.neckFiles
@@ -732,45 +752,33 @@ object Game {
                         if (autoplay) autoHop(b)
                     }
                     is Beat.Hack -> {
-                        delay(50) // waits for sendAgent(); then the windows play, and the finding lands
-                        val timed = b.stages[d.hackStage].seconds
-                        if (timed <= 0) { hackTimedKey = null; hackLeft = -1 }
+                        delay(50) // waits for hackMove(); then the windows play, and the finding lands
+                        val play = d.hackPlay
                         if (d.hackSent) {
-                            if (!paused) { hackMs += 50; hackTick = (hackMs / 100).toInt() }
-                            // Against the clock the work always lands with a second or two to spare: as in the films.
-                            if (timed > 0) hackLeft = ((hackLeftAtSend + (minOf(hackLeftAtSend, 1700L) - hackLeftAtSend) * hackMs / HACK_SHOW_MS) / 100).toInt()
+                            hackLeft = -1
+                            // The show runs quicker than it was written for (12 s in 7.5).
+                            if (!paused) { hackMs += 80; hackTick = (hackMs / 100).toInt() }
                             if (hackMs >= HACK_SHOW_MS) {
                                 Log.i(TAG, "hack: job ${d.hackStage + 1} found")
-                                d.hackFound(); hackCmd = null
+                                d.hackFound(); hackCmd = null; hackMoves++
                                 sfx.outside("match", 0.5f)
                                 tick++
                             }
-                        } else if (timed > 0 && run {
-                                val key = b.id + "#" + d.hackStage
-                                if (hackTimedKey != key) {
-                                    hackTimedKey = key; hackLeftMs = timed * 1000L; hackCmd = null
-                                    Log.i(TAG, "hack: job ${d.hackStage + 1} against the clock, $timed s"); sfx.outside("hk_warn", 0.7f)
+                        } else {
+                            val decoys = play?.puzzle is com.jamesashley.agentjones.core.Puzzle.Decoys
+                            if (decoys && !paused) {
+                                settleHack(d, b, d.hackAdvance(0.05f), "time")
+                                d.hackPlay?.let { hackLeft = (it.secondsLeft() * 10).toInt() }
+                                hackMoves++
+                            } else if (!decoys) hackLeft = -1
+                            if (autoplay && !manualHack && !paused && d.current === b && d.hackPlay != null) {
+                                autoWaited += 50
+                                val p = d.hackPlay!!
+                                // Once per hack a slip first, to run its line: reading the rings too soon.
+                                if (autoTried.add("hack-" + b.id)) settleHack(d, b, d.hackMove(com.jamesashley.agentjones.core.Move.Read), "Read (autoplay slip)")
+                                else if (autoWaited >= (if (decoys) 0 else 700)) {
+                                    p.hint()?.let { autoWaited = 0; settleHack(d, b, d.hackMove(it), "$it (autoplay)") }
                                 }
-                                if (!paused) {
-                                    val before = hackLeftMs; hackLeftMs -= 50
-                                    // A tick a second, quicker and higher over the last five.
-                                    val step = if (hackLeftMs < 5000) 500 else 1000
-                                    if (before / step != hackLeftMs / step) sfx.outside("step", 0.35f, 0f, if (hackLeftMs < 5000) 1.5f else 1f)
-                                }
-                                hackLeft = (hackLeftMs / 100).toInt().coerceAtLeast(0)
-                                hackLeftMs <= 0
-                            }) {
-                            Log.i(TAG, "hack: job ${d.hackStage + 1} traced: the clock ran out")
-                            d.hackTimedOut(); hackLeftMs = timed * 1000L; hackLeft = timed * 10
-                            sfx.outside("miss", 0.6f); tick++
-                        } else if (autoplay && !manualHack) {
-                            autoWaited += 50
-                            if (autoWaited >= 2500) {
-                                autoWaited = 0
-                                val agents = b.stages[d.hackStage].agents
-                                // Once per hack a wrong sub-agent first, to run a rebuke.
-                                val wrongFirst = autoTried.add("hack-" + b.id)
-                                sendAgent(agents.indexOfFirst { it.right != wrongFirst })
                             }
                         }
                     }
@@ -886,6 +894,9 @@ object Game {
     private lateinit var therapist: Therapist
     /** Testing: an `elizafast` file beside `autoplay` runs the session in 50 s (ways out from 20 s); `nolive` uses only the bank. */
     private var elizaFast = false
+    /** Test file `fadehold`: the keys scene's picture stops part way through giving way to Kevin's points, both shown,
+     *  so their registration can be checked in a capture. */
+    var fadeHold = false; private set
     private var noLive = false
 
     /**
@@ -962,6 +973,8 @@ object Game {
     private var autoWaited = 0L
     private var manualHack = false
     private var manualTalk = false
+    /** A `slowboard` file beside `autoplay`: boards and answers are played five times slower, to watch (and capture) each drop. */
+    private var slowBoard = false
     /** Testing the design refresh: a `glasslab` file shows its spikes in place of the title (scene/GlassLab.kt). */
     var glassLab = false
         private set
@@ -969,7 +982,7 @@ object Game {
 
     private fun autoPick(p: Beat.Pick) {
         autoWaited += 50
-        if (autoWaited < AUTO_WAIT_MS) return
+        if (autoWaited < AUTO_WAIT_MS * if (slowBoard) 5 else 1) return
         autoWaited = 0
         val wrong = p.options.firstOrNull { it.quality != p.wants }
         val o = if (wrong != null && autoTried.add(p.id)) wrong else p.options.first { it.quality == p.wants }
@@ -991,7 +1004,7 @@ object Game {
 
     private fun autoPlace(b: Beat.Place) {
         autoWaited += 50
-        if (autoWaited < AUTO_WAIT_MS) return
+        if (autoWaited < AUTO_WAIT_MS * if (slowBoard) 5 else 1) return
         autoWaited = 0
         val d = director ?: return
         val loose = d.loose
@@ -1008,7 +1021,7 @@ object Game {
 
     private fun autoHop(b: Beat.Run) {
         autoWaited += 50
-        if (autoWaited < AUTO_WAIT_MS) return
+        if (autoWaited < AUTO_WAIT_MS * (if (slowBoard) 5 else 1)) return
         autoWaited = 0
         val d = director ?: return
         hop(b.solution.getOrNull(d.hops) ?: return)
@@ -1050,12 +1063,14 @@ object Game {
         autoplay = context.getExternalFilesDir(null)?.resolve("autoplay")?.exists() == true
         if (context.getExternalFilesDir(null)?.resolve("outside")?.exists() == true) { outsideOnly = true; chapterIndex = 1; Log.i(TAG, "outside: testing the scene on its own") }
         elizaFast = context.getExternalFilesDir(null)?.resolve("elizafast")?.exists() == true
+        fadeHold = context.getExternalFilesDir(null)?.resolve("fadehold")?.exists() == true
         noLive = context.getExternalFilesDir(null)?.resolve("nolive")?.exists() == true
         if (!autoplay) return
         // Testing the hack's cards by hand: a "manualhack" file leaves its picks to the player while the rest autoplays.
         manualHack = context.getExternalFilesDir(null)?.resolve("manualhack")?.exists() == true
         // Recording the therapist session by hand: a "manualtalk" file leaves its answers to the player.
         manualTalk = context.getExternalFilesDir(null)?.resolve("manualtalk")?.exists() == true
+        slowBoard = context.getExternalFilesDir(null)?.resolve("slowboard")?.exists() == true
         Log.i(TAG, "autoplay: on")
         // Testing a set piece: a "skipto" file ("<chapter> <line id>") starts that chapter and runs its script, unplayed,
         // up to that line. Used up.

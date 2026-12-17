@@ -95,25 +95,26 @@ class Sfx(context: Context) {
      * harmonics, from which the ear hears the fundamental.
      */
     val staticFiles: List<String> = listOf(
-        // Plain: a 35 Hz push (70, 105 and 140 Hz carry it), a 50 Hz body and a buzzy 100 Hz saw, trembling eight times
-        // a second, with a faint fizz.
-        wav(context, "buzz", 1f) { t, rnd ->
+        // The contact's buzz (second pass, 16 Dec): harmonics of 110 Hz (eight of them, so small speakers carry it)
+        // pulsed 30 times a second with sharp pulses, a 60 Hz body under it, and a faint fizz. It plays only while a
+        // fingertip is in a ball.
+        wav(context, "buzz_pulse", 1f) { t, rnd ->
             val tau = 2 * PI.toFloat()
-            var saw = 0f
-            for (k in 1..7) saw += sin(tau * 100f * k * t) / k
-            val sub = 0.4f * sin(tau * 35f * t) + 0.3f * sin(tau * 70f * t) + 0.2f * sin(tau * 105f * t) + 0.1f * sin(tau * 140f * t)
-            val tremble = 0.72f + 0.28f * sin(tau * 8f * t)
-            (0.5f * sub + 0.3f * sin(tau * 50f * t) + 0.22f * saw) * tremble + crackle(rnd, 0.015f, 0.25f)
+            var h = 0f
+            for (k in 1..8) h += sin(tau * 110f * k * t) / k
+            val pulse = (0.5f + 0.5f * sin(tau * 30f * t)).let { it * it * it }
+            (0.5f * h + 0.3f * sin(tau * 60f * t)) * (0.15f + 0.85f * pulse) + crackle(rnd, 0.02f, 0.3f)
         },
-        // A security ball or a honeypot: a 30 Hz push hard-clipped (its odd harmonics make it rasp), a 120 Hz square, a
-        // beating pair at 147 and 151 Hz, a fast uneven 13 Hz judder, and denser crackle.
-        wav(context, "buzz_harsh", 1f) { t, rnd ->
+        // A security ball or a honeypot: a 120 Hz square and a beating pair at 147 and 151 Hz over a clipped 30 Hz push,
+        // pulsed 40 times a second and juddering 13 times, with denser crackle.
+        wav(context, "buzz_pulse_harsh", 1f) { t, rnd ->
             val tau = 2 * PI.toFloat()
             val push = (1.4f * sin(tau * 30f * t) + 0.5f * sin(tau * 60f * t)).coerceIn(-0.55f, 0.55f)
             val square = if (sin(tau * 120f * t) > 0f) 1f else -1f
             val beat = 0.5f * (sin(tau * 147f * t) + sin(tau * 151f * t))
-            val judder = 0.55f + 0.45f * abs(sin(tau * 13f * t)) * (0.8f + 0.2f * sin(tau * 3f * t))
-            (0.6f * push + 0.16f * square + 0.18f * beat) * judder + crackle(rnd, 0.06f, 0.45f)
+            val pulse = (0.5f + 0.5f * sin(tau * 40f * t)).let { it * it }
+            val judder = 0.55f + 0.45f * abs(sin(tau * 13f * t))
+            (0.5f * push + 0.2f * square + 0.25f * beat) * (0.2f + 0.8f * pulse) * judder + crackle(rnd, 0.06f, 0.45f)
         },
         // The sizzle where a beam meets the fingertip: high and dry (after Tonandi: the felt shock came from a high sound
         // in step with a beam reaching the hand). White noise differenced twice (mostly above 4 kHz), chopped into sparks
@@ -166,19 +167,47 @@ class Sfx(context: Context) {
         harshLoop.set(if (harsh) volume * HARSH_GAIN else 0f, rate, pan)
     }
 
-    /** The flat fallback for the sizzle of the beams on a fingertip: [level] as in [sizzleVolume], panned by [pan]. */
-    fun sizzle(level: Float, pan: Float, harsh: Boolean) {
-        val v = sizzleVolume(level)
-        sizzleLoop.set(if (harsh) 0f else v, sizzleRate(level), pan)
-        sizzleHarshLoop.set(if (harsh) v * 1.4f else 0f, 1f, pan)
+    /** The flat fallback for the hiss and crackle bed at [volume] (0 stops it), [rate], panned by [pan]. */
+    fun sizzle(volume: Float, rate: Float, pan: Float, harsh: Boolean) {
+        sizzleLoop.set(if (harsh) 0f else volume, rate, pan)
+        sizzleHarshLoop.set(if (harsh) volume * 1.4f else 0f, rate, pan)
+    }
+
+    /**
+     * The touch's grains, as files for the fingertip source in [com.jamesashley.agentjones.scene.Neck]: for each kind
+     * (0 tick, 1 snap, 2 discharge, 3 the arc snapping on the way out) several takes, each its own random noise, so no
+     * touch sounds the same twice. Every one opens with a crack of a few milliseconds of differenced noise (its energy
+     * above 2 kHz, the band that makes skin feel touched), then a spit of single-sample crackle; the snap and the
+     * discharge carry the contact buzz's 30 Hz pulses.
+     */
+    val grainFiles: List<List<String>> = listOf(4 to 0.09f, 3 to 0.2f, 2 to 0.7f, 3 to 0.06f).mapIndexed { kind, (takes, len) ->
+        List(takes) { take ->
+            var h1 = 0f; var h2 = 0f
+            val crackMs = when (kind) { 0 -> 0.003f; 1 -> 0.005f; 2 -> 0.008f; else -> 0.002f }
+            wav(context, "grain_${kind}_$take", len) { t, rnd ->
+                val tau = 2 * PI.toFloat()
+                val n = rnd.nextFloat() * 2 - 1
+                val d1 = n - h1; h1 = n
+                val d2 = d1 - h2; h2 = d1
+                val crack = if (t < crackMs) 0.6f * d2 else 0.6f * d2 * exp(-(t - crackMs) * 900f)
+                val spit = when (kind) {
+                    0 -> crackle(rnd, 0.25f * exp(-t * 55f), 0.8f)
+                    1 -> crackle(rnd, 0.35f * exp(-t * 25f), 0.95f)
+                    2 -> crackle(rnd, 0.5f * exp(-t * 6f), 1f)
+                    else -> crackle(rnd, 0.2f * exp(-t * 90f), 0.6f)
+                }
+                val pulse = (0.5f + 0.5f * sin(tau * 30f * t)).let { it * it * it }
+                var hm = 0f
+                for (k in 1..6) hm += sin(tau * 110f * k * t) / k
+                val buzz = when (kind) { 1 -> 0.35f * exp(-t * 20f); 2 -> 0.45f * exp(-t * 4f); else -> 0f } * hm * pulse
+                crack + spit + buzz
+            }
+        }
     }
 
     companion object {
         /** The harsh hum's lift over the plain one: 4 dB. */
         const val HARSH_GAIN = 1.6f
-        /** The sizzle's volume for a beam locked [level] 0 (none) .. 1 (touching). */
-        fun sizzleVolume(level: Float) = if (level < 0.01f) 0f else 0.25f + 0.75f * level
-        fun sizzleRate(level: Float) = 0.95f + 0.15f * level
     }
 
     /** The touch's crackle alone (the thump comes from the neck). */

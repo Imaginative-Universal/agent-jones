@@ -29,9 +29,8 @@ class Neck(private val root: Entity, private val context: Context) {
         private set
 
     /**
-     * The static's loops (see [com.jamesashley.agentjones.Sfx.staticFiles]): the hum, plain and harsh, from this same
-     * source at the base of the skull; the sizzle, plain and harsh, from a second source that follows the fingertip the
-     * beams are locked onto.
+     * The static's loops (see [com.jamesashley.agentjones.Sfx.staticFiles]): the contact's buzz and the hiss and crackle
+     * bed, plain and harsh, all from a second source that follows the fingertip (the thumps stay at the neck).
      */
     private val sizzleSource = Entity()
     private val loops = arrayOfNulls<Loop>(4)
@@ -68,14 +67,53 @@ class Neck(private val root: Entity, private val context: Context) {
             sizzleSource.components.set(dry())
             root.addChild(sizzleSource)
             val names = listOf("buzz", "harsh buzz", "sizzle", "harsh sizzle")
+            // All four at the fingertip (second pass): the contact's buzz too, so the touch sounds where it is felt.
             staticFiles.forEachIndexed { k, path ->
                 val res = AudioResource.load("static$k", Uri.fromFile(File(path)), context)
-                val p = (if (k < 2) source else sizzleSource).prepareAudio(res)
+                val p = sizzleSource.prepareAudio(res)
                 p.setLoop(true)
                 loops[k] = Loop(p, names[k])
             }
             Log.i(Game.TAG, "neck: spatial static ready=${loops.all { it != null }}")
         }.onFailure { Log.w(Game.TAG, "neck: spatial static unavailable, flat fallback: $it") }
+    }
+
+    /** The touch's grains (see [com.jamesashley.agentjones.Sfx.grainFiles]), each played from the fingertip. */
+    private val grainSource = Entity()
+    private val grains = ArrayList<List<AudioPlayerController>>()
+    private val lastGrain = IntArray(4) { -1 }
+    private val rnd = java.util.Random(23)
+
+    fun buildGrains(files: List<List<String>>) {
+        runCatching {
+            grainSource.components.set(dry())
+            root.addChild(grainSource)
+            for ((kind, takes) in files.withIndex()) grains += takes.mapIndexed { k, path ->
+                grainSource.prepareAudio(AudioResource.load("grain${kind}_$k", Uri.fromFile(File(path)), context))
+            }
+            Log.i(Game.TAG, "neck: ${grains.sumOf { it.size }} touch grains ready at the fingertip")
+        }.onFailure { grains.clear(); Log.w(Game.TAG, "neck: touch grains unavailable, flat fallback: $it") }
+    }
+
+    /**
+     * A grain of [kind] (0 tick, 1 snap, 2 discharge, 3 the arc snapping) at [at], dry, at [volume]: never the take
+     * played last, at a random pitch. False if it could not play (use the flat fallback).
+     */
+    fun grain(kind: Int, at: Vector3, volume: Float): Boolean {
+        val takes = grains.getOrNull(kind) ?: return false
+        if (takes.isEmpty()) return false
+        var k = rnd.nextInt(takes.size)
+        if (takes.size > 1 && k == lastGrain[kind]) k = (k + 1 + rnd.nextInt(takes.size - 1)) % takes.size
+        lastGrain[kind] = k
+        val p = takes[k]
+        grainSource.move(at)
+        return runCatching {
+            if (p.isPlaying()) p.stop()
+            p.setVolume(volume.coerceIn(0f, 1f))
+            p.setPlaybackSpeed(0.86f + 0.32f * rnd.nextFloat())
+            p.seekTo(0)
+            p.play()
+        }.getOrDefault(false)
     }
 
     private fun dry() = ObjectAudioComponent().apply {
@@ -84,25 +122,25 @@ class Neck(private val root: Entity, private val context: Context) {
     }
 
     /**
-     * The static's hum at the neck at [volume] (0 stops it), pitched by [rate]; [harsh] for a security ball or a
+     * The contact's buzz at the fingertip [at] at [volume] (0 stops it), pitched by [rate]; [harsh] for a security ball or a
      * honeypot (4 dB hotter). False if it could not play (use the flat fallback).
      */
-    fun hum(volume: Float, rate: Float, harsh: Boolean): Boolean {
+    fun hum(volume: Float, rate: Float, harsh: Boolean, at: Vector3? = null): Boolean {
         val plain = loops[0] ?: return false
         val nasty = loops[1] ?: return false
+        at?.let { sizzleSource.move(it) }
         return plain.set(if (harsh) 0f else volume, rate) and nasty.set(if (harsh) volume * Sfx.HARSH_GAIN else 0f, rate)
     }
 
     /**
-     * The sizzle of the beams on a fingertip: [level] 0 (no beam locked) .. 1 (touching), from [at]; [harsh] for a
+     * The hiss and crackle bed at [volume] (0 stops it) and [rate], from the fingertip [at]; [harsh] for a
      * security ball or a honeypot. It starts and stops with the beams. False if it could not play (use the fallback).
      */
-    fun sizzle(level: Float, at: Vector3?, harsh: Boolean): Boolean {
+    fun sizzle(volume: Float, rate: Float, at: Vector3?, harsh: Boolean): Boolean {
         val plain = loops[2] ?: return false
         val nasty = loops[3] ?: return false
         at?.let { sizzleSource.move(it) }
-        val v = Sfx.sizzleVolume(level)
-        return plain.set(if (harsh) 0f else v, Sfx.sizzleRate(level)) and nasty.set(if (harsh) v * 1.4f else 0f, 1f)
+        return plain.set(if (harsh) 0f else volume, rate) and nasty.set(if (harsh) volume * 1.4f else 0f, rate)
     }
 
     /** Each frame: follow the head. Forward is (-sin yaw, 0, -cos yaw), so behind is (sin, 0, cos). */

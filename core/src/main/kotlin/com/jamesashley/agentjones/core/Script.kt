@@ -246,9 +246,9 @@ sealed interface Beat {
     }
 
     /**
-     * The hack (chapter 6): a job at a time, the player sends one of three sub-agents at it. The right one goes to
-     * work (the app plays the show, then says it has [Director.hackFound] something); a wrong one raises the trace and
-     * is told why. Done once every stage's finding is in.
+     * The hack (chapter 6): a job at a time, the player solves its puzzle, which sends a sub-agent to work (the app
+     * plays the show, then says it has [Director.hackFound] something); a slip raises the trace and is told why. Done
+     * once every stage's finding is in.
      */
     data class Hack(val id: String, val stages: List<HackStage>) : Beat
 
@@ -295,23 +295,22 @@ sealed interface Beat {
 data class Exchange(val kevin: Line, val replies: List<Line>)
 
 /**
- * One job of a [Beat.Hack]: [before] plays once as it comes up, [job] is the question on the console, [agents] the
- * three sub-agents on offer (one of them [HackAgent.right]), [show] what the windows play while the right one works,
- * [found] what it lands on the console, and [after] plays once it has.
+ * One job of a [Beat.Hack]: [before] plays once as it comes up, [job] is the question on the console and [hint] how to
+ * play its [puzzle]; solving it sends [agent] to work, [show] is what the windows play while it works, [found] what it
+ * lands on the console, and [after] plays once it has. A slip plays its line from [slips] and adds its trace; a trace
+ * of 100 (or decoys caught at home) plays [restart] and the job starts again.
  */
 data class HackStage(
-    val job: Line, val agents: List<HackAgent>, val show: HackShow, val found: Line,
+    val job: Line, val hint: Line, val puzzle: Puzzle, val agent: HackAgent, val show: HackShow, val found: Line,
     val before: List<Beat> = emptyList(), val after: List<Beat> = emptyList(),
-    /** A countdown: the right sub-agent must be sent within this many seconds, or [timeout] plays and the clock starts again. 0: none. */
-    val seconds: Int = 0, val timeout: List<Beat> = emptyList(),
+    val slips: Map<Slip, List<Beat>> = emptyMap(), val restart: List<Beat> = emptyList(),
 )
 
 /**
- * A sub-agent on offer: its [name], its [brief] (what it would do), the command that sends it ([cmd]: make-believe
- * Python for the card and the console, the same in every language), and if it is the wrong one, how far it pushes the
- * trace (percent) and what is said about it.
+ * The sub-agent a job sends once its puzzle is solved: its [name], its [brief] (what it does), the command that sends
+ * it ([cmd]: make-believe Python for the console, the same in every language).
  */
-data class HackAgent(val id: String, val name: Line, val brief: Line, val right: Boolean = false, val trace: Int = 0, val rebuke: List<Beat> = emptyList(), val cmd: String = "")
+data class HackAgent(val id: String, val name: Line, val brief: Line, val cmd: String = "")
 
 /** What the windows play for a stage of the hack. */
 enum class HackShow { DECODE, TRACE, SCOUT, AUDIT, ROUTE, ESCAPE }
@@ -342,7 +341,7 @@ fun List<Beat>.grants(): Set<Tool> = flatMap { b ->
         is Beat.If -> b.then.grants() + b.otherwise.grants()
         is Beat.Sort -> b.envelopes.flatMap { it.before.grants() + it.held.grants() + it.after.grants() } + b.grumbles.grants() + b.limit.grants()
         is Beat.Place -> b.pieces.flatMap { it.after.grants() + it.rebuke.grants() }
-        is Beat.Hack -> b.stages.flatMap { st -> st.before.grants() + st.after.grants() + st.timeout.grants() + st.agents.flatMap { it.rebuke.grants() } }
+        is Beat.Hack -> b.stages.flatMap { st -> st.before.grants() + st.after.grants() + st.restart.grants() + st.slips.values.flatMap { it.grants() } }
         else -> emptyList()
     }
 }.toSet()
@@ -363,7 +362,7 @@ fun List<Beat>.lines(): List<Line> = flatMap { b ->
         is Beat.Run -> b.nodes.map { it.label } + b.caught.lines() + b.trapped.lines()
         is Beat.Note -> b.lines
         is Beat.Talk -> b.bank.flatMap { listOf(it.kevin) + it.replies } + b.enders + b.timeUp
-        is Beat.Hack -> b.stages.flatMap { st -> listOf(st.job, st.found) + st.before.lines() + st.after.lines() + st.timeout.lines() + st.agents.flatMap { listOf(it.name, it.brief) + it.rebuke.lines() } }
+        is Beat.Hack -> b.stages.flatMap { st -> listOf(st.job, st.hint, st.found, st.agent.name, st.agent.brief) + ((st.puzzle as? Puzzle.Route)?.places?.map { it.name } ?: emptyList()) + st.before.lines() + st.after.lines() + st.restart.lines() + st.slips.values.flatMap { it.lines() } }
         else -> emptyList()
     }
 }

@@ -9,7 +9,11 @@ import android.os.Handler
 import android.os.Looper
 import android.text.Layout as TextLayout
 import android.text.StaticLayout
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.TextPaint
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.util.Log
 import com.jamesashley.agentjones.Game
 import com.pico.spatial.core.ecs.BoundingBox
@@ -29,74 +33,151 @@ import java.util.concurrent.Executors
  * `TextureResource.create` costs a runtime handle for good, so never paint per frame.
  */
 class TextPlate(private val name: String) {
-    /** A card: its text and its face's size in metres. [title] is drawn larger above the text, if given. */
-    class Card(val text: String, val w: Float, val h: Float, val title: String? = null, val chinese: Boolean = false)
+    /**
+     * A card: its text and its face's size in metres. [title] is drawn small above the text (a heading, a post's
+     * handle), [words] a word count under it (0: none). [tells]: words lit red on a [Page.TELLS] page.
+     */
+    class Card(val text: String, val w: Float, val h: Float, val title: String? = null, val chinese: Boolean = false,
+               val tells: List<String> = emptyList(), val words: Int = 0)
 
-    /** Where card [i]'s face sits in the texture: u0, v0 (bottom left), u1, v1 (top right). */
+    /**
+     * What a page shows of every card. The pages share one layout, so a card's state is a shift of its texture
+     * coordinates ([pageShift]); no mesh is rebuilt. [PLAIN] the card; [TELLS] its giveaway words in red; [STRUCK] a
+     * coral line through it; [Stamp] a stamp across it in [color] (0xAARRGGBB).
+     */
+    sealed class Page {
+        object PLAIN : Page()
+        object TELLS : Page()
+        object STRUCK : Page()
+        class Stamp(val text: String, val color: Int) : Page()
+    }
+
+    /** Where card [i]'s face sits on page 0: u0, v0 (bottom left), u1, v1 (top right). */
     var cells: List<FloatArray> = emptyList()
         private set
+    /** How far down the texture each page lies, in v (a page's [VOff] is minus this times its index). */
+    var pageShift = 0f
+        private set
 
-    fun paint(cards: List<Card>, done: (TextureResource) -> Unit) {
+    /**
+     * Paints [cards] on every page of [pages] ([mono]: greys only, for the noir look) and hands over the texture on
+     * the main thread.
+     */
+    fun paint(cards: List<Card>, pages: List<Page> = listOf(Page.PLAIN), mono: Boolean = false, done: (TextureResource) -> Unit) {
         worker.execute {
             val t0 = System.nanoTime()
-            val made = runCatching { make(cards) }.onFailure { Log.w(Game.TAG, "text plate $name: no texture", it) }.getOrNull()
+            val made = runCatching { make(cards, pages, mono) }.onFailure { Log.w(Game.TAG, "text plate $name: no texture", it) }.getOrNull()
             val took = (System.nanoTime() - t0) / 1e6
             main.post {
                 val (tex, uvs) = made ?: return@post
                 cells = uvs
-                Log.i(Game.TAG, "text plate $name: ${cards.size} cards in %.0f ms off the main thread".format(took))
+                Log.i(Game.TAG, "text plate $name: ${cards.size} cards x ${pages.size} pages in %.0f ms off the main thread".format(took))
                 done(tex)
             }
         }
     }
 
-    private fun make(cards: List<Card>): Pair<TextureResource, List<FloatArray>> {
-        // Shelf packing: cells in rows, left to right.
-        val rects = ArrayList<IntArray>()
-        var x = PAD; var y = PAD; var row = 0
-        for (c in cards) {
-            val w = (c.w * PPM).toInt(); val h = (c.h * PPM).toInt()
-            if (x + w + PAD > SIZE) { x = PAD; y += row + PAD; row = 0 }
-            rects += intArrayOf(x, y, w, h)
-            x += w + PAD; row = maxOf(row, h)
+    private fun make(cards: List<Card>, pages: List<Page>, mono: Boolean): Pair<TextureResource, List<FloatArray>> {
+        // Shelf packing of one page at [ppm] pixels a metre, as fine as fits every page in the texture.
+        var ppm = PPM
+        var rects: List<IntArray>
+        var pageH: Int
+        while (true) {
+            val r = ArrayList<IntArray>()
+            var x = PAD; var y = PAD; var row = 0
+            for (c in cards) {
+                val w = (c.w * ppm).toInt(); val h = (c.h * ppm).toInt()
+                if (x + w + PAD > SIZE) { x = PAD; y += row + PAD; row = 0 }
+                r += intArrayOf(x, y, w, h)
+                x += w + PAD; row = maxOf(row, h)
+            }
+            rects = r; pageH = y + row + PAD
+            if (pageH * pages.size <= MAX_H || ppm < 900f) break
+            ppm *= 0.94f
         }
-        val height = (y + row + PAD).coerceAtLeast(64).let { h -> var p = 64; while (p < h) p *= 2; p }
+        val height = (pageH * pages.size).coerceAtLeast(64).let { h -> var p = 64; while (p < h) p *= 2; p }
         val bmp = Bitmap.createBitmap(SIZE, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         canvas.drawColor(Color.BLACK)
-        for ((i, c) in cards.withIndex()) {
-            val (rx, ry, rw, rh) = rects[i]
+        val ice = if (mono) Color.rgb(236, 236, 236) else Color.rgb(240, 250, 255)
+        val dim = if (mono) Color.rgb(160, 160, 160) else Color.rgb(127, 222, 214)
+        val red = if (mono) Color.WHITE else Color.rgb(255, 106, 88)
+        for ((pi, page) in pages.withIndex()) for ((i, c) in cards.withIndex()) {
+            val (rx, ry0, rw, rh) = rects[i]
+            val ry = ry0 + pi * pageH
             val margin = rw * 0.07f
-            val face = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-            val body = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; typeface = face }
-            val head = TextPaint(body).apply { typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD); letterSpacing = 0.12f }
+            val body = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = ice; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL) }
+            val head = TextPaint(body).apply { typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD); letterSpacing = 0.1f; color = dim }
             val room = (rw - 2 * margin).toInt()
             var titleH = 0f
             canvas.save()
             canvas.clipRect(rx, ry, rx + rw, ry + rh)
             c.title?.let { t ->
-                head.textSize = rh * 0.13f
-                head.color = Color.argb(200, 255, 255, 255)
-                canvas.drawText(t.uppercase(), rx + margin, ry + margin + head.textSize, head)
+                head.textSize = rh * 0.12f
+                while (head.measureText(t) > room && head.textSize > 8f) head.textSize *= 0.94f
+                canvas.drawText(t, rx + margin, ry + margin + head.textSize, head)
                 titleH = head.textSize * 1.6f
             }
+            val footH = if (c.words > 0) rh * 0.16f else 0f
+            val text: CharSequence = if (page is Page.TELLS && c.tells.isNotEmpty()) SpannableString(c.text).apply {
+                for (t in c.tells.filter { it.isNotBlank() }) {
+                    var at = c.text.indexOf(t)
+                    while (at >= 0) {
+                        setSpan(ForegroundColorSpan(red), at, at + t.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        setSpan(StyleSpan(Typeface.BOLD), at, at + t.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        at = c.text.indexOf(t, at + t.length)
+                    }
+                }
+            } else c.text
+            if (page is Page.TELLS || page is Page.STRUCK) body.color = if (page is Page.STRUCK) dim else Color.rgb(190, 200, 204)
             // The largest size at which the text fits the face, wrapped.
-            var size = rh * 0.22f
+            var size = rh * 0.2f
             var layout: StaticLayout
+            val avail = rh - 2 * margin - titleH - footH
             while (true) {
                 body.textSize = size
-                layout = StaticLayout.Builder.obtain(c.text, 0, c.text.length, body, room)
-                    .setAlignment(TextLayout.Alignment.ALIGN_NORMAL).setLineSpacing(0f, 1.12f).build()
-                if (layout.height <= rh - 2 * margin - titleH || size < 10f) break
-                size *= 0.92f
+                layout = StaticLayout.Builder.obtain(text, 0, text.length, body, room)
+                    .setAlignment(TextLayout.Alignment.ALIGN_NORMAL).setLineSpacing(0f, 1.1f).build()
+                if (layout.height <= avail || size < 10f) break
+                size *= 0.93f
             }
-            canvas.translate(rx + margin, ry + margin + titleH + (rh - 2 * margin - titleH - layout.height) / 2f)
-            layout.draw(canvas)
+            val top = ry + margin + titleH + (avail - layout.height) / 2f
+            canvas.save(); canvas.translate(rx + margin, top); layout.draw(canvas); canvas.restore()
+            if (c.words > 0) {
+                head.textSize = rh * 0.1f; head.color = if (page is Page.STRUCK) red else dim
+                val w = "${c.words}"
+                canvas.drawText(w, rx + rw - margin - head.measureText(w), ry + rh - margin, head)
+            }
+            if (page is Page.STRUCK) {
+                // A line through each line of the text.
+                val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = red; strokeWidth = rh * 0.02f }
+                for (l in 0 until layout.lineCount) {
+                    val y = top + (layout.getLineTop(l) + layout.getLineBottom(l)) / 2f
+                    canvas.drawLine(rx + margin + layout.getLineLeft(l), y, rx + margin + layout.getLineRight(l), y, line)
+                }
+            }
+            if (page is Page.Stamp) {
+                // A stamp across the middle, turned a little: a box of the colour, its word in capitals.
+                val col = if (mono) Color.WHITE else page.color or 0xFF000000.toInt()
+                val sp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = col; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD); textSize = rh * 0.2f; letterSpacing = 0.15f }
+                val word = page.text.uppercase()
+                val tw = sp.measureText(word)
+                canvas.save()
+                canvas.rotate(-12f, rx + rw / 2f, ry + rh / 2f)
+                val bw = tw + rh * 0.2f; val bh = rh * 0.32f
+                val box = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
+                canvas.drawRoundRect(rx + rw / 2f - bw / 2, ry + rh / 2f - bh / 2, rx + rw / 2f + bw / 2, ry + rh / 2f + bh / 2, rh * 0.04f, rh * 0.04f, box)
+                box.color = col; box.style = Paint.Style.STROKE; box.strokeWidth = rh * 0.025f
+                canvas.drawRoundRect(rx + rw / 2f - bw / 2, ry + rh / 2f - bh / 2, rx + rw / 2f + bw / 2, ry + rh / 2f + bh / 2, rh * 0.04f, rh * 0.04f, box)
+                canvas.drawText(word, rx + rw / 2f - tw / 2, ry + rh / 2f + sp.textSize * 0.36f, sp)
+                canvas.restore()
+            }
             canvas.restore()
         }
         val option = TextureCreateOption().apply { name = "plate-${this@TextPlate.name}"; mipmapMode = TextureMipmapMode.GENERATE_ALL }
         val tex = TextureResource.create(bmp, option).apply { toGlobal() }
         bmp.recycle()
+        pageShift = pageH.toFloat() / height
         val uvs = rects.map { (rx, ry, rw, rh) ->
             floatArrayOf(rx.toFloat() / SIZE, 1f - (ry + rh).toFloat() / height, (rx + rw).toFloat() / SIZE, 1f - ry.toFloat() / height)
         }
@@ -105,8 +186,10 @@ class TextPlate(private val name: String) {
 
     companion object {
         const val SIZE = 2048
-        /** Pixels of texture a metre of card: a 20 cm card's text is 480 px wide. */
+        /** Pixels of texture a metre of card, at best: a 20 cm card's text is 480 px wide. */
         const val PPM = 2400f
+        /** The tallest texture painted. */
+        private const val MAX_H = 2048
         private const val PAD = 8
         /** A black texel (the top left corner is always margin): the sides and back of a slab show it. */
         private val BLACK = Vector2(2f / SIZE, 0.9999f)

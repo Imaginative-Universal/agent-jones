@@ -49,6 +49,9 @@ class CamPanel(private val context: Context) {
         Log.i(Game.TAG, "cam: playing kevin_cam.mp4 (%d ms) on a %.2f x %.2f m panel".format(mp.duration, w, h))
     }
 
+    /** Moves the picture (in its parent's frame) to [at], at [scale] of its size. */
+    fun put(at: Vector3, scale: Float) { entity?.move(at, null, scale) }
+
     /** Where the loop is, seconds, or null when not playing. */
     fun seconds(): Float? = player?.let { runCatching { it.currentPosition / 1000f }.getOrNull() }
 

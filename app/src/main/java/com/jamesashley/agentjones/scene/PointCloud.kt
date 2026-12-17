@@ -138,6 +138,96 @@ object PointCloud {
         )
     }
 
+    /** Plasma (polynomial fit, checked against matplotlib to 0.02) for [x0] 0..1: deep violet, magenta, orange, yellow. */
+    fun plasma(x0: Float): Triple<Float, Float, Float> {
+        val x = x0.coerceIn(0f, 1f)
+        fun poly(vararg c: Float): Float { var s = 0f; var p = 1f; for (k in c) { s += k * p; p *= x }; return s.coerceIn(0f, 1f) }
+        return Triple(
+            poly(0.05873234f, 2.17651463f, -2.68946048f, 6.13034835f, -11.10743619f, 10.02306558f, -3.65871384f),
+            poly(0.02333671f, 0.23838342f, -7.45585114f, 42.34618815f, -82.66631109f, 71.41361770f, -22.93153465f),
+            poly(0.54334018f, 0.75396046f, 3.11079994f, -28.51885465f, 60.13984767f, -54.07218656f, 18.19190779f),
+        )
+    }
+
+    /** What one scan from a point keeps: [bag] its points, [intensity] each one's return 0..1, [seen] the share of the
+     *  surface it could see (low when it stands in a wall). */
+    class Scan(val bag: Bag, val intensity: FloatArray, val seen: Float)
+    // (A [count] of 0 only measures [Scan.seen].)
+
+    /**
+     * A spinning lidar's view of a surface sampled densely as [dense], from [from]: what real scans look like (Ouster
+     * and terrestrial-laser images, 16 Dec), not an even dusting. Its beams are cones [BEAM_STEP] apart in elevation, so
+     * points lie on lines (rings on the floor round the scanner, lines along the walls) that spread with range; it sees
+     * only the nearest surface along each ray, so things cast shadows of no points behind them ([occluders], three
+     * floats each, add to that: Kevin and his set); points thin with range; and each return's strength is how square
+     * the surface faced the beam, fading with distance. At most [count] points. Pure; off the main thread.
+     */
+    fun scan(dense: Bag, from: Vector3, occluders: FloatArray, count: Int, rnd: Random): Scan {
+        val near = FloatArray(AZ_CELLS * EL_CELLS) { Float.MAX_VALUE }
+        fun cell(dx: Float, dy: Float, dz: Float, r: Float): Int {
+            val az = ((kotlin.math.atan2(dx, dz) / (2 * Math.PI.toFloat()) + 0.5f) * AZ_CELLS).toInt().coerceIn(0, AZ_CELLS - 1)
+            val el = ((kotlin.math.asin((dy / r).coerceIn(-1f, 1f)) / Math.PI.toFloat() + 0.5f) * EL_CELLS).toInt().coerceIn(0, EL_CELLS - 1)
+            return el * AZ_CELLS + az
+        }
+        for (i in 0 until dense.n) {
+            val dx = dense.xyz[i * 3] - from.x; val dy = dense.xyz[i * 3 + 1] - from.y; val dz = dense.xyz[i * 3 + 2] - from.z
+            val r = sqrt(dx * dx + dy * dy + dz * dz)
+            if (r < MIN_RANGE) continue
+            val c = cell(dx, dy, dz, r)
+            if (r < near[c]) near[c] = r
+        }
+        // Occluders are sparse: each one blocks its cell and the cells round it.
+        for (i in 0 until occluders.size / 3) {
+            val dx = occluders[i * 3] - from.x; val dy = occluders[i * 3 + 1] - from.y; val dz = occluders[i * 3 + 2] - from.z
+            val r = sqrt(dx * dx + dy * dy + dz * dz)
+            if (r < MIN_RANGE) continue
+            val c = cell(dx, dy, dz, r)
+            val el = c / AZ_CELLS; val az = c % AZ_CELLS
+            for (de in -1..1) for (da in -1..1) {
+                val e = el + de; if (e < 0 || e >= EL_CELLS) continue
+                val k = e * AZ_CELLS + (az + da + AZ_CELLS) % AZ_CELLS
+                if (r < near[k]) near[k] = r
+            }
+        }
+        val out = Bag(); val inten = ArrayList<Float>()
+        var visible = 0
+        for (i in 0 until dense.n) {
+            val dx = dense.xyz[i * 3] - from.x; val dy = dense.xyz[i * 3 + 1] - from.y; val dz = dense.xyz[i * 3 + 2] - from.z
+            val r = sqrt(dx * dx + dy * dy + dz * dz)
+            if (r < MIN_RANGE) continue
+            if (r > near[cell(dx, dy, dz, r)] + 0.04f + 0.03f * r) continue
+            visible++
+            if (count == 0) continue
+            val beam = kotlin.math.asin((dy / r).coerceIn(-1f, 1f)) / BEAM_STEP
+            if (kotlin.math.abs(beam - kotlin.math.round(beam)) > BEAM_BAND) continue
+            if (rnd.nextFloat() > (THIN_AT / r).coerceAtMost(1f)) continue
+            val nx = dense.nrm[i * 3]; val ny = dense.nrm[i * 3 + 1]; val nz = dense.nrm[i * 3 + 2]
+            val facing = kotlin.math.abs(nx * dx + ny * dy + nz * dz) / r
+            val strength = (0.12f + 0.88f * facing) / (1f + (r / 5f) * (r / 5f)) * (0.85f + 0.3f * rnd.nextFloat())
+            out.add(dense.at(i), dense.normal(i)); inten += strength.coerceIn(0f, 1f)
+        }
+        // Too many: keep a random [count] of them.
+        var kept = out
+        var ki = inten.toFloatArray()
+        if (out.n > count) {
+            val idx = (0 until out.n).shuffled(rnd).take(count)
+            kept = Bag(); val k2 = FloatArray(count)
+            for ((j, i) in idx.withIndex()) { kept.add(out.at(i), out.normal(i)); k2[j] = ki[i] }
+            ki = k2
+        }
+        return Scan(kept, ki, if (dense.n == 0) 0f else visible / dense.n.toFloat())
+    }
+
+    private const val AZ_CELLS = 720
+    private const val EL_CELLS = 360
+    private const val MIN_RANGE = 0.3f
+    /** Beam spacing in elevation (an OS1-64's is 0.7 degrees over 45; a room wants more beams, so a little wider). */
+    private const val BEAM_STEP = 0.9f * Math.PI.toFloat() / 180f
+    /** How far off a beam, in beam steps, a point may lie and still be on its line. */
+    private const val BEAM_BAND = 0.08f
+    /** Range out to which no point is thinned; past it, kept in proportion. */
+    private const val THIN_AT = 3f
+
     /** Position 3, colour 4, uv0 2, uv1 2 (off-the-page's ScanMotes layout, shown on a headset). */
     private const val STRIDE = 11
 

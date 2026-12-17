@@ -1,6 +1,6 @@
 {
     "authoredConfig": true,
-    "authoredConfig__origin": false,
+    "authoredConfig__origin": true,
     "textureConverter": {
         "anisotropy": 1,
         "anisotropy__origin": 1,
@@ -60,7 +60,7 @@
         "yFlip__origin": false
     },
     "textureMemorySize": 84,
-    "textureMemorySize__origin": 0,
+    "textureMemorySize__origin": 84,
     "textureRawHeight": 1,
     "textureRawHeight__origin": 1,
     "textureRawWidth": 1,

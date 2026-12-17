@@ -247,7 +247,14 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         if (look == Look.LIFTED || look == Look.OUTSIDE) { if (liftedAt < 0f) { liftedAt = time; Log.i(Game.TAG, "outside: lifted"); onCue?.invoke("lift") } }
         // The picture gives way to the points: it fades as they come in, then comes down.
         if (liftedAt >= 0f && cam.up) {
-            val k = ((time - liftedAt) / PANEL_FADE_S).coerceIn(0f, 1f)
+            val k = ((time - liftedAt) / PANEL_FADE_S).coerceIn(0f, if (Game.fadeHold) 0.6f else 1f)
+            // As it gives way it comes in to his face's distance, shrinking to fill the same angle: unseen from where it
+            // was set up, but the points then take its place at their own depth, so a head that has moved still sees
+            // them meet.
+            val far = (p.panelAt - p.webcam).len()
+            val near = (p.head - p.webcam).len().coerceIn(0.5f, far)
+            val d = far + (near - far) * smooth((k / 0.6f).coerceIn(0f, 1f))
+            cam.put(p.webcam + (p.panelAt - p.webcam) * (d / far), d / far)
             cam.fade(1f - k)
             if (k >= 1f) cam.stop()
         }
@@ -693,7 +700,7 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         Log.i(Game.TAG, "outside: desk on the %s at %.0f deg, seat %.2f m out at (%.2f, %.2f)".format(
             if (wrap(bearing - yaw) > 0f) "left" else "right", Math.toDegrees(wrap(bearing - yaw).toDouble()), dist, seat.x, seat.z))
 
-        // Kevin's set, drawn in his own frame (x right, y up, z toward the wall) and moved into the room.
+        // Kevin's set (the flipbook's set points join [furniture] below), drawn in his own frame (x right, y up, z toward the wall) and moved into the room.
         fun set(count: Int, build: PointCloud.Shapes.() -> Unit): PointCloud.Bag {
             val local = PointCloud.sample(PointCloud.Shapes().apply(build).tris, count, rnd)
             val out = PointCloud.Bag()
@@ -747,12 +754,40 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
             if (kevin.setFlag[i].toInt() == 1) monitor.add(q, UP) else { furniture.add(q, UP); setShade += kevin.setShade[i] }
         }
 
-        // Colours: the lidar ramp by height above the floor; Kevin's set brighter, toward white.
-        fun colour(b: PointCloud.Bag, white: Float, gain: Float): PointCloud.Points {
+        // The room as a lidar scanned it, from a scanner on a stand beside the player (to one side, so the shadows Kevin
+        // and the furniture cast are in view from where the player stands; beside them, not at their eye, where every
+        // shadow would hide exactly behind what cast it). Whichever side sees more of the room: one may be in a wall.
+        val occ = ArrayList<Float>()
+        if (kevin != null) {
+            for (i in 0 until kevin.n) { val q = real(Vector3(kevin.pos[0][i * 3], kevin.pos[0][i * 3 + 1], kevin.pos[0][i * 3 + 2])); occ += q.x; occ += q.y; occ += q.z }
+        }
+        for (b in listOf(body, headPts, armL, armR, furniture)) for (i in 0 until b.n) { occ += b.xyz[i * 3]; occ += b.xyz[i * 3 + 1]; occ += b.xyz[i * 3 + 2] }
+        val occluders = occ.toFloatArray()
+        val side = Vector3(-sin(yaw - Math.PI.toFloat() / 2), 0f, -cos(yaw - Math.PI.toFloat() / 2))
+        // Which side: tried on the sparse sample (cheap), then the real scan once on the dense one.
+        val tries = listOf(1f, -1f, 0f).map { s ->
+            val at = Vector3(eye.x + side.x * SCANNER_SIDE * s, floor + SCANNER_H, eye.z + side.z * SCANNER_SIDE * s)
+            at to PointCloud.scan(bag, at, occluders, 0, rnd).seen
+        }
+        val scanner = tries.maxByOrNull { it.second }!!.first
+        val dense = PointCloud.sample(tris, ROOM_POINTS * SCAN_OVER, rnd)
+        val scan = PointCloud.scan(dense, scanner, occluders, ROOM_POINTS, rnd)
+        Log.i(Game.TAG, "outside: scanned from (%.2f, %.2f, %.2f): %d points, saw %.0f%% (sides %s)".format(
+            scanner.x, scanner.y, scanner.z, scan.bag.n, scan.seen * 100f, tries.joinToString { "%.0f%%".format(it.second * 100f) }))
+
+        // Colours: a scan's return strength through the plasma ramp (deep violet for weak returns, through magenta, to
+        // orange for strong); for points not in the scan, the same, from how square they face the scanner.
+        fun strength(q: Vector3, nm: Vector3): Float {
+            val d = q - scanner; val r = d.len().coerceAtLeast(0.3f)
+            val facing = kotlin.math.abs(nm.x * d.x + nm.y * d.y + nm.z * d.z) / r
+            return ((0.12f + 0.88f * facing) / (1f + (r / 5f) * (r / 5f))).coerceIn(0f, 1f)
+        }
+        fun colour(b: PointCloud.Bag, white: Float, gain: Float, power: FloatArray? = null): PointCloud.Points {
             val rgb = FloatArray(b.n * 3)
             for (i in 0 until b.n) {
-                val (r, g, bl) = PointCloud.turbo((b.xyz[i * 3 + 1] - floor) / RAMP_H)
-                val k = gain * (0.7f + 0.35f * rnd.nextFloat())
+                val s = power?.get(i) ?: (strength(b.at(i), b.normal(i)) * (0.85f + 0.3f * rnd.nextFloat()))
+                val (r, g, bl) = PointCloud.plasma(RAMP_LOW + (1f - RAMP_LOW) * s)
+                val k = gain * (0.55f + 0.6f * s)
                 rgb[i * 3] = (r + (1f - r) * white) * k; rgb[i * 3 + 1] = (g + (1f - g) * white) * k; rgb[i * 3 + 2] = (bl + (1f - bl) * white) * k
             }
             return PointCloud.Points(b.xyz.copyOf(b.n * 3), rgb)
@@ -760,8 +795,12 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
 
         // The room: points near the webcam would be in the player's face when lifted (LATE); the rest by bearing.
         val near = PointCloud.Bag(); val far = PointCloud.Bag()
-        for (i in 0 until bag.n) { val q = bag.at(i); if ((q - webcam).len() < NEAR_WEBCAM) near.add(q, bag.normal(i)) else far.add(q, bag.normal(i)) }
-        for (i in 0 until monitor.n) near.add(monitor.at(i), monitor.normal(i))
+        val nearPow = ArrayList<Float>(); val farPow = ArrayList<Float>()
+        for (i in 0 until scan.bag.n) {
+            val q = scan.bag.at(i)
+            if ((q - webcam).len() < NEAR_WEBCAM) { near.add(q, scan.bag.normal(i)); nearPow += scan.intensity[i] } else { far.add(q, scan.bag.normal(i)); farPow += scan.intensity[i] }
+        }
+        for (i in 0 until monitor.n) { near.add(monitor.at(i), monitor.normal(i)); nearPow += strength(monitor.at(i), monitor.normal(i)) }
         val chunks = ArrayList<ChunkData>()
         fun split(kind: Kind, pts: PointCloud.Points) {
             if (pts.size == 0) return
@@ -790,11 +829,19 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
             // The flipbook's furniture keeps a little of its own light and dark.
             for (i in setShade.indices) for (c in 0 until 3) pts.rgb[i * 3 + c] *= 0.55f + 0.7f * setShade[i]
         })
-        split(Kind.ROOM, colour(far, 0f, ROOM_GAIN))
-        split(Kind.LATE, colour(near, 0f, ROOM_GAIN))
-        // Kevin's own points: the ramp by height, toward white, lit by his texture (so a face, hair, a shirt read).
+        split(Kind.ROOM, colour(far, 0f, ROOM_GAIN, farPow.toFloatArray()))
+        split(Kind.LATE, colour(near, 0f, ROOM_GAIN, nearPow.toFloatArray()))
+        // Kevin's own points: the colours of the webcam's picture where each one sits in it, so the picture turns into
+        // him without a change of colour; hidden ones (his back) take the colour in front of them, darker. Without the
+        // colours file: the ramp by height, toward white, lit by his texture (so a face, hair, a shirt read).
         val kevinRgb = kevin?.let { k ->
-            FloatArray(k.n * 3).also { c ->
+            val ph = k.photo
+            if (ph != null) FloatArray(k.n * 3).also { c ->
+                for (i in 0 until k.n) {
+                    val lit = (if (ph[i * 4 + 3] > 0.5f) PHOTO_GAIN else PHOTO_HIDDEN) * (0.9f + 0.2f * rnd.nextFloat())
+                    for (j in 0 until 3) c[i * 3 + j] = ph[i * 4 + j] * lit
+                }
+            } else FloatArray(k.n * 3).also { c ->
                 for (i in 0 until k.n) {
                     val (r, g, bl) = PointCloud.turbo((k.pos[0][i * 3 + 1]) / RAMP_H)
                     val lit = (0.35f + 1.1f * k.shade[i]) * (0.85f + 0.3f * rnd.nextFloat())
@@ -809,8 +856,17 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         // Hung further out than his face (and that much bigger, so it fills the same angle and the points still take
         // its place): at his face's distance it cut through the caption and the chat, which stand about 1 m off.
         val panelDist = maxOf(faceDist, PANEL_DIST)
-        val panelW = 2f * panelDist * kotlin.math.tan(Math.toRadians((kevin?.hfov ?: 62f) / 2.0)).toFloat()
+        // The clip was made from a frame of the render, and the image model drew him larger and a little lower than the
+        // render had him: measured against the points projected through the webcam (16 Dec), the clip's man is the
+        // points' size times [VIDEO_ZOOM], [VIDEO_DX] and [VIDEO_DY] pixels (of 1280 x 720) right and down. So the
+        // picture is shown that much smaller and moved the other way, and he lands on his points.
+        val fullW = 2f * panelDist * kotlin.math.tan(Math.toRadians((kevin?.hfov ?: 62f) / 2.0)).toFloat()
+        val panelW = fullW / VIDEO_ZOOM
         val panelH = panelW / (kevin?.aspect ?: (16f / 9f))
+        val camUp = UP * cos(tilt) - f * sin(tilt)
+        val camRight = right * -1f
+        val px = fullW / 1280f
+        val panelShift = camRight * (-VIDEO_DX / VIDEO_ZOOM * px) + camUp * (VIDEO_DY / VIDEO_ZOOM * px)
         val panelTurn = qmul(yawQuat(webcamYaw), Quat(Vector3(1f, 0f, 0f), -tilt))
         if (kevin != null) Log.i(Game.TAG, "outside: Kevin from the flipbook, the picture %.2f x %.2f m at %.2f m".format(panelW, panelH, panelDist))
         // The three things of the search, each on something real behind Kevin; under and beside his chair if the scan
@@ -829,7 +885,7 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
             val h = rnd.nextFloat(); val a = rnd.nextFloat() * 2 * Math.PI.toFloat(); val rr = 0.02f + 0.05f * rnd.nextFloat() * (1f - h * 0.6f)
             beamBag.add(Vector3(cos(a) * rr, 0.03f + h * h * 0.9f, sin(a) * rr), UP)
         }
-        return Plan(chunks, webcam, webcamYaw, head, eye, yaw, right, f, seat, floor, kevin, kevinRgb, webcam + look * panelDist, panelTurn, panelW, panelH,
+        return Plan(chunks, webcam, webcamYaw, head, eye, yaw, right, f, seat, floor, kevin, kevinRgb, webcam + look * panelDist + panelShift, panelTurn, panelW, panelH,
             things, tint(haloBag, 1f, 0.14f, 0.1f, 1.25f, rnd), tint(beamBag, 1f, 0.88f, 0.55f, 0.8f, rnd))
     }
 
@@ -1114,11 +1170,17 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         const val PANEL_FADE_S = 1.6f
         /** The webcam's picture hangs at least this far off, behind the caption and the chat. */
         const val PANEL_DIST = 1.7f
-        const val ROOM_POINTS = 40_000
+        /** The clip's man against his points: scale, and offset in pixels right and down (see the plan). */
+        const val VIDEO_ZOOM = 1.18f
+        const val VIDEO_DX = 3f
+        const val VIDEO_DY = 9f
+        /** Fewer would leave the scan lines broken; each point is smaller than before the scan look (16 Dec), so the
+         *  fill (the headset's limit) is below what 40,000 at 7.5 mm cost. */
+        const val ROOM_POINTS = 50_000
         /** How far Kevin's colours lean toward white, so he stands out a little from the room. */
         const val KEVIN_WHITE = 0.12f
         const val CHUNK = 5_000
-        const val ROOM_POINT = 0.0075f
+        const val ROOM_POINT = 0.0058f
         const val KEVIN_POINT = 0.0042f
         /**
          * A hand through Kevin: the reach of a fingertip or palm (m); how near his head a hand must be for every-frame
@@ -1135,6 +1197,16 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         const val STIR_COOL = 0.55f
         const val STIR_HOME = 2.2f
         const val ROOM_GAIN = 0.85f
+        /** Dense samples per kept point, before the scan keeps those on its beams that it can see. */
+        const val SCAN_OVER = 12
+        /** The scanner: this far to the player's side, this high above the floor. */
+        const val SCANNER_SIDE = 0.8f
+        const val SCANNER_H = 1.7f
+        /** Where on the plasma ramp the weakest return starts (below it is near black). */
+        const val RAMP_LOW = 0.12f
+        /** Kevin's clip colours, brightened a little (points are small), and darker where the webcam could not see. */
+        const val PHOTO_GAIN = 1.15f
+        const val PHOTO_HIDDEN = 0.5f
         /** The ramp runs from the floor to this height. */
         const val RAMP_H = 2.4f
         /** Room points within this of the webcam are held back until the swing has moved them away from the face. */

@@ -80,6 +80,30 @@ class Network(private val root: Entity) {
     var beam = 0f; private set
     var beamAt: Vector3? = null; private set
     var beamNasty = false; private set
+
+    /**
+     * The static's sound this frame (the phantom touch, second pass): [hiss] 0..1, a fingertip inside [HISS] of a ball
+     * (silent further out: the contrast makes the touch); [contact] 0..1, how deep a fingertip is in a ball; [rub]
+     * 0..1, how fast it moves while in; all from [staticAt], [staticNasty] for a guarded ball or a honeypot.
+     */
+    var hiss = 0f; private set
+    var contact = 0f; private set
+    var rub = 0f; private set
+    var staticAt: Vector3? = null; private set
+    var staticNasty = false; private set
+    /** Per ball: the nearest fingertip's distance last frame (for its approach speed), held by an arc since a touch,
+     *  sparks still clinging to the fingertip after the arc snapped, and how far the ball leans toward the hand. */
+    private val prevBest = FloatArray(MAX_NODES) { 99f }
+    private val tether = BooleanArray(MAX_NODES)
+    private val cling = FloatArray(MAX_NODES)
+    private val lean = Array(MAX_NODES) { Vector3(0f, 0f, 0f) }
+    private var lastTips: List<Vector3?> = emptyList()
+    /** The probes: the ball looked at, how long, the ball probing and how far its probes have grown (0..1). */
+    private var gazeNode = -1
+    private var gazeT = 0f
+    private var probeNode = -1
+    private var probeK = 0f
+    private var probeSaid = -1
     /** A fingertip has gone into this ball ([TOUCH] from its centre): the scene hops the marker there. */
     var onEnter: ((String) -> Unit)? = null
     private val cool = FloatArray(MAX_NODES)
@@ -238,11 +262,14 @@ class Network(private val root: Entity) {
         lastRun = r
         hum = 0f; humGuarded = false; humAt = null
         beam = 0f; beamAt = null; beamNasty = false
+        hiss = 0f; contact = 0f; rub = 0f; staticAt = null; staticNasty = false
         sparks.update(dt)
         if (r?.id != shownId) {
             shownId = r?.id
             if (r != null) layOut(r) else placed.clear()
             charge.fill(0f); cool.fill(0f); flashT.fill(0f)
+            prevBest.fill(99f); tether.fill(false); cling.fill(0f); for (k in lean.indices) lean[k] = Vector3(0f, 0f, 0f)
+            gazeNode = -1; gazeT = 0f; probeNode = -1; probeK = 0f
             links?.removeFromParent(); links = null
             crowds?.removeFromParent(); crowds = null
             hot?.removeFromParent(); hot = null; hotFrom = null
@@ -287,7 +314,9 @@ class Network(private val root: Entity) {
         // The reachable node being looked at swells, so the next hop is chosen with the eyes before the pinch.
         val looked = if (!open) -1 else Gaze.pick(r.nodes.map { if (it.id in reach) where(r, it.id) else null })
         if (open) Gaze.note(r.nodes.getOrNull(looked)?.id ?: "-")
-        feel(dt, r, hunterAt, tips)
+        var fil = feel(dt, r, hunterAt, tips)
+        fil = probes(dt, r, looked, hunterAt, tips, fil)
+        for (k in fil until FILAMENTS) parkFilament(k)
         for ((i, v) in nodes.withIndex()) {
             val n = r.nodes.getOrNull(i) ?: run { v.pool?.first?.move(PARKED); null } ?: continue
             val base = when (n.kind) { NodeKind.GOAL, NodeKind.HONEYPOT -> GOLD; NodeKind.CROWD -> CROWD; NodeKind.PLAIN -> PLAIN }
@@ -323,7 +352,7 @@ class Network(private val root: Entity) {
                 v.material.setOpacity(if (n.id == at) 1f - 0.5f * c else (pulse + c).coerceAtMost(1f) * (1f - 0.6f * c))
             }
             val size = if (n.id == at) 1.5f else if (i == looked) 1.7f else if (n.id in reach && open) 1.25f + 0.15f * sin(time * 6f) else 1f
-            v.entity.move(where(r, n.id), null, size * (1f + 0.25f * c))
+            v.entity.move(where(r, n.id) + lean[i], null, size * (1f + 0.25f * c))
         }
         val target = at?.let { where(r, it) } ?: PARKED
         haloPos = if (haloPos.y < -50f) target else lerp(haloPos, target, (dt * 7f).coerceAtMost(1f))
@@ -356,7 +385,15 @@ class Network(private val root: Entity) {
     }
 
     /** The static: charge from the nearest fingertip, arcs, touches. */
-    private fun feel(dt: Float, r: Beat.Run, hunterAt: List<String>, tips: List<Vector3?>) {
+    private fun feel(dt: Float, r: Beat.Run, hunterAt: List<String>, tips: List<Vector3?>): Int {
+        // Each fingertip's speed, from where it was last frame.
+        val speeds = FloatArray(tips.size) { j ->
+            val t = tips[j]; val q = lastTips.getOrNull(j)
+            if (t != null && q != null && dt > 0f) dist(t, q) / dt else 0f
+        }
+        lastTips = tips.toList()
+        var hissAt: Vector3? = null; var hissNasty = false
+        var contactAt: Vector3? = null; var contactNasty = false
         jitter -= dt
         val rejig = jitter <= 0f
         if (rejig) { jitter = 1f / 30f; for (k in bends.indices) bends[k] = rnd.nextFloat() * 2 - 1 }
@@ -368,10 +405,17 @@ class Network(private val root: Entity) {
             val (flash, flashMat) = flashes[i]
             cool[i] = (cool[i] - dt).coerceAtLeast(0f)
             if (n == null) { charge[i] = 0f; aura.move(PARKED); flash.move(PARKED); continue }
-            val p = where(r, n.id)
+            val base = where(r, n.id)
             // The nearest fingertip.
-            var best = 99f; var tip: Vector3? = null
-            for (t in tips) if (t != null) { val d = dist(t, p); if (d < best) { best = d; tip = t } }
+            var best = 99f; var tip: Vector3? = null; var bj = -1
+            for ((j, t) in tips.withIndex()) if (t != null) { val d = dist(t, base); if (d < best) { best = d; tip = t; bj = j } }
+            // How fast it is closing on the ball (m/s), for a touch fired on its predicted moment.
+            val approach = if (tip != null && prevBest[i] < 50f && dt > 0f) (prevBest[i] - best) / dt else 0f
+            prevBest[i] = if (tip != null) best else 99f
+            // The ball leans toward a fingertip inside [LOCK], up to [LEAN] as it touches: it wants the touch.
+            val leanWant = if (tip != null && best < LOCK) (tip - base).normalized() * (LEAN * smoothstep(LOCK, TOUCH, best)) else Vector3(0f, 0f, 0f)
+            lean[i] = lerp(lean[i], leanWant, (dt * 12f).coerceAtMost(1f))
+            val p = base + lean[i]
             val guarded = n.id in hunterAt
             // A security ball (a hunter on it) and a honeypot both buzz harder and nastier as the hand comes close.
             val nasty = guarded || n.kind == NodeKind.HONEYPOT
@@ -379,6 +423,15 @@ class Network(private val root: Entity) {
             charge[i] += (target - charge[i]) * (dt * 10f).coerceAtMost(1f)
             val c = charge[i]
             if (c > hum) { hum = c; humGuarded = nasty; humAt = p }
+            // The sound: nothing until 15 cm, then a faint hiss; inside the ball, the contact's buzz and crackle bed.
+            if (tip != null && best < HISS) {
+                val h = smoothstep(HISS, TOUCH, best)
+                if (h > hiss) { hiss = h; hissAt = tip; hissNasty = nasty }
+            }
+            if (tip != null && best < TOUCH) {
+                val depth = ((TOUCH - best) / TOUCH).coerceIn(0.2f, 1f)
+                if (depth > contact) { contact = depth; rub = (speeds.getOrElse(bj) { 0f } / RUB_FULL).coerceAtMost(1f); contactAt = tip; contactNasty = nasty }
+            }
             val col = if (guarded) RED else PLASMA_CORE
             // The flat aura is the old look; a glass orb shows its charge itself (core, filaments, glow).
             if (c > 0.02f && nodes[i].orb == null) {
@@ -389,7 +442,10 @@ class Network(private val root: Entity) {
             // [LOCK] they all bend onto the fingertip, more of them the closer it is, with a hot spot where they meet.
             if (tip != null && best < REACH && fil < FILAMENTS) {
                 val locked = best < LOCK
-                val want = when { guarded -> 4; best < 0.05f -> 4; locked -> 3; c > 0.35f -> 2; else -> 1 }
+                // Held since a touch and pulled away: one arc, thinning as it stretches, until it snaps.
+                val stretched = tether[i] && best > TOUCH
+                val want = when { stretched -> 1; guarded -> 4; best < 0.05f -> 4; locked -> 3; c > 0.35f -> 2; else -> 1 }
+                val thin = if (stretched) 1f - 0.75f * ((best - TOUCH) / STRETCH).coerceIn(0f, 1f) else 1f
                 val toward = (tip - p).normalized()
                 repeat(want) { j ->
                     if (fil >= FILAMENTS) return@repeat
@@ -400,7 +456,7 @@ class Network(private val root: Entity) {
                         val w = Vector3(sin(time * 1.3f + seed * 3f), sin(time * 1.1f + seed * 5f), kotlin.math.cos(time * 0.9f + seed))
                         p + (toward + w * 0.6f).normalized() * reach
                     }
-                    filament(fil, p, end, guarded, if (locked) 1f else c, seed)
+                    filament(fil, p, end, guarded, if (locked) thin else c, seed)
                     fil++
                 }
                 if (locked) {
@@ -413,9 +469,17 @@ class Network(private val root: Entity) {
                     sm.setBaseColor(col); sm.setOpacity(0.5f + 0.4f * (1f - best / LOCK))
                 }
             }
-            // A touch.
-            if (tip != null && best < TOUCH && cool[i] == 0f) {
+            // A touch: when the fingertip reaches the ball, or [LEAD] before it will at the speed it is closing (the
+            // sound then lands with the touch, not a frame or two of tracking and mixing after it). Once per touch: the
+            // arc holds until the finger is drawn [STRETCH] back out, then snaps.
+            // Only within [PREDICT] and at a hand's speeds: a fingertip lost and found again (or the emulator's fake one
+            // jumping between balls) "closes" at tens of metres a second, which fired touches at balls half a metre off.
+            val predicted = tip != null && best >= TOUCH && best < TOUCH + PREDICT && approach in 0.15f..MAX_HAND &&
+                best - TOUCH < approach * LEAD
+            if (tip != null && (best < TOUCH || predicted) && cool[i] == 0f && !tether[i]) {
                 cool[i] = 0.4f
+                tether[i] = true
+                if (predicted) Log.i(Game.TAG, "static: touch at ${n.id} fired %.0f ms ahead (closing at %.2f m/s)".format((best - TOUCH) / approach * 1000f, approach))
                 val shock = when {
                     guarded -> Game.Shock.DISCHARGE
                     rnd.nextFloat() < 0.2f -> Game.Shock.SNAP
@@ -425,6 +489,20 @@ class Network(private val root: Entity) {
                 if (shock != Game.Shock.TICK) { flashT[i] = if (shock == Game.Shock.DISCHARGE) 1f else 0.5f; flashRed[i] = guarded }
                 Game.shock(tip, shock)
                 onEnter?.invoke(n.id)
+            }
+            if (tether[i] && (tip == null || best > TOUCH + STRETCH)) {
+                tether[i] = false
+                if (tip != null) {
+                    sparks.burst(tip, col, 6)
+                    cling[i] = CLING_S
+                    Game.release(tip)
+                    Log.i(Game.TAG, "static: arc at ${n.id} snapped at %.0f cm".format(best * 100f))
+                }
+            }
+            // Sparks clinging to the fingertip a moment after the arc snapped.
+            if (cling[i] > 0f) {
+                cling[i] -= dt
+                if (tip != null && rnd.nextFloat() < 0.45f) sparks.burst(tip, col, 1)
             }
             // The flash of a snap or a discharge: a bright sphere that swells and fades.
             if (flashT[i] > 0f) {
@@ -436,8 +514,53 @@ class Network(private val root: Entity) {
                 else { flashMat.setBaseColor(if (flashRed[i]) RED else WHITE); flashMat.setOpacity(0.7f * f * f) }
             } else { flash.move(PARKED); flashMat.setOpacity(0f); flashGlow.getOrNull(i)?.set("Gain", 0f) }
         }
-        for (k in fil until FILAMENTS) parkFilament(k)
         for (k in spot until spots.size) spots[k].let { (e, m) -> e.move(PARKED); m.setOpacity(0f) }
+        staticAt = contactAt ?: hissAt
+        staticNasty = if (contactAt != null) contactNasty else hissNasty
+        if (contactAt == null) rub = 0f
+        return fil
+    }
+
+    /**
+     * The probes: a ball Jones can hop to, looked at for [PROBE_DWELL], feels out toward the player with two or three
+     * thin arcs of static, toward the nearest hand (toward the chest, under the eyes, if no hand is tracked), growing to
+     * [PROBE_LEN] and drawing back when the eyes leave it; red on a guarded ball. A hand within [REACH] has the ball's
+     * own plasma instead. Filaments from [fil0] on; returns the next free one.
+     */
+    private fun probes(dt: Float, r: Beat.Run, looked: Int, hunterAt: List<String>, tips: List<Vector3?>, fil0: Int): Int {
+        if (looked >= 0 && looked == gazeNode) gazeT += dt else { gazeNode = looked; gazeT = 0f }
+        val want = looked >= 0 && gazeT > PROBE_DWELL
+        // A new ball takes over once the last one's probes are drawn in.
+        if (want && probeNode != looked && probeK < 0.05f) probeNode = looked
+        val growing = want && probeNode == looked
+        probeK = if (growing) (probeK + dt / PROBE_GROW_S).coerceAtMost(1f) else (probeK - dt / PROBE_BACK_S).coerceAtLeast(0f)
+        if (probeK <= 0f || probeNode < 0) { if (probeSaid >= 0) { probeSaid = -1; Log.i(Game.TAG, "probe: drawn in") }; return fil0 }
+        val n = r.nodes.getOrNull(probeNode) ?: return fil0
+        val p = where(r, n.id) + lean[probeNode]
+        var target: Vector3? = null; var best = 99f
+        for (t in tips) if (t != null) { val d = dist(t, p); if (d < best) { best = d; target = t } }
+        val toHand = target != null
+        if (target == null) target = Gaze.eye?.let { it + Vector3(0f, -0.25f, 0f) } ?: return fil0
+        val d = dist(target, p)
+        if (toHand && d < REACH) return fil0
+        if (probeSaid != probeNode) { probeSaid = probeNode; Log.i(Game.TAG, "probe: ${n.id} reaching toward the ${if (toHand) "hand" else "player"}") }
+        val guarded = n.id in hunterAt
+        val k = probeK * probeK * (3 - 2 * probeK)
+        val len = minOf(PROBE_LEN * k, d - 0.06f).coerceAtLeast(0.01f)
+        val dir = (target - p).normalized()
+        var fil = fil0
+        val count = if (guarded) 3 else 2 + (if (probeK > 0.6f) 1 else 0)
+        repeat(count) { j ->
+            if (fil >= FILAMENTS) return@repeat
+            val seed = 40f + j * 2.9f
+            // Each feels its own way: fanned a little, its tip flickering in and out like static.
+            val w = Vector3(sin(time * 1.7f + seed * 3f), sin(time * 1.3f + seed * 5f), kotlin.math.cos(time * 1.1f + seed))
+            val reachJ = len * (0.7f + 0.3f * (0.5f + 0.5f * sin(time * 9f + j * 2.1f + sin(time * 23f + j))))
+            val end = p + (dir + w * 0.3f).normalized() * reachJ
+            filament(fil, p, end, guarded, 0.3f + 0.35f * probeK, seed)
+            fil++
+        }
+        return fil
     }
 
     /**
@@ -520,7 +643,24 @@ class Network(private val root: Entity) {
         const val REACH = 0.25f
         const val TOUCH = 0.035f
         const val LOCK = 0.12f
-        const val FILAMENTS = 8
+        const val FILAMENTS = 11
+        /** The static's hiss starts here (m); a ball leans this far toward a fingertip as it touches. */
+        const val HISS = 0.15f
+        const val LEAN = 0.012f
+        /** A touch fires this long before a closing fingertip arrives (s); its arc snaps this far back out (m). */
+        const val LEAD = 0.04f
+        const val STRETCH = 0.08f
+        /** A touch is only predicted this close (m), and for a fingertip closing no faster than a hand can (m/s). */
+        const val PREDICT = 0.06f
+        const val MAX_HAND = 3f
+        /** Sparks cling to a fingertip this long after the arc snaps (s); a fingertip this fast (m/s) rubs fully. */
+        const val CLING_S = 0.3f
+        const val RUB_FULL = 0.4f
+        /** The probes: looked at this long (s) before they start, grown over and drawn back in over (s), and how long (m). */
+        const val PROBE_DWELL = 0.25f
+        const val PROBE_GROW_S = 0.7f
+        const val PROBE_BACK_S = 0.4f
+        const val PROBE_LEN = 0.35f
         const val FIL_SEGS = 10
         private val PLASMA_CORE = Color4(1f, 0.82f, 1f, 1f)
         private val PLASMA_CORE_HOT = Color4(1f, 0.85f, 0.7f, 1f)

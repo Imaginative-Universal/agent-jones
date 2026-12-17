@@ -190,6 +190,8 @@ class Room(private val root: Entity) {
     private var wasPicking = false
 
     var labels: List<Entity?> = emptyList()
+    /** The answers as glass slabs riding over their orbs (the refresh); the label panels stand in until built. */
+    private val answers by lazy { Slabs(root, "answer") }
 
     private var darkness = 0f
     private var tinted: Look? = null
@@ -491,10 +493,37 @@ class Room(private val root: Entity) {
             o.material.setBaseColor(if (o.flash > 0f) RED else if (o.dragging) CYAN else CYAN_HOT)
             val shown = o.out > 0f && (active || o.taken)
             o.entity.move(if (shown) o.pos else PARKED, null, 0.4f + 0.6f * smooth(o.out))
-            labels.getOrNull(o.index)?.let { label ->
-                val at = o.pos + Layout.LABEL_UP
+            val at = o.pos + Layout.LABEL_UP
+            if (answers.ready(o.index)) {
+                // The answer's slab: out of the globe with its orb, lit green over the port, and as it is taken it
+                // follows the orb into the port, shrinking into the chat.
+                labels.getOrNull(o.index)?.move(PARKED)
+                val into = if (o.taken) ((o.pos - Layout.drop()).len() / 0.25f).coerceIn(0f, 1f) else 1f
+                val on = (active && o.out > 0.3f) || (o.taken && into > 0.05f)
+                val look = when {
+                    o.flash > 0f -> Slabs.Look(hot = o.flash, edge = Slabs.CORAL, scale = smooth(o.out))
+                    o.dragging && near -> Slabs.Look(hot = 1f, edge = Slabs.GREEN, scale = 1.08f)
+                    o.dragging -> Slabs.Look(hot = 0.55f, scale = 1f)
+                    o.taken -> Slabs.Look(hot = 1f, edge = Slabs.GREEN, scale = 0.2f + 0.8f * into)
+                    else -> Slabs.Look(hot = 0.15f, scale = 0.3f + 0.7f * smooth(((o.out - 0.3f) / 0.7f).coerceIn(0f, 1f)))
+                }
+                answers.put(o.index, if (on) at else PARKED, Layout.facing(at), look)
+            } else labels.getOrNull(o.index)?.let { label ->
                 label.move(if (active && o.out > 0.6f) at else PARKED, Layout.facing(at))
             }
+        }
+        // The answers' text, painted when a pick opens (and again if the language changes).
+        val pick = Game.pick
+        if (picking && pick != null) {
+            val zh = Game.chinese
+            answers.show("${pick.id}-$zh", pick.options.map { op ->
+                val len = op.line.text(zh).length * (if (zh) 2 else 1)
+                TextPlate.Card(op.line.text(zh), 0.18f, 0.075f + 0.05f * ((len - 40) / 100f).coerceIn(0f, 1f), chinese = zh)
+            }, listOf(TextPlate.Page.PLAIN))
+            answers.update()
+        } else if (!picking && orbs.none { it.taken }) {
+            // Hidden, not cleared: a pick that comes back after a rebuke keeps its painted text (a repaint leaks a texture).
+            for (i in 0 until Layout.OPTIONS) answers.hide(i)
         }
     }
 

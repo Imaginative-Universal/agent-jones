@@ -266,19 +266,22 @@ def slab():
     """A card of the new design language: a slab of frosted glass with its text as light inside it (the cards of every
     sorting game, the answers, the letters). Opaque PBR: a dark tinted body, rough (the frost: the room's reflection is
     blurred across it), under a polished clear coat (a sharp reflection on top), so it reads as frosted glass in the
-    real room. The text is a texture parameter (white on black, painted by TextPlate) shown as emissive light, sampled
-    at uv0 (the card's cell of the atlas). uv1 is the point's place on the face in metres from its centre; HW and HH
+    real room. The text is a texture parameter (coloured on black, painted by TextPlate) shown as emissive light,
+    sampled at uv0 shifted by UOff, VOff (TextPlate's pages: a card's state is another page of the same layout). uv1 is the point's place on the face in metres from its centre; HW and HH
     are the face's half sizes, so the edge is lit as a fine line of light round the face and on the sides (whose uv1 is
-    set at the corner). Ink: the text's colour, Gain its strength; Edge and EdgeGain the edge light; Hot (0..1) a
+    set at the corner). Gain: the text's strength; Edge and EdgeGain the edge light; Hot (0..1) a
     carried or wanted card (the edge brightens and the face glows faintly); Glass the body's tint; Rough the frost."""
     g = Graph("Slab", {"Text": ("filename", os.path.join(PROJECT, "Sources", "Textures", "slab_default.png").replace("\\", "/")),
-                       "Ink": ("color3", (0.86, 0.97, 1.0)), "Gain": ("float", 1.0),
+                       "Gain": ("float", 1.0), "UOff": ("float", 0.0), "VOff": ("float", 0.0),
                        "Edge": ("color3", (0.45, 0.95, 1.0)), "EdgeGain": ("float", 1.0), "Hot": ("float", 0.0),
                        "Glass": ("color3", (0.035, 0.07, 0.09)), "Rough": ("float", 0.34),
                        "HW": ("float", 0.08), "HH": ("float", 0.05)})
-    t = g.image3(g.p("Text"))
-    tx, _, _ = g.sep3(t)
-    text = g.clamp(tx)
+    u, v = g.uv(0)
+    st = g.node("ND_combine2_vector2", "vector2", {"in1": ("float", g.add(u, g.p("UOff"))), "in2": ("float", g.add(v, g.p("VOff")))})
+    t = g.image3(g.p("Text"), st)
+    tx, ty, tz = g.sep3(t)
+    gain = g.p("Gain")
+    text = g.node("ND_combine3_color3", "color3", {"in1": ("float", g.mul(tx, gain)), "in2": ("float", g.mul(ty, gain)), "in3": ("float", g.mul(tz, gain))})
     x, y = g.uv(1)
     d = g.minf(g.sub(g.p("HW"), g.absf(x)), g.sub(g.p("HH"), g.absf(y)))   # metres to the nearest edge
     line = g.sub(1.0, g.smoothstep(d, 0.0015, 0.0045))                      # the lit edge
@@ -287,8 +290,7 @@ def slab():
     edge = g.mul(g.add(g.mul(line, g.add(0.55, g.mul(hot, 1.6))), g.mul(inner, g.add(0.04, g.mul(hot, 0.22)))), g.p("EdgeGain"))
     f = facing(g)
     rim = g.mul(g.sub(1.0, f), 0.12)                                         # a faint fresnel sheen at grazing angles
-    emissive = g.color_add(g.color_scale(g.p("Ink"), g.mul(text, g.p("Gain"))),
-                           g.color_scale(g.p("Edge"), g.add(edge, rim)))
+    emissive = g.color_add(text, g.color_scale(g.p("Edge"), g.add(edge, rim)))
     g.node("ND__pbr_surfaceshader", "surfaceshader", {
         "baseColor": ("color3", g.p("Glass")), "emissiveColor": ("color3", emissive),
         "roughness": ("float", g.p("Rough")), "metallic": ("float", 0.0), "specular": ("float", 0.7),

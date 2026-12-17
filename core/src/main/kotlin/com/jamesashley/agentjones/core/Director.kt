@@ -70,8 +70,8 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
             if (talkKevin == null) talkTurn(null, null) else talkReply(talkOptions.firstOrNull { it === talkEnder } ?: talkOptions.first())
             return
         }
-        // A hack moves on a step: the right sub-agent is sent, or its finding lands (tests, autoplay, skipping ahead).
-        if (b is Beat.Hack) { if (hackSent) hackFound() else send(b.stages[hackStage].agents.first { it.right }); return }
+        // A hack moves on a step: its puzzle is solved and the sub-agent sent, or its finding lands (tests, autoplay, skipping ahead).
+        if (b is Beat.Hack) { if (hackSent) hackFound() else { hackPlay?.solve(); hackSent = true; version++ }; return }
         queue.removeFirst()
         if (b is Beat.Message) chat += ChatEntry(b.line, fromUser = true)
         if (b is Beat.Say && b.chat != null) chat += ChatEntry(b.chat, fromUser = false)
@@ -250,41 +250,69 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
     var hack: Beat.Hack? = null
         private set
     private var hackOf: String? = null
-    /** Which of its jobs is up (0-based), how near the trace is to finding Jones (0..100), and whether the right sub-agent is at work. */
+    /** Which of its jobs is up (0-based), how near the trace is to finding Jones (0..100), and whether the sub-agent is at work. */
     var hackStage = 0
         private set
     var hackTrace = 0
         private set
     var hackSent = false
         private set
+    /** The puzzle of the job up now, as played so far. */
+    var hackPlay: Play? = null
+        private set
     /** Findings landed so far, in order. */
     val hackFindings = ArrayList<Line>()
 
+    private fun startPlay(b: Beat.Hack) {
+        val stage = b.stages.getOrNull(hackStage) ?: run { hackPlay = null; return }
+        // A lattice's way-in job keeps the doors scouted in the job before.
+        val carried = if (stage.puzzle is Puzzle.Lattice && (stage.puzzle as Puzzle.Lattice).wayIn >= 0) {
+            b.stages.getOrNull(hackStage - 1)?.let { prev -> if (prev.puzzle is Puzzle.Lattice) lastLattice else null } ?: emptySet()
+        } else emptySet()
+        hackPlay = Play(stage.puzzle, carried)
+    }
+    private var lastLattice: Set<Int> = emptySet()
+
     /**
-     * The player sent [agent] at the job up now. The right one: true, and it is at work until [hackFound]. A wrong
-     * one: false, the trace rises by its [HackAgent.trace] and its rebuke plays; a trace that reaches 100 falls back to
-     * [TRACE_RESET] (they nearly had him: pressure, not a fail).
+     * The player made [m] in the job up now. Solved: the sub-agent goes to work until [hackFound]. A slip: the trace
+     * rises and the slip's line plays; at 100 the restart line plays and the job starts again with the trace at 0.
      */
-    fun send(agent: HackAgent): Boolean {
-        val b = current as? Beat.Hack ?: return false
-        val stage = b.stages.getOrNull(hackStage) ?: return false
-        if (hackSent || agent !in stage.agents) return false
-        version++
-        if (agent.right) { hackSent = true; return true }
-        hackTrace += agent.trace
-        if (hackTrace >= 100) hackTrace = TRACE_RESET
-        agent.rebuke.asReversed().forEach { queue.addFirst(it) }
-        return false
+    fun hackMove(m: Move): Outcome {
+        val b = current as? Beat.Hack ?: return Outcome.Nothing
+        val play = hackPlay ?: return Outcome.Nothing
+        if (hackSent) return Outcome.Nothing
+        return settle(b, play.move(m))
     }
 
-    /** The countdown of the job up now ran out: its timeout beats play, the trace falls back, and the job is still up. */
-    fun hackTimedOut() {
-        val b = current as? Beat.Hack ?: return
-        val stage = b.stages.getOrNull(hackStage) ?: return
-        if (hackSent || stage.seconds <= 0) return
-        hackTrace = TRACE_RESET
-        stage.timeout.asReversed().forEach { queue.addFirst(it) }
+    /** Time passes in the job up now (the decoys' trace walks). */
+    fun hackAdvance(dt: Float): Outcome {
+        val b = current as? Beat.Hack ?: return Outcome.Nothing
+        val play = hackPlay ?: return Outcome.Nothing
+        if (hackSent) return Outcome.Nothing
+        return settle(b, play.advance(dt))
+    }
+
+    private fun settle(b: Beat.Hack, o: Outcome): Outcome {
+        val stage = b.stages[hackStage]
+        when (o) {
+            Outcome.Nothing -> return o
+            Outcome.Moved -> {}
+            Outcome.Solved -> hackSent = true
+            is Outcome.Slipped -> {
+                hackTrace += o.slip.trace
+                if (hackTrace >= 100) { restartJob(b, stage); version++; return Outcome.Caught }
+                stage.slips[o.slip]?.asReversed()?.forEach { queue.addFirst(it) }
+            }
+            Outcome.Caught -> restartJob(b, stage)
+        }
         version++
+        return o
+    }
+
+    private fun restartJob(b: Beat.Hack, stage: HackStage) {
+        hackTrace = 0
+        startPlay(b)
+        stage.restart.asReversed().forEach { queue.addFirst(it) }
     }
 
     /** The sub-agent at work has its answer: the finding is logged, the stage's after-beats play, the next job comes up. */
@@ -293,7 +321,9 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         if (!hackSent) return
         val stage = b.stages[hackStage]
         hackFindings += stage.found
-        hackSent = false; hackStage++
+        (hackPlay?.puzzle as? Puzzle.Lattice)?.let { lastLattice = hackPlay!!.opened.toSet() }
+        hackSent = false; hackStage++; hackTrace = 0
+        startPlay(b)
         stage.after.asReversed().forEach { queue.addFirst(it) }
         version++
     }
@@ -417,7 +447,7 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
                     return
                 }
                 is Beat.Hack -> {
-                    if (hackOf != b.id) { hackOf = b.id; hack = b; hackStage = 0; hackTrace = 0; hackSent = false; hackFindings.clear() }
+                    if (hackOf != b.id) { hackOf = b.id; hack = b; hackStage = 0; hackTrace = 0; hackSent = false; hackFindings.clear(); lastLattice = emptySet(); startPlay(b) }
                     val stage = b.stages.getOrNull(hackStage)
                     if (stage != null) {
                         if (!hackSent && introduced.add("${b.id}#$hackStage") && stage.before.isNotEmpty()) {
@@ -427,7 +457,7 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
                         }
                         return
                     }
-                    hackOf = null; hack = null
+                    hackOf = null; hack = null; hackPlay = null
                 }
                 is Beat.Sort -> {
                     if (beltOf != b.id) { beltOf = b.id; belt.clear(); belt += b.envelopes }
@@ -448,9 +478,6 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         }
     }
 }
-
-/** Where the trace falls back to when it reaches 100 during a [Beat.Hack]. */
-const val TRACE_RESET = 60
 
 /** A line in the chat: the user's message, or the answer Jones sent. */
 data class ChatEntry(val line: Line, val fromUser: Boolean)

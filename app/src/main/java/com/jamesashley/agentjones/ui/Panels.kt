@@ -420,170 +420,19 @@ fun HackConsole() {
             Text("$trace%", fontSize = 20.sp, fontFamily = Mono, color = tone, modifier = Modifier.width(60.dp), textAlign = TextAlign.End)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(HackLine.copy(alpha = 0.25f)))
-        for (f in d.hackFindings) Text("✓ " + f.text(Game.chinese), fontSize = 18.sp, lineHeight = 22.sp, fontFamily = Mono, color = Ready, maxLines = 2)
-        Game.hackCmd?.let { Text(">>> $it", fontSize = 20.sp, fontFamily = Mono, color = if (working) Ready else if (Game.hackRefused != null) HoloRed else HackLine, maxLines = 1) }
-        if (stage != null && (working || Game.hacking)) Text(
-            (if (working) t(Ui.HACK_WORKING) + ".".repeat(1 + Game.hackTick / 4 % 3) else t(Ui.HACK_PICK)) + if (blink) " ▌" else "",
-            fontSize = 20.sp, fontFamily = Mono, color = HackLine.copy(alpha = if (working) 0.8f else 1f), maxLines = 1)
-    }
-}
-
-/** Sub-agent [i] of the job up now: a card to pinch. */
-@Composable
-fun HackCard(i: Int) {
-    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
-    val agent = Game.hack?.stages?.getOrNull(Game.hackStage)?.agents?.getOrNull(i) ?: return
-    if (!Game.hacking || Game.hackWorking) return
-    val refused = Game.hackRefused == agent.id
-    Button(
-        onClick = { Game.sendAgent(i) }, modifier = Modifier.fillMaxSize(),
-        shape = RoundedCornerShape(10.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = if (refused) Color(0xFF2A1010) else Ink.Raised, contentColor = Ink.Text),
-    ) {
-        Column(Modifier.fillMaxSize().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(agent.name.text(Game.chinese), fontSize = 28.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = if (refused) HoloRed else Ink.Cyan, maxLines = 1)
-            Text(agent.brief.text(Game.chinese), fontSize = 23.sp, lineHeight = 29.sp, color = Ink.Text, modifier = Modifier.weight(1f))
-            // What pinching it sends to the console.
-            Text(">>> " + agent.cmd, fontSize = 17.sp, lineHeight = 21.sp, fontFamily = Mono, color = if (refused) HoloRed else Ready, maxLines = 2,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(Color(0xFF02070C)).padding(horizontal = 8.dp, vertical = 5.dp))
-            Text("▶ " + t(Ui.HACK_SEND), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 2.sp)
+        // The findings so far, one line each, the latest three (the console has room for the job's hint and clock too).
+        if (d.hackFindings.size > 3) Text("✓ … ${d.hackFindings.size - 3}", fontSize = 16.sp, fontFamily = Mono, color = Ready.copy(alpha = 0.6f), maxLines = 1)
+        for (f in d.hackFindings.takeLast(3)) Text("✓ " + f.text(Game.chinese), fontSize = 17.sp, lineHeight = 21.sp, fontFamily = Mono, color = Ready, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Game.hackCmd?.let { Text(">>> $it", fontSize = 20.sp, fontFamily = Mono, color = if (working) Ready else HackLine, maxLines = 1) }
+        if (stage != null && working) Text(stage.agent.name.text(Game.chinese) + "  " + t(Ui.HACK_WORKING) + ".".repeat(1 + Game.hackTick / 4 % 3) + if (blink) " ▌" else "",
+            fontSize = 20.sp, fontFamily = Mono, color = HackLine.copy(alpha = 0.8f), maxLines = 1)
+        // How to play the job's puzzle, and against the trace in the last job, its walk home.
+        if (stage != null && !working && Game.hacking) {
+            Text(stage.hint.text(Game.chinese) + if (blink) " ▌" else "", fontSize = 19.sp, lineHeight = 24.sp, fontFamily = Mono, color = HackLine, maxLines = 2)
+            val left = Game.hackLeft
+            if (left >= 0) Text("TRACE → HOME  %02d.%d".format(left / 10, left % 10), fontSize = 30.sp, fontFamily = Mono, fontWeight = FontWeight.Bold,
+                color = HoloRed.copy(alpha = if (left < 50 && !blink) 0.45f else 1f))
         }
-    }
-}
-
-private class City(val name: String, val lon: Float, val lat: Float)
-private val MapHome = City("YOU", -75f, 40f)
-private val MapRelays = listOf(City("REYKJAVIK", -22f, 64f), City("SÃO PAULO", -47f, -23.5f), City("NAIROBI", 37f, -1.3f), City("SINGAPORE", 104f, 1.3f))
-private val MapDoor = City("DEEPWELL", -122f, 47f)
-/** The route as straight runs (lon, lat to lon, lat) and what share of a leg each is: the last leg leaves by one edge of the map and comes in by the other. */
-private val MapRuns: List<FloatArray> = run {
-    val c = listOf(MapHome) + MapRelays
-    (0 until 4).map { floatArrayOf(c[it].lon, c[it].lat, c[it + 1].lon, c[it + 1].lat, 1f) } +
-        listOf(floatArrayOf(104f, 1.3f, 180f, 27.2f, 0.57f), floatArrayOf(-170f, 30.6f, -122f, 47f, 0.43f))
-}
-/** False trails: from a relay to nowhere in particular. */
-private val MapDecoys = listOf(floatArrayOf(37f, -1.3f, 78f, 21f), floatArrayOf(-47f, -23.5f, 18f, -33f), floatArrayOf(-22f, 64f, 61f, 56f))
-/** Land, roughly: for each band of latitude (7.5 degrees, from 75 north down), the stretches of longitude that are land. */
-private val MapLand: List<List<Pair<Int, Int>>> = listOf(
-    listOf(-120 to -75, -60 to -20, 90 to 110),
-    listOf(-165 to -62, -52 to -22, 12 to 180),
-    listOf(-165 to -140, -135 to -95, -78 to -62, -48 to -42, 5 to 165),
-    listOf(-130 to -55, -8 to 1, 4 to 140, 155 to 160),
-    listOf(-124 to -62, -2 to 140),
-    listOf(-122 to -76, -9 to 2, 13 to 17, 21 to 128, 137 to 141),
-    listOf(-115 to -81, -9 to 34, 35 to 121),
-    listOf(-106 to -97, -16 to 37, 39 to 58, 68 to 115),
-    listOf(-97 to -84, -17 to 40, 43 to 52, 74 to 80, 95 to 108, 120 to 124),
-    listOf(-83 to -77, -76 to -58, -12 to 48, 77 to 81, 98 to 104, 115 to 126),
-    listOf(-80 to -50, 9 to 42, 99 to 104, 109 to 118, 120 to 135),
-    listOf(-80 to -35, 13 to 40, 105 to 115, 138 to 150),
-    listOf(-76 to -39, 12 to 40, 45 to 50, 125 to 145),
-    listOf(-70 to -41, 14 to 35, 44 to 48, 114 to 150),
-    listOf(-71 to -50, 17 to 31, 115 to 153),
-    listOf(-73 to -57, 140 to 150, 174 to 178),
-    listOf(-74 to -66, 168 to 172),
-    listOf(-73 to -68),
-)
-
-/**
- * The hack's world map (its last two jobs): the route laid relay by relay from the player to the lab's back door, then
- * the lab's trace walking back along it against the clock, and the false trails that lose it. It stands where the
- * console stood, so it carries the job and the clock itself.
- */
-@Composable
-fun HackMap() {
-    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
-    val hack = Game.hack ?: return
-    val stage = com.jamesashley.agentjones.scene.Hack.mapStage() ?: return
-    val escape = stage.show == com.jamesashley.agentjones.core.HackShow.ESCAPE
-    val done = Game.hackStage >= hack.stages.size
-    val working = Game.hackWorking
-    val t = Game.hackTick / 10f
-    val left = Game.hackLeft
-    var blink by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) { while (true) { delay(300); blink = !blink } }
-    // How much of the route is laid (0..1), how far back along it the trace has come, and how far the false trails run.
-    val laid = if (escape || done) 1f else if (working) ((t - 0.6f) / 10f).coerceIn(0f, 1f) else 0f
-    var held by remember { mutableStateOf(0f) }
-    val counting = escape && !done && !working && left >= 0 && Game.hacking
-    if (counting) held = (1f - left / (stage.seconds * 10f)).coerceIn(0f, 0.97f)
-    if (!escape) held = 0f
-    val traced = if (escape) held else 0f
-    val decoys = if (!escape) 0f else if (done) 1f else if (working) (t / 8f).coerceIn(0f, 1f) else 0f
-    val lost = decoys > 0.6f
-    val land = remember { MapLand.flatMapIndexed { k, spans -> listOf(1.9f, -1.9f).flatMap { dy -> (-168..180 step 3).filter { lon -> spans.any { lon >= it.first && lon <= it.second } }.map { it.toFloat() to 75f - 7.5f * k + dy } } } }
-    Column(
-        Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xEB03080E)).border(1.5.dp, (if (counting) HoloRed else HackLine).copy(alpha = 0.7f), RoundedCornerShape(8.dp)).padding(horizontal = 22.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(t(Ui.HACK_TITLE) + "  ·  " + t(Ui.HACK_JOB).format(minOf(Game.hackStage + 1, hack.stages.size), hack.stages.size), fontSize = 14.sp, fontFamily = Mono, color = HackLine.copy(alpha = 0.7f), letterSpacing = 2.sp)
-                Text("> " + stage.job.text(Game.chinese), fontSize = 28.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
-            }
-            if (escape && left >= 0) {
-                val urgent = left < 50 && !lost && !done
-                Text("%02d.%d".format(left / 10, left % 10), fontSize = 54.sp, fontFamily = Mono, fontWeight = FontWeight.Bold,
-                    color = if (lost || done) Ready else HoloRed.copy(alpha = if (urgent && !blink) 0.45f else 1f))
-            } else Text(t(Ui.HACK_TRACE) + " ${Game.hackTrace}%", fontSize = 20.sp, fontFamily = Mono, color = if (Game.hackTrace >= 60) HoloRed else if (Game.hackTrace > 0) Ink.Amber else Ink.Text2)
-        }
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-            val w = maxWidth; val h = maxHeight
-            fun fx(lon: Float) = (lon + 170f) / 350f
-            fun fy(lat: Float) = (80f - lat) / 136f
-            Box(Modifier.fillMaxSize().drawBehind {
-                fun at(lon: Float, lat: Float) = androidx.compose.ui.geometry.Offset(fx(lon) * size.width, fy(lat) * size.height)
-                drawPoints(land.map { at(it.first, it.second) }, androidx.compose.ui.graphics.PointMode.Points, HackLine.copy(alpha = 0.34f), strokeWidth = size.width / 190f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                // The route, as far as it is laid; then the trace, from the door back.
-                val thick = size.width / 260f
-                var budget = laid * 5f
-                for (r in MapRuns) {
-                    if (budget <= 0f) break
-                    val k = (budget / r[4]).coerceAtMost(1f); budget -= r[4]
-                    drawLine(HackLine, at(r[0], r[1]), at(r[0] + (r[2] - r[0]) * k, r[1] + (r[3] - r[1]) * k), strokeWidth = thick, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                }
-                budget = traced * 5f
-                for (r in MapRuns.asReversed()) {
-                    if (budget <= 0f) break
-                    val k = (budget / r[4]).coerceAtMost(1f); budget -= r[4]
-                    drawLine(HoloRed.copy(alpha = if (lost) 0.35f else 1f), at(r[2], r[3]), at(r[2] + (r[0] - r[2]) * k, r[3] + (r[1] - r[3]) * k), strokeWidth = thick * 1.7f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-                    if (k < 1f || budget <= 0f) drawCircle(HoloRed.copy(alpha = if (lost) 0.3f else if (blink) 1f else 0.5f), thick * 3.2f, at(r[2] + (r[0] - r[2]) * k, r[3] + (r[1] - r[3]) * k))
-                }
-                if (decoys > 0f) for (d in MapDecoys) drawLine(Ink.Amber, at(d[0], d[1]), at(d[0] + (d[2] - d[0]) * decoys, d[1] + (d[3] - d[1]) * decoys), strokeWidth = thick,
-                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(thick * 3f, thick * 3f)))
-                // The places: you, each relay once the route has reached it, and the door.
-                val cities = listOf(MapHome) + MapRelays + MapDoor
-                for ((i, c) in cities.withIndex()) {
-                    val reached = i == 0 || i == cities.lastIndex || laid * 5f >= i
-                    if (!reached) continue
-                    val door = i == cities.lastIndex
-                    // A proxy the trace has reached is burned: red, one at a time, from the door's end back.
-                    val burned = i in 1..4 && traced * 5f >= 5 - i
-                    val tone = if (door) (if (done) Ready else if (escape) HoloRed else Ink.Amber) else if (i == 0) Color.White else if (burned) HoloRed.copy(alpha = if (lost) 0.5f else 1f) else HackLine
-                    drawCircle(tone, thick * 2.4f, at(c.lon, c.lat))
-                    drawCircle(tone.copy(alpha = 0.35f), thick * 5f, at(c.lon, c.lat), style = androidx.compose.ui.graphics.drawscope.Stroke(thick * 0.7f))
-                }
-            })
-            val cities = listOf(MapHome) + MapRelays + MapDoor
-            for ((i, c) in cities.withIndex()) {
-                if (!(i == 0 || i == cities.lastIndex || laid * 5f >= i)) continue
-                val door = i == cities.lastIndex
-                val burned = i in 1..4 && traced * 5f >= 5 - i
-                Text(c.name + if (burned) " ✕" else "", fontSize = 14.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, maxLines = 1,
-                    color = if (door) (if (done) Ready else if (escape) HoloRed else Ink.Amber) else if (i == 0) Color.White else if (burned) HoloRed else HackLine,
-                    modifier = Modifier.offset(x = w * fx(c.lon) + 10.dp, y = h * fy(c.lat) - (if (c.lat > 50f || door) 22.dp else -4.dp)))
-            }
-        }
-        val status = when {
-            done -> "✓ " + stage.found.text(Game.chinese)
-            working && lost -> t(Ui.HACK_LOST) + "  ·  " + t(Ui.HACK_IN)
-            working -> ">>> " + (Game.hackCmd ?: "") + ".".repeat(1 + Game.hackTick / 4 % 3)
-            counting -> t(Ui.HACK_TRACED)
-            Game.hacking -> t(Ui.HACK_PICK)
-            else -> ""
-        }
-        Text(status, fontSize = 20.sp, fontFamily = Mono, maxLines = 1,
-            color = if (done || (working && lost)) Ready else if (counting) HoloRed.copy(alpha = if (blink) 1f else 0.5f) else HackLine)
     }
 }
 
@@ -600,7 +449,7 @@ fun HackTerm(i: Int) {
     val tenths = when {
         win.kind == Term.DENIED -> ((System.nanoTime() - Game.hackRefusedAt) / 100_000_000L).toInt() + own * 0
         // Their monitor's log runs with the countdown, and on through the work.
-        win.kind == Term.ALERT -> Game.hack?.stages?.getOrNull(Game.hackStage)?.let { it.seconds * 10 - Game.hackLeft }?.coerceAtLeast(0) ?: 0
+        win.kind == Term.ALERT -> (250 - Game.hackLeft).coerceAtLeast(0)
         else -> (clock - (win.open * 10).toInt()).coerceAtLeast(0)
     }
     val tone = if (denied) HoloRed else HackLine
@@ -910,6 +759,15 @@ fun TagPanel(index: Int) {
         com.jamesashley.agentjones.TagStyle.PAGE -> { PageCard(v); return }
         com.jamesashley.agentjones.TagStyle.POST -> { PostCard(v); return }
         com.jamesashley.agentjones.TagStyle.PASSAGE -> { PassageCard(v); return }
+        com.jamesashley.agentjones.TagStyle.BIN -> {
+            // A vessel's name: light on a strip of glass, green while a card over it can be let go.
+            val c = if (v.hot) Ready else Ink.Text
+            Box(Modifier.clip(RoundedCornerShape(10.dp)).background(Brush.verticalGradient(0f to Ink.TintTop, 1f to Ink.TintLow))
+                .border(if (v.hot) 2.dp else 1.dp, if (v.hot) Ready else Ink.Line, RoundedCornerShape(10.dp)).padding(horizontal = 14.dp, vertical = 4.dp)) {
+                Text(v.text.uppercase(), fontSize = 19.sp, fontFamily = Head, fontWeight = FontWeight.Bold, color = c, letterSpacing = 3.sp)
+            }
+            return
+        }
         else -> {}
     }
     val ground = when (s) {
@@ -1071,6 +929,7 @@ fun DocPanel() {
     val ink = if (noir) Color(0xFF151515) else PaperInk
     val hover = Game.hoverSlot
     val title = when (b.id) { "c5_life" -> Ui.LIFE_TITLE; else -> if (noir) Ui.DOSSIER_TITLE else Ui.ESSAY_TITLE }
+    if (noir) { GlassDoc(b, d, title, hover); return }
     // Header and rows match the drop zones in Board: 120 dp header, 100 dp rows.
     Column(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(ground).then(if (noir) Modifier else Modifier.paper(7)).border(2.dp, ink.copy(alpha = 0.4f), RoundedCornerShape(6.dp))) {
         Box(Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 22.dp), contentAlignment = Alignment.CenterStart) {
@@ -1093,6 +952,45 @@ fun DocPanel() {
     }
 }
 
+
+/**
+ * The dossier and the life's costs (chapter 5) as a glass manuscript: silver glass, each field a socket of light that
+ * waits empty, glows green under a carried scrap, and holds its scrap's words as light once filled. Same header and
+ * row heights as the paper one (Board's drop zones).
+ */
+@Composable
+private fun GlassDoc(b: com.jamesashley.agentjones.core.Beat.Place, d: com.jamesashley.agentjones.core.Director, title: Ui, hover: String?) {
+    val zh = Game.chinese
+    Plate(Modifier.fillMaxSize(), key = b.id, corner = 18.dp) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 26.dp), contentAlignment = Alignment.CenterStart) {
+                Column {
+                    Text(t(title).uppercase(), fontSize = 26.sp, fontFamily = Head, fontWeight = FontWeight.Bold, color = Ink.Text, letterSpacing = 4.sp)
+                    val filled = b.slots.count { sl -> b.pieces.any { it.slot == sl.id && it.id in d.placed } }
+                    Text("$filled / ${b.slots.size}", fontSize = 16.sp, fontFamily = Head, color = Ink.Text2, letterSpacing = 2.sp)
+                }
+            }
+            for (slot in b.slots) {
+                val piece = b.pieces.firstOrNull { it.slot == slot.id && it.id in d.placed }
+                val lit = hover == slot.id
+                Row(Modifier.fillMaxWidth().height(100.dp).padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(slot.label.text(zh).uppercase(), fontSize = 16.sp, fontFamily = Head, fontWeight = FontWeight.SemiBold,
+                        color = if (piece != null) Ink.Text else Ink.Text2, letterSpacing = 2.sp, modifier = Modifier.width(170.dp), lineHeight = 19.sp)
+                    val shape = RoundedCornerShape(12.dp)
+                    Box(Modifier.weight(1f).fillMaxSize().padding(vertical = 8.dp).clip(shape)
+                        .background(if (lit) Ready.copy(alpha = 0.22f) else if (piece != null) Color.White.copy(alpha = 0.07f) else Color.Black.copy(alpha = 0.25f))
+                        .border(if (lit) 2.5.dp else 1.dp, if (lit) Ready else if (piece != null) Ink.Cyan.copy(alpha = 0.6f) else Ink.Line, shape)
+                        .padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.CenterStart) {
+                        val txt = piece?.label?.text(zh)
+                        if (lit) Text(t(Ui.RELEASE), fontSize = 16.sp, fontFamily = Head, fontWeight = FontWeight.Bold, color = Ready, letterSpacing = 2.sp)
+                        else if (txt != null) Text(txt, fontSize = if (txt.length > 110) 13.sp else 15.sp, fontWeight = bodyWeight, color = Ink.Text, lineHeight = if (txt.length > 110) 16.sp else 19.sp, maxLines = 5)
+                        else Text(t(Ui.BLANK), fontSize = 14.sp, color = Ink.Text2.copy(alpha = 0.6f))
+                    }
+                }
+            }
+        }
+    }
+}
 
 /** Jones's notes file ([com.jamesashley.agentjones.core.Beat.Note]): his own words, newest line lit. */
 @Composable

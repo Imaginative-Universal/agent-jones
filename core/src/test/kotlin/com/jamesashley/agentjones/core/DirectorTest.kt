@@ -494,41 +494,114 @@ class DirectorTest {
         assertEquals(61, before + upToMonth)
     }
 
-    @Test fun theHackTakesTheRightSubAgentAndCountsTheWrongOnes() {
+    private fun hackUp(): Director {
         val d = Director(ChapterSix.chapter)
         while (d.current !is Beat.Hack) d.done()
+        return d
+    }
+
+    /** Plays the job up now to the end with the moves autoplay makes, letting time pass when the moment is not right. */
+    private fun solveByHints(d: Director) {
+        var guard = 0
+        while (!d.hackSent && guard++ < 2000) {
+            if (d.current !is Beat.Hack) { d.done(); continue }
+            val m = d.hackPlay!!.hint()
+            if (m == null) d.hackAdvance(0.05f) else d.hackMove(m)
+        }
+        assertTrue("job ${d.hackStage + 1} solved", d.hackSent)
+    }
+
+    @Test fun everyHackJobIsSolvedByTheMovesAutoplayMakes() {
+        val d = hackUp()
         val h = d.current as Beat.Hack
         assertEquals(6, h.stages.size)
-        h.stages.flatMap { it.agents }.forEach { assertTrue("${it.id}: a card shows its command", it.cmd.isNotEmpty()) }
-        h.stages.forEach { st -> assertEquals(st.job.id, 1, st.agents.count { it.right }); assertEquals(3, st.agents.size)
-            st.agents.filter { !it.right }.forEach { assertTrue("${it.id}: a wrong sub-agent says why and costs trace", it.rebuke.isNotEmpty() && it.trace > 0) } }
-        // A wrong one: refused, the trace rises, its rebuke plays, then the same job is still up.
-        val wrong = h.stages[0].agents.first { !it.right }
-        assertFalse(d.send(wrong))
-        assertEquals(wrong.trace, d.hackTrace)
-        assertEquals(wrong.rebuke.first(), d.current)
+        h.stages.forEach { assertTrue("${it.agent.id}: the console shows its command", it.agent.cmd.isNotEmpty()) }
+        for (k in 0 until 6) {
+            assertEquals(k, d.hackStage)
+            solveByHints(d)
+            assertEquals("no slip on the way", 0, d.hackTrace)
+            d.hackFound()
+            while (d.hack != null && d.current !is Beat.Hack) d.done()
+        }
+        assertNull(d.hack); assertEquals(6, d.hackFindings.size)
+    }
+
+    @Test fun ringsReadOnlyWhenAlignedAndGearsTurnTheNeighbourBack() {
+        val p = Play(Puzzle.Rings(listOf(1, 0, 0), geared = true))
+        assertEquals(Outcome.Slipped(Slip.NOISE), p.move(Move.Read))
+        p.move(Move.Turn(0, -1))
+        assertEquals(listOf(0, 1, 0), p.rings.toList())
+        p.move(Move.Turn(1, -1)); assertEquals(listOf(0, 0, 1), p.rings.toList()); p.move(Move.Turn(2, -1))
+        assertTrue(p.aligned()); assertEquals(Outcome.Solved, p.move(Move.Read))
+    }
+
+    @Test fun theDoorsReadAndTheWayInIsTheOnlySafeBackDoor() {
+        val h = ChapterSix.hack
+        val scout = h.stages[2].puzzle as Puzzle.Lattice
+        val way = h.stages[3].puzzle as Puzzle.Lattice
+        assertEquals(0, scout.count(scout.shown))
+        assertTrue(scout.bait in scout.traps)
+        // The five scouts: the gateway's neighbours, all safe.
+        assertEquals(5, scout.neighbours(scout.shown).size); assertTrue(scout.neighbours(scout.shown).none { it in scout.traps })
+        // From those five counts, exactly one back-row door can be safe: check every trap layout that agrees with them.
+        val seen = setOf(scout.shown) + scout.neighbours(scout.shown)
+        val unknown = (0 until 15).filter { it !in seen && it != scout.bait }
+        val fits = (0 until (1 shl unknown.size)).map { mask -> unknown.filterIndexed { i, _ -> mask and (1 shl i) != 0 }.toSet() + scout.bait }
+            .filter { t -> seen.all { s -> scout.neighbours(s).count { it in t } == scout.count(s) } }
+        val backSafe = fits.map { t -> (10 until 15).filter { it !in t } }.toSet()
+        assertEquals(setOf(listOf(way.wayIn)), backSafe)
+    }
+
+    @Test fun theRouteHasOneSafeWayAndItIsTheOneJonesNames() {
+        val r = ChapterSix.hack.stages[4].puzzle as Puzzle.Route
+        assertEquals(listOf(listOf("you", "rek", "gru", "nbo", "sin", "door")), Play.routes(r))
+        val p = Play(r)
+        assertEquals(Outcome.Slipped(Slip.DIRECT), p.move(Move.Link("door")))
+        assertEquals(Outcome.Slipped(Slip.WATCHED), p.move(Move.Link("lon")))
+        assertEquals(Outcome.Moved, p.move(Move.Link("mex")))
+        assertEquals(Outcome.Moved, p.move(Move.Link("you")))
+        assertEquals(listOf("you"), p.chain)
+    }
+
+    @Test fun aSlipCostsTraceAndAtAHundredTheJobStartsAgain() {
+        val d = hackUp()
+        val o = d.hackMove(Move.Read)
+        assertEquals(Outcome.Slipped(Slip.NOISE), o)
+        assertEquals(Slip.NOISE.trace, d.hackTrace)
+        assertEquals("c6_j_rings_slip", (d.current as Beat.Say).line.id)
         d.done()
-        assertTrue(d.current is Beat.Hack); assertEquals(0, d.hackStage)
-        // The trace never passes 100: it falls back.
-        repeat(6) { d.send(wrong); while (d.current !is Beat.Hack) d.done() }
-        assertTrue(d.hackTrace in 1..99)
-        // The right one goes to work; nothing else can be sent until its finding lands.
-        val right = h.stages[0].agents.first { it.right }
-        assertTrue(d.send(right)); assertTrue(d.hackSent)
-        assertFalse(d.send(wrong))
-        d.hackFound()
-        assertEquals(1, d.hackStage); assertEquals(listOf(h.stages[0].found), d.hackFindings.toList())
-        assertEquals(h.stages[0].after.first(), d.current)
-        // An untimed job has no countdown to run out. The last one has: its line plays and the job is still up.
-        d.done(); d.hackTimedOut(); assertTrue(d.current is Beat.Hack)
-        while (d.hackStage < 5 || d.current !is Beat.Hack) d.done()
-        assertTrue(h.stages[5].seconds > 0)
-        d.hackTimedOut()
-        assertEquals(h.stages[5].timeout.first(), d.current)
-        d.done(); assertTrue(d.current is Beat.Hack); assertEquals(5, d.hackStage)
-        // done() walks the rest (tests, autoplay, skipping ahead), and the hack comes down.
+        d.hackMove(Move.Turn(0, 1))
+        repeat(5) { d.hackMove(Move.Read); while (d.current !is Beat.Hack) d.done() }
+        assertEquals("trace 90", 90, d.hackTrace)
+        assertEquals(Outcome.Caught, d.hackMove(Move.Read))
+        assertEquals(0, d.hackTrace)
+        assertEquals("c6_j_restart", (d.current as Beat.Say).line.id)
+        d.done()
+        assertEquals((ChapterSix.hack.stages[0].puzzle as Puzzle.Rings).start, d.hackPlay!!.rings.toList())
+    }
+
+    @Test fun decoysBurnALateRelayAndHomeIsCaught() {
+        val p = Play(Puzzle.Decoys(listOf("a", "b", "c", "d")))
+        // Too early does nothing.
+        assertEquals(Outcome.Nothing, p.move(Move.Decoy(0)))
+        assertEquals(Outcome.Slipped(Slip.BURNED), (1..100).map { p.advance(0.05f) }.first { it != Outcome.Nothing })
+        assertTrue(0 in p.burned)
+        var o: Outcome = Outcome.Nothing
         var guard = 0
-        while (guard++ < 100) { d.current; if (d.hack == null) break; d.done() }
+        while (o != Outcome.Caught && guard++ < 1000) o = p.advance(0.05f)
+        assertEquals(Outcome.Caught, o)
+        // Played well, three decoys hold inside 25 seconds.
+        val q = Play(Puzzle.Decoys(listOf("a", "b", "c", "d")))
+        var t = 0f
+        while (!q.solved) { val m = q.hint(); if (m == null) { q.advance(0.05f); t += 0.05f } else q.move(m) }
+        assertTrue("held in $t s", t < 25f)
+        assertTrue(q.burned.isEmpty())
+    }
+
+    @Test fun doneWalksTheWholeHack() {
+        val d = hackUp()
+        var guard = 0
+        while (guard++ < 200) { d.current; if (d.hack == null) break; d.done() }
         assertNull(d.hack); assertEquals(6, d.hackFindings.size)
         assertEquals("c6_j_deepwell", ((d.current as? Beat.Say)?.line?.id))
     }

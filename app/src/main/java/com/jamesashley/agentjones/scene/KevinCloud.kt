@@ -29,6 +29,9 @@ import kotlin.math.sin
 class KevinCloud(
     val frames: Int, val n: Int, val fps: Float, val webcam: Vector3, val hfov: Float, val aspect: Float, val tilt: Float,
     val setXyz: FloatArray, val setShade: FloatArray, val setFlag: ByteArray, val shade: FloatArray, val pos: Array<FloatArray>,
+    /** Each body point's colour in the webcam clip (`cloud/kevin_rgb.bin`, from `tools/models/kevin_colour.py`): r, g,
+     *  b 0..1 and 1 where the webcam sees it, 0 where hidden (its colour is then whatever hides it). Null if missing. */
+    val photo: FloatArray? = null,
 ) {
     val loopSeconds get() = frames / fps
 
@@ -68,7 +71,14 @@ class KevinCloud(
             val shade = FloatArray(n) { (b.get().toInt() and 0xFF) / 255f }
             val pos = Array(frames) { FloatArray(n * 3).also { f -> for (k in f.indices) f[k] = b.short / 1000f } }
             Log.i(Game.TAG, "kevin: $frames frames of $n points at $fps fps, $nSet set points, webcam (%.2f, %.2f, %.2f), %.0f deg".format(cam.x, cam.y, cam.z, hfov))
-            KevinCloud(frames, n, fps, cam, hfov, aspect, tilt, setXyz, setShade, setFlag, shade, pos)
+            val photo = runCatching {
+                val pb = ByteBuffer.wrap(context.assets.open("cloud/kevin_rgb.bin").use { it.readBytes() }).order(ByteOrder.LITTLE_ENDIAN)
+                val m = ByteArray(4).also { pb.get(it) }
+                check(String(m) == "KRGB" && pb.int == n) { "not this Kevin's colours" }
+                pb.int
+                FloatArray(n * 4) { (pb.get().toInt() and 0xFF) / 255f }
+            }.onFailure { Log.w(Game.TAG, "kevin: no clip colours ($it)") }.getOrNull()
+            KevinCloud(frames, n, fps, cam, hfov, aspect, tilt, setXyz, setShade, setFlag, shade, pos, photo)
         }.onFailure { Log.w(Game.TAG, "kevin: no flipbook ($it); the stand-in sits in") }.getOrNull()
     }
 }

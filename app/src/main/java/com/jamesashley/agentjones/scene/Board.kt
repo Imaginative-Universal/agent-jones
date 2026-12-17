@@ -124,6 +124,11 @@ class Board(private val root: Entity) {
     /** Soft shadows on the noir desk under the scraps (panels cast none); built once the scraps are counted. */
     private val shades = ArrayList<Shade>()
     private lateinit var puddle: Entity
+    /** The floating boards' cards and the noir scraps as glass slabs (the design refresh); tags stand in until built. */
+    private val slabs = Slabs(root, "card")
+    /** The floating boards' slots as glass vessels, one material each so each lights on its own. */
+    private val vessels = ArrayList<Entity>()
+    private val vesselMats = ArrayList<Params?>()
     private lateinit var puddleMat: UnlitMaterial
     /** The words on the card being carried on the cut board (0 none). */
     var carriedWords = 0
@@ -293,6 +298,29 @@ class Board(private val root: Entity) {
         }
         // The bulb, glowing under the shade.
         noir += meshEntity("noirBulb", glow(LAMP, 0.9f)) { cube(Vector3(-0.35f, 0.405f, -0.7f), 0.03f) }.sorted(-444f).also { noirCode += it }
+        // The light table (the refresh): a pane of frosted glass let into the desk in front of the lamp, lit from below,
+        // with a faint ruled grid, its edge a line of silver light. The scraps, silver glass plates, are laid out on it.
+        Shaders.params("Slab")?.let { m ->
+            val w = LIGHT_X1 - LIGHT_X0; val d = LIGHT_Z0 - LIGHT_Z1
+            m.set("HW", w / 2); m.set("HH", d / 2); m.set("Glass", Color4(0.22f, 0.22f, 0.23f, 1f)); m.set("Rough", 0.5f)
+            m.set("Edge", Slabs.SILVER); m.set("EdgeGain", 0.9f)
+            val c = Vector3((LIGHT_X0 + LIGHT_X1) / 2, 0.005f, (LIGHT_Z0 + LIGHT_Z1) / 2)
+            val pane = Entity()
+            pane.addChild(ModelEntity(TextPlate.slab("lightTable", w, d, 0.01f, floatArrayOf(0f, 0f, 0f, 0f)), m.material)
+                .place(c, Quat(Vector3(1f, 0f, 0f), -HALF_PI)))
+            noir += pane
+        }
+        noir += meshEntity("lightGlow", glow(Color4(0.92f, 0.94f, 0.96f, 1f), 0.2f)) {
+            val y = 0.0108f; val i = 0.006f
+            quad(Vector3(LIGHT_X0 + i, y, LIGHT_Z0 - i), Vector3(LIGHT_X1 - i, y, LIGHT_Z0 - i), Vector3(LIGHT_X1 - i, y, LIGHT_Z1 + i), Vector3(LIGHT_X0 + i, y, LIGHT_Z1 + i))
+        }.sorted(-447f)
+        noir += meshEntity("lightGrid", glow(Color4(1f, 1f, 1f, 1f), 0.16f)) {
+            val y = 0.0112f; val n = Vector3(0f, 1f, 0f)
+            var x = LIGHT_X0 + 0.05f
+            while (x < LIGHT_X1 - 0.02f) { strip(Vector3(x, y, LIGHT_Z0 - 0.01f), Vector3(x, y, LIGHT_Z1 + 0.01f), 0.0015f, n); x += 0.05f }
+            var z = LIGHT_Z0 - 0.05f
+            while (z > LIGHT_Z1 + 0.02f) { strip(Vector3(LIGHT_X0 + 0.01f, y, z), Vector3(LIGHT_X1 - 0.01f, y, z), 0.0015f, n); z -= 0.05f }
+        }.sorted(-446.5f)
 
         // Floating bins: a ring for each slot.
         for (i in 0 until MAX_SLOTS) {
@@ -304,6 +332,15 @@ class Board(private val root: Entity) {
                     strip(Vector3(cos(a0) * rr, sin(a0) * rr, 0f), Vector3(cos(a1) * rr, sin(a1) * rr, 0f), 0.008f, Vector3(0f, 0f, 1f))
                 }
             }.sorted(-440f)
+        }
+
+        // Glass vessels for the same slots (the refresh): built here, shown in the bins' place once the Slab graph loads.
+        for (i in 0 until MAX_SLOTS) {
+            val m = Shaders.params("Slab")
+            vesselMats += m
+            if (m == null) continue
+            m.set("HW", 1f); m.set("HH", VESSEL_H / 2); m.set("Glass", Slabs.GLASS); m.set("Rough", 0.3f)
+            vessels += ModelEntity(Slabs.vessel("vessel$i", VESSEL_R, VESSEL_H), m.material).also { root.addChild(it.place(PARKED)) }
         }
 
         // The slop board's puddle: a grey pool in the SLOP ring that grows as the slop runs into it.
@@ -512,7 +549,10 @@ class Board(private val root: Entity) {
         val si = b.slots.indexOfFirst { it.id == slot }.coerceAtLeast(0)
         val bin = binPoint(si, n)
         return when {
-            b.id == SLOP && slot == "slop" -> if (p.keptT > MELT_S) null else bin + Vector3(0f, -0.04f * (p.keptT / MELT_S), 0.01f)
+            // Over the vessel's mouth, where its tells are seen, then sinking into it as it runs.
+            b.id == SLOP && slot == "slop" -> if (p.keptT > MELT_S) null else if (vessels.isNotEmpty())
+                bin + vesselTurn(bin).rotateVector(Vector3(0f, 0.15f - 0.17f * (p.keptT / MELT_S).let { it * it }, 0f))
+                else bin + Vector3(0f, -0.04f * (p.keptT / MELT_S), 0.01f)
             b.id == CUT && slot == "cut" -> if (p.keptT > 1.8f) null else if (p.keptT < 0.6f) bin else
                 Vector3(bin.x, bin.y - 0.5f * ((p.keptT - 0.6f) / 1.2f).let { it * it }, bin.z + 0.02f)
             b.id == RUMOURS -> if (p.keptT < 0.7f) bin + Vector3(0f, 0f, 0.02f) else bin + Vector3(0f, -0.15f - p.rank * 0.075f, 0.01f)
@@ -631,6 +671,7 @@ class Board(private val root: Entity) {
             if (!on) {
                 hover = null
                 robots.forEach { it.move(PARKED) }; crates.forEach { it.move(PARKED) }; bins.forEach { it.move(PARKED) }; puddle.move(PARKED)
+                vessels.forEach { it.move(PARKED) }; slabs.clear()
                 carriedWords = 0
                 pieces.forEach { it.grab.move(PARKED); it.id = null }
                 doc?.move(PARKED)
@@ -641,6 +682,8 @@ class Board(private val root: Entity) {
         }
         if (b == null) return
         val nSlots = b.slots.size
+        if (style == Look.NETWORK || style == Look.NOIR) showSlabs(b)
+        slabs.update()
         val real = b.pieces.count { it.slot != null }
         val target = if (real == 0) 1f else b.pieces.count { it.slot != null && it.id in placed } / real.toFloat()
         progress += (target - progress) * (dt * 1.5f).coerceAtMost(1f)
@@ -670,13 +713,26 @@ class Board(private val root: Entity) {
                 val done = b.pieces.any { it.slot == b.slots[i].id && it.id in placed }
                 leds[i].setBaseColor(if (busy[i] > 0f) LED_BUSY else if (waiting) LED_READY else if (done) LED_DONE else LED_OFF)
             } else robot.move(PARKED)
-            if (style == Look.NETWORK && used) {
+            val vessel = vessels.getOrNull(i)
+            if (style == Look.NETWORK && used && vessel != null) {
+                // A glass vessel, its mouth turned toward the player, rims lit in the slot's colour; it brightens and
+                // swells while a card is carried over it.
+                bin.move(PARKED)
+                val at = binPoint(i, nSlots)
+                val waiting = hover == b.slots[i].id
+                vessel.move(at, vesselTurn(at), if (waiting) 1.12f else 1f)
+                vesselMats[i]?.let { m ->
+                    m.set("Edge", slotColour(b.slots[i].id)); m.set("Hot", if (waiting) 1f else 0.25f + 0.15f * sin(time * 2.5f + i))
+                    m.set("EdgeGain", if (waiting) 1.6f else 1f)
+                }
+            } else if (style == Look.NETWORK && used) {
+                vessel?.move(PARKED)
                 val at = binPoint(i, nSlots)
                 val waiting = hover == b.slots[i].id
                 bin.move(at, Layout.facing(at), if (waiting) 1.25f else 1f)
                 binMats[i].setBaseColor(if (waiting) NEON_HOT else NEON)
                 binMats[i].setOpacity(if (waiting) 1f else 0.5f + 0.3f * sin(time * 2.5f + i))
-            } else bin.move(PARKED)
+            } else { bin.move(PARKED); vessel?.move(PARKED) }
         }
 
         // The slop's puddle grows with each card that has run into it.
@@ -684,8 +740,16 @@ class Board(private val root: Entity) {
         if (b.id == SLOP && slopAt >= 0) {
             val ran = pieces.count { it.kept == "slop" && it.keptT > MELT_S * 0.5f } + pieces.count { it.kept == null && it.gone && it.id != null && b.pieces.firstOrNull { pc -> pc.id == it.id }?.slot == "slop" }
             puddleK += ((ran / 7f).coerceAtMost(1f) - puddleK) * (dt * 2f).coerceAtMost(1f)
-            val at = binPoint(slopAt, nSlots) + Vector3(0f, 0f, -0.004f)
-            puddle.move(if (puddleK > 0.01f) at else PARKED, Layout.facing(at), 0.25f + 0.75f * puddleK)
+            val bin = binPoint(slopAt, nSlots)
+            if (vessels.isNotEmpty()) {
+                // A grey level rising inside the vessel.
+                val q = vesselTurn(bin)
+                val at = bin + q.rotateVector(Vector3(0f, -VESSEL_H / 2 + 0.006f + puddleK * VESSEL_H * 0.6f, 0f))
+                puddle.move(if (puddleK > 0.01f) at else PARKED, q * Quat(Vector3(1f, 0f, 0f), -HALF_PI), 0.5f + 0.38f * puddleK)
+            } else {
+                val at = bin + Vector3(0f, 0f, -0.004f)
+                puddle.move(if (puddleK > 0.01f) at else PARKED, Layout.facing(at), 0.25f + 0.75f * puddleK)
+            }
         } else puddle.move(PARKED)
 
         // Pieces.
@@ -739,6 +803,15 @@ class Board(private val root: Entity) {
             val slotName = k?.let { id -> b.slots.firstOrNull { it.id == id }?.label?.text(zh) }
             val melt = if (b.id == SLOP && k == "slop") (p.keptT / MELT_S).coerceIn(0f, 1f) else 0f
             val falling = if (b.id == CUT && k == "cut") ((p.keptT - 0.6f) / 1.2f).coerceIn(0f, 1f) else 0f
+            if (slabs.ready(i) && (style == Look.NETWORK || style == Look.NOIR)) {
+                val rot = face(p.pos)
+                val at = p.pos + rot.rotateVector(Vector3(0f, 0f, -0.016f))
+                val keptScale = if (k == null) 1f else if (melt > 0f) 0.85f else if (b.id == CUT && k == "cut") 0.9f else 0.62f
+                slabs.put(i, at, rot, slabLook(b, piece, p, ready, looked == i && !ready && k == null, melt, keptScale * if (ready) 1.1f else 1f))
+                if (style == Look.NOIR && k == null) shades.getOrNull(i)?.show(at, Layout.desk().y, 0.16f * keptScale, 0.1f * keptScale, kotlin.math.atan2(-at.x, -at.z))
+                else shades.getOrNull(i)?.hide()
+                continue
+            }
             Game.setTag(used, TagView(piece.label.text(zh), pieceStyle, hot = ready, warn = p.flash > 0f, looked = looked == i && !ready && k == null,
                 tells = piece.tell?.text(zh)?.split("|") ?: emptyList(), melt = melt,
                 pinned = k != null && melt == 0f && !(b.id == CUT && k == "cut"),
@@ -754,7 +827,7 @@ class Board(private val root: Entity) {
             else shades.getOrNull(i)?.hide()
             used++
         }
-        for (i in pieces.indices) if (i >= b.pieces.size || pieces[i].gone) shades.getOrNull(i)?.hide()
+        for (i in pieces.indices) if (i >= b.pieces.size || pieces[i].gone) { shades.getOrNull(i)?.hide(); slabs.hide(i) }
         if (style == Look.FACTORY || style == Look.NETWORK) {
             for ((i, sl) in b.slots.withIndex()) {
                 if (used >= tags.size) break
@@ -768,6 +841,63 @@ class Board(private val root: Entity) {
         val d = Layout.doc()
         doc?.move(if (style == Look.LIBRARY || style == Look.NOIR) d else PARKED, Layout.facing(d))
     }
+
+    /** The cards of [b] as slabs: their text, and a page for each state they can show (see [slabLook]). */
+    private fun showSlabs(b: Beat.Place) {
+        val zh = Game.chinese
+        val noir = style == Look.NOIR
+        val w = if (noir) 0.17f else 0.24f
+        val cards = b.pieces.map { pc ->
+            // Taller for a long text, so it is never set small (a Chinese character counts as two letters).
+            val len = pc.label.text(zh).length * (if (zh) 2 else 1) + (if (pc.byline != null) 20 else 0)
+            val h = (if (noir) 0.1f else 0.12f) + 0.06f * ((len - 50) / 90f).coerceIn(0f, 1f)
+            TextPlate.Card(pc.label.text(zh), w, h, title = pc.byline?.text(zh), chinese = zh,
+                tells = pc.tell?.text(zh)?.split("|") ?: emptyList(), words = pc.words)
+        }
+        val pages = when (b.id) {
+            SLOP -> listOf(TextPlate.Page.PLAIN, TextPlate.Page.TELLS)
+            CUT -> listOf(TextPlate.Page.PLAIN, TextPlate.Page.STRUCK)
+            RUMOURS -> listOf(TextPlate.Page.PLAIN) + b.slots.map { TextPlate.Page.Stamp(it.label.text(zh), slotArgb(it.id)) }
+            else -> listOf(TextPlate.Page.PLAIN)
+        }
+        slabs.show("${b.id}-$zh", cards, pages, mono = noir, depth = if (noir) 0.006f else 0.012f)
+    }
+
+    /** How card [p] of [b] looks as a slab this frame. */
+    private fun slabLook(b: Beat.Place, piece: com.jamesashley.agentjones.core.Piece, p: PieceView, ready: Boolean, looked: Boolean, melt: Float, scale: Float): Slabs.Look {
+        val k = p.kept
+        val rest = if (style == Look.NOIR) Slabs.SILVER else Slabs.AQUA
+        return when {
+            p.flash > 0f -> Slabs.Look(hot = p.flash, edge = Slabs.CORAL, scale = scale)
+            ready -> Slabs.Look(hot = 1f, edge = Slabs.GREEN, scale = scale)
+            melt > 0f -> {
+                val run = ((melt - 0.35f) / 0.65f).coerceIn(0f, 1f)
+                Slabs.Look(page = 1, hot = 0.2f * (1f - run), edge = Slabs.CORAL, gain = 1f - 0.75f * run,
+                    glass = Color4(0.035f + 0.17f * run, 0.07f + 0.13f * run, 0.09f + 0.12f * run, 1f),
+                    stretch = Vector3(1f + 0.15f * run, 1f - 0.75f * run, 1f), scale = scale)
+            }
+            b.id == CUT && k == "cut" -> Slabs.Look(page = 1, hot = 0.4f, edge = Slabs.CORAL, gain = 0.8f, scale = scale)
+            b.id == RUMOURS && k != null -> {
+                val si = b.slots.indexOfFirst { it.id == k }
+                Slabs.Look(page = 1 + si.coerceAtLeast(0), hot = 0.5f, edge = slotColour(k), scale = scale)
+            }
+            k != null -> Slabs.Look(hot = 0.35f, edge = Slabs.GREEN, scale = scale)
+            looked -> Slabs.Look(hot = 0.5f, edge = rest, scale = scale)
+            else -> Slabs.Look(hot = 0f, edge = rest, scale = scale)
+        }
+    }
+
+    /** A slot's colour: green for the good bins, coral for slop and cuts, amber for "partly", aqua otherwise. */
+    private fun slotColour(id: String) = when (id) {
+        "true", "person", "keep" -> Slabs.GREEN
+        "false", "slop", "cut" -> Slabs.CORAL
+        "partly" -> Slabs.AMBER
+        else -> Slabs.AQUA
+    }
+    private fun slotArgb(id: String): Int = slotColour(id).let { c -> android.graphics.Color.rgb((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt()) }
+
+    /** A vessel at [at]: facing the player, its mouth tipped toward the eyes. */
+    private fun vesselTurn(at: Vector3): Quat = Layout.facing(at) * Quat(Vector3(1f, 0f, 0f), VESSEL_TILT)
 
     private fun showSet(set: List<Entity>, on: Boolean, at: Vector3) = set.forEach { it.move(if (on) at else PARKED, Quat.identity()) }
 
@@ -792,6 +922,16 @@ class Board(private val root: Entity) {
         const val SHELF_ROWS = 9
         private val PUDDLE = Color4(0.42f, 0.42f, 0.44f, 1f)
         const val MAX_PIECES = 10
+        /** The noir light table's ends (x) and its front and back edges (z), m from the desk's origin. */
+        const val LIGHT_X0 = -0.58f
+        const val LIGHT_X1 = 0.58f
+        const val LIGHT_Z0 = -0.43f
+        const val LIGHT_Z1 = -0.63f
+        /** The glass vessels' radius and height, m, and how far their mouths tip toward the player, radians. */
+        const val VESSEL_R = 0.085f
+        const val VESSEL_H = 0.11f
+        const val VESSEL_TILT = 0.75f
+        private const val HALF_PI = (Math.PI / 2).toFloat()
         const val MAX_SLOTS = 6
         /** The factory table's height: a low table on the floor, low enough to look down on. */
         const val TABLE_Y = 0.6f

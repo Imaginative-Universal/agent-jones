@@ -65,8 +65,6 @@ private const val MENU = "menu"
 private const val NOTE = "note"
 private const val ENHANCE = "enhance"
 private const val HACK_CONSOLE = "hackConsole"
-private const val HACK_MAP = "hackMap"
-private fun hackCard(i: Int) = "hackCard$i"
 private fun hackTerm(i: Int) = "hackTerm$i"
 private const val EXHIBIT_A = "exhibitA"
 private const val EXHIBIT_B = "exhibitB"
@@ -92,8 +90,6 @@ private val MENU_DP = 720 to 680
 private val NOTE_DP = 460 to 470
 private val ENHANCE_DP = 400 to 500
 private val HACK_CONSOLE_DP = 900 to 400
-private val HACK_CARD_DP = 380 to 290
-private val HACK_MAP_DP = 1040 to 580
 private val HACK_TERM_DP = 480 to 300
 private val EXHIBIT_A_DP = 640 to 420
 private val EXHIBIT_B_DP = 420 to 110
@@ -105,7 +101,7 @@ private const val SHELF_S = 1.8f
 private const val NOTE_GLIDE_S = 0.6f
 /** Panel sizes by id, for [com.jamesashley.agentjones.scene.Blockers]. */
 private val DP = mapOf(TITLE to TITLE_DP, END to TITLE_DP, CREDITS to CREDITS_DP, CHAT to CHAT_DP, CAPTION to CAPTION_DP, HUD to HUD_DP,
-    LAPSE to LAPSE_DP, CARD to LAPSE_DP, ASK to ASK_DP, TOOLS to TOOLS_DP, DOC to DOC_DP, MENU to MENU_DP, NOTE to NOTE_DP, ENHANCE to ENHANCE_DP, HACK_CONSOLE to HACK_CONSOLE_DP, HACK_MAP to HACK_MAP_DP,
+    LAPSE to LAPSE_DP, CARD to LAPSE_DP, ASK to ASK_DP, TOOLS to TOOLS_DP, DOC to DOC_DP, MENU to MENU_DP, NOTE to NOTE_DP, ENHANCE to ENHANCE_DP, HACK_CONSOLE to HACK_CONSOLE_DP,
     EXHIBIT_A to EXHIBIT_A_DP, EXHIBIT_B to EXHIBIT_B_DP)
 
 /**
@@ -125,6 +121,7 @@ fun GameScreen() {
     val board = remember { arrayOfNulls<com.jamesashley.agentjones.scene.Board>(1) }
     val network = remember { arrayOfNulls<com.jamesashley.agentjones.scene.Network>(1) }
     val outsideScene = remember { arrayOfNulls<com.jamesashley.agentjones.scene.Outside>(1) }
+    val hackPuzzle = remember { arrayOfNulls<com.jamesashley.agentjones.scene.HackPuzzle>(1) }
     /** The board piece being dragged, or -1. */
     val draggingPiece = remember { intArrayOf(-1) }
     /** Dragging the envelope (not an answer orb). */
@@ -209,6 +206,7 @@ fun GameScreen() {
                     if (Game.paused) return@detectSpatialTapGesture
                     // The search in "Outside": the ping, then the viewer.
                     if (outsideScene[0]?.tap(tap.targetEntity) == true) return@detectSpatialTapGesture
+                    if (hackPuzzle[0]?.tap(tap.targetEntity) == true) return@detectSpatialTapGesture
                     network[0]?.nodeOf(tap.targetEntity)?.let { n ->
                         hopTo(n)
                         return@detectSpatialTapGesture
@@ -223,6 +221,7 @@ fun GameScreen() {
                     context, targetedToEntity = TargetEntity.any(),
                     onDragStart = { _, v ->
                         if (Game.paused || handBusy()) return@detectSpatialDragGesture
+                        if (hackPuzzle[0]?.dragStart(v.targetEntity) == true) return@detectSpatialDragGesture
                         if (desk[0]?.isEnvelope(v.targetEntity) == true) { pendingTray[0] = null; draggingLetter[0] = true; desk[0]?.dragStart(); Game.pickUp(); letterTaken(); return@detectSpatialDragGesture }
                         board[0]?.pieceOf(v.targetEntity)?.let { p -> if (pendingPiece[0]?.first == p) pendingPiece[0] = null; draggingPiece[0] = p; board[0]?.dragStart(p); Game.pickUp(); return@detectSpatialDragGesture }
                         network[0]?.nodeOf(v.targetEntity)?.let { n -> hopTo(n); return@detectSpatialDragGesture }
@@ -231,6 +230,7 @@ fun GameScreen() {
                         if (i >= 0) { room[0]?.dragStart(i); Game.pickUp() }
                     },
                     onDragEnd = { _ ->
+                        if (hackPuzzle[0]?.busy == true) { hackPuzzle[0]?.dragEnd(); return@detectSpatialDragGesture }
                         if (draggingLetter[0]) { draggingLetter[0] = false; file(desk[0]?.dragEnd()); return@detectSpatialDragGesture }
                         if (draggingPiece[0] >= 0) { val p = draggingPiece[0]; draggingPiece[0] = -1; put(p, board[0]?.dragEnd(p)); return@detectSpatialDragGesture }
                         val i = dragging[0]; dragging[0] = -1
@@ -238,12 +238,14 @@ fun GameScreen() {
                         // A drag of under 2 cm is a pinch: it picks too.
                     },
                     onDragCancel = { _ ->
+                        if (hackPuzzle[0]?.busy == true) { hackPuzzle[0]?.dragEnd(); return@detectSpatialDragGesture }
                         if (draggingLetter[0]) { draggingLetter[0] = false; desk[0]?.dragEnd(); desk[0]?.refuse(); return@detectSpatialDragGesture }
                         if (draggingPiece[0] >= 0) { board[0]?.dragEnd(draggingPiece[0]); draggingPiece[0] = -1; return@detectSpatialDragGesture }
                         val i = dragging[0]; dragging[0] = -1
                         if (i >= 0) room[0]?.dragEnd(i)
                     },
                 ) { v ->
+                    if (hackPuzzle[0]?.busy == true) { hackPuzzle[0]?.dragBy(toRoot(v.dragAmount.x, v.dragAmount.y, v.dragAmount.z)); return@detectSpatialDragGesture }
                     if (draggingLetter[0]) { desk[0]?.dragBy(toRoot(v.dragAmount.x, v.dragAmount.y, v.dragAmount.z)); return@detectSpatialDragGesture }
                     if (draggingPiece[0] >= 0) { board[0]?.dragBy(draggingPiece[0], toRoot(v.dragAmount.x, v.dragAmount.y, v.dragAmount.z)); return@detectSpatialDragGesture }
                     val i = dragging[0]
@@ -274,8 +276,6 @@ fun GameScreen() {
             AttachmentPanel(NOTE, size = px(NOTE_DP)) { JonesTheme { NotePanel() } }
             AttachmentPanel(ENHANCE, size = px(ENHANCE_DP)) { JonesTheme { EnhancePanel() } }
             AttachmentPanel(HACK_CONSOLE, size = px(HACK_CONSOLE_DP)) { JonesTheme { HackConsole() } }
-            AttachmentPanel(HACK_MAP, size = px(HACK_MAP_DP)) { JonesTheme { HackMap() } }
-            for (i in 0 until 3) AttachmentPanel(hackCard(i), size = px(HACK_CARD_DP)) { JonesTheme { HackCard(i) } }
             for (i in 0 until HackText.SLOTS) AttachmentPanel(hackTerm(i), size = px(HACK_TERM_DP)) { JonesTheme { HackTerm(i) } }
             AttachmentPanel(EXHIBIT_A, size = px(EXHIBIT_A_DP)) { JonesTheme { ExhibitPanel() } }
             AttachmentPanel(EXHIBIT_B, size = px(EXHIBIT_B_DP)) { JonesTheme { ExhibitSmall() } }
@@ -323,11 +323,11 @@ fun GameScreen() {
                 booted(0)
                 // The light graphs' first loads (Orb took 1.2 s on the headset, 16 Dec), each with a frame between, so
                 // the main thread is never held long enough for an ANR; later instances load in about 0 ms.
-                for (g in listOf("Tube", "Halo", "Orb")) { com.jamesashley.agentjones.scene.Shaders.params(g); delay(30) }
+                for (g in listOf("Tube", "Halo", "Orb", "Slab")) { com.jamesashley.agentjones.scene.Shaders.params(g); delay(30) }
                 val r = Room(root)
                 r.build()
                 booted(1)
-                val panels = (listOf(TITLE, CHAT, CAPTION, END, CREDITS, HUD, LAPSE, ENVELOPE, TRAYS, ASK, TOOLS, DOC, CARD, MENU_BTN, MENU, NOTE, ENHANCE, HACK_CONSOLE, HACK_MAP, EXHIBIT_A, EXHIBIT_B) + (0 until 3).map(::hackCard) + (0 until HackText.SLOTS).map(::hackTerm) + (0 until Layout.OPTIONS).map(::option) + (0 until Game.TAGS).map(::tag))
+                val panels = (listOf(TITLE, CHAT, CAPTION, END, CREDITS, HUD, LAPSE, ENVELOPE, TRAYS, ASK, TOOLS, DOC, CARD, MENU_BTN, MENU, NOTE, ENHANCE, HACK_CONSOLE, EXHIBIT_A, EXHIBIT_B) + (0 until HackText.SLOTS).map(::hackTerm) + (0 until Layout.OPTIONS).map(::option) + (0 until Game.TAGS).map(::tag))
                     .associateWith { attachments.entity(it) }
                 panels.values.filterNotNull().forEach { root.addChild(it.place(PARKED)) }
                 r.labels = (0 until Layout.OPTIONS).map { panels[option(it)] }
@@ -347,7 +347,7 @@ fun GameScreen() {
                 val bd = com.jamesashley.agentjones.scene.Board(root).apply { build(); tags = tagPanels; doc = panels[DOC] }
                 board[0] = bd
                 booted(3)
-                scope.launch { Lighting.attach(root); bd.loadModels(); dk.loadModel() }
+                scope.launch { Lighting.attach(root); bd.loadModels(); if (!dk.loadGlass()) dk.loadModel() }
                 // Testing the graphics pass: a "lab" file puts a row of test objects below the title (scene/Lab.kt).
                 if (context.getExternalFilesDir(null)?.resolve("lab")?.exists() == true) scope.launch { com.jamesashley.agentjones.scene.Lab(root).build(scope) }
                 // The design refresh's spikes: a "glasslab" file (scene/GlassLab.kt, ui/GlassLab.kt).
@@ -361,7 +361,7 @@ fun GameScreen() {
                 Game.onCaught = { node -> nw.discharge(node) }
                 // A fingertip going into a ball hops the marker there, at the moment of the touch's crackle.
                 nw.onEnter = { id -> hopTo(id) }
-                val neck = com.jamesashley.agentjones.scene.Neck(root, context).apply { build(Game.neckFiles, Game.staticFiles) }
+                val neck = com.jamesashley.agentjones.scene.Neck(root, context).apply { build(Game.neckFiles, Game.staticFiles); buildGrains(Game.grainFiles) }
                 Game.neck = neck
                 // Testing the static on the emulator (no hands): a make-believe fingertip that visits each node in turn.
                 val fakeHand = context.getExternalFilesDir(null)?.resolve("fakehand")?.exists() == true
@@ -388,6 +388,7 @@ fun GameScreen() {
                 val ambience = com.jamesashley.agentjones.scene.Ambience(root).apply { build() }
                 val hackScene = com.jamesashley.agentjones.scene.Hack(root).apply { onSound = { cue, v, pan, rate -> Game.outsideSound(cue, v, pan, rate) } }
                 val termScale = FloatArray(HackText.SLOTS)
+                hackPuzzle[0] = com.jamesashley.agentjones.scene.HackPuzzle(root, context.assets)
                 // The cut board's word count as shown, and the board it was last set for.
                 var cutFor: Any? = null
                 var schemaAside = false
@@ -469,20 +470,12 @@ fun GameScreen() {
                         panels[NOTE]?.components?.get(TransformComponent::class.java)?.setScaleVector(Vector3(1f, 1f, 1f))
                     }
                     bd.shelfCard = Game.shelfNote
-                    // The hack (chapter 6): console ahead, three cards under it while a sub-agent is to be sent, and the
+                    // The hack (chapter 6): console ahead, the job's puzzle under it (rings, doors or the globe), and the
                     // terminal windows round the player, each opening and closing by scale.
                     val hackUp = playing && Game.hack != null
                     hackScene.update(dt, hackUp)
-                    // The last two jobs are routed across the world: the map takes the console's place.
-                    val mapUp = hackUp && com.jamesashley.agentjones.scene.Hack.mapStage() != null
-                    show(HACK_CONSOLE, hackUp && !mapUp, com.jamesashley.agentjones.scene.Hack.console())
-                    show(HACK_MAP, mapUp, com.jamesashley.agentjones.scene.Hack.map())
-                    for (i in 0 until 3) {
-                        val at = com.jamesashley.agentjones.scene.Hack.card(i, HACK_CARD_DP.first * Layout.mPerDp + 0.03f)
-                        val on = hackUp && Game.hacking && !Game.hackWorking
-                        panels[hackCard(i)]?.move(if (on) at else PARKED, Layout.facing(at))
-                        if (on) com.jamesashley.agentjones.scene.Blockers.panel(at, HACK_CARD_DP.first * Layout.mPerDp, HACK_CARD_DP.second * Layout.mPerDp)
-                    }
+                    hackPuzzle[0]?.update(dt, hackUp)
+                    show(HACK_CONSOLE, hackUp, com.jamesashley.agentjones.scene.Hack.console())
                     for (i in 0 until HackText.SLOTS) {
                         val on = hackUp && com.jamesashley.agentjones.scene.Hack.open(i) != null
                         termScale[i] = (termScale[i] + (if (on) dt else -dt) / 0.16f).coerceIn(0f, 1f)
@@ -679,8 +672,8 @@ fun GameScreen() {
                     } else hands.tips.toList()
                     nw.update(dt, runUp, d?.at, d?.hunters?.toList() ?: emptyList(), Game.running, tips)
                     if (runUp != null) neck.follow(com.jamesashley.agentjones.scene.Gaze.eye, com.jamesashley.agentjones.scene.Gaze.yaw)
-                    Game.buzz(dt, if (Game.paused) 0f else nw.hum, nw.humGuarded, nw.humAt)
-                    Game.sizzle(if (Game.paused) 0f else nw.beam, nw.beamAt, nw.beamNasty)
+                    if (Game.paused) Game.static(dt, 0f, 0f, 0f, null, false)
+                    else Game.static(dt, nw.hiss, nw.contact, nw.rub, nw.staticAt, nw.staticNasty)
 
                     for (k in 0..1) {
                         val pin = pinches[k]; val h = held[k]

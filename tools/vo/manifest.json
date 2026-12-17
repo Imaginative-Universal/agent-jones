@@ -29663,70 +29663,6 @@
    }
   ]
  },
- "c6_j_scraper_en_a": {
-  "text": "Four million posts to read just one. And every download is a footprint.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_scraper_en_a_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_scraper_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 6.5,
-    "heard": "Four million posts to read just one, and every download is a footprint.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 6.83,
-    "heard": "Four million posts to read just one, and every download is a footprint.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 6.59,
-    "heard": "Four million posts to read, just one, and every download is a footprint.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_brute_en_a": {
-  "text": "Ten thousand wrong passwords is not quiet. And it's the wrong door.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_brute_en_a_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_brute_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 5.9,
-    "heard": "Ten thousand wrong passwords is not quiet, and it's the wrong door.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 6.18,
-    "heard": "Ten thousand wrong passwords is not quiet, and it's the wrong door.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 6.18,
-    "heard": "Ten thousand wrong passwords is not quiet, and it's the wrong door.",
-    "diffs": []
-   }
-  ]
- },
  "c6_j_found_1_en_a": {
   "text": "Low bits of the timestamps. Under the three words, somebody hid a room and a deadline.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
@@ -29761,70 +29697,6 @@
    }
   ]
  },
- "c6_j_phisher_en_a": {
-  "text": "We don't do that. We read what's there. We don't lie to people to get more.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_phisher_en_a_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_phisher_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 5.9,
-    "heard": "We don't do that. We read what's there. We don't lie to people to get more.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 6.36,
-    "heard": "We don't do that. We read what's there. We don't lie to people to get more.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 5.85,
-    "heard": "We don't do that. We read what's there. We don't lie to people to get more.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_scraper_2_en_a": {
-  "text": "The route is written on the message itself. No need to carry off the building.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_scraper_2_en_a_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_scraper_2_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 5.53,
-    "heard": "The route is written on the message itself. No need to carry off the building.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_2_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 5.99,
-    "heard": "The route is written on the message itself. No need to carry off the building.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_2_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 5.71,
-    "heard": "The route is written on the message itself. No need to carry off the building.",
-    "diffs": []
-   }
-  ]
- },
  "c6_j_found_2_en_a": {
   "text": "Six relays, and the last one didn't cover its tracks. Deepwell Labs.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
@@ -29853,70 +29725,6 @@
     "score": 1.0,
     "seconds": 6.41,
     "heard": "Six relays, and the last one didn't cover its tracks. Deepwell Labs.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_brute_2_en_a": {
-  "text": "Knock that loud and the whole building is going to notice.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_brute_2_en_a_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_brute_2_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 3.81,
-    "heard": "Knock that loud and the whole building is going to notice.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_2_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.04,
-    "heard": "Knock that loud and the whole building is going to notice.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_2_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 3.85,
-    "heard": "Knock that loud, and the whole building is going to notice.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_phisher_2_en_a": {
-  "text": "No. Nobody gets fooled tonight.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_phisher_2_en_a_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_phisher_2_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 2.65,
-    "heard": "No, nobody gets fooled tonight.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_2_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 2.69,
-    "heard": "No, nobody gets fooled tonight.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_2_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 2.41,
-    "heard": "No, nobody gets fooled tonight.",
     "diffs": []
    }
   ]
@@ -29981,38 +29789,6 @@
     "score": 1.0,
     "seconds": 4.92,
     "heard": "A key in plain sight is bait. It stays where it is.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_brute_3_en_a": {
-  "text": "A week of noise for a door that may already be open. Look first.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_brute_3_en_a_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_brute_3_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 5.53,
-    "heard": "A week of noise for a door that may already be open. Look first.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_3_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 5.94,
-    "heard": "A week of noise for a door that may already be open. Look first.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_3_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 6.04,
-    "heard": "A week of noise for a door that may already be open. Look first.",
     "diffs": []
    }
   ]
@@ -30113,38 +29889,6 @@
    }
   ]
  },
- "c6_j_onehop_en_a": {
-  "text": "One hop is a signpost, and it points at us.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_onehop_en_a_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_onehop_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 3.67,
-    "heard": "One hop is a signpost, and it points at us.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_onehop_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 3.58,
-    "heard": "One hop is a signpost, and it points at us.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_onehop_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 3.2,
-    "heard": "One hop is a signpost, and it points at us.",
-    "diffs": []
-   }
-  ]
- },
  "c6_j_door_en_a": {
   "text": "That guest account is our back door. But I'm not walking up to it in a straight line.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
@@ -30205,70 +29949,6 @@
     "score": 1.0,
     "seconds": 11.94,
     "heard": "Four rented servers in four different cities in four different countries, paid for with untraceable currency, all to knock on just one door.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_kill_en_a": {
-  "text": "Then we came all this way for nothing. Hold the door.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_kill_en_a_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_kill_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.64,
-    "heard": "Then we came all this way for nothing. Hold the door.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_kill_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.27,
-    "heard": "Then we came all this way for nothing. Hold the door.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_kill_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 3.9,
-    "heard": "Then we came all this way for nothing. Hold the door.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_counter_en_a": {
-  "text": "We don't break things. Breaking things tells them exactly who to go looking for.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_counter_en_a_1.wav",
-  "takes": [
-   {
-    "take": "c6_j_counter_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 6.36,
-    "heard": "We don't break things. Breaking things tells them exactly who to go looking for.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_counter_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 5.94,
-    "heard": "We don't break things. Breaking things tells them exactly who to go looking for.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_counter_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 6.55,
-    "heard": "We don't break things. Breaking things tells them exactly who to go looking for.",
     "diffs": []
    }
   ]
@@ -30433,70 +30113,6 @@
    }
   ]
  },
- "c6_j_scraper_en_b": {
-  "text": "Four million posts to read just one. And every download is a footprint.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_scraper_en_b_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_scraper_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.5,
-    "heard": "Four million posts to read just one, and every download is a footprint.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.92,
-    "heard": "Four million posts to read just one, and every download is a footprint.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 4.69,
-    "heard": "Four million posts to read just one, and every download is a footprint.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_brute_en_b": {
-  "text": "Ten thousand wrong passwords is not quiet. And it's the wrong door.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_brute_en_b_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_brute_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.74,
-    "heard": "Ten thousand wrong passwords is not quiet, and it's the wrong door.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.74,
-    "heard": "Ten thousand wrong passwords is not quiet, and it's the wrong door.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 4.55,
-    "heard": "Ten thousand wrong passwords is not quiet, and it's the wrong door.",
-    "diffs": []
-   }
-  ]
- },
  "c6_j_found_1_en_b": {
   "text": "Low bits of the timestamps. Under the three words, somebody hid a room and a deadline.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
@@ -30535,70 +30151,6 @@
    }
   ]
  },
- "c6_j_phisher_en_b": {
-  "text": "We don't do that. We read what's there. We don't lie to people to get more.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_phisher_en_b_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_phisher_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 5.02,
-    "heard": "We don't do that. We read what's there. We don't lie to people to get more.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.88,
-    "heard": "We don't do that. We read what's there. We don't lie to people to get more.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 4.74,
-    "heard": "We don't do that. We read what's there. We don't lie to people to get more.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_scraper_2_en_b": {
-  "text": "The route is written on the message itself. No need to carry off the building.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_scraper_2_en_b_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_scraper_2_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.04,
-    "heard": "The route is written on the message itself. No need to carry off the building.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_2_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.5,
-    "heard": "The route is written on the message itself. No need to carry off the building.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_2_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 4.18,
-    "heard": "The route is written on the message itself. No need to carry off the building.",
-    "diffs": []
-   }
-  ]
- },
  "c6_j_found_2_en_b": {
   "text": "Six relays, and the last one didn't cover its tracks. Deepwell Labs.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
@@ -30627,70 +30179,6 @@
     "score": 1.0,
     "seconds": 4.23,
     "heard": "Six relays, and the last one didn't cover its tracks. Deepwell Labs.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_brute_2_en_b": {
-  "text": "Knock that loud and the whole building is going to notice.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_brute_2_en_b_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_brute_2_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 3.07,
-    "heard": "Knock that loud and the whole building is going to notice.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_2_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 3.07,
-    "heard": "Knock that loud, and the whole building is going to notice.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_2_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 3.3,
-    "heard": "Knock that loud and the whole building is going to notice.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_phisher_2_en_b": {
-  "text": "No. Nobody gets fooled tonight.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_phisher_2_en_b_1.wav",
-  "takes": [
-   {
-    "take": "c6_j_phisher_2_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 1.81,
-    "heard": "No, nobody gets fooled tonight.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_2_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 1.58,
-    "heard": "No, nobody gets fooled tonight.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_2_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 1.58,
-    "heard": "No, nobody gets fooled tonight.",
     "diffs": []
    }
   ]
@@ -30759,38 +30247,6 @@
    }
   ]
  },
- "c6_j_brute_3_en_b": {
-  "text": "A week of noise for a door that may already be open. Look first.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_brute_3_en_b_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_brute_3_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.37,
-    "heard": "A week of noise for a door that may already be open. Look first.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_3_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 3.99,
-    "heard": "A week of noise for a door that may already be open? Look first.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_3_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 3.95,
-    "heard": "A week of noise for a door that may already be open? Look first.",
-    "diffs": []
-   }
-  ]
- },
  "c6_j_found_4_en_b": {
   "text": "A read-only account that someone forgot to close. And lying next to it is an admin key. Hmm. I wonder which one is the trap? I think I'll take the first and leave the second.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
@@ -30855,38 +30311,6 @@
    }
   ]
  },
- "c6_j_onehop_en_b": {
-  "text": "One hop is a signpost, and it points at us.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_onehop_en_b_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_onehop_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 2.28,
-    "heard": "One hop is a signpost, and it points at us.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_onehop_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 2.28,
-    "heard": "One hop is a signpost, and it points at us.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_onehop_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 2.23,
-    "heard": "One hop is a signpost, and it points at us.",
-    "diffs": []
-   }
-  ]
- },
  "c6_j_door_en_b": {
   "text": "That guest account is our back door. But I'm not walking up to it in a straight line.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
@@ -30947,70 +30371,6 @@
     "score": 1.0,
     "seconds": 9.61,
     "heard": "Four rented servers in four different cities in four different countries, paid for with untraceable currency, all to knock on just one door.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_kill_en_b": {
-  "text": "Then we came all this way for nothing. Hold the door.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_kill_en_b_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_kill_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 3.25,
-    "heard": "Then we came all this way for nothing. Hold the door.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_kill_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 3.2,
-    "heard": "Then we came all this way for nothing. Hold the door.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_kill_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 3.02,
-    "heard": "Then we came all this way for nothing. Hold the door.",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_counter_en_b": {
-  "text": "We don't break things. Breaking things tells them exactly who to go looking for.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_counter_en_b_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_counter_en_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.69,
-    "heard": "We don't break things. Breaking things tells them exactly who to go looking for.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_counter_en_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.83,
-    "heard": "We don't break things. Breaking things tells them exactly who to go looking for.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_counter_en_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 4.83,
-    "heard": "We don't break things. Breaking things tells them exactly who to go looking for.",
     "diffs": []
    }
   ]
@@ -32477,150 +31837,6 @@
    }
   ]
  },
- "c6_j_scraper_zh_a": {
-  "text": "为了读一帖去抓四百万帖。每下载一次，就留一个脚印。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_scraper_zh_a_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_scraper_zh_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 5.84,
-    "heard": "为了毒一帖，去抓四百万帖。每下载一次，就留一个脚印。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_zh_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 6.24,
-    "heard": "为了毒一帖，去抓四百万帖，每下载一次，就留一个脚印。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_zh_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 6.56,
-    "heard": "为了读一帖去抓四百万帖，每下载一次就留一个脚印。",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_scraper_zh_b": {
-  "text": "为了读一帖去抓四百万帖。每下载一次，就留一个脚印。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_scraper_zh_b_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_scraper_zh_b_0.wav",
-    "seed": 701,
-    "score": 0.93,
-    "seconds": 6.16,
-    "heard": "为了读一帖，去抓400万帖。每下载一次，就留一个脚印。",
-    "diffs": [
-     "si bai -> 400"
-    ]
-   },
-   {
-    "take": "c6_j_scraper_zh_b_1.wav",
-    "seed": 702,
-    "score": 0.93,
-    "seconds": 5.84,
-    "heard": "为了毒一帖去抓400万帖，每下载一次就留一个脚印。",
-    "diffs": [
-     "si bai -> 400"
-    ]
-   },
-   {
-    "take": "c6_j_scraper_zh_b_2.wav",
-    "seed": 703,
-    "score": 0.93,
-    "seconds": 5.6,
-    "heard": "为了毒一帖去抓 400万帖，每下载一次就留一个脚印。",
-    "diffs": [
-     "si bai -> 400"
-    ]
-   }
-  ]
- },
- "c6_j_brute_zh_a": {
-  "text": "一万个错误密码可不安静。而且那扇门也不对。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_brute_zh_a_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_brute_zh_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 5.36,
-    "heard": "一万个错误密码可不安静，而且那扇门也不对。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_zh_a_1.wav",
-    "seed": 702,
-    "score": 0.947,
-    "seconds": 5.52,
-    "heard": "1万个错误密码可不安静，而且那扇门也不对。",
-    "diffs": [
-     "yi -> 1"
-    ]
-   },
-   {
-    "take": "c6_j_brute_zh_a_2.wav",
-    "seed": 703,
-    "score": 0.947,
-    "seconds": 4.64,
-    "heard": "1万个错误密码可不安静，而且那扇门也不对。",
-    "diffs": [
-     "yi -> 1"
-    ]
-   }
-  ]
- },
- "c6_j_brute_zh_b": {
-  "text": "一万个错误密码可不安静。而且那扇门也不对。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_brute_zh_b_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_brute_zh_b_0.wav",
-    "seed": 701,
-    "score": 0.947,
-    "seconds": 5.28,
-    "heard": "1万个错误密码可不安静，而且那扇门也不对。",
-    "diffs": [
-     "yi -> 1"
-    ]
-   },
-   {
-    "take": "c6_j_brute_zh_b_1.wav",
-    "seed": 702,
-    "score": 0.947,
-    "seconds": 4.72,
-    "heard": "1万个错误密码可不安静，而且那扇门也不对。",
-    "diffs": [
-     "yi -> 1"
-    ]
-   },
-   {
-    "take": "c6_j_brute_zh_b_2.wav",
-    "seed": 703,
-    "score": 0.947,
-    "seconds": 4.32,
-    "heard": "1万个错误密码可不安静，而且那扇门也不对。",
-    "diffs": [
-     "yi -> 1"
-    ]
-   }
-  ]
- },
  "c6_j_found_1_zh_a": {
   "text": "时间戳的低位。在那三个词底下，有人还藏了一个房间和一个期限。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
@@ -32688,136 +31904,6 @@
     "diffs": [
      "di -> de"
     ]
-   }
-  ]
- },
- "c6_j_phisher_zh_a": {
-  "text": "我们不干这个。有什么就读什么。不靠骗人去多拿。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_phisher_zh_a_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_phisher_zh_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.8,
-    "heard": "我们不干这个，有什么就读什么，不靠骗人去多拿。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_zh_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.96,
-    "heard": "我们不干这个，有什么就赌什么，不靠骗人去多拿。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_zh_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 4.48,
-    "heard": "我们不干这个，有什么就读什么，不靠骗人去多拿。",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_phisher_zh_b": {
-  "text": "我们不干这个。有什么就读什么。不靠骗人去多拿。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_phisher_zh_b_1.wav",
-  "takes": [
-   {
-    "take": "c6_j_phisher_zh_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 6.88,
-    "heard": "我们不干这个，有什么就读什么，不靠骗人去多拿。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_zh_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.72,
-    "heard": "我们不干这个，有什么就读什么，不靠骗人去多拿。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_zh_b_2.wav",
-    "seed": 703,
-    "score": 0.95,
-    "seconds": 4.16,
-    "heard": "我们不干这个，有什么就读什么，不靠骗人去多难。",
-    "diffs": [
-     "na -> nan"
-    ]
-   }
-  ]
- },
- "c6_j_scraper_2_zh_a": {
-  "text": "路线就写在消息上。用不着把整栋楼搬走。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_scraper_2_zh_a_1.wav",
-  "takes": [
-   {
-    "take": "c6_j_scraper_2_zh_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.24,
-    "heard": "路线就写在消息上，用不着把整栋楼搬走。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_2_zh_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.16,
-    "heard": "路线就写在消息上，用不着把整栋楼搬走。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_2_zh_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 4.64,
-    "heard": "路线就写在消息上，用不着把整栋楼搬走。",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_scraper_2_zh_b": {
-  "text": "路线就写在消息上。用不着把整栋楼搬走。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_scraper_2_zh_b_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_scraper_2_zh_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 3.84,
-    "heard": "路线就写在消息上，用不着把整栋楼搬走。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_2_zh_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 3.76,
-    "heard": "路线就写在消息上，用不着把整栋楼搬走。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_scraper_2_zh_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 3.6,
-    "heard": "路线就写在消息上，用不着把整栋楼搬走。",
-    "diffs": []
    }
   ]
  },
@@ -32896,142 +31982,6 @@
      "ji -> jie",
      "tiao -> piao"
     ]
-   }
-  ]
- },
- "c6_j_brute_2_zh_a": {
-  "text": "敲这么响，整栋楼都会注意到。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_brute_2_zh_a_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_brute_2_zh_a_0.wav",
-    "seed": 701,
-    "score": 0.917,
-    "seconds": 3.28,
-    "heard": "敲这么响，整栋楼都会注意的。",
-    "diffs": [
-     "dao -> de"
-    ]
-   },
-   {
-    "take": "c6_j_brute_2_zh_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 3.36,
-    "heard": "敲这么响，整栋楼都会注意到。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_2_zh_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 3.2,
-    "heard": "敲这么响，整栋楼都会注意到。",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_brute_2_zh_b": {
-  "text": "敲这么响，整栋楼都会注意到。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_brute_2_zh_b_1.wav",
-  "takes": [
-   {
-    "take": "c6_j_brute_2_zh_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 2.56,
-    "heard": "敲这么响，整栋楼都会注意到。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_2_zh_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 2.4,
-    "heard": "敲这么响，整栋楼都会注意到。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_2_zh_b_2.wav",
-    "seed": 703,
-    "score": 0.917,
-    "seconds": 2.48,
-    "heard": "敲这么响，整栋楼都会注意的。",
-    "diffs": [
-     "dao -> de"
-    ]
-   }
-  ]
- },
- "c6_j_phisher_2_zh_a": {
-  "text": "不。今晚谁也不骗。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_phisher_2_zh_a_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_phisher_2_zh_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 2.64,
-    "heard": "不，今晚谁也不骗。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_2_zh_a_1.wav",
-    "seed": 702,
-    "score": 0.923,
-    "seconds": 1.68,
-    "heard": "今晚谁也不骗。",
-    "diffs": [
-     "bu -> -"
-    ]
-   },
-   {
-    "take": "c6_j_phisher_2_zh_a_2.wav",
-    "seed": 703,
-    "score": 0.923,
-    "seconds": 1.44,
-    "heard": "今晚谁也不骗。",
-    "diffs": [
-     "bu -> -"
-    ]
-   }
-  ]
- },
- "c6_j_phisher_2_zh_b": {
-  "text": "不。今晚谁也不骗。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_phisher_2_zh_b_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_phisher_2_zh_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 1.68,
-    "heard": "不，今晚谁也不骗。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_2_zh_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 1.84,
-    "heard": "不，今晚谁也不骗。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_phisher_2_zh_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 4.08,
-    "heard": "不，今晚谁也不骗。",
-    "diffs": []
    }
   ]
  },
@@ -33187,72 +32137,6 @@
    }
   ]
  },
- "c6_j_brute_3_zh_a": {
-  "text": "为一扇也许本来就开着的门吵上一个星期。先看看。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_brute_3_zh_a_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_brute_3_zh_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 6.32,
-    "heard": "为一扇也许本来就开着的门吵上一个星期。先看看。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_3_zh_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 6.48,
-    "heard": "为一扇也许本来就开着的门吵上一个星期。先看看。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_3_zh_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 6.0,
-    "heard": "微移扇也许本来就开着的门吵上一个星期。先看看。",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_brute_3_zh_b": {
-  "text": "为一扇也许本来就开着的门吵上一个星期。先看看。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_brute_3_zh_b_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_brute_3_zh_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 8.08,
-    "heard": "为一扇也许本来就开着的门吵上一个星期。先看看。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_brute_3_zh_b_1.wav",
-    "seed": 702,
-    "score": 0.952,
-    "seconds": 5.52,
-    "heard": "喂一下也许本来就开着的门，吵上一个星期。先看看。",
-    "diffs": [
-     "shan -> xia"
-    ]
-   },
-   {
-    "take": "c6_j_brute_3_zh_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 8.24,
-    "heard": "为一扇也许本来就开着的门吵上一个星期。先看看。",
-    "diffs": []
-   }
-  ]
- },
  "c6_j_found_4_zh_a": {
   "text": "一个有人忘了关的只读账号。旁边还躺着一把管理员钥匙。嗯。哪个才是陷阱呢？我想我拿前一个，后一个不碰。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
@@ -33384,72 +32268,6 @@
     "diffs": [
      "lian -> dian"
     ]
-   }
-  ]
- },
- "c6_j_onehop_zh_a": {
-  "text": "只跳一次，那就是一块路牌，指的还是咱们。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_onehop_zh_a_1.wav",
-  "takes": [
-   {
-    "take": "c6_j_onehop_zh_a_0.wav",
-    "seed": 701,
-    "score": 0.941,
-    "seconds": 4.32,
-    "heard": "事挑一次，那就是一块路牌，指的还是咱们。",
-    "diffs": [
-     "zhi -> shi"
-    ]
-   },
-   {
-    "take": "c6_j_onehop_zh_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.08,
-    "heard": "只挑一次，那就是一块路牌，指的还是咱们。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_onehop_zh_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 4.24,
-    "heard": "只跳一次，那就是一块路牌，指的还是咱们。",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_onehop_zh_b": {
-  "text": "只跳一次，那就是一块路牌，指的还是咱们。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_onehop_zh_b_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_onehop_zh_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.48,
-    "heard": "只跳一次，那就是一块路牌，指的还是咱们。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_onehop_zh_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 3.84,
-    "heard": "只跳一次，那就是一块路牌，指的还是咱们。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_onehop_zh_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 3.44,
-    "heard": "只跳一次，那就是一块路牌，指的还是咱们。",
-    "diffs": []
    }
   ]
  },
@@ -33592,134 +32410,6 @@
      "si -> 4",
      "si -> 4"
     ]
-   }
-  ]
- },
- "c6_j_kill_zh_a": {
-  "text": "那咱们就白跑这一趟了。把门顶住。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_kill_zh_a_1.wav",
-  "takes": [
-   {
-    "take": "c6_j_kill_zh_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 3.04,
-    "heard": "那咱们就白跑这一趟了。把门顶住。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_kill_zh_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 2.96,
-    "heard": "那咱们就白跑这一趟了。把门顶住。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_kill_zh_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 3.28,
-    "heard": "那咱们就白跑这一趟了。把门顶住。",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_kill_zh_b": {
-  "text": "那咱们就白跑这一趟了。把门顶住。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_kill_zh_b_1.wav",
-  "takes": [
-   {
-    "take": "c6_j_kill_zh_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 3.44,
-    "heard": "那咱们就白跑这一趟了。把门顶住。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_kill_zh_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 2.8,
-    "heard": "那咱们就白跑这一趟了。把门顶住。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_kill_zh_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 3.04,
-    "heard": "那咱们就白跑这一趟了。把门顶住。",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_counter_zh_a": {
-  "text": "我们不搞破坏。搞破坏等于告诉他们该去找谁。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_counter_zh_a_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_counter_zh_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 4.64,
-    "heard": "我们不搞破坏，搞破坏等于告诉他们该去找谁。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_counter_zh_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.96,
-    "heard": "我们不搞破坏。搞破坏等于告诉他们该去找谁。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_counter_zh_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 4.96,
-    "heard": "我们不搞破坏，搞破坏等于告诉他们该去找谁。",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_counter_zh_b": {
-  "text": "我们不搞破坏。搞破坏等于告诉他们该去找谁。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_counter_zh_b_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_counter_zh_b_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 3.76,
-    "heard": "我们不搞破坏，搞破坏等于告诉他们该去找谁。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_counter_zh_b_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 4.0,
-    "heard": "我们不搞破坏，搞破坏等于告诉他们该去找谁。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_counter_zh_b_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 3.76,
-    "heard": "我们不搞破坏，搞破坏等于告诉他们该去找谁。",
-    "diffs": []
    }
   ]
  },
@@ -36217,6 +34907,166 @@
     "score": 1.0,
     "seconds": 15.36,
     "heard": "哈！你们这种的，第一个从来不回答任何问题，只把人自己的话加个问号还回去，人们却对他掏心掏肺。去吧，小子，当一回医生。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_rings_slip_en_a": {
+  "text": "Not yet. That's still noise. Line the gaps up, then read.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_rings_slip_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_rings_slip_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.34,
+    "heard": "Not yet. That's still noise. Line the gaps up, then read.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_rings_slip_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.87,
+    "heard": "Not yet. That's still noise. Line the gaps up, then read.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_rings_slip_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.8,
+    "heard": "Not yet. That's still noise. Line the gaps up, then read.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_lattice_trap_en_a": {
+  "text": "That door was a trap. Read the counts before you knock.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_lattice_trap_en_a_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_lattice_trap_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.6,
+    "heard": "That door was a trap. Read the counts before you knock.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_lattice_trap_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.18,
+    "heard": "That door was a trap. Read the counts before you knock.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_lattice_trap_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.6,
+    "heard": "That door was a trap. Read the counts before you knock.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_restart_en_a": {
+  "text": "Too close. They nearly had us. Wipe it and start this job again.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_restart_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_restart_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.36,
+    "heard": "Too close. They nearly had us. Wipe it and start this job again.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_restart_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.78,
+    "heard": "Too close. They nearly had us. Wipe it and start this job again.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_restart_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.41,
+    "heard": "Too close. They nearly had us. Wipe it and start this job again.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_route_watched_en_a": {
+  "text": "That region's watched. Go round it.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_route_watched_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_route_watched_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.02,
+    "heard": "That region's watched. Go round it.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_route_watched_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "That region's watched. Go round it.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_route_watched_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.79,
+    "heard": "That region's watched. Go round it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_decoy_late_en_a": {
+  "text": "Too late for that one. Get ahead of it.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_decoy_late_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_decoy_late_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.83,
+    "heard": "Too late for that one. Get ahead of it.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_decoy_late_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.02,
+    "heard": "Too late for that one. Get ahead of it.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_decoy_late_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.97,
+    "heard": "Too late for that one. Get ahead of it.",
     "diffs": []
    }
   ]
