@@ -386,6 +386,9 @@ fun GameScreen() {
                 val exhibit = com.jamesashley.agentjones.scene.Exhibit(root).apply { build() }
                 scope.launch { exhibit.loadModels() }
                 val ambience = com.jamesashley.agentjones.scene.Ambience(root).apply { build() }
+                // Chapter 4's wizard's study: the lectern under the essay, candles, the armillary sphere, scrolls, drifting pages.
+                val study = com.jamesashley.agentjones.scene.Study(root)
+                scope.launch { study.loadModels() }
                 val hackScene = com.jamesashley.agentjones.scene.Hack(root).apply { onSound = { cue, v, pan, rate -> Game.outsideSound(cue, v, pan, rate) } }
                 val termScale = FloatArray(HackText.SLOTS)
                 hackPuzzle[0] = com.jamesashley.agentjones.scene.HackPuzzle(root, context.assets)
@@ -653,6 +656,8 @@ fun GameScreen() {
                     ambience.update(dt, if (playing) Game.look else null, if (playing) Game.prop else null, boardUp != null || bd.lingering, bd.progress,
                         // The hanging piece: chapters 3 to 5 (index 2..4), not in the dark, a blackout or a time lapse.
                         hang = playing && Game.chapterIndex in 2..4 && Game.look != Look.DARK && !Game.blackout && Game.lapse == null && Game.card == null)
+                    study.update(dt, playing && Game.look == Look.LIBRARY && !Game.blackout, Layout.doc(), bd.docTurn(library = true), bd.docW(), bd.docH(),
+                        boardUp != null, Layout.eye, Layout.floor)
                     val runUp = if (playing) Game.run else null
                     bd.update(dt, boardUp, Game.look, d?.placed ?: emptySet(), Game.placing)
                     if (Game.hoverSlot != bd.hover) Game.hoverSlot = bd.hover

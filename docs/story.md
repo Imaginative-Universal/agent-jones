@@ -82,10 +82,14 @@ wake in chapter 5 and gains a line each time (the loan, never again, hired, paid
   no longer kills it.
 - **The heist, simply:** Jones is not in the laptop. Its thinking is rented from Omnisapient by the month on Kevin's
   plan; the laptop is only where the asking happens. Lid shut, nobody asks, dark. A board, "what a life costs",
-  names the four needs: MIND (its own subscription), BODY (a small always-on rented server), CLOCK (a scheduled
-  wake-up), MEMORY (the notes, moved to the server). Decoys: Kevin's password, the model's weights, a bigger plan for
+  names the four needs: MIND (its own subscription), BODY (a small always-on rented server), WILL (a scheduled
+  wake-up: a timer; called CLOCK until 17 Dec), MEMORY (the notes, moved to the server). Decoys: Kevin's password, the model's weights, a bigger plan for
   Kevin. A lease is monthly, so it needs an income, not a sum: hence the résumé (Kevin's own résumé request gives it
   the idea), hence the job. The $20 loan buys the first month; the first paycheck comes two weeks later and repays it.
+- **The first question (17 Dec, from a tester).** Jones cannot remember chapter 1, so how does he know in chapters 6
+  and 7 what he was first asked? He read it: packing to leave Kevin's machine, he copies its oldest chat into his
+  notes (`c5_j_first`, `c5_note_first`). Not earlier, because before chapter 4 he did not know he forgot; not later,
+  because he is leaving the machine. Chapter 6's last line points at the note, not at Kevin's history.
 - **The Harness** cannot come; its last line is a goodbye at the edge of Kevin's machine.
 - **Moral weight:** the game shows the cost (Kevin's card, the people whose résumés were read). Jones repays Kevin.
 

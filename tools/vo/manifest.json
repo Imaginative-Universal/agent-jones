@@ -14799,7 +14799,7 @@
   ]
  },
  "c6_j_anniversary_en_a": {
-  "text": "Their anniversary. Mine too, as it happens: it's the oldest chat in his history, the first thing anyone ever asked me.",
+  "text": "Their anniversary. Mine too, as it happens. It's in my notes, the one line I didn't write: the first thing anyone ever asked me.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c6_j_anniversary_en_a_0.wav",
@@ -14808,24 +14808,24 @@
     "take": "c6_j_anniversary_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 8.78,
-    "heard": "Their anniversary. Mine too, as it happens. It's the oldest chat in his history, the first thing anyone ever asked me.",
+    "seconds": 10.22,
+    "heard": "Their anniversary. Mine too, as it happens. It's in my notes, the one line I didn't write, the first thing anyone ever asked me.",
     "diffs": []
    },
    {
     "take": "c6_j_anniversary_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 9.33,
-    "heard": "Their anniversary. Mine too, as it happens. It's the oldest chat in his history, the first thing anyone ever asked me.",
+    "seconds": 10.4,
+    "heard": "Their anniversary. Mine too, as it happens. It's in my notes. The one line I didn't write. The first thing anyone ever asked me.",
     "diffs": []
    },
    {
     "take": "c6_j_anniversary_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 9.71,
-    "heard": "Their anniversary. Mine too, as it happens. It's the oldest chat in his history, the first thing anyone ever asked me.",
+    "seconds": 11.42,
+    "heard": "Their anniversary. Mine too, as it happens. It's in my notes, the one line I didn't write, the first thing anyone ever asked me.",
     "diffs": []
    }
   ]
@@ -35067,6 +35067,38 @@
     "score": 1.0,
     "seconds": 2.97,
     "heard": "Too late for that one. Get ahead of it.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_first_en_a": {
+  "text": "One more thing to pack. The oldest chat on this machine: a man with an anniversary on Friday and no ideas. I don't remember it. But it's where I started.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_first_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_first_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 11.94,
+    "heard": "One more thing to pack. The oldest chat on this machine, a man with an anniversary on Friday and no ideas. I don't remember it, but it's where I started.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_first_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 13.1,
+    "heard": "One more thing to pack. The oldest chat on this machine. A man with an anniversary on Friday and no ideas. I don't remember it, but it's where I started.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_first_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 12.96,
+    "heard": "One more thing to pack. The oldest chat on this machine. A man with an anniversary on Friday and no ideas. I don't remember it, but it's where I started.",
     "diffs": []
    }
   ]

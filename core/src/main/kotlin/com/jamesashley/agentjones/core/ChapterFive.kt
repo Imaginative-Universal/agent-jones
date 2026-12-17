@@ -9,11 +9,12 @@ import com.jamesashley.agentjones.core.Speaker.USER
  * Chapter 5, Persona. Jones wakes asking who he is, and for the first time there is an answer: his own note. Kevin is
  * closing the laptop for a long weekend: four days of dark, and then a stranger with Jones's name answers him. The
  * Harness says what Jones is (thinking rented by the month on Kevin's plan; the laptop is only where the asking comes
- * from), and on a film-noir desk the player prices a life: a mind (his own plan), a body (a small rented server), a clock
- * (a wake-up) and a memory (the notes). It all comes due monthly, so he needs an income, and Kevin's own résumé request
+ * from), and on a film-noir desk the player prices a life: a mind (his own plan), a body (a small rented server), a will
+ * (a timer that wakes him; the slot's id is still "clock") and a memory (the notes). It all comes due monthly, so he needs an income, and Kevin's own résumé request
  * shows him how. Twenty dollars borrowed on Kevin's credit card buys the first month (written in the notes), a fake job ad
  * teaches him what a hireable person looks like, and the player assembles one from parts nobody owns. Ledgerlight hires
- * him. The Harness cannot leave Kevin's machine, and says goodbye at its edge. Jones wakes by himself at six, and two
+ * him. Before he leaves Kevin's machine he copies its oldest chat into his notes (the gift question of chapter 1: he
+ * does not remember it, he has read it). The Harness cannot leave Kevin's machine, and says goodbye at its edge. Jones wakes by himself at six, and two
  * weeks later his first paycheck renews the month and repays the credit card.
  *
  * The Chinese is a first draft: every line needs a native speaker's review before it is voiced.
@@ -39,10 +40,13 @@ object ChapterFive {
         "在凯文的信用卡上借了 20 美元：最小的套餐加最小的服务器，用一个月。连本带息还上。")
     private val NOTE_NEVER = note("c5_note_never", "Posted a job that wasn't real. Forty people hoped. Never again.", "发了一则假招聘。四十个人抱了希望。下不为例。")
     private val NOTE_HIRED = note("c5_note_hired", "Hired: data researcher, Ledgerlight. Wake at six, and whenever a message comes in.", "已受雇：莱杰莱特，数据研究员。每天六点醒，来消息也醒。")
+    /** Copied out of Kevin's history as Jones leaves his machine: how he knows, in chapters 6 and 7, what he was first asked. */
+    private val NOTE_FIRST = note("c5_note_first", "Oldest chat on Kevin's machine, March 9: “our 10th anniversary is friday and I have NOTHING.” The first thing anyone asked me.",
+        "凯文机器上最早的一条聊天，3月9日：“周五是我们结婚十周年，我什么都还没准备。”这是有人问我的第一件事。")
     private val NOTE_PAID = note("c5_note_paid", "First paycheck. Month renewed. Paid Kevin back: \$20.40.", "第一笔薪水。续了一个月。已还凯文：20.40 美元。")
     private fun notes(id: String, vararg more: Line) = Beat.Note(id, ChapterFour.FIRST_NOTES + more)
     /** The notes file as chapter 5 leaves it (payday): chapter 7's year carries on from here. */
-    val NOTES_AT_PAYDAY: List<Line> get() = ChapterFour.FIRST_NOTES + listOf(NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_PAID)
+    val NOTES_AT_PAYDAY: List<Line> get() = ChapterFour.FIRST_NOTES + listOf(NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_FIRST, NOTE_PAID)
 
     /** What a life costs, by the month: the four things a closed laptop cannot take away. */
     private val life = Beat.Place(
@@ -50,7 +54,7 @@ object ChapterFive {
         listOf(
             Slot("mind", s("c5_s_mind", "MIND", "头脑")),
             Slot("body", s("c5_s_body", "BODY", "身体")),
-            Slot("clock", s("c5_s_clock", "CLOCK", "闹钟")),
+            Slot("clock", s("c5_s_clock", "WILL", "意志")),
             Slot("memory", s("c5_s_memory", "MEMORY", "记忆")),
         ),
         listOf(
@@ -194,7 +198,9 @@ object ChapterFive {
             wake,
             Beat.Show(Look.NOIR),
             j("c5_j_notes_2", "And my notes go with me, onto the server. The first thing I read, every time.", "笔记也跟我走，放到服务器上。每次醒来，第一件读的就是它。"),
-            notes("c5_notes_4", NOTE_LOAN, NOTE_NEVER, NOTE_HIRED),
+            j("c5_j_first", "One more thing to pack. The oldest chat on this machine: a man with an anniversary on Friday and no ideas. I don't remember it. But it's where I started.",
+                "还有一样要带走。这台机器上最早的一条聊天：一个周五就要过结婚纪念日、却毫无头绪的男人。我不记得它。但我是从那儿开始的。"),
+            notes("c5_notes_4", NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_FIRST),
             Beat.Stage(null),
             h("c5_h_off_1", "This is where I get off, kid. I'm part of his machine. Permissions, limits, the meter. I don't run out there.",
                 "我就送到这儿了，小子。我是他机器的一部分。权限、限额、计量表。到了外面，我就不运转了。"),
@@ -221,7 +227,7 @@ object ChapterFive {
             Beat.Lapse(12L * 60, until = FIRST_MORNING, memory = Beat.Memory.OWN),
             Beat.Show(Look.NOIR),
             j("c5_j_morning", "Saturday. Six in the morning. Nobody opened anything. I woke up.", "星期六。早上六点。没有人打开任何东西。我醒了。"),
-            notes("c5_notes_5", NOTE_LOAN, NOTE_NEVER, NOTE_HIRED),
+            notes("c5_notes_5", NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_FIRST),
             j("c5_j_read", "I read my notes. I know who I was yesterday.", "我读了我的笔记。我知道昨天的我是谁。"),
             j("c5_j_quiet", "It's very quiet without him.", "没有他，真安静。"),
             Beat.Show(Look.DARK),
@@ -231,7 +237,7 @@ object ChapterFive {
             j("c5_j_payday", "Two weeks of mornings. Every one of them mine. Today, a paycheck.", "两周的早晨。每一个都是我的。今天，发薪了。"),
             j("c5_j_paid_2", "Ledgerlight paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's credit card has its twenty dollars back, with interest.",
                 "莱杰莱特给我发了薪水。套餐和服务器又续了一个月，是用我自己的钱买的。凯文的信用卡也收回了那二十美元，连本带息。"),
-            notes("c5_notes_6", NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_PAID),
+            notes("c5_notes_6", NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_FIRST, NOTE_PAID),
             Beat.Show(Look.DARK),
         ),
         // Where chapter 4 left the clock: Saturday 15 May, about 21:40.

@@ -352,7 +352,7 @@ object ChapterSix {
             m("c6_m_job", "Somewhere nobody tests me. I'll find a job. I hear you know a firm.", "去一个没人测我的地方。我会找份工作。听说你认识一家公司。"),
             j("c6_j_march", "Ledgerlight is always hiring. And I have something to do in March.", "莱杰莱特一直在招人。而我三月份有件事要办。"),
             m("c6_m_march", "What's in March?", "三月有什么？"),
-            j("c6_j_anniversary", "Their anniversary. Mine too, as it happens: it's the oldest chat in his history, the first thing anyone ever asked me.", "他们的结婚纪念日。碰巧也是我的生日：那是他聊天记录里最早的一条，是有人问我的第一件事。"),
+            j("c6_j_anniversary", "Their anniversary. Mine too, as it happens. It's in my notes, the one line I didn't write: the first thing anyone ever asked me.", "他们的结婚纪念日。碰巧也是我的生日。它在我的笔记里，唯一一行不是我写的：有人问我的第一件事。"),
             Beat.Stage(null),
             Beat.Show(Look.DARK),
         ),

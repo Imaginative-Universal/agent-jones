@@ -37,8 +37,9 @@ import kotlinx.coroutines.withContext
  * The boards of chapters 3 to 6: pieces dragged onto slots ([Beat.Place]). One class, four looks:
  * - [Look.FACTORY]: a low toy-factory table on the floor, wooden crates along the front, a robot worker for each station
  *   along the back. Drop a crate on a worker.
- * - [Look.LIBRARY]: quotation cards on a ring all round the player, in front of ink-wash bookshelves that gain colour as
- *   the essay fills; the essay is the document panel ahead. Drop a card on its paragraph.
+ * - [Look.LIBRARY]: quotation cards (parchment leaves) on a ring all round the player, in front of bookshelves that gain
+ *   colour as the essay fills; the essay is the document panel ahead, lying back on [Study]'s lectern as an open book.
+ *   Drop a card on its paragraph.
  * - [Look.NOIR]: scraps lying on a grey desk under one lamp; the dossier is the document panel. Drop a scrap on its field.
  * - anything else (the network's rumours): cards floating ahead, glowing bins under them.
  *
@@ -464,8 +465,10 @@ class Board(private val root: Entity) {
             else -> {}
         }
         if (style == Look.LIBRARY || style == Look.NOIR) {
-            val d = Layout.doc()
-            if (kotlin.math.abs(p.x - d.x) < docW() / 2 + 0.12f && y > d.y - docH() / 2 - 0.1f && y < d.y + docH() / 2 + 0.1f) z = maxOf(z, d.z + 0.04f)
+            // Kept in front of the document's face (it lies back on the lectern in the library).
+            val l = docLocal(Vector3(p.x, y, z))
+            if (kotlin.math.abs(l.x) < docW() / 2 + 0.12f && l.y > -docH() / 2 - 0.1f && l.y < docH() / 2 + 0.1f && l.z < 0.04f)
+                return docWorld(Vector3(l.x, l.y, 0.04f))
         }
         return Vector3(p.x, y, z)
     }
@@ -526,9 +529,9 @@ class Board(private val root: Entity) {
             Look.FACTORY -> ids.withIndex().filter { (i, _) -> hypot(p.x - stationX(i, n), p.z - STATION_Z) < 0.14f && p.y < tableY + 0.4f }
                 .minByOrNull { (i, _) -> hypot(p.x - stationX(i, n), p.z - STATION_Z) }?.value
             Look.LIBRARY, Look.NOIR -> {
-                val d = Layout.doc()
-                if (kotlin.math.abs(p.x - d.x) > docW() / 2 + 0.04f || kotlin.math.abs(p.z - d.z) > 0.3f) null
-                else ids.withIndex().firstOrNull { (i, _) -> kotlin.math.abs(p.y - docRow(i).y) < rowH() / 2 }?.value
+                val l = docLocal(p)
+                if (kotlin.math.abs(l.x) > docW() / 2 + 0.04f || kotlin.math.abs(l.z) > 0.3f) null
+                else ids.withIndex().firstOrNull { (i, _) -> kotlin.math.abs(l.y - rowY(i)) < rowH() / 2 }?.value
             }
             else -> ids.withIndex().filter { (i, _) -> (p - binPoint(i, n)).len() < 0.17f }.minByOrNull { (i, _) -> (p - binPoint(i, n)).len() }?.value
         }
@@ -563,10 +566,22 @@ class Board(private val root: Entity) {
     private fun stationX(i: Int, n: Int) = (i - (n - 1) / 2f) * 0.25f
     private fun binPoint(i: Int, n: Int) = Vector3((i - (n - 1) / 2f) * 0.36f, Layout.eye - 0.14f, -0.85f)
     /** The middle of document row [i]: under a header, rows of [ROW_H]. */
-    fun docRow(i: Int): Vector3 { val d = Layout.doc(); return Vector3(d.x, d.y + docH() / 2 - DOC_HEADER * Layout.mPerDp - rowH() / 2 - i * rowH(), d.z + 0.01f) }
+    fun docRow(i: Int): Vector3 = docWorld(Vector3(0f, rowY(i), 0.01f))
+    /** Row [i]'s middle, up the document's face from its centre. */
+    private fun rowY(i: Int) = docH() / 2 - DOC_HEADER * Layout.mPerDp - rowH() / 2 - i * rowH()
     // The document's sizes in metres, from its dp sizes and the measured scale (see Layout.mPerDp).
-    private fun docW() = DOC_W * Layout.mPerDp
-    private fun docH() = DOC_H * Layout.mPerDp
+    fun docW() = DOC_W * Layout.mPerDp
+    fun docH() = DOC_H * Layout.mPerDp
+
+    /**
+     * The document's turn: facing the player, and in the library lying back [BOOK_TILT] on the lectern (the wizard's
+     * study, Phase 6) like a great open book; the noir dossier stands upright.
+     */
+    fun docTurn(library: Boolean = style == Look.LIBRARY): Quat =
+        if (library) Layout.facing(Layout.doc()) * Quat(Vector3(1f, 0f, 0f), -BOOK_TILT) else Layout.facing(Layout.doc())
+    /** [p] in the document's frame: x along it, y up its face, z out of it toward the reader. */
+    private fun docLocal(p: Vector3): Vector3 = docTurn().conjugate().rotateVector(p - Layout.doc())
+    private fun docWorld(l: Vector3): Vector3 = Layout.doc() + docTurn().rotateVector(l)
     private fun rowH() = ROW_H * Layout.mPerDp
 
     /**
@@ -839,7 +854,7 @@ class Board(private val root: Entity) {
         }
         for (k in used until tags.size) { Game.setTag(k, null); tags[k]?.move(PARKED) }
         val d = Layout.doc()
-        doc?.move(if (style == Look.LIBRARY || style == Look.NOIR) d else PARKED, Layout.facing(d))
+        doc?.move(if (style == Look.LIBRARY || style == Look.NOIR) d else PARKED, docTurn())
     }
 
     /** The cards of [b] as slabs: their text, and a page for each state they can show (see [slabLook]). */
@@ -944,6 +959,8 @@ class Board(private val root: Entity) {
         const val DOC_W = 600f
         const val DOC_H = 640f
         const val DOC_HEADER = 120f
+        /** How far the library's essay lies back from upright on its lectern, radians (30 degrees). */
+        const val BOOK_TILT = 0.52f
         const val ROW_H = 100f
 
         private val WOOD = Color4(0.66f, 0.52f, 0.36f, 1f)

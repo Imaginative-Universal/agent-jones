@@ -757,6 +757,7 @@ fun TagPanel(index: Int) {
     val s = v.style
     when (s) {
         com.jamesashley.agentjones.TagStyle.PAGE -> { PageCard(v); return }
+        com.jamesashley.agentjones.TagStyle.QUOTE -> { LeafCard(v); return }
         com.jamesashley.agentjones.TagStyle.POST -> { PostCard(v); return }
         com.jamesashley.agentjones.TagStyle.PASSAGE -> { PassageCard(v); return }
         com.jamesashley.agentjones.TagStyle.BIN -> {
@@ -923,33 +924,11 @@ fun DocPanel() {
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     val b = Game.board ?: return
     val d = Game.director ?: return
-    val zh = Game.chinese
     val noir = Game.look == com.jamesashley.agentjones.core.Look.NOIR
-    val ground = if (noir) Color(0xFFDCDCD8) else Color(0xFFF6EFE2)
-    val ink = if (noir) Color(0xFF151515) else PaperInk
     val hover = Game.hoverSlot
     val title = when (b.id) { "c5_life" -> Ui.LIFE_TITLE; else -> if (noir) Ui.DOSSIER_TITLE else Ui.ESSAY_TITLE }
     if (noir) { GlassDoc(b, d, title, hover); return }
-    // Header and rows match the drop zones in Board: 120 dp header, 100 dp rows.
-    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(ground).then(if (noir) Modifier else Modifier.paper(7)).border(2.dp, ink.copy(alpha = 0.4f), RoundedCornerShape(6.dp))) {
-        Box(Modifier.fillMaxWidth().height(120.dp).padding(horizontal = 22.dp), contentAlignment = Alignment.CenterStart) {
-            Text(t(title), fontSize = 24.sp, fontFamily = if (noir) Mono else Typewriter, fontWeight = FontWeight.Bold, color = ink, letterSpacing = 2.sp)
-        }
-        for (slot in b.slots) {
-            val piece = b.pieces.firstOrNull { it.slot == slot.id && it.id in d.placed }
-            // The row a carried card is over lights up: let go now.
-            val lit = hover == slot.id
-            Row(Modifier.fillMaxWidth().height(100.dp).then(if (lit) Modifier.background(Ready.copy(alpha = 0.28f)) else Modifier).padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(slot.label.text(zh), fontSize = 16.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = ink.copy(alpha = 0.75f), modifier = Modifier.width(180.dp), lineHeight = 19.sp)
-                Box(Modifier.weight(1f).fillMaxSize().padding(vertical = 8.dp)
-                    .border(if (lit) 3.dp else 1.dp, if (lit) ReadyDeep else ink.copy(alpha = if (piece == null) 0.35f else 0f), RoundedCornerShape(4.dp)).padding(6.dp), contentAlignment = Alignment.CenterStart) {
-                    if (lit) Text(t(Ui.RELEASE), fontSize = 15.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = ReadyDeep)
-                    else if (piece != null) Text(piece.label.text(zh), fontSize = if (piece.label.text(zh).length > 110) 12.sp else 14.sp, fontFamily = if (noir) Mono else Typewriter, color = ink, lineHeight = if (piece.label.text(zh).length > 110) 14.sp else 17.sp, maxLines = 5)
-                    else Text(t(Ui.BLANK), fontSize = 14.sp, color = ink.copy(alpha = 0.35f))
-                }
-            }
-        }
-    }
+    BookDoc(b, d, title, hover)
 }
 
 
@@ -960,6 +939,9 @@ fun DocPanel() {
  */
 @Composable
 private fun GlassDoc(b: com.jamesashley.agentjones.core.Beat.Place, d: com.jamesashley.agentjones.core.Director, title: Ui, hover: String?) {
+    // Read here too: with unchanged arguments this function is skipped when DocPanel redraws, and a quotation that
+    // landed after the hover cleared was never drawn (emulator, 17 Dec).
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     val zh = Game.chinese
     Plate(Modifier.fillMaxSize(), key = b.id, corner = 18.dp) {
         Column(Modifier.fillMaxSize()) {
@@ -1144,6 +1126,115 @@ fun MenuPanel(quit: () -> Unit) {
                     Choice(t(Ui.TO_TITLE), false, Modifier.weight(1f)) { Game.toTitle() }
                     Choice(t(Ui.RESTART), false, Modifier.weight(1f), tone = Ink.Amber) { confirm = true }
                     Choice(t(Ui.QUIT), false, Modifier.weight(1f)) { quit() }
+                }
+            }
+        }
+    }
+}
+
+/** The wizard's study's parchment: the leaf's ground, its ink, its rubric red. */
+private val Vellum = Color(0xFFE8D6AC)
+private val Sepia = Color(0xFF3A2614)
+private val Rubric = Color(0xFF8E2A1A)
+private val Gold = Color(0xFFC99A3C)
+
+/** A torn edge all round, a few pixels deep, seeded so a leaf keeps its edge from frame to frame. */
+private fun deckle(seed: Int, depth: Float = 7f) = androidx.compose.foundation.shape.GenericShape { size, _ ->
+    val r = kotlin.random.Random(seed)
+    val step = 11f
+    moveTo(0f, 0f)
+    var x = step
+    while (x < size.width) { lineTo(x, r.nextFloat() * depth); x += step }
+    lineTo(size.width, 0f)
+    var y = step
+    while (y < size.height) { lineTo(size.width - r.nextFloat() * depth, y); y += step }
+    lineTo(size.width, size.height)
+    x = size.width - step
+    while (x > 0f) { lineTo(x, size.height - r.nextFloat() * depth); x -= step }
+    lineTo(0f, size.height)
+    y = size.height - step
+    while (y > 0f) { lineTo(r.nextFloat() * depth, y); y -= step }
+    close()
+}
+
+/**
+ * A quotation in the wizard's study (chapter 4): a torn leaf of parchment, darker toward its edges, the words in an
+ * italic book face under a rubric rule. Its edge lights to let go, red when refused, faint gold when looked at.
+ */
+@Composable
+private fun LeafCard(v: com.jamesashley.agentjones.TagView) {
+    val shape = deckle(v.text.hashCode())
+    val edge = when {
+        v.warn -> PaperRed
+        v.hot -> Ready
+        v.looked -> Gold
+        else -> Color(0x557A5226)
+    }
+    Box(Modifier.widthIn(max = 330.dp).clip(shape).background(Vellum).paper(v.text.hashCode(), wash = Color(0xFF7A5226))
+        .border(if (v.hot) 5.dp else 2.dp, edge, shape).padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.width(48.dp).height(2.dp).background(Rubric.copy(alpha = 0.8f)))
+            Text(v.text, fontSize = 17.sp, fontFamily = FontFamily.Serif, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                color = Sepia, lineHeight = 22.sp, textAlign = TextAlign.Center, maxLines = 6, modifier = Modifier.padding(top = 6.dp))
+        }
+    }
+}
+
+/**
+ * The essay in the wizard's study (chapter 4): a great book lying open on the lectern ([com.jamesashley.agentjones.scene.Study]
+ * draws its covers and page block round this panel). The left page carries the title under an illuminated initial and
+ * each paragraph's rubric; the right page takes the quotations. Same header and row heights as Board's drop zones.
+ */
+@Composable
+private fun BookDoc(b: com.jamesashley.agentjones.core.Beat.Place, d: com.jamesashley.agentjones.core.Director, title: Ui, hover: String?) {
+    // Read here too: with unchanged arguments this function is skipped when DocPanel redraws, and a quotation that
+    // landed after the hover cleared was never drawn (emulator, 17 Dec).
+    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
+    val zh = Game.chinese
+    val leftW = 250.dp
+    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(3.dp)).background(Vellum).paper(7, wash = Color(0xFF8A6534)).drawBehind {
+        // The gutter's shadow where the pages bend into the binding, and the edges of the leaves under them.
+        val gx = leftW.toPx()
+        drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.45f to Color(0x55402410), 0.5f to Color(0x88301808), 0.55f to Color(0x55402410), 1f to Color.Transparent,
+            startX = gx - 40.dp.toPx(), endX = gx + 40.dp.toPx()), androidx.compose.ui.geometry.Offset(gx - 40.dp.toPx(), 0f), androidx.compose.ui.geometry.Size(80.dp.toPx(), size.height))
+        for (k in 0 until 3) {
+            val o = (2 + k * 3).dp.toPx()
+            drawLine(Color(0x40402410), androidx.compose.ui.geometry.Offset(o, 0f), androidx.compose.ui.geometry.Offset(o, size.height), 1f)
+            drawLine(Color(0x40402410), androidx.compose.ui.geometry.Offset(size.width - o, 0f), androidx.compose.ui.geometry.Offset(size.width - o, size.height), 1f)
+        }
+    }) {
+        val name = t(title)
+        Row(Modifier.fillMaxWidth().height(120.dp)) {
+            Row(Modifier.width(leftW).fillMaxHeight().padding(start = 22.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                // The initial: gold on a rubric square.
+                Box(Modifier.size(54.dp).clip(RoundedCornerShape(3.dp)).background(Rubric).border(2.dp, Gold, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
+                    Text(name.take(1), fontSize = 34.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = Gold)
+                }
+                Text(name.drop(1), fontSize = 24.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = Sepia, letterSpacing = 1.sp,
+                    modifier = Modifier.padding(start = 4.dp), maxLines = 2, lineHeight = 26.sp)
+            }
+            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                Text("\u2766", fontSize = 26.sp, color = Rubric.copy(alpha = 0.75f))
+            }
+        }
+        for (slot in b.slots) {
+            val piece = b.pieces.firstOrNull { it.slot == slot.id && it.id in d.placed }
+            val lit = hover == slot.id
+            Row(Modifier.fillMaxWidth().height(100.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(slot.label.text(zh), fontSize = 18.sp, fontFamily = FontFamily.Serif, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                    fontWeight = FontWeight.Bold, color = Rubric, textAlign = TextAlign.End, lineHeight = 21.sp,
+                    modifier = Modifier.width(leftW).padding(start = 16.dp, end = 28.dp))
+                Box(Modifier.weight(1f).fillMaxSize().padding(start = 24.dp, end = 14.dp, top = 6.dp, bottom = 6.dp)
+                    .then(if (lit) Modifier.background(Ready.copy(alpha = 0.28f), RoundedCornerShape(4.dp)) else Modifier)
+                    .border(if (lit) 3.dp else 1.dp, if (lit) ReadyDeep else Sepia.copy(alpha = if (piece == null) 0.3f else 0f), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.dp), contentAlignment = Alignment.CenterStart) {
+                    val text = piece?.label?.text(zh)
+                    if (lit) Text(t(Ui.RELEASE), fontSize = 15.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = ReadyDeep)
+                    // The page lies back 30 degrees and is read from 0.9 m: nothing under 15 sp (12 sp was too small, emulator 17 Dec).
+                    else if (text != null) Text(text, fontSize = if (text.length > 110) 15.sp else 17.sp, fontFamily = FontFamily.Serif,
+                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, color = Sepia, lineHeight = if (text.length > 110) 17.sp else 20.sp, maxLines = 5,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    else Text(t(Ui.BLANK), fontSize = 14.sp, fontFamily = FontFamily.Serif, color = Sepia.copy(alpha = 0.35f))
                 }
             }
         }

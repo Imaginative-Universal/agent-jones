@@ -146,6 +146,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         if (kind != mode) {
             takeDown()
             val h = Entity().place(Vector3(0f, 0f, 0f)); root.addChild(h); holder = h; mode = kind
+            val t0 = System.nanoTime()
             runCatching {
                 when (play.puzzle) {
                     is Puzzle.Rings -> buildRings(play.puzzle as Puzzle.Rings)
@@ -154,9 +155,12 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
                 }
             }.onFailure { Log.w(Game.TAG, "hack puzzle: did not build", it) }
             if (!wordsReady) textMats.forEach { it.setOpacity(0f) }
-            Log.i(Game.TAG, "hack puzzle: built ${kind.simpleName}")
+            Log.i(Game.TAG, "hack puzzle: built ${kind.simpleName} in ${(System.nanoTime() - t0) / 1_000_000} ms")
         }
         words.want(Game.chinese)
+        // The globe's fixed meshes are made ahead, one piece a frame while an earlier job's sub-agent works, so the
+        // route job does not open with a 300 ms stall (emulator, 17 Dec).
+        if (kind != Puzzle.Route::class.java && Game.hackWorking) prebuildGlobe()
         // Dimmed while the sub-agent works.
         val dim = if (Game.hackWorking) 0.45f else 1f
         when (val p = play.puzzle) {
@@ -297,6 +301,8 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
 
     private fun globeCentre() = Vector3(0f, Layout.eye - 0.16f, -0.9f)
     private val R = 0.15f
+    /** The land dots are made in this many meshes, one a frame (see [prebuildGlobe]). */
+    private val LAND_CHUNKS = 4
     private val TILT = 0.35f
 
     private fun unit(lon: Float, lat: Float): Vector3 {
@@ -344,6 +350,89 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         List(n) { bb.short / 100f to bb.short / 100f }
     }.onFailure { Log.w(Game.TAG, "hack globe: no land dots: $it") }.getOrDefault(emptyList())
 
+    // The globe's fixed meshes, made once and kept (not in [owned], so taking the puzzle down does not close them).
+    private val landMeshes = ArrayList<MeshResource>()
+    private var land: List<Pair<Float, Float>>? = null
+    private var gridMesh: MeshResource? = null
+    private var capsMesh: MeshResource? = null
+    private var homeNameMesh: MeshResource? = null
+    private var namesMesh: MeshResource? = null
+    private var haloMesh: MeshResource? = null
+    private fun globeReady() = gridMesh != null && capsMesh != null && landMeshes.size == LAND_CHUNKS && namesMesh != null && homeNameMesh != null && haloMesh != null
+
+    /** Makes the next missing piece of the globe: the land dots in [LAND_CHUNKS] pieces, then the grid, then the watch rings. */
+    private fun prebuildGlobe() {
+        if (globeReady()) return
+        val t0 = System.nanoTime()
+        val what: String
+        if (landMeshes.size < LAND_CHUNKS) {
+            val all = land ?: loadLand().also { land = it }
+            val k = landMeshes.size
+            val part = all.subList(all.size * k / LAND_CHUNKS, all.size * (k + 1) / LAND_CHUNKS)
+            landMeshes += MeshBuilder().apply {
+                for ((lon, lat) in part) {
+                    val u = unit(lon, lat)
+                    val lo = Math.toRadians(lon.toDouble()).toFloat(); val la = Math.toRadians(lat.toDouble()).toFloat()
+                    val east = Vector3(cos(lo), 0f, -sin(lo)); val north = Vector3(-sin(la) * sin(lo), cos(la), -sin(la) * cos(lo))
+                    square(u * (R * 1.002f), 0.0032f, east, north)
+                }
+            }.build("hackLand$k")
+            what = "land ${k + 1}/$LAND_CHUNKS (${part.size} dots)"
+        } else if (gridMesh == null) {
+            gridMesh = MeshBuilder().apply {
+                for (lon in -180 until 180 step 30) for (k in 0 until 36) {
+                    rod(unit(lon.toFloat(), -90f + 5f * k) * (R * 1.004f), unit(lon.toFloat(), -90f + 5f * (k + 1)) * (R * 1.004f), 0.0009f)
+                }
+                for (lat in listOf(-60, -30, 0, 30, 60)) for (k in 0 until 72) {
+                    rod(unit(5f * k, lat.toFloat()) * (R * 1.004f), unit(5f * (k + 1), lat.toFloat()) * (R * 1.004f), 0.0009f)
+                }
+            }.build("hackGrid")
+            what = "grid"
+        } else if (namesMesh == null || homeNameMesh == null) {
+            // The places' names beside their pins: home's on its own (another colour), the others together.
+            val route = routePuzzle()
+            fun names(home: Boolean) = MeshBuilder().apply {
+                for ((idx, pl) in (route?.places ?: emptyList()).withIndex()) {
+                    if ((pl.id == route?.start) != home) continue
+                    val u = unit(pl.lon, pl.lat)
+                    val lo = Math.toRadians(pl.lon.toDouble()).toFloat(); val la = Math.toRadians(pl.lat.toDouble()).toFloat()
+                    val east = Vector3(cos(lo), 0f, -sin(lo)); val north = Vector3(-sin(la) * sin(lo), cos(la), -sin(la) * cos(lo))
+                    val w = 0.06f
+                    label(u * (R * 1.012f) + north * 0.012f + east * (w / 2 + 0.006f), east, north, w, words.heightFor(w), words.uv(idx))
+                }
+            }
+            if (namesMesh == null) { namesMesh = names(false).build("hackNames"); what = "names" }
+            else { homeNameMesh = names(true).build("hackHome"); what = "home's name" }
+        } else if (haloMesh == null) {
+            // A ring round the globe, facing the player, with tick marks.
+            haloMesh = MeshBuilder().apply {
+                for (k in 0 until 72) { val a = k * 2 * PI.toFloat() / 72; val b = (k + 1) * 2 * PI.toFloat() / 72; rod(Vector3(sin(a), cos(a), 0f) * (R * 1.08f), Vector3(sin(b), cos(b), 0f) * (R * 1.08f), 0.0012f) }
+                for (k in 0 until 24) { val a = k * 2 * PI.toFloat() / 24; val l = if (k % 6 == 0) 0.016f else 0.007f; rod(Vector3(sin(a), cos(a), 0f) * (R * 1.1f), Vector3(sin(a), cos(a), 0f) * (R * 1.1f + l), 0.0015f) }
+            }.build("hackHalo")
+            what = "halo"
+        } else {
+            val pls = routePuzzle()?.places?.associateBy { it.id } ?: emptyMap()
+            // Watched regions: red rings over the links the route must not take.
+            val watched = listOf("you" to "door", "you" to "gru", "you" to "lon", "rek" to "nbo", "gru" to "sin", "nbo" to "door", "lon" to "nbo", "mex" to "gru", "syd" to "sin", "cai" to "sin")
+            capsMesh = MeshBuilder().apply {
+                for ((a, b) in watched) {
+                    val pa = pls[a] ?: continue; val pb = pls[b] ?: continue
+                    val m = slerp(unit(pa.lon, pa.lat), unit(pb.lon, pb.lat), 0.5f).normalized()
+                    val any = if (abs(m.y) < 0.9f) UP else Vector3(1f, 0f, 0f)
+                    val e1 = m.cross(any).normalized(); val e2 = m.cross(e1).normalized()
+                    val rad = 0.11f
+                    for (k in 0 until 24) {
+                        fun at(j: Int): Vector3 { val u = j * 2 * PI.toFloat() / 24; return (m * cos(rad) + (e1 * cos(u) + e2 * sin(u)) * sin(rad)) * (R * 1.006f) }
+                        rod(at(k), at(k + 1), 0.0018f)
+                        if (k % 2 == 0) rod(at(k) * 0.999f, m * (R * 1.006f) + (at(k) - m * (R * 1.006f)) * 0.55f, 0.0009f)
+                    }
+                }
+            }.build("hackWatch")
+            what = "watch rings"
+        }
+        Log.i(Game.TAG, "hack globe: made $what in ${(System.nanoTime() - t0) / 1_000_000} ms")
+    }
+
     private fun buildGlobe() {
         val h = holder!!
         val route = routePuzzle() ?: return
@@ -354,42 +443,11 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             setBaseColor(Color4(0.02f, 0.08f, 0.12f, 1f)); setOpacity(0.9f); setDepthWrite(true); setCullingMode(MaterialCullingMode.NONE)
         }
         pv.addChild(sorted(ModelEntity(MeshResource.createSphere(R * 0.985f).also { owned += it }, body), -450f).place(Vector3(0f, 0f, 0f)))
-        val land = loadLand()
-        val dots = mesh("hackLand") {
-            for ((lon, lat) in land) {
-                val u = unit(lon, lat)
-                val lo = Math.toRadians(lon.toDouble()).toFloat(); val la = Math.toRadians(lat.toDouble()).toFloat()
-                val east = Vector3(cos(lo), 0f, -sin(lo)); val north = Vector3(-sin(la) * sin(lo), cos(la), -sin(la) * cos(lo))
-                square(u * (R * 1.002f), 0.0032f, east, north)
-            }
-        }
-        pv.addChild(sorted(ModelEntity(dots, glow(P_CYAN, 0.6f)), -300f).place(Vector3(0f, 0f, 0f)))
-        Log.i(Game.TAG, "hack globe: ${land.size} land dots")
-        val grid = mesh("hackGrid") {
-            for (lon in -180 until 180 step 30) for (k in 0 until 36) {
-                rod(unit(lon.toFloat(), -90f + 5f * k) * (R * 1.004f), unit(lon.toFloat(), -90f + 5f * (k + 1)) * (R * 1.004f), 0.0009f)
-            }
-            for (lat in listOf(-60, -30, 0, 30, 60)) for (k in 0 until 72) {
-                rod(unit(5f * k, lat.toFloat()) * (R * 1.004f), unit(5f * (k + 1), lat.toFloat()) * (R * 1.004f), 0.0009f)
-            }
-        }
-        pv.addChild(sorted(ModelEntity(grid, glow(P_CYAN, 0.12f)), -301f).place(Vector3(0f, 0f, 0f)))
-        // Watched regions: red rings over the links the route must not take.
-        val watched = listOf("you" to "door", "you" to "gru", "you" to "lon", "rek" to "nbo", "gru" to "sin", "nbo" to "door", "lon" to "nbo", "mex" to "gru", "syd" to "sin", "cai" to "sin")
-        val caps = mesh("hackWatch") {
-            for ((a, b) in watched) {
-                val pa = places[a] ?: continue; val pb = places[b] ?: continue
-                val m = slerp(unit(pa.lon, pa.lat), unit(pb.lon, pb.lat), 0.5f).normalized()
-                val any = if (abs(m.y) < 0.9f) UP else Vector3(1f, 0f, 0f)
-                val e1 = m.cross(any).normalized(); val e2 = m.cross(e1).normalized()
-                val rad = 0.11f
-                for (k in 0 until 24) {
-                    fun at(j: Int): Vector3 { val u = j * 2 * PI.toFloat() / 24; return (m * cos(rad) + (e1 * cos(u) + e2 * sin(u)) * sin(rad)) * (R * 1.006f) }
-                    rod(at(k), at(k + 1), 0.0018f)
-                    if (k % 2 == 0) rod(at(k) * 0.999f, m * (R * 1.006f) + (at(k) - m * (R * 1.006f)) * 0.55f, 0.0009f)
-                }
-            }
-        }
+        while (!globeReady()) prebuildGlobe()
+        val dotMat = glow(P_CYAN, 0.6f)
+        for (m in landMeshes) pv.addChild(sorted(ModelEntity(m, dotMat), -300f).place(Vector3(0f, 0f, 0f)))
+        pv.addChild(sorted(ModelEntity(gridMesh!!, glow(P_CYAN, 0.12f)), -301f).place(Vector3(0f, 0f, 0f)))
+        val caps = capsMesh!!
         pv.addChild(sorted(ModelEntity(caps, glow(P_RED, 0.4f).also { watchMat = it }), -299f).place(Vector3(0f, 0f, 0f)))
         // The places: a pin and a name each.
         val pin = MeshResource.createSphere(0.0065f).also { owned += it }
@@ -400,17 +458,12 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             tappable(e, Vector3(0.035f, 0.035f, 0.035f), Target.Spot(pl.id))
             pv.addChild(e)
             spots[pl.id] = e to mat
-            val lo = Math.toRadians(pl.lon.toDouble()).toFloat(); val la = Math.toRadians(pl.lat.toDouble()).toFloat()
-            val east = Vector3(cos(lo), 0f, -sin(lo)); val north = Vector3(-sin(la) * sin(lo), cos(la), -sin(la) * cos(lo))
-            val w = 0.06f
-            val lm = mesh("hackPlace$idx") { label(u * (R * 1.012f) + north * 0.012f + east * (w / 2 + 0.006f), east, north, w, words.heightFor(w), words.uv(idx)) }
-            pv.addChild(sorted(ModelEntity(lm, textMat(if (pl.id == route.start) P_ICE else P_CYAN)), -297f).place(Vector3(0f, 0f, 0f)))
         }
+        // The names: home's in ice white, the rest in one mesh.
+        pv.addChild(sorted(ModelEntity(homeNameMesh!!, textMat(P_ICE)), -297f).place(Vector3(0f, 0f, 0f)))
+        pv.addChild(sorted(ModelEntity(namesMesh!!, textMat(P_CYAN)), -297f).place(Vector3(0f, 0f, 0f)))
         // A ring round the globe, facing the player, and a slab behind it that takes the drags that turn it.
-        val halo = mesh("hackHalo") {
-            for (k in 0 until 72) { val a = k * 2 * PI.toFloat() / 72; val b = (k + 1) * 2 * PI.toFloat() / 72; rod(Vector3(sin(a), cos(a), 0f) * (R * 1.08f), Vector3(sin(b), cos(b), 0f) * (R * 1.08f), 0.0012f) }
-            for (k in 0 until 24) { val a = k * 2 * PI.toFloat() / 24; val l = if (k % 6 == 0) 0.016f else 0.007f; rod(Vector3(sin(a), cos(a), 0f) * (R * 1.1f), Vector3(sin(a), cos(a), 0f) * (R * 1.1f + l), 0.0015f) }
-        }
+        val halo = haloMesh!!
         h.addChild(sorted(ModelEntity(halo, glow(P_CYAN, 0.3f)), -302f).place(globeCentre()))
         val slab = Entity().place(globeCentre() + Vector3(0f, 0f, -0.02f))
         tappable(slab, Vector3(2.2f * R, 2.2f * R, 0.02f), Target.Body)
