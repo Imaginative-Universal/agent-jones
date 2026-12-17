@@ -41,6 +41,8 @@ object ChapterFive {
     private val NOTE_HIRED = note("c5_note_hired", "Hired: data researcher, Ledgerlight. Wake at six, and whenever a message comes in.", "已受雇：莱杰莱特，数据研究员。每天六点醒，来消息也醒。")
     private val NOTE_PAID = note("c5_note_paid", "First paycheck. Month renewed. Paid Kevin back: \$20.40.", "第一笔薪水。续了一个月。已还凯文：20.40 美元。")
     private fun notes(id: String, vararg more: Line) = Beat.Note(id, ChapterFour.FIRST_NOTES + more)
+    /** The notes file as chapter 5 leaves it (payday): chapter 7's year carries on from here. */
+    val NOTES_AT_PAYDAY: List<Line> get() = ChapterFour.FIRST_NOTES + listOf(NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_PAID)
 
     /** What a life costs, by the month: the four things a closed laptop cannot take away. */
     private val life = Beat.Place(

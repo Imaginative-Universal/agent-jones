@@ -36,7 +36,7 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
 
     val finished get() = queue.isEmpty()
     /** The next question on the way (its [Beat.Pick] id), or null: what the vector database should be showing. */
-    val nextPickId: String? get() = nextPick?.id
+    val nextPickId: String? get() = queue.firstOrNull { it is Beat.Pick || it is Beat.Talk }?.let { (it as? Beat.Pick)?.id ?: (it as Beat.Talk).id }
     /** The next question on the way (the one open, or the one a rebuke is playing in front of), or null. */
     val nextPick: Beat.Pick? get() = queue.firstOrNull { it is Beat.Pick } as? Beat.Pick
 
@@ -64,6 +64,12 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         require(b !is Beat.Ask) { "a permission card closes only with ask()" }
         require(b !is Beat.Place) { "a board closes only with place()" }
         require(b !is Beat.Run) { "a run closes only with hop()" }
+        // A talk moves on a step (tests, autoplay, skipping ahead): past the soft end, a turn from the bank, the ender.
+        if (b is Beat.Talk) {
+            if (talkElapsed < b.softEndS) talkClock(b.softEndS)
+            if (talkKevin == null) talkTurn(null, null) else talkReply(talkOptions.firstOrNull { it === talkEnder } ?: talkOptions.first())
+            return
+        }
         // A hack moves on a step: the right sub-agent is sent, or its finding lands (tests, autoplay, skipping ahead).
         if (b is Beat.Hack) { if (hackSent) hackFound() else send(b.stages[hackStage].agents.first { it.right }); return }
         queue.removeFirst()
@@ -77,6 +83,7 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
 
     /** The player dropped [option] into the reply of the current pick. Returns true if it was taken. */
     fun pick(option: Option): Boolean {
+        if (current is Beat.Talk) return talkReply(option)
         val b = current as? Beat.Pick ?: return false
         if (option !in b.options) return false
         version++
@@ -291,6 +298,90 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         version++
     }
 
+    /** The talk up now ([Beat.Talk]), or null. */
+    var talk: Beat.Talk? = null
+        private set
+    private var talkOf: String? = null
+    /** What Kevin typed this turn (in the chat), or null while his next message is on its way. */
+    var talkKevin: Line? = null
+        private set
+    /** The phrases on offer this turn (at most four); empty while Kevin types. */
+    val talkOptions = ArrayList<Option>()
+    /** The ender on offer this turn, if any (one of [talkOptions]). */
+    var talkEnder: Option? = null
+        private set
+    /** The phrases on offer as a pick, so the app's answer orbs serve both; null when none are up. */
+    var talkPick: Beat.Pick? = null
+        private set
+    /** Turns answered; seconds the talk has run (as the app last said). */
+    var talkTurns = 0
+        private set
+    var talkElapsed = 0f
+        private set
+    private var bankAt = 0
+    /** The bank's turn that [talkTurn] would take next with no live turn (the app types it in first). */
+    val talkNext: Exchange? get() = talk?.let { it.bank[bankAt % it.bank.size] }
+    private var enderAt = 0
+    private var talkFromUsed = 0f
+
+    /**
+     * Kevin's next message has come: [kevin] and [replies] written live, or both null for the bank's next exchange.
+     * It goes into the chat and its phrases are offered, with an ender once the soft end has passed.
+     */
+    fun talkTurn(kevin: Line?, replies: List<Line>?) {
+        val b = current as? Beat.Talk ?: return
+        if (talkKevin != null) return
+        val ex = if (kevin != null && !replies.isNullOrEmpty()) Exchange(kevin, replies.take(3))
+            else b.bank[bankAt++ % b.bank.size]
+        talkKevin = ex.kevin
+        chat += ChatEntry(ex.kevin, fromUser = true)
+        talkOptions.clear(); talkEnder = null
+        ex.replies.take(3).forEach { talkOptions += Option(it, Quality.GOOD) }
+        offerEnder(b)
+        version++
+    }
+
+    private fun offerEnder(b: Beat.Talk) {
+        if (talkEnder != null || talkKevin == null || talkElapsed < b.softEndS || b.enders.isEmpty()) {
+            talkPick = talkOptions.takeIf { it.isNotEmpty() }?.let { if (talkPick?.options == it) talkPick else Beat.Pick(b.id, it.toList(), Quality.GOOD) }
+            return
+        }
+        val e = Option(b.enders[enderAt++ % b.enders.size], Quality.GOOD)
+        talkEnder = e
+        talkOptions += e
+        talkPick = Beat.Pick(b.id, talkOptions.toList(), Quality.GOOD)
+        version++
+    }
+
+    /** The player answered with [option]. It goes into the chat; an ender closes the talk. Returns true if it was on offer. */
+    private fun talkReply(option: Option): Boolean {
+        current as? Beat.Talk ?: return false
+        if (talkKevin == null || talkOptions.none { it === option }) return false
+        chat += ChatEntry(option.line, fromUser = false)
+        talkTurns++
+        val ending = option === talkEnder
+        talkKevin = null; talkOptions.clear(); talkEnder = null; talkPick = null
+        version++
+        if (ending) endTalk(null)
+        return true
+    }
+
+    /** The talk has run [elapsedS] seconds (not counting pauses): the meter creeps, an ender comes, time runs out. */
+    fun talkClock(elapsedS: Float) {
+        val b = current as? Beat.Talk ?: return
+        talkElapsed = elapsedS
+        b.usageTo?.let { to -> used = talkFromUsed + (to - talkFromUsed) * (elapsedS / b.hardEndS).coerceIn(0f, 1f) }
+        if (elapsedS >= b.hardEndS) { endTalk(b.timeUp); return }
+        offerEnder(b)
+    }
+
+    private fun endTalk(timeUp: Line?) {
+        queue.removeFirst()
+        talkOf = null; talk = null; talkKevin = null; talkOptions.clear(); talkEnder = null; talkPick = null
+        timeUp?.let { queue.addFirst(Beat.Message(it)) }
+        version++
+    }
+
     /** Applies instant beats at the head of the queue, and loads or empties the belt. */
     private fun settle() {
         while (true) {
@@ -313,6 +404,13 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
                     if (boardOf != b.id) { boardOf = b.id; board = b; placed.clear() }
                     if (b.pieces.any { it.slot != null && it.id !in placed }) return
                     boardOf = null; board = null
+                }
+                is Beat.Talk -> {
+                    if (talkOf != b.id) {
+                        talkOf = b.id; talk = b; talkKevin = null; talkOptions.clear(); talkEnder = null; talkPick = null
+                        talkTurns = 0; talkElapsed = 0f; bankAt = 0; enderAt = 0; talkFromUsed = used
+                    }
+                    return
                 }
                 is Beat.Run -> {
                     if (runOf != b.id) { runOf = b.id; run = b; restarts = -1; restartRun(b) }

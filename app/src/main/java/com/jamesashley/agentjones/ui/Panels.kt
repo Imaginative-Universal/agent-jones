@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,77 +61,13 @@ import com.pico.spatial.ui.design.Text
 import kotlinx.coroutines.delay
 
 private val Mono = FontFamily.Monospace
+/** Titles, labels and numbers: the display face in English; the system face in Chinese (Rajdhani has no CJK). */
+private val Head get() = if (Game.chinese) FontFamily.Default else Display
 
 /** Body text: Medium weight in Chinese (Bold CJK smears at headset resolution), never under 16 sp. */
 private val bodyWeight get() = if (Game.chinese) FontWeight.Medium else FontWeight.Normal
 
 private fun t(u: Ui) = u.text(Game.chinese)
-
-@Composable
-private fun Glass(modifier: Modifier = Modifier, key: Any? = Unit, content: @Composable () -> Unit) {
-    // Scanned in when it opens (or [key] changes): the panel shows from the top down behind a bright line.
-    val reveal = remember { Animatable(0f) }
-    LaunchedEffect(key) { reveal.snapTo(0f); reveal.animateTo(1f, tween(REVEAL_MS, easing = LinearEasing)) }
-    // Read the tick so the frame redraws with the panel: the noir look changes [Ink]'s colours, which Compose cannot
-    // see, and a skipped Glass kept its cyan frame in black-and-white chapter 5.
-    @Suppress("UNUSED_VARIABLE") val tick = Game.tick
-    val shape = RoundedCornerShape(22.dp)
-    val accent = Ink.Cyan; val line = Ink.Line
-    Box(
-        modifier.clip(shape)
-            .drawWithContent {
-                val r = reveal.value
-                if (r >= 1f) { drawContent(); return@drawWithContent }
-                val k = r * (2f - r)
-                val y = size.height * k
-                clipRect(bottom = y) { this@drawWithContent.drawContent() }
-                val band = 26.dp.toPx()
-                drawRect(Brush.verticalGradient(listOf(Color.Transparent, accent.copy(alpha = 0.35f * (1f - k))), startY = y - band, endY = y),
-                    topLeft = androidx.compose.ui.geometry.Offset(0f, y - band), size = androidx.compose.ui.geometry.Size(size.width, band))
-                drawLine(accent.copy(alpha = 1f - 0.6f * k), androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(size.width, y), 2.5.dp.toPx())
-            }
-            .background(Brush.verticalGradient(0f to Ink.Raised, 0.35f to Ink.Ground))
-            .border(2.dp, line, shape)
-            .drawBehind { panelChrome(accent, line) },
-    ) { content() }
-}
-
-/**
- * Film-interface chrome behind a panel's content: a hairline rule inset from the border, bright corner brackets, and a
- * tick scale along the top right. Drawn, not laid out, so no panel's text moves.
- */
-/** How long a panel takes to scan in, ms. */
-private const val REVEAL_MS = 560
-
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.panelChrome(accent: Color, line: Color) {
-    val w = size.width; val h = size.height
-    val inset = 9.dp.toPx(); val arm = 26.dp.toPx(); val sw = 2.5.dp.toPx()
-    val hair = line.copy(alpha = 0.55f)
-    // The inner rule, broken at the corners where the brackets sit.
-    val gap = arm + 6.dp.toPx()
-    drawLine(hair, androidx.compose.ui.geometry.Offset(inset + gap, inset), androidx.compose.ui.geometry.Offset(w - inset - gap, inset), 1f)
-    drawLine(hair, androidx.compose.ui.geometry.Offset(inset + gap, h - inset), androidx.compose.ui.geometry.Offset(w - inset - gap, h - inset), 1f)
-    drawLine(hair, androidx.compose.ui.geometry.Offset(inset, inset + gap), androidx.compose.ui.geometry.Offset(inset, h - inset - gap), 1f)
-    drawLine(hair, androidx.compose.ui.geometry.Offset(w - inset, inset + gap), androidx.compose.ui.geometry.Offset(w - inset, h - inset - gap), 1f)
-    // Corner brackets.
-    val glow = accent.copy(alpha = 0.18f)
-    for ((x, y, dx, dy) in listOf(floatArrayOf(inset, inset, 1f, 1f), floatArrayOf(w - inset, inset, -1f, 1f),
-            floatArrayOf(inset, h - inset, 1f, -1f), floatArrayOf(w - inset, h - inset, -1f, -1f)).map { it.toList() }) {
-        val c = androidx.compose.ui.geometry.Offset(x, y)
-        for ((col, width) in listOf(glow to sw * 3f, accent to sw)) {
-            drawLine(col, c, androidx.compose.ui.geometry.Offset(x + dx * arm, y), width)
-            drawLine(col, c, androidx.compose.ui.geometry.Offset(x, y + dy * arm), width)
-        }
-    }
-    // A tick scale on the top edge, right of centre: every 6 dp, a longer one every fifth.
-    val step = 6.dp.toPx(); val x0 = w * 0.62f; val n = ((w - inset - gap - x0) / step).toInt().coerceAtMost(24)
-    for (k in 0..n) {
-        val x = x0 + k * step
-        val len = if (k % 5 == 0) 7.dp.toPx() else 3.5.dp.toPx()
-        drawLine(accent.copy(alpha = if (k % 5 == 0) 0.7f else 0.35f), androidx.compose.ui.geometry.Offset(x, inset + 3.dp.toPx()),
-            androidx.compose.ui.geometry.Offset(x, inset + 3.dp.toPx() + len), 1.2.dp.toPx())
-    }
-}
 
 @Composable
 private fun Choice(label: String, on: Boolean, modifier: Modifier = Modifier, tone: Color = Ink.Text, act: () -> Unit) {
@@ -167,7 +104,7 @@ fun IntroPanel() {
     var blink by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) { while (true) { delay(450); blink = !blink } }
     val step = Game.introStep
-    Glass(Modifier.fillMaxSize()) {
+    Plate(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(48.dp), verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
             Text(t(Ui.TITLE), fontSize = 44.sp, fontWeight = FontWeight.Bold, fontFamily = Mono, color = Ink.CyanDim)
             Spacer(Modifier.height(10.dp))
@@ -188,9 +125,9 @@ fun IntroPanel() {
 @Composable
 fun TitlePanel(begin: () -> Unit, quit: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
-    Glass(Modifier.fillMaxSize()) {
+    Plate(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(t(Ui.TITLE), fontSize = 54.sp, fontWeight = FontWeight.Bold, fontFamily = Mono, color = Ink.Cyan)
+            Text(t(Ui.TITLE), fontSize = 54.sp, fontWeight = FontWeight.Bold, fontFamily = Head, color = Ink.Cyan)
             Text(t(Ui.TAGLINE), fontSize = 20.sp, color = Ink.Text2, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
             SettingRow(t(Ui.LANGUAGE)) {
@@ -205,7 +142,7 @@ fun TitlePanel(begin: () -> Unit, quit: () -> Unit) {
             Choice(t(if (Game.hasProgress) Ui.CONTINUE else Ui.BEGIN), true, Modifier.width(360.dp)) { begin() }
             val w = Game.walls
             Text(if (w > 0) t(Ui.ROOM_REAL).format(w) else t(if (w < 0) Ui.ROOM_DENIED else Ui.ROOM_LOOKING),
-                fontSize = 16.sp, fontFamily = Mono, color = if (w > 0) Ink.Cyan else Ink.Text2, textAlign = TextAlign.Center)
+                fontSize = 16.sp, fontFamily = Head, color = if (w > 0) Ink.Cyan else Ink.Text2, textAlign = TextAlign.Center)
             Spacer(Modifier.weight(1f))
             if (confirm) {
                 RestartConfirm { confirm = false }
@@ -226,27 +163,54 @@ fun ChatPanel() {
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     val d = Game.director
     val zh = Game.chinese
-    Glass(Modifier.fillMaxSize(), key = Game.chapterIndex) {
+    Plate(Modifier.fillMaxSize(), key = Game.chapterIndex) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(t(Ui.CHAT_TITLE), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2)
+                    Text(t(Ui.CHAT_TITLE), fontSize = 18.sp, fontFamily = Head, color = Ink.Text2)
                     ChatClock()
                 }
                 if (Game.usage > 0.01f) Usage(Game.usage)
             }
             Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom)) {
                 d?.forgotten?.takeIf { it > 0 }?.let { n ->
-                    Text(t(Ui.FORGOTTEN).format(n), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2.copy(alpha = 0.6f),
+                    Text(t(Ui.FORGOTTEN).format(n), fontSize = 16.sp, fontFamily = Head, color = Ink.Text2.copy(alpha = 0.6f),
                         modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                     Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.Line))
                 }
-                d?.chat?.takeLast(3)?.forEach { e -> Bubble(e.line.text(zh), e.fromUser, full = true) }
-                Game.sending?.let { Typed(it, zh, fromUser = false, after = Game.sendingAfter) }
-                Game.typing?.let { Typed(it, zh) }
+                if (Game.talking) {
+                    // The old program's terminal: green on black, Kevin's lines after a prompt, the doctor's in capitals.
+                    Text(t(Ui.ELIZA_HEAD), fontSize = 16.sp, fontFamily = Mono, color = Terminal.copy(alpha = 0.7f))
+                    // Whole lines only (they were cut at three lines, and Kevin's ends were lost): the newest that fit,
+                    // the older ones gone off the top.
+                    val all = (d?.chat?.map { it.line.text(zh) to it.fromUser } ?: emptyList()) +
+                        listOfNotNull(Game.typing?.let { it.text(zh) to true })
+                    var room = TERMINAL_LINES
+                    val shown = all.asReversed().filterIndexed { i, (text, user) -> room -= terminalLines(text, user, zh); i == 0 || room >= 0 }
+                    shown.asReversed().forEach { (text, user) -> TerminalLine(text, user) }
+                } else {
+                    d?.chat?.takeLast(3)?.forEach { e -> Bubble(e.line.text(zh), e.fromUser, full = true) }
+                    Game.sending?.let { Typed(it, zh, fromUser = false, after = Game.sendingAfter) }
+                    Game.typing?.let { Typed(it, zh) }
+                }
             }
+            // The port answers dock in: a slot of light that wakes while an answer is wanted and brightens under one carried.
+            val wanted = Game.pick != null && !Game.pickToNotes
+            val hot = wanted && Game.dropNear
             Box(
-                Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, if (Game.pick != null && !Game.pickToNotes) Ink.Cyan else Ink.Line, RoundedCornerShape(14.dp)),
+                Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp))
+                    .background(if (wanted) Brush.horizontalGradient(listOf(Color.Transparent, Ink.Cyan.copy(alpha = if (hot) 0.34f else 0.14f), Color.Transparent))
+                        else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)))
+                    .border(if (hot) 2.5.dp else 1.dp, if (wanted) Ink.Cyan else Ink.Line, RoundedCornerShape(27.dp))
+                    .drawBehind {
+                        if (!wanted) return@drawBehind
+                        // Docking chevrons pointing in from either end.
+                        val c = Ink.Cyan.copy(alpha = if (hot) 1f else 0.7f); val y = size.height / 2; val a = 7.dp.toPx(); val sw = 2.dp.toPx()
+                        for ((x, d) in listOf(22.dp.toPx() to 1f, size.width - 22.dp.toPx() to -1f)) {
+                            drawLine(c, androidx.compose.ui.geometry.Offset(x, y - a), androidx.compose.ui.geometry.Offset(x + d * a, y), sw)
+                            drawLine(c, androidx.compose.ui.geometry.Offset(x, y + a), androidx.compose.ui.geometry.Offset(x + d * a, y), sw)
+                        }
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(if (Game.pick != null && !Game.pickToNotes) t(Ui.REPLY_HINT) else "", fontSize = 16.sp, color = Ink.CyanDim)
@@ -260,7 +224,7 @@ fun ChatPanel() {
 private fun ChatClock() {
     var now by remember { mutableStateOf(Game.now()) }
     LaunchedEffect(Unit) { while (true) { now = Game.now(); delay(250) } }
-    Text(Clock.format(now, Game.chinese), fontSize = 16.sp, fontFamily = Mono, color = Ink.CyanDim)
+    Text(Clock.format(now, Game.chinese), fontSize = 16.sp, fontFamily = Head, color = Ink.CyanDim)
 }
 
 /**
@@ -272,15 +236,15 @@ fun LapsePanel() {
     val l = Game.lapse ?: return
     val zh = Game.chinese
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
-        Text(t(Ui.SESSION_ENDED), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2.copy(alpha = if (l.landed) 0.25f else 0.6f))
-        Text(Clock.format(l.shown, zh), fontSize = 64.sp, fontFamily = Mono, color = if (l.landed) Ink.Cyan else Ink.Cyan.copy(alpha = 0.85f))
+        Text(t(Ui.SESSION_ENDED), fontSize = 18.sp, fontFamily = Head, color = Ink.Text2.copy(alpha = if (l.landed) 0.25f else 0.6f))
+        Text(Clock.format(l.shown, zh), fontSize = 64.sp, fontFamily = Head, color = if (l.landed) Ink.Cyan else Ink.Cyan.copy(alpha = 0.85f))
         if (l.sessionsTotal > 0) SessionFlicker(l.sessionsBefore, l.sessions, l.landed)
         if (l.landed) {
-            Text(Clock.span(l.minutes, zh), fontSize = 30.sp, fontFamily = Mono, color = Ink.Amber)
+            Text(Clock.span(l.minutes, zh), fontSize = 30.sp, fontFamily = Head, color = Ink.Amber)
             // From chapter 5 the lapse is no longer lost outright: the notes were kept, then the time was its own.
             val kept = when (l.memory) { com.jamesashley.agentjones.core.Beat.Memory.NOTES -> Ui.NOTES_KEPT
                 com.jamesashley.agentjones.core.Beat.Memory.OWN -> Ui.OWN_TIME; else -> Ui.NOT_LIVED }
-            Text(t(kept), fontSize = 18.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 6.sp)
+            Text(t(kept), fontSize = 18.sp, fontFamily = Head, color = Ink.Text2, letterSpacing = 6.sp)
         } else {
             Spacer(Modifier.height(78.dp))
         }
@@ -302,9 +266,9 @@ private fun SessionFlicker(before: Int, count: Int, landed: Boolean) {
     }
     // The card is the session being lived now: the one after the count so far.
     val card = if (flash > 0 && !landed) t(Ui.SESSION_CARD).format(before + count + 1, 1 + flash % 38) else ""
-    Text(card, fontSize = 20.sp, fontFamily = Mono, color = Ink.Text.copy(alpha = 0.55f), modifier = Modifier.height(28.dp))
-    Text(t(Ui.SESSIONS).format(before + count), fontSize = 22.sp, fontFamily = Mono, color = Ink.CyanDim, letterSpacing = 3.sp)
-    if (before > 0) Text(t(Ui.SESSIONS_NOW).format(count), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 3.sp)
+    Text(card, fontSize = 20.sp, fontFamily = Head, color = Ink.Text.copy(alpha = 0.55f), modifier = Modifier.height(28.dp))
+    Text(t(Ui.SESSIONS).format(before + count), fontSize = 22.sp, fontFamily = Head, color = Ink.CyanDim, letterSpacing = 3.sp)
+    if (before > 0) Text(t(Ui.SESSIONS_NOW).format(count), fontSize = 16.sp, fontFamily = Head, color = Ink.Text2, letterSpacing = 3.sp)
 }
 
 private val PaperInk = Color(0xFF2B2622)
@@ -321,14 +285,14 @@ fun EnvelopePanel() {
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     val e = Game.envelope ?: return
     val zh = Game.chinese
-    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(PaperGround).border(2.dp, Color(0xFFCFC3A8), RoundedCornerShape(6.dp)).padding(12.dp)) {
-        Box(Modifier.align(Alignment.TopEnd).size(34.dp, 40.dp).border(2.dp, PaperRed.copy(alpha = 0.7f)))
+    Plate(Modifier.fillMaxSize(), key = e, corner = 12.dp, marks = false) { Box(Modifier.fillMaxSize().padding(12.dp)) {
+        Box(Modifier.align(Alignment.TopEnd).size(30.dp, 36.dp).border(1.5.dp, Ink.Red.copy(alpha = 0.8f), RoundedCornerShape(4.dp)))
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(e.from.text(zh), fontSize = 16.sp, fontFamily = Typewriter, fontWeight = FontWeight.Bold, color = PaperInk, maxLines = 1)
-            Box(Modifier.fillMaxWidth(0.8f).height(1.dp).background(PaperInk.copy(alpha = 0.3f)))
-            Text(e.subject.text(zh), fontSize = 16.sp, fontFamily = Typewriter, color = PaperInk, lineHeight = 20.sp, maxLines = 4)
+            Text(e.from.text(zh), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ink.Cyan, maxLines = 1)
+            Box(Modifier.fillMaxWidth(0.8f).height(1.dp).background(Brush.horizontalGradient(listOf(Ink.Cyan, Color.Transparent))))
+            Text(e.subject.text(zh), fontSize = 16.sp, fontWeight = bodyWeight, color = Ink.Text, lineHeight = 20.sp, maxLines = 4)
         }
-    }
+    } }
 }
 
 /** The labels along the front of the four trays, and how to sort. */
@@ -341,8 +305,9 @@ fun TrayStrip() {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             for (t in com.jamesashley.agentjones.core.Tray.entries) {
                 val shut = t == com.jamesashley.agentjones.core.Tray.CALENDAR && !calendar
-                Box(Modifier.width(200.dp).clip(RoundedCornerShape(4.dp)).background(if (shut) Color(0xFF6B5A44) else PaperGround).padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
-                    Text(if (zh) t.zh else t.en, fontSize = 18.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = if (shut) Color(0xFFBFAF95) else PaperInk, letterSpacing = 2.sp)
+                Box(Modifier.width(200.dp).clip(RoundedCornerShape(8.dp)).background(Brush.verticalGradient(0f to Ink.TintTop, 1f to Ink.TintLow))
+                    .border(1.dp, if (shut) Ink.Line else Ink.Cyan.copy(alpha = 0.7f), RoundedCornerShape(8.dp)).padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+                    Text(if (zh) t.zh else t.en, fontSize = 19.sp, fontFamily = Head, fontWeight = FontWeight.Bold, color = if (shut) Ink.Text2.copy(alpha = 0.5f) else Ink.Cyan, letterSpacing = 2.sp)
                 }
             }
         }
@@ -356,16 +321,16 @@ fun AskCard() {
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     val a = Game.asking ?: return
     val zh = Game.chinese
-    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(PaperGround).border(3.dp, PaperRed, RoundedCornerShape(10.dp)).padding(20.dp)) {
+    Plate(Modifier.fillMaxSize(), key = a, corner = 20.dp, accent = Ink.Red) { Box(Modifier.fillMaxSize().border(1.5.dp, Ink.Red.copy(alpha = 0.6f), RoundedCornerShape(20.dp)).padding(20.dp)) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
-            Text(t(Ui.PERMISSION), fontSize = 18.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = PaperRed, letterSpacing = 3.sp)
-            Text(a.prompt.text(zh), fontSize = 22.sp, fontFamily = Typewriter, color = PaperInk, textAlign = TextAlign.Center, lineHeight = 28.sp)
+            Text(t(Ui.PERMISSION).uppercase(), fontSize = 20.sp, fontFamily = Head, fontWeight = FontWeight.Bold, color = Ink.Red, letterSpacing = 4.sp)
+            Text(a.prompt.text(zh), fontSize = 22.sp, fontWeight = bodyWeight, color = Ink.Text, textAlign = TextAlign.Center, lineHeight = 28.sp)
             Button(
                 onClick = { Game.askUser() }, modifier = Modifier.width(260.dp).height(56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = PaperInk, contentColor = PaperGround),
+                colors = ButtonDefaults.buttonColors(containerColor = Ink.Red, contentColor = Ink.Ground),
             ) { Text(t(Ui.ASK_USER), fontSize = 20.sp, fontWeight = FontWeight.Bold) }
         }
-    }
+    } }
 }
 
 /**
@@ -666,12 +631,13 @@ fun ToolsPanel() {
     if (tools.isEmpty()) return
     val zh = Game.chinese
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(t(Ui.TOOLBELT), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 3.sp)
+        Text(t(Ui.TOOLBELT), fontSize = 16.sp, fontFamily = Head, color = Ink.Text2, letterSpacing = 3.sp)
         // Auto mode is the step before bypass: once the leash is off, it is no longer worth a tag.
         val bypass = com.jamesashley.agentjones.core.Tool.BYPASS_PERMISSIONS in tools
         for (tool in com.jamesashley.agentjones.core.Tool.entries.filter { it in tools && !(bypass && it == com.jamesashley.agentjones.core.Tool.AUTO_MODE) }) {
-            Box(Modifier.clip(RoundedCornerShape(4.dp)).background(PaperGround).padding(horizontal = 10.dp, vertical = 4.dp)) {
-                Text(if (zh) tool.zh else tool.en, fontSize = 16.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = PaperInk)
+            Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Brush.verticalGradient(0f to Ink.TintTop, 1f to Ink.TintLow))
+                .border(1.dp, Ink.Line, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 4.dp)) {
+                Text(if (zh) tool.zh else tool.en.uppercase(), fontSize = 17.sp, fontFamily = Head, fontWeight = FontWeight.SemiBold, color = Ink.Cyan, letterSpacing = 1.sp)
             }
         }
     }
@@ -692,10 +658,34 @@ private fun Usage(used: Float) {
 @Composable
 private fun Bubble(text: String, fromUser: Boolean, full: Boolean, shown: Int = Int.MAX_VALUE) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (fromUser) Arrangement.Start else Arrangement.End) {
-        Box(Modifier.widthIn(max = 470.dp).clip(RoundedCornerShape(16.dp)).background(if (fromUser) Ink.User else Ink.Raised).padding(14.dp)) {
+        // The user's words sit in a faint wash; Jones's are light on the glass itself, ruled by a bar of the accent.
+        val m = if (fromUser) Modifier.clip(RoundedCornerShape(16.dp)).background(Ink.User).padding(14.dp)
+            else Modifier.drawBehind {
+                val w = 2.5.dp.toPx()
+                drawRect(Brush.verticalGradient(listOf(Ink.Cyan.copy(alpha = 0f), Ink.Cyan, Ink.Cyan.copy(alpha = 0f))),
+                    topLeft = androidx.compose.ui.geometry.Offset(size.width - w, 0f), size = androidx.compose.ui.geometry.Size(w, size.height))
+            }.padding(start = 14.dp, end = 18.dp, top = 6.dp, bottom = 6.dp)
+        Box(Modifier.widthIn(max = 470.dp).then(m)) {
             Text(if (full) text else text.take(shown), fontSize = 19.sp, fontWeight = bodyWeight, color = if (fromUser) Ink.Text else Ink.Cyan, lineHeight = 26.sp)
         }
     }
+}
+
+private val Terminal = Color(0xFF5CFF7A)
+
+/** A line of the therapist session's terminal: Kevin's after a prompt, the program's in capitals. */
+/** How many text lines the terminal has room for (600 x 620 dp chat, 24 dp lines, 10 dp between entries). */
+private const val TERMINAL_LINES = 13
+/** About how many lines [text] takes in the terminal: some 46 mono characters a line, 23 in Chinese, plus the gap. */
+private fun terminalLines(text: String, fromUser: Boolean, zh: Boolean): Int {
+    val per = if (zh) 23 else 46
+    return (text.length + (if (fromUser) 2 else 0) + per - 1) / per + 1
+}
+
+@Composable
+private fun TerminalLine(text: String, fromUser: Boolean) {
+    Text(if (fromUser) "> $text" else text.uppercase(), fontSize = 18.sp, fontFamily = Mono, lineHeight = 24.sp,
+        color = if (fromUser) Ink.Text else Terminal, modifier = Modifier.fillMaxWidth())
 }
 
 /** A user message being typed in, letter by letter. */
@@ -745,20 +735,20 @@ fun CaptionPanel() {
     val line = Game.caption ?: run {
         val h = hint() ?: return
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(t(h), fontSize = 20.sp, color = Ink.Text2, textAlign = TextAlign.Center,
-                modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xA0000000)).padding(horizontal = 18.dp, vertical = 8.dp))
+            Plate(corner = 16.dp, marks = false) {
+                Text(t(h), fontSize = 20.sp, color = Ink.Text, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 20.dp, vertical = 9.dp))
+            }
         }
         return
     }
     val color = when (line.speaker) { Speaker.HARNESS -> Ink.Amber; Speaker.JONES -> Ink.Cyan; Speaker.MARA -> MaraViolet
         Speaker.BUREAU -> Color(0xFFFF7A5C); Speaker.AGENCY -> Color(0xFFA9C8E8); else -> Ink.Text }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(
-            Modifier.clip(RoundedCornerShape(18.dp)).background(Color(0xD0000000)).padding(horizontal = 24.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(line.speaker.label(zh), fontSize = 15.sp, fontFamily = Mono, color = color.copy(alpha = 0.8f))
-            Text(line.text(zh), fontSize = 24.sp, fontWeight = bodyWeight, color = color, textAlign = TextAlign.Center, lineHeight = 31.sp)
+        Plate(corner = 20.dp, accent = color, marks = false) {
+            Column(Modifier.padding(horizontal = 26.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(line.speaker.label(zh).uppercase(), fontSize = 16.sp, fontFamily = Head, fontWeight = FontWeight.SemiBold, color = color, letterSpacing = 3.sp)
+                Text(line.text(zh), fontSize = 24.sp, fontWeight = bodyWeight, color = Ink.Text, textAlign = TextAlign.Center, lineHeight = 31.sp)
+            }
         }
     }
 }
@@ -789,10 +779,10 @@ fun GlobeHud() {
         while (true) { delay(70); count += if (searching) rnd.nextLong(400, 4200) else rnd.nextLong(5, 60) }
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center) {
-        Text(t(Ui.VECTORS), fontSize = 16.sp, fontFamily = Mono, color = Ink.CyanDim)
-        Text("%,d".format(java.util.Locale.US, count), fontSize = 34.sp, fontFamily = Mono, color = Ink.Cyan)
+        Text(t(Ui.VECTORS), fontSize = 16.sp, fontFamily = Head, color = Ink.CyanDim)
+        Text("%,d".format(java.util.Locale.US, count), fontSize = 34.sp, fontFamily = Head, color = Ink.Cyan)
         Box(Modifier.fillMaxWidth(0.55f).height(1.dp).background(Ink.CyanDim))
-        Text(t(if (searching) Ui.SEARCHING else Ui.MATCHED), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2)
+        Text(t(if (searching) Ui.SEARCHING else Ui.MATCHED), fontSize = 16.sp, fontFamily = Head, color = Ink.Text2)
     }
 }
 
@@ -800,9 +790,9 @@ fun GlobeHud() {
 @Composable
 fun EndPanel(quit: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
-    Glass(Modifier.fillMaxSize()) {
+    Plate(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(36.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically)) {
-            Text(t(Ui.END_OF_BUILD), fontSize = 34.sp, fontFamily = Mono, color = Ink.Cyan)
+            Text(t(Ui.END_OF_BUILD), fontSize = 34.sp, fontFamily = Head, color = Ink.Cyan)
             if (confirm) RestartConfirm { confirm = false }
             else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 // After the credits there is no progress left to lose: Restart goes straight to the cold open.
@@ -857,11 +847,11 @@ fun CreditsPanel() {
                 Modifier.fillMaxWidth().wrapContentHeight(unbounded = true, align = Alignment.Top).offset { IntOffset(0, y) }.onSizeChanged { textH = it.height },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(t(Ui.TITLE), fontSize = 60.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = Ink.Cyan)
+                Text(t(Ui.TITLE), fontSize = 60.sp, fontFamily = Head, fontWeight = FontWeight.Bold, color = Ink.Cyan)
                 Text(t(Ui.TAGLINE), fontSize = 22.sp, color = Ink.Text2, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(90.dp))
                 for ((head, names) in CREDIT_BLOCKS) {
-                    Text(t(head).uppercase(), fontSize = 21.sp, fontFamily = Mono, color = Ink.Amber)
+                    Text(t(head).uppercase(), fontSize = 21.sp, fontFamily = Head, color = Ink.Amber)
                     for (n in names) Text(n, fontSize = if (head == Ui.CREDITS_BY) 42.sp else 30.sp, color = Ink.Text, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(70.dp))
                 }
@@ -1113,12 +1103,12 @@ fun NotePanel() {
     // the first line, and the drop box at the foot where the new line goes.
     if (Game.pickToNotes) {
         val have = Game.note?.lines.orEmpty()
-        Column(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xF0071216)).border(1.dp, Ink.CyanDim, RoundedCornerShape(8.dp)).padding(20.dp),
+        Plate(Modifier.fillMaxSize(), corner = 18.dp) { Column(Modifier.fillMaxSize().padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(t(Ui.NOTES_TITLE), fontSize = 15.sp, fontFamily = Mono, color = Ink.CyanDim, letterSpacing = 1.sp)
+            Text(t(Ui.NOTES_TITLE), fontSize = 15.sp, fontFamily = Head, color = Ink.CyanDim, letterSpacing = 1.sp)
             Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.Line))
-            if (have.isEmpty()) Text(t(Ui.NOTES_EMPTY), fontSize = 16.sp, fontFamily = Mono, color = Ink.Text2, lineHeight = 21.sp)
-            else for (l in have) Text("  " + l.text(zh), fontSize = 14.sp, fontFamily = Mono, color = Ink.Text2, lineHeight = 18.sp)
+            if (have.isEmpty()) Text(t(Ui.NOTES_EMPTY), fontSize = 16.sp, fontFamily = Head, color = Ink.Text2, lineHeight = 21.sp)
+            else for (l in have) Text("  " + l.text(zh), fontSize = 14.sp, fontFamily = Head, color = Ink.Text2, lineHeight = 18.sp)
             Spacer(Modifier.weight(1f))
             // Lit, like the slot's ring, while a carried answer is over it: a drop is possible.
             val hot = Game.dropNear
@@ -1127,20 +1117,54 @@ fun NotePanel() {
                 contentAlignment = Alignment.Center) {
                 Text(t(if (have.isEmpty()) Ui.NOTES_HINT else Ui.NOTES_HINT_NEXT), fontSize = 16.sp, color = if (hot) Ink.Cyan else Ink.CyanDim)
             }
-        }
+        } }
         return
     }
     val n = Game.note ?: return
-    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xF0071216)).border(1.dp, Ink.CyanDim, RoundedCornerShape(8.dp)).padding(20.dp),
+    Plate(Modifier.fillMaxSize(), key = n.id, corner = 18.dp) { Column(Modifier.fillMaxSize().padding(22.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(t(if (n.id == "c4_found") Ui.FOUND_TITLE else Ui.NOTES_TITLE), fontSize = 15.sp, fontFamily = Mono, color = Ink.CyanDim, letterSpacing = 1.sp)
+        Text(t(if (n.id == "c4_found") Ui.FOUND_TITLE else Ui.NOTES_TITLE), fontSize = 15.sp, fontFamily = Head, color = Ink.CyanDim, letterSpacing = 1.sp)
         Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.Line))
-        n.lines.forEachIndexed { i, l ->
-            val newest = i == n.lines.lastIndex
-            Text((if (newest) "> " else "  ") + l.text(zh), fontSize = if (n.lines.size > 5) 14.sp else 16.sp, fontFamily = Mono,
-                color = if (newest) Ink.Cyan else Ink.Text2, lineHeight = if (n.lines.size > 5) 18.sp else 21.sp)
+        if (n.lines.size <= LONG_NOTES) {
+            n.lines.forEachIndexed { i, l -> NoteLine(l.text(zh), newest = i == n.lines.lastIndex, small = n.lines.size > 5) }
+        } else {
+            // A long file (chapter 7's year): it rolls up like a log while it is read, from the top to its newest line,
+            // and stays on the end. The panel cannot grow (taller than about 700 dp is cut off on the emulator).
+            var boxH by remember { mutableIntStateOf(0) }
+            var listH by remember { mutableIntStateOf(0) }
+            var shift by remember(n.id) { mutableFloatStateOf(0f) }
+            LaunchedEffect(n.id, boxH, listH) {
+                val end = (listH - boxH).coerceAtLeast(0).toFloat()
+                if (end <= 0f) return@LaunchedEffect
+                // A beat to see the top, then a steady roll; a file already read (the visit added) jumps to its end.
+                if (n.id != "c7_notes") { shift = end; return@LaunchedEffect }
+                delay(1500)
+                val ms = (n.lines.size * Game.NOTE_LINE_MS - 3000).coerceAtLeast(2000)
+                val t0 = System.nanoTime()
+                while (shift < end) {
+                    val u = ((System.nanoTime() - t0) / 1e6f / ms).coerceAtMost(1f)
+                    shift = end * u
+                    delay(16)
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(2.dp)).onSizeChanged { boxH = it.height }) {
+                Column(Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top, unbounded = true)
+                    .offset { androidx.compose.ui.unit.IntOffset(0, -shift.toInt()) }
+                    .onSizeChanged { listH = it.height }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    n.lines.forEachIndexed { i, l -> NoteLine(l.text(zh), newest = i == n.lines.lastIndex, small = true) }
+                }
+            }
         }
-    }
+    } }
+}
+
+/** Notes longer than this roll ([NotePanel]). */
+private const val LONG_NOTES = 8
+
+@Composable
+private fun NoteLine(text: String, newest: Boolean, small: Boolean) {
+    Text((if (newest) "> " else "  ") + text, fontSize = if (small) 14.sp else 16.sp, fontFamily = Head,
+        color = if (newest) Ink.Cyan else Ink.Text2, lineHeight = if (small) 18.sp else 21.sp)
 }
 
 /** The chapter's title, alone in the dark as it begins. */
@@ -1151,9 +1175,9 @@ fun ChapterCard() {
     val parts = text.split(Regex("[:：]\\s*"), limit = 2)
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
         if (parts.size == 2) {
-            Text(parts[0].uppercase(), fontSize = 22.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 8.sp)
-            Text(parts[1], fontSize = 58.sp, fontFamily = Mono, color = Ink.Cyan)
-        } else Text(text, fontSize = 52.sp, fontFamily = Mono, color = Ink.Cyan)
+            Text(parts[0].uppercase(), fontSize = 22.sp, fontFamily = Head, color = Ink.Text2, letterSpacing = 8.sp)
+            Text(parts[1], fontSize = 58.sp, fontFamily = Head, color = Ink.Cyan)
+        } else Text(text, fontSize = 52.sp, fontFamily = Head, color = Ink.Cyan)
     }
 }
 
@@ -1176,12 +1200,12 @@ fun MenuButton() {
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         Button(
             onClick = { Game.openMenu() }, modifier = Modifier.width(150.dp).height(56.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xC0061418), contentColor = Ink.Cyan),
+            colors = ButtonDefaults.buttonColors(containerColor = Ink.TintLow, contentColor = Ink.Cyan),
         ) { Text("≡  " + t(Ui.MENU), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
         // Pause in place: the story holds, and nothing comes up over the room (14 December).
         Button(
             onClick = { Game.togglePause() }, modifier = Modifier.width(170.dp).height(56.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = if (Game.paused) Ink.Cyan else Color(0xC0061418), contentColor = if (Game.paused) Color(0xFF061418) else Ink.Cyan),
+            colors = ButtonDefaults.buttonColors(containerColor = if (Game.paused) Ink.Cyan else Ink.TintLow, contentColor = if (Game.paused) Ink.Ground else Ink.Cyan),
         ) { Text(if (Game.paused) "▶  " + t(Ui.RESUME) else "❚❚  " + t(Ui.PAUSE), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
         // Skip line is off for now (owner's call, 10 December); Game.skipLine is kept.
     }
@@ -1192,10 +1216,10 @@ fun MenuButton() {
 fun MenuPanel(quit: () -> Unit) {
     if (!Game.menuOpen) return
     var confirm by remember { mutableStateOf(false) }
-    Glass(Modifier.fillMaxSize()) {
+    Plate(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(t(Ui.PAUSED), fontSize = 22.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 8.sp)
-            Game.chapter?.let { Text(it.title.text(Game.chinese), fontSize = 30.sp, fontFamily = Mono, color = Ink.Cyan) }
+            Text(t(Ui.PAUSED), fontSize = 22.sp, fontFamily = Head, color = Ink.Text2, letterSpacing = 8.sp)
+            Game.chapter?.let { Text(it.title.text(Game.chinese), fontSize = 30.sp, fontFamily = Head, color = Ink.Cyan) }
             // Carry on: the one thing most people open this for, so it is the widest button.
             Row(Modifier.width(ROW_W), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Choice(t(Ui.RESUME), true, Modifier.weight(1.6f)) { Game.closeMenu() }
@@ -1277,11 +1301,11 @@ fun ExhibitSmall() {
     if (Game.board?.id == "c4_cut") { WordCounter(); return }
     val prop = Game.prop
     if (prop != Prop.TOM_JONES && prop != Prop.TOM_JONES_READ) return
-    Column(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xD0120C06)).border(1.dp, Color(0xFFE0A050), RoundedCornerShape(8.dp)),
+    Plate(Modifier.fillMaxSize(), corner = 14.dp, accent = Color(0xFFE0A050), marks = false) { Column(Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text(t(Ui.BOOK_TITLE), fontSize = 15.sp, fontFamily = Typewriter, color = Color(0xFFFFD9A0), letterSpacing = 1.sp, textAlign = TextAlign.Center)
-        if (prop == Prop.TOM_JONES_READ) Text(t(Ui.PAGES).format(Game.exhibitCount.coerceAtLeast(1)), fontSize = 30.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = Color(0xFFFFB347))
-    }
+        if (prop == Prop.TOM_JONES_READ) Text(t(Ui.PAGES).format(Game.exhibitCount.coerceAtLeast(1)), fontSize = 30.sp, fontFamily = Head, fontWeight = FontWeight.Bold, color = Color(0xFFFFB347))
+    } }
 }
 
 @Composable
@@ -1290,15 +1314,15 @@ private fun WordCounter() {
     val under = n <= 650
     val c = if (under) Ready else Color(0xFFFFB347)
     val preview = if (Game.carryWords > 0 && Game.hoverSlot == "cut") n - Game.carryWords else null
-    Row(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color(0xE0101014)).border(2.dp, c, RoundedCornerShape(8.dp)).padding(horizontal = 18.dp),
+    Plate(Modifier.fillMaxSize(), corner = 14.dp, accent = c, marks = false) { Row(Modifier.fillMaxSize().padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Column {
-            Text(t(Ui.WORD_COUNT), fontSize = 13.sp, fontFamily = Mono, color = Ink.Text2, letterSpacing = 2.sp)
-            Text(t(Ui.WORD_LIMIT), fontSize = 13.sp, fontFamily = Mono, color = Ink.Text2)
+            Text(t(Ui.WORD_COUNT), fontSize = 13.sp, fontFamily = Head, color = Ink.Text2, letterSpacing = 2.sp)
+            Text(t(Ui.WORD_LIMIT), fontSize = 13.sp, fontFamily = Head, color = Ink.Text2)
         }
-        Text("%,d".format(n), fontSize = 44.sp, fontFamily = Mono, fontWeight = FontWeight.Bold, color = c)
-        preview?.let { Text("→ %,d".format(it), fontSize = 24.sp, fontFamily = Mono, color = if (it <= 650) Ready else Ink.Text2) }
-    }
+        Text("%,d".format(n), fontSize = 44.sp, fontFamily = Head, fontWeight = FontWeight.Bold, color = c)
+        preview?.let { Text("→ %,d".format(it), fontSize = 24.sp, fontFamily = Head, color = if (it <= 650) Ready else Ink.Text2) }
+    } }
 }
 
 private val Holo = Color(0xFF5FE0FF)

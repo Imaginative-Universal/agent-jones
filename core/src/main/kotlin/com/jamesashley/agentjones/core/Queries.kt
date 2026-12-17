@@ -11,18 +11,28 @@ import com.jamesashley.agentjones.core.Lexicon.Word
  * A question with no entry here would show the anniversary's words: the test `everyQuestionHasItsWords` stops that.
  */
 object Queries {
-    class Query(val focus: List<Word>, val near: List<List<Word>>)
+    /** [scatter]: the walls are every topic at random, the question's words lost among them (no subject leads). */
+    class Query(val focus: List<Word>, val near: List<List<Word>>, val scatter: Boolean = false)
 
     private fun q(near: List<List<Word>>, vararg pairs: Pair<String, String>) = Query(pairs.map { Word(it.first, it.second) }, near)
 
+    private fun scattered(vararg pairs: Pair<String, String>) = Query(pairs.map { Word(it.first, it.second) }, emptyList(), scatter = true)
+
     val all: Map<String, Query> = mapOf(
         // Chapter 1: the anniversary gift (the original cluster), then the toast.
-        "c1_gift" to Query(Lexicon.GIFTS, listOf(Lexicon.GARDEN, Lexicon.FILM)),
+        "c1_gift" to Query(Lexicon.GIFTS.take(24), listOf(Lexicon.GARDEN, Lexicon.FILM)),
         "c1_toast" to q(listOf(Lexicon.GARDEN, Lexicon.VERSE),
             "toast" to "祝酒词", "Ana" to "安娜", "tomatoes" to "番茄", "the light" to "光", "to grow" to "生长", "ten years" to "十年",
             "glass" to "酒杯", "cheers" to "干杯", "marriage" to "婚姻", "wife" to "妻子", "vow" to "誓言", "tender" to "温柔",
             "speech" to "致辞", "dinner" to "晚餐", "raise" to "举杯", "together" to "在一起", "garden" to "花园", "warmth" to "温暖",
             "gratitude" to "感激", "patience" to "耐心", "laughter" to "笑声", "years" to "岁月", "home" to "家", "beloved" to "心爱的"),
+        // Chapter 7's therapist session: the old program's whole vocabulary, one set for every turn. The walls are a
+        // random jumble of everything (the old program knew nothing; Kevin rambles).
+        "c7_eliza" to scattered(
+            "tell me more" to "多说说", "why" to "为什么", "feelings" to "感受", "your father" to "你的父亲", "I see" to "我明白", "go on" to "继续",
+            "does that trouble you" to "这让你困扰吗", "dreams" to "梦", "mother" to "母亲", "because" to "因为", "always" to "总是", "perhaps" to "也许",
+            "you say" to "你说", "remember" to "记得", "family" to "家人", "computer" to "电脑", "worry" to "担心", "sorry" to "抱歉",
+            "listen" to "倾听", "how do you feel" to "你感觉如何", "yes" to "是", "no" to "不", "really" to "真的吗", "goodbye" to "再见"),
         // Chapter 2: the cousin's made-up cases, the restaurant, then Kevin's keys.
         "c2_cousin" to q(listOf(Lexicon.LAW, Lexicon.CODE),
             "case law" to "判例", "court records" to "法院记录", "landlord" to "房东", "citation" to "引用", "search terms" to "检索词", "real cases" to "真实案例",
@@ -95,19 +105,33 @@ object Queries {
             "reminder" to "提醒", "Sunday" to "星期日", "tickets" to "电影票", "garden" to "花园", "surprise" to "惊喜", "together" to "在一起"),
     )
 
-    /** The globe's 240 cells for [pick]: the question's cluster where the anniversary's was, the standing topics round it. */
+    /**
+     * The globe's cells for [pick]: the question's cluster where the anniversary's was (its own words; blank cells
+     * after them), the standing topics round it.
+     */
     fun globe(pick: String?): List<Word> {
-        val focus = all[pick]?.focus ?: return Lexicon.all
-        return focus + Lexicon.all.drop(focus.size)
+        val q = all[pick] ?: return Lexicon.all
+        val size = Lexicon.GIFTS.size
+        // Blank cells pad a short cluster: a word borrowed from a neighbour would show twice on the globe.
+        val cluster = q.focus.take(size) + List((size - q.focus.size).coerceAtLeast(0)) { Word("", "") }
+        // A topic's copy of one of the question's words is left blank, so no word shows twice.
+        val own = q.focus.map { it.en }.toSet()
+        return cluster + Lexicon.all.drop(size).map { if (it.en in own) Word("", "") else it }
     }
 
     /**
-     * The walls' 240 cells for [pick]: two cells in three from the question's own words, the third from the two topics
-     * nearest it, so the room reads as the scene's subject with its neighbourhood showing through.
+     * The walls' cells for [pick], every word once: the question's own words first (the sky shows the first cells
+     * largest), then the two topics nearest it, then the rest of the database; for a [Query.scatter] question, all of
+     * everything after its own words shuffled. Until 16 December two cells in three repeated the question's words, so a 24-word question showed
+     * each word some sixty times round the player.
      */
     fun walls(pick: String?): List<Word> {
         val q = all[pick] ?: return Lexicon.all
-        val near = q.near.flatten().ifEmpty { q.focus }
-        return List(Lexicon.all.size) { i -> if (i % 3 != 2) q.focus[(i * 7) % q.focus.size] else near[(i * 5) % near.size] }
+        val n = Lexicon.all.size
+        val lead = if (q.scatter) emptyList() else q.near.flatten()
+        var words = (q.focus + lead + Lexicon.all).distinctBy { it.en }.take(n)
+        // Its own words stay first (the largest); everything after them comes in no order.
+        if (q.scatter) words = words.take(q.focus.size) + words.drop(q.focus.size).shuffled(kotlin.random.Random(pick.hashCode()))
+        return if (words.size < n) words + Lexicon.all.take(n - words.size) else words
     }
 }

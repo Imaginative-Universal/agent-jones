@@ -33,6 +33,18 @@ def additive(g, color):
     return g
 
 
+def write_black_png(path, n=4):
+    """An n x n opaque black PNG (the Slab's default text: none), written with the standard library."""
+    import struct, zlib
+    def chunk(kind, data):
+        c = kind + data
+        return struct.pack(">I", len(data)) + c + struct.pack(">I", zlib.crc32(c) & 0xFFFFFFFF)
+    raw = b"".join(b"\x00" + b"\x00\x00\x00" * n for _ in range(n))
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+    with open(path, "wb") as f:
+        f.write(png)
+
+
 def frac(g, x):
     """x - floor(x): right for negative x too (graph.fract is a modulo, for positive inputs only)."""
     return g.sub(x, g.floor(x))
@@ -250,10 +262,46 @@ def shade():
     return alpha_blend(g, g.p("Color"), g.mul(g.mul(f, f), g.p("Gain")))
 
 
+def slab():
+    """A card of the new design language: a slab of frosted glass with its text as light inside it (the cards of every
+    sorting game, the answers, the letters). Opaque PBR: a dark tinted body, rough (the frost: the room's reflection is
+    blurred across it), under a polished clear coat (a sharp reflection on top), so it reads as frosted glass in the
+    real room. The text is a texture parameter (white on black, painted by TextPlate) shown as emissive light, sampled
+    at uv0 (the card's cell of the atlas). uv1 is the point's place on the face in metres from its centre; HW and HH
+    are the face's half sizes, so the edge is lit as a fine line of light round the face and on the sides (whose uv1 is
+    set at the corner). Ink: the text's colour, Gain its strength; Edge and EdgeGain the edge light; Hot (0..1) a
+    carried or wanted card (the edge brightens and the face glows faintly); Glass the body's tint; Rough the frost."""
+    g = Graph("Slab", {"Text": ("filename", os.path.join(PROJECT, "Sources", "Textures", "slab_default.png").replace("\\", "/")),
+                       "Ink": ("color3", (0.86, 0.97, 1.0)), "Gain": ("float", 1.0),
+                       "Edge": ("color3", (0.45, 0.95, 1.0)), "EdgeGain": ("float", 1.0), "Hot": ("float", 0.0),
+                       "Glass": ("color3", (0.035, 0.07, 0.09)), "Rough": ("float", 0.34),
+                       "HW": ("float", 0.08), "HH": ("float", 0.05)})
+    t = g.image3(g.p("Text"))
+    tx, _, _ = g.sep3(t)
+    text = g.clamp(tx)
+    x, y = g.uv(1)
+    d = g.minf(g.sub(g.p("HW"), g.absf(x)), g.sub(g.p("HH"), g.absf(y)))   # metres to the nearest edge
+    line = g.sub(1.0, g.smoothstep(d, 0.0015, 0.0045))                      # the lit edge
+    inner = g.sub(1.0, g.smoothstep(d, 0.0, 0.03))                          # a soft glow inside the edge
+    hot = g.p("Hot")
+    edge = g.mul(g.add(g.mul(line, g.add(0.55, g.mul(hot, 1.6))), g.mul(inner, g.add(0.04, g.mul(hot, 0.22)))), g.p("EdgeGain"))
+    f = facing(g)
+    rim = g.mul(g.sub(1.0, f), 0.12)                                         # a faint fresnel sheen at grazing angles
+    emissive = g.color_add(g.color_scale(g.p("Ink"), g.mul(text, g.p("Gain"))),
+                           g.color_scale(g.p("Edge"), g.add(edge, rim)))
+    g.node("ND__pbr_surfaceshader", "surfaceshader", {
+        "baseColor": ("color3", g.p("Glass")), "emissiveColor": ("color3", emissive),
+        "roughness": ("float", g.p("Rough")), "metallic": ("float", 0.0), "specular": ("float", 0.7),
+        "clearcoat": ("float", 1.0), "clearcoatRoughness": ("float", 0.04)}, name="Surface")
+    g.blending, g.depth_write, g.culling = "OPAQUE", 1, "BACK"
+    return g
+
+
 def main():
-    graphs = [hologram(), beam(), orb(), halo(), tube(), pool(), shade()]
+    graphs = [hologram(), beam(), orb(), halo(), tube(), pool(), shade(), slab()]
     os.makedirs(SCENES, exist_ok=True)
     os.makedirs(os.path.join(PROJECT, "Sources", "Textures"), exist_ok=True)
+    write_black_png(os.path.join(PROJECT, "Sources", "Textures", "slab_default.png"))
     with open(os.path.join(PROJECT, "AgentJonesShaders.spatialproject"), "w", newline="\n") as f:
         f.write('{\n    "projectName": "AgentJonesShaders",\n    "version": "6.1.7"\n}\n')
     keep = {g.name.lower() + ".usda" for g in graphs}

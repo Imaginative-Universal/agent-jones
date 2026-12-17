@@ -70,6 +70,7 @@ private fun hackCard(i: Int) = "hackCard$i"
 private fun hackTerm(i: Int) = "hackTerm$i"
 private const val EXHIBIT_A = "exhibitA"
 private const val EXHIBIT_B = "exhibitB"
+private const val GLASSLAB = "glasslab"
 private fun option(i: Int) = "option$i"
 private fun tag(i: Int) = "tag$i"
 
@@ -100,6 +101,8 @@ private val EXHIBIT_B_DP = 420 to 110
 private const val ESSAY_WORDS = 1100
 /** How long a note takes to come down off its shelf, s. */
 private const val SHELF_S = 1.8f
+/** How long the notes take to come ahead to be read, and to go back. */
+private const val NOTE_GLIDE_S = 0.6f
 /** Panel sizes by id, for [com.jamesashley.agentjones.scene.Blockers]. */
 private val DP = mapOf(TITLE to TITLE_DP, END to TITLE_DP, CREDITS to CREDITS_DP, CHAT to CHAT_DP, CAPTION to CAPTION_DP, HUD to HUD_DP,
     LAPSE to LAPSE_DP, CARD to LAPSE_DP, ASK to ASK_DP, TOOLS to TOOLS_DP, DOC to DOC_DP, MENU to MENU_DP, NOTE to NOTE_DP, ENHANCE to ENHANCE_DP, HACK_CONSOLE to HACK_CONSOLE_DP, HACK_MAP to HACK_MAP_DP,
@@ -276,6 +279,7 @@ fun GameScreen() {
             for (i in 0 until HackText.SLOTS) AttachmentPanel(hackTerm(i), size = px(HACK_TERM_DP)) { JonesTheme { HackTerm(i) } }
             AttachmentPanel(EXHIBIT_A, size = px(EXHIBIT_A_DP)) { JonesTheme { ExhibitPanel() } }
             AttachmentPanel(EXHIBIT_B, size = px(EXHIBIT_B_DP)) { JonesTheme { ExhibitSmall() } }
+            if (Game.glassLab) AttachmentPanel(GLASSLAB, size = px(GLASSLAB_DP)) { GlassLabPanel() }
         },
         initial = { content, attachments ->
             val root = Entity().apply {
@@ -346,6 +350,11 @@ fun GameScreen() {
                 scope.launch { Lighting.attach(root); bd.loadModels(); dk.loadModel() }
                 // Testing the graphics pass: a "lab" file puts a row of test objects below the title (scene/Lab.kt).
                 if (context.getExternalFilesDir(null)?.resolve("lab")?.exists() == true) scope.launch { com.jamesashley.agentjones.scene.Lab(root).build(scope) }
+                // The design refresh's spikes: a "glasslab" file (scene/GlassLab.kt, ui/GlassLab.kt).
+                if (Game.glassLab) {
+                    attachments.entity(GLASSLAB)?.let { p -> val at = com.jamesashley.agentjones.scene.GlassLab.panelAt(); root.addChild(p.place(at)); p.move(at, Layout.facing(at)) }
+                    com.jamesashley.agentjones.scene.GlassLab(root).build(scope)
+                }
                 val nw = com.jamesashley.agentjones.scene.Network(root).apply { build(); tags = tagPanels }
                 network[0] = nw
                 booted(4)
@@ -368,6 +377,7 @@ fun GameScreen() {
                 var tagsClear = true
                 // How far the note coming down off a shelf has got (0..1).
                 var shelfT = 1f
+                var noteT = 0f
                 Game.checkAutoplay(context, scope)
                 if (Game.autoBegin) { Game.autoBegin = false; Game.begin(scope) }
                 walls.start()
@@ -421,7 +431,7 @@ fun GameScreen() {
                         panels[id]?.move(if (on) at else PARKED, Layout.facing(at))
                         if (on) DP[id]?.let { (w, h) -> com.jamesashley.agentjones.scene.Blockers.panel(at, w * Layout.mPerDp, h * Layout.mPerDp) }
                     }
-                    show(TITLE, screen == Screen.TITLE, Layout.title())
+                    show(TITLE, screen == Screen.TITLE && !Game.glassLab, Layout.title())
                     show(END, screen == Screen.END, Layout.title())
                     show(CREDITS, screen == Screen.CREDITS, Layout.credits())
                     // Bins and network runs fill the space in front: the chat and the toolbelt step aside for them.
@@ -448,8 +458,14 @@ fun GameScreen() {
                         // While the first line of his notes is chosen, the empty notes stay where they always stand, and
                         // the drop slot moves to their drop box (Layout.drop), so the answer goes into the notes.
                         val notesDrop = playing && Game.pickToNotes
+                        // While a note is being read (the beat playing), the notes come ahead to be seen, then glide
+                        // back to their place on the right, where they stay until the session ends.
+                        val reading = playing && !notesDrop && Game.director?.current is com.jamesashley.agentjones.core.Beat.Note
+                        noteT = (noteT + dt / NOTE_GLIDE_S * (if (reading) 1f else -1f)).coerceIn(0f, 1f)
+                        val g = noteT * noteT * (3 - 2 * noteT)
+                        val home = Layout.note(); val ahead = Layout.noteRead()
                         show(NOTE, notesDrop || (playing && note != null && Game.board == null && Game.hack == null),
-                            Layout.note())
+                            Vector3(home.x + (ahead.x - home.x) * g, home.y + (ahead.y - home.y) * g, home.z + (ahead.z - home.z) * g))
                         panels[NOTE]?.components?.get(TransformComponent::class.java)?.setScaleVector(Vector3(1f, 1f, 1f))
                     }
                     bd.shelfCard = Game.shelfNote

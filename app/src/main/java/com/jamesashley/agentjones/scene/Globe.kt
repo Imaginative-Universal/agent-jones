@@ -37,22 +37,18 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
     private lateinit var pivot: Entity
     private lateinit var billboard: Entity
     private lateinit var orbit: Entity
-    private lateinit var beam: Entity
     private val parts = ArrayList<Pair<UnlitMaterial, Float>>()
     private lateinit var focusMat: UnlitMaterial
     private lateinit var litArcMat: UnlitMaterial
-    private lateinit var beamMat: UnlitMaterial
-    /** The light-graph versions (null: the flat look): a glass body, an atmosphere, current in the lit arcs and beam. */
+    /** The light-graph versions (null: the flat look): a glass body, an atmosphere, current in the lit arcs. */
     private var bodyMat: UnlitMaterial? = null
     private var glass: Entity? = null
     private var glassIn = 0f
     private var atmosphere: Params? = null
     private var litTube: Params? = null
-    private var beamTube: Params? = null
 
     private var shown = 0f
     private var focus = 0f
-    private var beamOn = 0f
     private var spin = 2.2f
     private var time = 0f
     private var seen = 0f
@@ -137,8 +133,9 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
             }
             val placed = ArrayList<Pair<Vector3, Float>>()
             // The found topic leads with its key words (anniversary, tin, ten years, watering can, gift, engraved), large.
-            val order = if (ci == 0) (0 until 6).toList() + (6 until topic.size).shuffled(rnd)
-                else topic.indices.shuffled(rnd) + topic.indices.shuffled(rnd).take(10)
+            // A question's own words are its first 24 cells (blank ones may follow): they are placed before the rest.
+            val order = if (ci == 0) (0 until 6).toList() + (6 until 24).shuffled(rnd) + (24 until topic.size).shuffled(rnd)
+                else topic.indices.shuffled(rnd)  // each word once (ten were written twice until 16 December)
             for ((k, wi) in order.withIndex()) {
                 val key = ci == 0 && k < 6
                 val w = when { key -> 0.095f + rnd.nextFloat() * 0.02f; ci == 0 -> 0.06f + rnd.nextFloat() * 0.015f; else -> 0.045f + rnd.nextFloat() * 0.025f }
@@ -244,17 +241,7 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
             square(Vector3(r * 1.3f, 0f, 0f), 0.012f, Vector3(0f, 0f, 1f), Vector3(1f, 0f, 0f))
         }, -300f)
 
-        // The query beam, from the chat's edge to the cluster's place in front of the globe.
-        beamMat = mat(G_HOT, 0f)
-        beamTube = Shaders.params("Tube") { set("Color", G_HOT); set("Gain", 0f); set("Pulse", 1f); set("Density", 5f); set("Speed", 1.2f) }
-        val bw = if (beamTube != null) 2.4f else 1f
-        beam = meshEntity("globe_beam", beamTube?.material ?: beamMat) {
-            val from = Layout.chat() + Vector3(0.3f, 0.05f, 0f)
-            strip(from, front(), 0.003f * bw, Vector3(0f, 0f, 1f))
-            strip(from + Vector3(0f, 0.006f, 0f), front() + Vector3(0f, 0.004f, 0f), 0.001f * bw, Vector3(0f, 0f, 1f))
-        }.place(PARKED)
-        beam.components.set(SortAsUIElementComponent(-300f))
-        root.addChild(beam)
+        // No query beam: a white line from the chat poked into the globe while answers rose (removed 16 December).
     }
 
     /**
@@ -268,7 +255,6 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
         val searching = want && seen < 1.8f
         shown = ease(shown, if (want) 1f else 0f, dt, 0.5f)
         focus = ease(focus, if (picking && want && !searching) 1f else 0f, dt, 0.35f)
-        beamOn = ease(beamOn, if (picking && emerging && want) 1f else 0f, dt, if (emerging) 0.12f else 0.5f)
 
         // Spin; when a question is open, turn the found cluster (local +Z) to the player and hold it there.
         if (focus > 0.05f) {
@@ -289,7 +275,6 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
         pivot.move(if (on) c else PARKED, tilt * yawQuat(spin), scale)
         billboard.move(if (on) c else PARKED, Layout.facing(c), scale)
         orbit.move(if (on) c else PARKED, yawQuat(faceYaw()) * Quat(Vector3(0f, 0f, 1f), -0.55f) * Quat(Vector3(1f, 0f, 0f), 1.2f) * yawQuat(time * 0.35f), scale)
-        beam.move(if (beamOn > 0.01f) Vector3(0f, 0f, 0f) else PARKED)
 
         glassIn = ease(glassIn, if (glass != null && shown > 0.95f) 1f else 0f, dt, 0.3f)
         glass?.move(if (glassIn > 0.001f) Vector3(0f, 0f, 0f) else PARKED)
@@ -301,10 +286,8 @@ class Globe(private val root: Entity, private val atlas: WordAtlas) {
         atmosphere?.set("Gain", shown * (1.6f + 0.6f * focus), 0.01f)
         val litLevel = shown * (0.15f + 0.35f * (0.5f + 0.5f * sin(time * 2.1f)) + 0.4f * focus)
         litArcMat.setOpacity(litLevel); litTube?.set("Gain", 1.4f * litLevel, 0.01f)
-        beamTube?.set("Gain", 1.5f * beamOn, 0.01f)
         focusMat.setBaseColor(if (focus > 0.5f) G_HOT else G_CYAN)
         if (wordsReady) focusMat.setOpacity(shown * (0.8f + 0.2f * focus * (0.6f + 0.4f * sin(time * 6f))))
-        beamMat.setOpacity(beamOn * (0.55f + 0.35f * sin(time * 18f)))
     }
 
     /** A closed loop of [segments] strips through [at] (t from 0 to 2π), each facing [n] or, if null, outward. */

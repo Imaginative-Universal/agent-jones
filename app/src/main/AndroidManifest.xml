@@ -5,6 +5,8 @@
     <uses-permission android:name="com.picovr.permission.HAND_TRACKING" />
     <!-- The room scan: the circuits are drawn on the player's real walls. -->
     <uses-permission android:name="com.picovr.permission.SPATIAL_DATA" />
+    <!-- Chapter 1's therapist session: Kevin's side is written live by Claude (falls back to a written bank offline). -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".platform.SpatialApplication"

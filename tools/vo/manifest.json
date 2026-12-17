@@ -5458,82 +5458,6 @@
    }
   ]
  },
- "c7_j_six_en_a": {
-  "text": "I'll be up at six.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c7_j_six_en_a_0.wav",
-  "takes": [
-   {
-    "take": "c7_j_six_en_a_0.wav",
-    "seed": 701,
-    "score": 0.727,
-    "seconds": 1.25,
-    "heard": "I'll be up at 6:00.",
-    "diffs": [
-     "six -> 6 00"
-    ]
-   },
-   {
-    "take": "c7_j_six_en_a_1.wav",
-    "seed": 702,
-    "score": 0.727,
-    "seconds": 1.35,
-    "heard": "I'll be up at 6:00.",
-    "diffs": [
-     "six -> 6 00"
-    ]
-   },
-   {
-    "take": "c7_j_six_en_a_2.wav",
-    "seed": 703,
-    "score": 0.727,
-    "seconds": 1.35,
-    "heard": "I'll be up at 6:00.",
-    "diffs": [
-     "six -> 6 00"
-    ]
-   }
-  ]
- },
- "c7_j_six_en_b": {
-  "text": "I'll be up at six.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c7_j_six_en_b_2.wav",
-  "takes": [
-   {
-    "take": "c7_j_six_en_b_0.wav",
-    "seed": 701,
-    "score": 0.727,
-    "seconds": 1.25,
-    "heard": "I'll be up at 6:00.",
-    "diffs": [
-     "six -> 6 00"
-    ]
-   },
-   {
-    "take": "c7_j_six_en_b_1.wav",
-    "seed": 702,
-    "score": 0.727,
-    "seconds": 1.3,
-    "heard": "I'll be up at 6:00.",
-    "diffs": [
-     "six -> 6 00"
-    ]
-   },
-   {
-    "take": "c7_j_six_en_b_2.wav",
-    "seed": 703,
-    "score": 0.727,
-    "seconds": 1.21,
-    "heard": "I'll be up at 6:00.",
-    "diffs": [
-     "six -> 6 00"
-    ]
-   }
-  ]
- },
  "c6_j_sentry_en_a": {
   "text": "A sentry. Back out, quietly, and find another way round.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
@@ -22613,82 +22537,6 @@
    }
   ]
  },
- "c7_j_six_zh_a": {
-  "text": "我六点起。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c7_j_six_zh_a_1.wav",
-  "takes": [
-   {
-    "take": "c7_j_six_zh_a_0.wav",
-    "seed": 701,
-    "score": 0.75,
-    "seconds": 1.52,
-    "heard": "我6点起。",
-    "diffs": [
-     "liu -> 6"
-    ]
-   },
-   {
-    "take": "c7_j_six_zh_a_1.wav",
-    "seed": 702,
-    "score": 0.75,
-    "seconds": 1.36,
-    "heard": "我6点起。",
-    "diffs": [
-     "liu -> 6"
-    ]
-   },
-   {
-    "take": "c7_j_six_zh_a_2.wav",
-    "seed": 703,
-    "score": 0.571,
-    "seconds": 0.72,
-    "heard": "6点起。",
-    "diffs": [
-     "wo liu -> 6"
-    ]
-   }
-  ]
- },
- "c7_j_six_zh_b": {
-  "text": "我六点起。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c7_j_six_zh_b_1.wav",
-  "takes": [
-   {
-    "take": "c7_j_six_zh_b_0.wav",
-    "seed": 701,
-    "score": 0.75,
-    "seconds": 2.0,
-    "heard": "我6点起。",
-    "diffs": [
-     "liu -> 6"
-    ]
-   },
-   {
-    "take": "c7_j_six_zh_b_1.wav",
-    "seed": 702,
-    "score": 0.75,
-    "seconds": 0.96,
-    "heard": "我6点起。",
-    "diffs": [
-     "liu -> 6"
-    ]
-   },
-   {
-    "take": "c7_j_six_zh_b_2.wav",
-    "seed": 703,
-    "score": 0.75,
-    "seconds": 2.56,
-    "heard": "我6点起。",
-    "diffs": [
-     "liu -> 6"
-    ]
-   }
-  ]
- },
  "c6_j_sentry_zh_a": {
   "text": "一个哨兵。悄悄退出去，绕另一条路。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
@@ -29752,33 +29600,33 @@
   ]
  },
  "c2o_h_dentist_en": {
-  "text": "Leave it there, kid. He's got a dentist.",
+  "text": "Leave it there, kid. The man's got tires to buy.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c2o_h_dentist_en_2.wav",
+  "chosen": "c2o_h_dentist_en_0.wav",
   "takes": [
    {
     "take": "c2o_h_dentist_en_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 2.46,
-    "heard": "Leave it there, kid. He's got a dentist.",
+    "seconds": 2.79,
+    "heard": "Leave it there, kid. The man's got tires to buy.",
     "diffs": []
    },
    {
     "take": "c2o_h_dentist_en_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 2.37,
-    "heard": "Leave it there, kid. He's got a dentist.",
+    "seconds": 2.97,
+    "heard": "Leave it there, kid. The man's got tires to buy.",
     "diffs": []
    },
    {
     "take": "c2o_h_dentist_en_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 2.18,
-    "heard": "Leave it there, kid. He's got a dentist.",
+    "seconds": 2.83,
+    "heard": "Leave it there, kid. The man's got tires to buy.",
     "diffs": []
    }
   ]
@@ -35758,34 +35606,36 @@
   ]
  },
  "c2o_h_dentist_zh": {
-  "text": "到此为止吧，小子。他还要看牙医。",
+  "text": "到此为止吧，小子。人家还得去买轮胎。",
   "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
   "model": "eleven_v3",
-  "chosen": "c2o_h_dentist_zh_0.wav",
+  "chosen": "c2o_h_dentist_zh_1.wav",
   "takes": [
    {
     "take": "c2o_h_dentist_zh_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 2.8,
-    "heard": "到此为止吧，小子。他还要看牙医。",
+    "seconds": 4.56,
+    "heard": "到此为止吧，小子。人家还得去买轮胎。",
     "diffs": []
    },
    {
     "take": "c2o_h_dentist_zh_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 3.2,
-    "heard": "到此为止吧，小子。他还要看牙医。",
+    "seconds": 4.0,
+    "heard": "到此为止吧，小子。人家还得去买轮胎。",
     "diffs": []
    },
    {
     "take": "c2o_h_dentist_zh_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 3.44,
-    "heard": "到此为止吧，小子。 他还要看牙医。",
-    "diffs": []
+    "score": 0.933,
+    "seconds": 4.48,
+    "heard": "到此为止吧，小子。原价还得去买轮胎。",
+    "diffs": [
+     "ren -> yuan"
+    ]
    }
   ]
  },
@@ -36301,6 +36151,72 @@
     "score": 1.0,
     "seconds": 5.6,
     "heard": "你的简历更新好了，凯文，在你的电脑桌面上。",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_h_eliza_en": {
+  "text": "Ha. The first one of your kind never answered anything. Handed people their own words back with a question mark, and they poured their hearts out to it. Go on, kid. Be the doctor.",
+  "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_h_eliza_en_1.wav",
+  "takes": [
+   {
+    "take": "c7_h_eliza_en_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 10.96,
+    "heard": "Ha! The first one of your kind never answered anything, handed people their own words back with a question mark, and they poured their hearts out to it. Go on, kid. Be the doctor.",
+    "diffs": []
+   },
+   {
+    "take": "c7_h_eliza_en_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 10.5,
+    "heard": "Ha! The first one of your kind never answered anything. Handed people their own words back with a question mark, and they poured their hearts out to it. Go on, kid. Be the doctor.",
+    "diffs": []
+   },
+   {
+    "take": "c7_h_eliza_en_2.wav",
+    "seed": 703,
+    "score": 0.971,
+    "seconds": 11.38,
+    "heard": "Ah, the first one of your kind never answered anything. Handed people their own words back with a question mark, and they poured their hearts out to it. Go on, kid. Be the doctor.",
+    "diffs": [
+     "ha -> ah"
+    ]
+   }
+  ]
+ },
+ "c7_h_eliza_zh": {
+  "text": "哈。你们这种的第一个，从来不回答任何问题。只把人自己的话加个问号还回去，人们却对它掏心掏肺。去吧，小子。当一回医生。",
+  "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
+  "model": "eleven_v3",
+  "chosen": "c7_h_eliza_zh_0.wav",
+  "takes": [
+   {
+    "take": "c7_h_eliza_zh_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 15.04,
+    "heard": "哈，你们这种的，第一个，从来不回答任何问题，只把人自己的话加个问号还回去，人们却对他掏心掏肺。去吧，小子，当一回医生。",
+    "diffs": []
+   },
+   {
+    "take": "c7_h_eliza_zh_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 15.2,
+    "heard": "哈！你们这种的第一个，从来不回答任何问题，只把人自己的话加个问号还回去，人们却对他掏心掏肺。去吧，小子，当一回医生。",
+    "diffs": []
+   },
+   {
+    "take": "c7_h_eliza_zh_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 15.36,
+    "heard": "哈！你们这种的，第一个从来不回答任何问题，只把人自己的话加个问号还回去，人们却对他掏心掏肺。去吧，小子，当一回医生。",
     "diffs": []
    }
   ]

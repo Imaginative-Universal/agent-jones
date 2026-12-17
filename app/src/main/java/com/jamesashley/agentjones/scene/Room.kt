@@ -89,6 +89,11 @@ object Layout {
     // Further right than it was (0.62, -0.95) so the answer cards do not hide it while its first line is chosen.
     fun note() = Vector3(0.80f, eye - 0.12f, -0.90f)
     /**
+     * Where the notes come while a new line in them is read: ahead and a little right, clear of the chat on the left.
+     * At [note] (about 40 degrees right) a player facing ahead saw only the panel's edge, and missed "Paid Kevin back".
+     */
+    fun noteRead() = Vector3(0.30f, eye - 0.08f, -1.0f)
+    /**
      * Where an answer is dropped: the chat's reply slot, or, while the first line of Jones's notes is chosen
      * ([Game.pickToNotes]), the drop box at the foot of the notes panel where it already stands (its 470 dp height,
      * the box's centre 47 dp up from the foot, a little in front of the panel as the reply slot is).
@@ -115,6 +120,18 @@ object Layout {
     const val ROOM_TALL = 2.5f
     /** A dragged answer is taken if released this close to the reply slot. */
     const val DROP_REACH = 0.16f
+    /**
+     * True if an answer at [p] is over the reply slot: near it, or held on the line from the eye to it (seen over it,
+     * but nearer: the emulator's mouse carries an answer only in its own plane, 40 cm in front of the slot).
+     */
+    fun overDrop(p: Vector3): Boolean {
+        val d = drop()
+        if ((p - d).len() < DROP_REACH) return true
+        val e = Vector3(0f, eye, 0f); val r = p - e; val rr = r.x * r.x + r.y * r.y + r.z * r.z
+        if (rr < 1e-6f) return false
+        val t = ((d.x - e.x) * r.x + (d.y - e.y) * r.y + (d.z - e.z) * r.z) / rr
+        return t > 1f && (d - (e + r * t)).len() < DROP_REACH
+    }
     const val OPTIONS = 4
 }
 
@@ -161,6 +178,8 @@ class Room(private val root: Entity) {
     private val words = WordAtlas("globe") { com.jamesashley.agentjones.core.Queries.globe(it) }
     /** The walls' words: the same cells, painted with the scene's own words (two in three) and its neighbours'. */
     private val wallWords = WordAtlas("walls") { com.jamesashley.agentjones.core.Queries.walls(it) }
+    // The sky's small filler words: one list, painted once per language (the key is always null).
+    private val fillerWords = WordAtlas("filler", WordAtlas.Grid.FILLER) { com.jamesashley.agentjones.core.Filler.words }
     private var wordsKey: String? = null
     private var wordsKeyAt = 0f
     private lateinit var slot: Entity
@@ -213,7 +232,8 @@ class Room(private val root: Entity) {
 
         words.want(Game.chinese)
         wallWords.want(Game.chinese)
-        sky = WordSky(root, wallWords).also { it.build() }
+        fillerWords.want(Game.chinese, null)
+        sky = WordSky(root, wallWords, fillerWords, com.jamesashley.agentjones.core.Filler.words.size).also { it.build() }
         globe = Globe(root, words).also { it.build() }
         harness.build()
         beaconMat = glow(CYAN, 0f)
@@ -316,7 +336,10 @@ class Room(private val root: Entity) {
     fun dragEnd(i: Int): Boolean {
         val o = orbs.getOrNull(i) ?: return false
         o.dragging = false
-        return (o.pos - Layout.drop()).len() < Layout.DROP_REACH
+        val over = Layout.overDrop(o.pos)
+        val d = Layout.drop()
+        Log.i(Game.TAG, "drag: answer $i let go at (%.2f, %.2f, %.2f), slot (%.2f, %.2f, %.2f), over $over".format(o.pos.x, o.pos.y, o.pos.z, d.x, d.y, d.z))
+        return over
     }
 
     /** The answer was taken: it flies into the slot. */
@@ -440,12 +463,13 @@ class Room(private val root: Entity) {
         val settle = !database || time - wordsKeyAt > 2.5f
         if (settle) { words.want(Game.chinese, wordsKey); wallWords.want(Game.chinese, wordsKey) }
         else { words.want(Game.chinese); wallWords.want(Game.chinese) }
+        fillerWords.want(Game.chinese, null)
         globe.update(dt, database, picking, emerging)
         sky.update(dt, database)
         // The notes are narrower than the chat: the slot's ring narrows to their drop box while a note line is chosen.
         slot.move(if (picking) Layout.drop() else PARKED, Layout.facing(Layout.drop()))
         slot.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(if (Game.pickToNotes) 0.8f else 1f, 1f, 1f))
-        val near = orbs.any { it.dragging && (it.pos - Layout.drop()).len() < Layout.DROP_REACH }
+        val near = orbs.any { it.dragging && Layout.overDrop(it.pos) }
         Game.dropNear = picking && near
         slotMat.setBaseColor(if (near) CYAN_HOT else CYAN)
         slotMat.setOpacity(if (near) 1f else 0.35f + 0.25f * sin(time * 3f))

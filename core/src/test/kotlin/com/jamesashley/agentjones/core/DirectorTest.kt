@@ -558,6 +558,7 @@ class DirectorTest {
         fun picks(bs: List<Beat>): List<String> = bs.flatMap { b ->
             when (b) {
                 is Beat.Pick -> listOf(b.id) + b.options.flatMap { picks(it.then) + picks(it.rebuke) }
+                is Beat.Talk -> listOf(b.id)
                 is Beat.If -> picks(b.then) + picks(b.otherwise)
                 is Beat.Sort -> b.envelopes.flatMap { picks(it.before) + picks(it.held) + picks(it.after) }
                 else -> emptyList()
@@ -573,7 +574,17 @@ class DirectorTest {
             assertEquals(Lexicon.all.size, Queries.globe(id).size)
             assertEquals(Lexicon.all.size, Queries.walls(id).size)
             assertEquals(q.focus.first().en, Queries.globe(id).first().en)
+            // No word twice, on the walls or on the globe.
+            val walls = Queries.walls(id).map { it.en }
+            assertEquals("$id", walls.size, walls.distinct().size)
+            assertTrue("$id", q.focus.all { f -> f.en in walls })
+            val globe = Queries.globe(id).map { it.en }.filter { it.isNotEmpty() }
+            assertEquals("$id", globe.size, globe.distinct().size)
         }
+        // Every word once, and the painted atlas (8 x 64 cells) has room for them all.
+        assertEquals(Lexicon.all.size, Lexicon.all.map { it.en }.distinct().size)
+        assertTrue(Lexicon.all.size <= 512)
+        assertTrue(Lexicon.topics.all { it.size == 48 })
         // The first question on the way is what the database shows.
         assertEquals("c1_gift", Director(ChapterOne.chapter).nextPickId)
     }
@@ -598,6 +609,74 @@ class DirectorTest {
         assertTrue(pick.toNotes)
         val before = d.chat.size
         assertTrue(d.pick(pick.options.first { it.quality == pick.wants }))
+        assertEquals(before, d.chat.size)
+    }
+
+    /** Plays chapter 7 up to its therapist session. */
+    private fun toTalk(): Pair<Director, Beat.Talk> {
+        val d = Director(ChapterSeven.chapter)
+        var guard = 0
+        while (d.current !is Beat.Talk && guard++ < 500) {
+            when (val b = d.current) {
+                is Beat.Pick -> d.pick(b.options.first { it.quality == b.wants })
+                is Beat.Place -> { val p = d.loose.first { it.slot != null }; d.place(p, p.slot!!) }
+                else -> d.done()
+            }
+        }
+        return d to d.current as Beat.Talk
+    }
+
+    @Test fun theTherapistSessionComesAfterTheGiftAndPaintsItsWords() {
+        assertTrue(ChapterOne.chapter.beats.none { it is Beat.Talk })
+        val d = Director(ChapterSeven.chapter)
+        val seen = autoplay(d)
+        val gift = seen.indexOfFirst { it is Beat.Pick }
+        val talk = seen.indexOfFirst { it is Beat.Talk }
+        assertTrue(gift in 0 until talk)
+        val (d2, _) = toTalk()
+        assertEquals("c7_eliza", d2.nextPickId)
+    }
+
+    @Test fun noWayOutBeforeTwoMinutesThenOneEveryTurn() {
+        val (d, t) = toTalk()
+        d.talkTurn(null, null)
+        assertEquals(3, d.talkOptions.size)
+        assertNull(d.talkEnder)
+        d.talkClock(100f)
+        assertNull(d.talkEnder)
+        assertTrue(d.pick(d.talkOptions[0]))
+        assertTrue(d.current is Beat.Talk)
+        // A live turn is taken as written.
+        d.talkTurn(Line("live_k", Speaker.USER, "hi", "hi"), listOf(Line("live_r", Speaker.JONES, "Why hi?", "Why hi?")))
+        assertEquals("live_k", d.chat.last().line.id)
+        // The soft end passes while the phrases are up: an ender joins them.
+        d.talkClock(t.softEndS + 1f)
+        val ender = d.talkEnder!!
+        assertTrue(ender in d.talkOptions)
+        assertEquals(d.talkOptions, d.talkPick!!.options)
+        assertTrue(d.pick(ender))
+        assertFalse(d.current is Beat.Talk)
+        assertEquals(ender.line, d.chat.last().line)
+        assertEquals("c7_u_bye", (d.current as Beat.Message).line.id)
+    }
+
+    @Test fun afterFiveMinutesKevinEndsItHimself() {
+        val (d, t) = toTalk()
+        val from = d.used
+        d.talkTurn(null, null)
+        d.talkClock(t.hardEndS / 2)
+        // No meter in chapter 7: the session runs on Jones's own plan.
+        assertEquals(from, d.used, 1e-6f)
+        d.talkClock(t.hardEndS)
+        assertEquals(t.timeUp, (d.current as Beat.Message).line)
+        assertNull(d.talkPick)
+    }
+
+    @Test fun aPhraseNotOnOfferIsRefused() {
+        val (d, _) = toTalk()
+        d.talkTurn(null, null)
+        val before = d.chat.size
+        assertFalse(d.pick(Option(Line("x", Speaker.JONES, "x", "x"), Quality.GOOD)))
         assertEquals(before, d.chat.size)
     }
 }

@@ -19,8 +19,19 @@ class LexiconTest {
         val zh = Lexicon.all.groupBy { it.zh }.filterValues { it.size > 1 }.keys
         assertTrue("English repeats: $en", en.isEmpty())
         assertTrue("Chinese repeats: $zh", zh.isEmpty())
-        // The atlas holds 8 x 32 cells.
-        assertTrue(Lexicon.all.size <= 256)
+        // The atlas holds 8 x 64 cells (8 x 32 until 16 December).
+        assertTrue(Lexicon.all.size <= 512)
+    }
+
+    @Test fun fillerRepeatsNothing() {
+        // The sky's filler brings it back to about 2,100 labels, no word twice; its atlas holds 16 x 128 cells.
+        val f = Filler.words
+        assertTrue("${f.size} filler words", f.size >= 2100 - Lexicon.all.size && f.size <= 2048)
+        val en = (f + Lexicon.all).groupBy { it.en.lowercase() }.filterValues { it.size > 1 }.keys
+        val zh = (f + Lexicon.all).groupBy { it.zh }.filterValues { it.size > 1 }.keys
+        assertTrue("English repeats: $en", en.isEmpty())
+        assertTrue("Chinese repeats: $zh", zh.isEmpty())
+        assertTrue(f.all { it.en.isNotBlank() && it.zh.isNotBlank() && it.en.length <= 14 && it.zh.length <= 5 })
     }
 
     @Test fun indexFindsTheWord() {

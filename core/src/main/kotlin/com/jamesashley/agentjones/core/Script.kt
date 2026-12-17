@@ -272,7 +272,27 @@ sealed interface Beat {
      * player to turn and face it. Done once faced, or after a while. The app learns the room's walls as the player looks.
      */
     data class Turn(val toward: Side) : Beat
+
+    /**
+     * A conversation with no script (chapter 7's therapist session): Kevin types, the player answers with one of the
+     * phrases the database offers, turn after turn. The app may write each turn live (Claude); otherwise, and always
+     * for the first turn, it comes from [bank], in order, round again. From [softEndS] seconds one offered phrase is one
+     * of [enders], which closes the session; at [hardEndS] Kevin types [timeUp] and it closes by itself. The usage meter
+     * runs from where it stood to [usageTo] over [hardEndS] (null: the meter is left alone).
+     */
+    data class Talk(
+        val id: String,
+        val bank: List<Exchange>,
+        val enders: List<Line>,
+        val timeUp: Line,
+        val softEndS: Float = 120f,
+        val hardEndS: Float = 300f,
+        val usageTo: Float? = 0.98f,
+    ) : Beat
 }
+
+/** One turn of a [Beat.Talk]: what Kevin types, and the phrases the player can answer with. */
+data class Exchange(val kevin: Line, val replies: List<Line>)
 
 /**
  * One job of a [Beat.Hack]: [before] plays once as it comes up, [job] is the question on the console, [agents] the
@@ -342,6 +362,7 @@ fun List<Beat>.lines(): List<Line> = flatMap { b ->
         is Beat.Place -> b.slots.map { it.label } + b.pieces.flatMap { listOfNotNull(it.label, it.tell, it.byline) + it.after.lines() + it.rebuke.lines() } + b.grumbles.lines()
         is Beat.Run -> b.nodes.map { it.label } + b.caught.lines() + b.trapped.lines()
         is Beat.Note -> b.lines
+        is Beat.Talk -> b.bank.flatMap { listOf(it.kevin) + it.replies } + b.enders + b.timeUp
         is Beat.Hack -> b.stages.flatMap { st -> listOf(st.job, st.found) + st.before.lines() + st.after.lines() + st.timeout.lines() + st.agents.flatMap { listOf(it.name, it.brief) + it.rebuke.lines() } }
         else -> emptyList()
     }

@@ -17,6 +17,12 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         ndk { abiFilters.add("arm64-v8a") }
+        // Chapter 1's therapist session writes Kevin live with Claude. The key is local.properties' claude.apiKey
+        // (git-ignored); without it the session plays from its written bank.
+        val localProps = rootProject.file("local.properties").takeIf { it.exists() }?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
+        buildConfigField("String", "CLAUDE_KEY", "\"" + (localProps?.getProperty("claude.apiKey") ?: "") + "\"")
+        // Only for a key not scoped to one workspace: the workspace to bill (sent as anthropic-workspace-id).
+        buildConfigField("String", "CLAUDE_WORKSPACE", "\"" + (localProps?.getProperty("claude.workspaceId") ?: "") + "\"")
     }
 
     // The release key lives outside the repo; its path and passwords are in keystore.properties (git-ignored).
@@ -47,6 +53,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     androidResources {
         noCompress += listOf("glb", "png", "jpg", "ogg", "wav", "bundle")
@@ -68,6 +75,7 @@ dependencies {
     implementation(libs.spatial.ui.tracking)
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.appcompat)
+    implementation(libs.anthropic.java)
     testImplementation(libs.junit)
 }
 

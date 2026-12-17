@@ -3,7 +3,7 @@ repo's tools/materials/graph.py with PICO's prim paths, node ids and material bl
 D:/Source/Repos/PICO-SHADER-GRAPH.md). Each material is a scene of its own: one Plane prim wearing it."""
 
 USD_TYPE = {"float": "float", "vector2": "float2", "vector3": "float3", "color3": "color3f",
-            "string": "string", "integer": "int"}
+            "string": "string", "integer": "int", "filename": "asset"}
 
 HEADER = """#usda 1.0
 (
@@ -33,6 +33,7 @@ def lit(t, v):
     if t == "float": return repr(float(v))
     if t == "integer": return str(int(v))
     if t == "string": return f'"{v}"'
+    if t == "filename": return f"@{v}@"
     return "(" + ", ".join(repr(float(x)) for x in v) + ")"
 
 
@@ -187,6 +188,13 @@ def Xform "Root"
 
     def maxf(self, a, b):
         return self.node("ND_max_float", "float", {"in1": ("float", a), "in2": ("float", b)})
+
+    def image3(self, file, uv=None):
+        """A texture sampled as a vector (an sRGB texture hands back linear values; as a colour image the graph
+        decoded it a second time: rothko). file: a Param of type filename (a runtime texture) or a path."""
+        ins = {"file": ("filename", file)}
+        if uv is not None: ins["texcoord"] = ("vector2", uv)
+        return self.node("ND_image_vector3", "vector3", ins)
 
     def uv(self, index=0):
         """The mesh's uv set [index] as two floats."""

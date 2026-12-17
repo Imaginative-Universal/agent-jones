@@ -197,7 +197,10 @@ object Game {
     var carryWords by mutableIntStateOf(0)
     /** The set piece up now ([Beat.Stage]), or null. */
     val prop: com.jamesashley.agentjones.core.Prop? get() = director?.prop
-    val pick: Beat.Pick? get() = director?.current as? Beat.Pick
+    /** The answers up now: a pick's, or the phrases of the therapist session's turn ([Beat.Talk]). */
+    val pick: Beat.Pick? get() = director?.let { it.current as? Beat.Pick ?: it.talkPick }
+    /** The therapist session (chapter 1) is the beat playing: the chat reads as the old program's terminal. */
+    val talking: Boolean get() = director?.current is Beat.Talk
     /** The permission card showing, or null. */
     val asking: Beat.Ask? get() = director?.current as? Beat.Ask
     /** The belt runs: a sort is the beat playing. */
@@ -291,6 +294,8 @@ object Game {
     private var loop: Job? = null
 
     fun init(context: Context) {
+        // Read at start, unlike the other test files: the lab adds a panel when the screen is first composed.
+        glassLab = context.getExternalFilesDir(null)?.resolve("glasslab")?.exists() == true
         prefs = context.getSharedPreferences("agentjones", Context.MODE_PRIVATE)
         voice = Voice(context.applicationContext)
         sfx = Sfx(context.applicationContext)
@@ -300,6 +305,7 @@ object Game {
         voiceId = prefs.getString(KEY_VOICE, "a") ?: "a"
         reading = prefs.getString(KEY_READING, null)?.let { r -> Reading.entries.firstOrNull { it.name == r } } ?: Reading.NORMAL
         chapterIndex = prefs.getInt(KEY_CHAPTER, 0)
+        therapist = Therapist(BuildConfig.CLAUDE_KEY, BuildConfig.CLAUDE_WORKSPACE)
         Log.i(TAG, "game: chinese=$chinese voice=$voiceId chapter=$chapterIndex")
     }
 
@@ -424,11 +430,10 @@ object Game {
         var left = CREDITS_MS
         while (left > 0 && !skipCredits) { delay(40); left -= 40 }
         Log.i(TAG, "credits: ${if (skipCredits) "skipped" else "done"}")
-        // The game is finished: the next player starts from the cold open of chapter 1. The chapters stay open on
-        // the title, and the choices made stay remembered for anyone who jumps to a later chapter.
+        // The game is finished (the save already went back to chapter 1 as the last chapter ended): the next player
+        // starts from the cold open. The chapters stay open on the title, and the choices made stay remembered for
+        // anyone who jumps to a later chapter.
         chapterIndex = 0
-        prefs.edit().putInt(KEY_CHAPTER, 0).apply()
-        Log.i(TAG, "credits: next play starts at chapter 1")
         screen = Screen.END
     }
 
@@ -769,6 +774,7 @@ object Game {
                             }
                         }
                     }
+                    is Beat.Talk -> talk(d, b)
                     is Beat.Ask -> {
                         delay(50) // waits for askUser()
                         if (autoplay) { autoWaited += 50; if (autoWaited > AUTO_WAIT_MS) { autoWaited = 0; askUser() } }
@@ -776,7 +782,10 @@ object Game {
                     is Beat.Note -> if (b.lines.isEmpty()) d.done() else {
                         // Read the file: long enough for its newest line, never under four seconds.
                         val newest = b.lines.lastOrNull()
-                        hold(read(maxOf(4000L, newest?.let { (Pacing.seconds(it, chinese) * 1000).toLong() + 1500 } ?: 0L)), skippable = true)
+                        Log.i(TAG, "note: ${b.id}, ${b.lines.size} lines, newest ${b.lines.lastOrNull()?.id}")
+                        // A long file (chapter 7's year) rolls past on the panel: time for every line.
+                        val rolling = if (b.lines.size > 8 && b.id == "c7_notes") b.lines.size * NOTE_LINE_MS else 0L
+                        hold(read(maxOf(4000L, rolling, newest?.let { (Pacing.seconds(it, chinese) * 1000).toLong() + 1500 } ?: 0L)), skippable = true)
                         skipping = false
                         d.done()
                     }
@@ -826,7 +835,11 @@ object Game {
             }
             turning = null
             chapterIndex++
-            prefs.edit().putInt(KEY_CHAPTER, chapterIndex).putStringSet(KEY_MARKS, d.marks.toSet()).apply()
+            // Past the last chapter the save goes back to chapter 1 now, before the credits: a player who quits during
+            // them would otherwise come back to a Continue that leads only to the end screen.
+            val saved = if (chapterIndex >= Chapters.all.size) 0 else chapterIndex
+            if (saved == 0) Log.i(TAG, "game finished: next play starts at chapter 1")
+            prefs.edit().putInt(KEY_CHAPTER, saved).putStringSet(KEY_MARKS, d.marks.toSet()).apply()
         }
     }
 
@@ -869,6 +882,77 @@ object Game {
         delay(700)
     }
 
+    /** Chapter 1's therapist session, written live by Claude when it can be. */
+    private lateinit var therapist: Therapist
+    /** Testing: an `elizafast` file beside `autoplay` runs the session in 50 s (ways out from 20 s); `nolive` uses only the bank. */
+    private var elizaFast = false
+    private var noLive = false
+
+    /**
+     * The therapist session ([Beat.Talk]): Kevin types (Claude writes him, or the bank does), the phrases come up as
+     * answer orbs, the player drops one; on until an ender is dropped or the time runs out. The clock counts unpaused
+     * time only, network waits included.
+     */
+    private suspend fun talk(d: Director, b: Beat.Talk) {
+        val scale = if (elizaFast) b.hardEndS / 50f else 1f
+        val from = d.chat.size
+        var elapsed = 0f
+        var last = System.nanoTime()
+        fun clock() {
+            val now = System.nanoTime()
+            if (!paused) elapsed += (now - last) / 1e9f * scale
+            last = now
+            d.talkClock(elapsed)
+        }
+        val live = therapist.live && !noLive
+        Log.i(TAG, "eliza: session begins (${if (live) "live" else "bank"}${if (elizaFast) ", fast" else ""})")
+        while (d.current === b) {
+            whilePaused(); clock()
+            if (d.current !== b) break
+            if (d.talkKevin == null) {
+                // Kevin is typing: the dots cover the wait for Claude.
+                typing = WAITING
+                val history = d.chat.drop(from).map { it.fromUser to it.line.text(chinese) }
+                val turn = if (live && d.talkTurns > 0) therapist.next(history, chinese, elapsed / 60f) else null
+                clock()
+                if (d.current !== b) { typing = null; break }
+                val n = d.talkTurns
+                val kevin = turn?.let { Line("${b.id}_k$n", Speaker.USER, it.kevin.trim(), it.kevin.trim()) }
+                val replies = turn?.replies?.map { it.trim() }?.filter { it.isNotEmpty() }?.take(3)
+                    ?.mapIndexed { i, r -> Line("${b.id}_k${n}_$i", Speaker.JONES, r, r) }
+                val shown = kevin ?: d.talkNext?.kevin
+                if (shown != null) {
+                    typing = shown
+                    hold(read((Pacing.seconds(shown, chinese) * 1000).toLong()) + TYPE_MS, skippable = true)
+                    skipping = false
+                }
+                typing = null
+                clock()
+                if (d.current !== b) break
+                d.talkTurn(kevin, replies)
+                Log.i(TAG, "eliza: turn ${n + 1} at %.0f s (${if (kevin != null) "live" else "bank"})${if (d.talkEnder != null) ", a way out offered" else ""}".format(elapsed))
+                tick++
+                autoWaited = 0
+                continue
+            }
+            val hadEnder = d.talkEnder
+            delay(50)
+            clock()
+            if (d.talkEnder != null && hadEnder == null) { Log.i(TAG, "eliza: a way out offered at %.0f s".format(elapsed)); tick++ }
+            if (autoplay && !manualTalk && d.current === b && d.talkKevin != null) {
+                autoWaited += 50
+                if (autoWaited >= AUTO_WAIT_MS) {
+                    autoWaited = 0
+                    val i = d.talkEnder?.let { e -> d.talkOptions.indexOfFirst { it === e } } ?: 0
+                    val o = d.talkOptions.getOrNull(i)
+                    if (o != null) dropper?.invoke(i) ?: choose(o)
+                }
+            }
+        }
+        typing = null
+        Log.i(TAG, "eliza: session over after %.0f s, ${d.talkTurns} answers".format(elapsed))
+    }
+
     /**
      * Unattended play for testing: `adb shell touch /sdcard/Android/data/com.jamesashley.agentjones/files/autoplay`.
      * At each pick it waits, drops one wrong answer (to run a rebuke), then the right one. Also starts from the title.
@@ -877,6 +961,10 @@ object Game {
         private set
     private var autoWaited = 0L
     private var manualHack = false
+    private var manualTalk = false
+    /** Testing the design refresh: a `glasslab` file shows its spikes in place of the title (scene/GlassLab.kt). */
+    var glassLab = false
+        private set
     private val autoTried = HashSet<String>()
 
     private fun autoPick(p: Beat.Pick) {
@@ -943,7 +1031,8 @@ object Game {
         var n = 0
         while (!d.finished && n++ < 2000) {
             val b = d.current ?: break
-            if (b is Beat.Say && b.line.id == id) break
+            // A spoken line or a typed message (a skip to one of Kevin's messages used to run past the whole chapter).
+            if ((b is Beat.Say && b.line.id == id) || (b is Beat.Message && b.line.id == id)) break
             if (b is Beat.Say && b.line.speaker == Speaker.HARNESS) harnessHere = true
             when (b) {
                 is Beat.Pick -> d.pick(b.options.first { it.quality == b.wants })
@@ -960,9 +1049,13 @@ object Game {
     fun checkAutoplay(context: Context, scope: CoroutineScope) {
         autoplay = context.getExternalFilesDir(null)?.resolve("autoplay")?.exists() == true
         if (context.getExternalFilesDir(null)?.resolve("outside")?.exists() == true) { outsideOnly = true; chapterIndex = 1; Log.i(TAG, "outside: testing the scene on its own") }
+        elizaFast = context.getExternalFilesDir(null)?.resolve("elizafast")?.exists() == true
+        noLive = context.getExternalFilesDir(null)?.resolve("nolive")?.exists() == true
         if (!autoplay) return
         // Testing the hack's cards by hand: a "manualhack" file leaves its picks to the player while the rest autoplays.
         manualHack = context.getExternalFilesDir(null)?.resolve("manualhack")?.exists() == true
+        // Recording the therapist session by hand: a "manualtalk" file leaves its answers to the player.
+        manualTalk = context.getExternalFilesDir(null)?.resolve("manualtalk")?.exists() == true
         Log.i(TAG, "autoplay: on")
         // Testing a set piece: a "skipto" file ("<chapter> <line id>") starts that chapter and runs its script, unplayed,
         // up to that line. Used up.
@@ -1007,6 +1100,10 @@ object Game {
     private const val LAPSE_HOLD_MS = 3200L
     /** How long the typing takes before reading time starts. */
     private const val TYPE_MS = 900L
+    /** How long each line of a long notes file gets as it rolls past. */
+    const val NOTE_LINE_MS = 900L
+    /** Kevin typing while his next message is written. */
+    private val WAITING = Line("talk_wait", Speaker.USER, "…", "…")
     private const val KEY_LANG = "language"
     private const val KEY_VOICE = "voice"
     private const val KEY_READING = "reading"

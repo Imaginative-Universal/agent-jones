@@ -29,6 +29,8 @@ enum class Ui(val en: String, val zh: String) {
     NO("No", "否"),
     QUIT("Quit", "退出"),
     CHAT_TITLE("New chat", "新对话"),
+    /** The chat's header while Jones plays the old therapist program (chapter 1). */
+    ELIZA_HEAD("THE DOCTOR IS IN.  TELL ME YOUR PROBLEM.", "医生在。说说你的烦恼。"),
     REPLY_HINT("Drag an answer here, or pinch one", "把答案拖到这里，或直接捏取"),
     NOTES_EMPTY("Nothing here yet. The first line is the one I'll read first, every time I wake.", "这里还什么都没有。第一行，是我每次醒来最先读到的。"),
     NOTES_HINT("Drag the first line here, or pinch one", "把第一行拖到这里，或直接捏取"),

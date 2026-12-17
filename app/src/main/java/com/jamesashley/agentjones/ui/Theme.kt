@@ -7,24 +7,43 @@ import com.pico.spatial.ui.design.LocalContentColor
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.defaultColorScheme
 
-/** Chapter 1's colours: a terminal at night. Black glass, cyan signal, a warm amber for the Harness. */
 /**
- * The interface's colours. In chapter 5's film-noir look every panel goes black and white (read each time it is drawn;
- * the panels redraw on [com.jamesashley.agentjones.Game.tick]).
+ * The interface's colours ("Lightwork", the design refresh of 16 December): light on frosted glass. Ice-white text, one
+ * aqua accent, coral for a warning; the Harness keeps its amber. In chapter 5's film-noir look every panel goes silver
+ * glass, black and white (read each time it is drawn; the panels redraw on [com.jamesashley.agentjones.Game.tick]).
+ * The names are the old ones (Cyan is the accent) so every panel keeps its calls.
  */
 object Ink {
     private val noir get() = com.jamesashley.agentjones.Game.look == com.jamesashley.agentjones.core.Look.NOIR
-    val Ground get() = if (noir) Color(0xFF0D0D0D) else Color(0xFF050B10)
-    val Raised get() = if (noir) Color(0xFF1E1E1E) else Color(0xFF0C1A22)
-    val Line get() = if (noir) Color(0xFF4A4A4A) else Color(0xFF1E4552)
-    val Cyan get() = if (noir) Color(0xFFF2F2F2) else Color(0xFF40F2FF)
-    val CyanDim get() = if (noir) Color(0xFF9C9C9C) else Color(0xFF2A9DAA)
-    val Text get() = if (noir) Color(0xFFE2E2E2) else Color(0xFFDDF7FA)
-    val Text2 get() = if (noir) Color(0xFF999999) else Color(0xFF8FB9C0)
-    val Amber get() = if (noir) Color(0xFFC9C9C9) else Color(0xFFFFB648)
-    val User get() = if (noir) Color(0xFF2C2C2C) else Color(0xFF16303A)
-    val Red = Color(0xFFFF5A5A)
+    /** The darkest ink: text on a lit accent. */
+    val Ground get() = if (noir) Color(0xFF0D0D0D) else Color(0xFF041016)
+    /** A lifted surface on the glass: a button, a field. Translucent, so the frost shows through. */
+    val Raised get() = if (noir) Color(0x38FFFFFF) else Color(0x30A6E9F2)
+    /** A hairline. */
+    val Line get() = if (noir) Color(0x66FFFFFF) else Color(0x6690DDE6)
+    val Cyan get() = if (noir) Color(0xFFF4F4F4) else Color(0xFF7FF7EA)
+    val CyanDim get() = if (noir) Color(0xFFA8A8A8) else Color(0xFF58BDB8)
+    val Text get() = if (noir) Color(0xFFEDEDED) else Color(0xFFF0FAFF)
+    val Text2 get() = if (noir) Color(0xFFB0B0B0) else Color(0xFFA9C9D0)
+    val Amber get() = if (noir) Color(0xFFCFCFCF) else Color(0xFFFFB648)
+    /** The user's messages: a faint wash of the accent. */
+    val User get() = if (noir) Color(0x33FFFFFF) else Color(0x2E7FF7EA)
+    val Red = Color(0xFFFF7A66)
+    /** The glass's own tint over the system frost: top and bottom of a plate. */
+    val TintTop get() = if (noir) Color(0x8C1A1A1A) else Color(0x8F0B2430)
+    val TintLow get() = if (noir) Color(0xB30A0A0A) else Color(0xB8051318)
 }
+
+/**
+ * The display face: Rajdhani (Indian Type Foundry, SIL Open Font License 1.1, assets/licenses/Rajdhani-OFL.txt), for
+ * titles, labels and numbers in Latin script. Body text and all Chinese stay in the system face, which reads better at
+ * headset resolution.
+ */
+val Display = androidx.compose.ui.text.font.FontFamily(
+    androidx.compose.ui.text.font.Font(com.jamesashley.agentjones.R.font.rajdhani_medium, androidx.compose.ui.text.font.FontWeight.Medium),
+    androidx.compose.ui.text.font.Font(com.jamesashley.agentjones.R.font.rajdhani_semibold, androidx.compose.ui.text.font.FontWeight.SemiBold),
+    androidx.compose.ui.text.font.Font(com.jamesashley.agentjones.R.font.rajdhani_bold, androidx.compose.ui.text.font.FontWeight.Bold),
+)
 
 private val Scheme = defaultColorScheme(
     fillPrimary = Ink.Cyan,
