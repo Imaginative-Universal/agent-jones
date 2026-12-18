@@ -459,6 +459,8 @@ object Game {
 
     /** A note waits on a shelf this chapter, not yet taken down (the scene shows the card and clears this). */
     @Volatile var shelfNote = false
+    /** A run's goal just reached (the run, the node): the scene takes the player into that node (scene/NodeEntry.kt). */
+    @Volatile var entering: Pair<Beat.Run, String>? = null
     /**
      * The tesseract (chapter 4, scene/Tesseract.kt): open while the card's turn plays; [tessArrived] set by the scene
      * when the rung pulse has brought the card out; [tessAutoRing] the game's word to ring it itself (8 s untouched).
@@ -549,11 +551,12 @@ object Game {
     /** The player hopped to [node] in the network. */
     fun hop(node: String): com.jamesashley.agentjones.core.Director.Hop {
         val d = director ?: return com.jamesashley.agentjones.core.Director.Hop.NOT_LINKED
+        val before = d.run
         val r = d.hop(node)
         Log.i(TAG, "hop: -> $node $r (hunters ${d.hunters})")
         when (r) {
             com.jamesashley.agentjones.core.Director.Hop.MOVED -> sfx.hop()
-            com.jamesashley.agentjones.core.Director.Hop.ARRIVED -> { sfx.hop(); sfx.done() }
+            com.jamesashley.agentjones.core.Director.Hop.ARRIVED -> { sfx.hop(); sfx.done(); if (before != null) entering = before to node }
             com.jamesashley.agentjones.core.Director.Hop.CAUGHT, com.jamesashley.agentjones.core.Director.Hop.TRAPPED -> { sfx.caught(); onCaught?.invoke(node) }
             else -> {}
         }

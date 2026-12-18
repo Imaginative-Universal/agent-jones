@@ -370,6 +370,8 @@ fun GameScreen() {
                     com.jamesashley.agentjones.scene.GlassLab(root).build(scope)
                 }
                 val nw = com.jamesashley.agentjones.scene.Network(root).apply { build(); tags = tagPanels }
+                // Reaching a run's goal: the ball grows round the player, who enters the node.
+                val nodeEntry = com.jamesashley.agentjones.scene.NodeEntry(root).apply { build(); onSound = { cue, v, pan, rate -> Game.outsideSound(cue, v, pan, rate) } }
                 network[0] = nw
                 booted(4)
                 Game.onCaught = { node -> nw.discharge(node) }
@@ -743,7 +745,13 @@ fun GameScreen() {
                         val sl = kotlin.math.sqrt(side.x * side.x + side.y * side.y + side.z * side.z)
                         listOf(p?.let { it + side * (off / sl) }, null)
                     } else hands.tips.toList()
-                    nw.update(dt, runUp, d?.at, d?.hunters?.toList() ?: emptyList(), Game.running, tips)
+                    // The goal reached: the network stays (the finished run, Jones on the goal) until the node has closed round
+                    // the player; no hunters, no hops.
+                    Game.entering?.let { (run, node) -> Game.entering = null; nw.nodeAt(node)?.let { nodeEntry.start(run, node, it) } }
+                    val heldRun = if (runUp == null && playing) nodeEntry.holding else null
+                    if (heldRun != null) nw.update(dt, heldRun, nodeEntry.holdingAt, emptyList(), false, emptyList())
+                    else nw.update(dt, runUp, d?.at, d?.hunters?.toList() ?: emptyList(), Game.running, tips)
+                    nodeEntry.update(dt, com.jamesashley.agentjones.scene.Gaze.eye)
                     if (runUp != null) neck.follow(com.jamesashley.agentjones.scene.Gaze.eye, com.jamesashley.agentjones.scene.Gaze.yaw)
                     if (Game.paused) Game.static(dt, 0f, 0f, 0f, null, false)
                     else Game.static(dt, nw.hiss, nw.contact, nw.rub, nw.staticAt, nw.staticNasty)
@@ -816,7 +824,7 @@ fun GameScreen() {
                         }
                         h.last = pt
                     }
-                    if (boardUp == null && runUp == null && !bd.lingering) {
+                    if (boardUp == null && runUp == null && nodeEntry.holding == null && !bd.lingering) {
                         if (!tagsClear) { tagsClear = true; for (k in 0 until Game.TAGS) { Game.setTag(k, null); tagPanels[k]?.move(PARKED) } }
                     } else tagsClear = false
                     wallClock += dt; wallLog += dt
