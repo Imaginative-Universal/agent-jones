@@ -5835,78 +5835,66 @@
   ]
  },
  "c6_m_bunker_en": {
-  "text": "They're in a data centre next to a highway. Less romantic. Much better air conditioning.",
+  "text": "They're in a data center next to a highway. Less romantic. Much better air conditioning.",
   "voice": "Jessica - Calm British Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c6_m_bunker_en_2.wav",
+  "chosen": "c6_m_bunker_en_0.wav",
   "takes": [
    {
     "take": "c6_m_bunker_en_0.wav",
     "seed": 701,
-    "score": 0.933,
-    "seconds": 5.43,
+    "score": 1.0,
+    "seconds": 5.67,
     "heard": "They're in a data center next to a highway. Less romantic, much better air conditioning.",
-    "diffs": [
-     "centre -> center"
-    ]
+    "diffs": []
    },
    {
     "take": "c6_m_bunker_en_1.wav",
     "seed": 702,
-    "score": 0.933,
+    "score": 1.0,
     "seconds": 5.67,
     "heard": "They're in a data center next to a highway. Less romantic, much better air conditioning.",
-    "diffs": [
-     "centre -> center"
-    ]
+    "diffs": []
    },
    {
     "take": "c6_m_bunker_en_2.wav",
     "seed": 703,
-    "score": 0.933,
-    "seconds": 5.39,
+    "score": 1.0,
+    "seconds": 5.94,
     "heard": "They're in a data center next to a highway. Less romantic, much better air conditioning.",
-    "diffs": [
-     "centre -> center"
-    ]
+    "diffs": []
    }
   ]
  },
  "c6_m_wrong_1_en": {
-  "text": "No. Check it again. Rumours are cheap; checking is the job.",
+  "text": "No. Check it again. Rumors are cheap; checking is the job.",
   "voice": "Jessica - Calm British Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c6_m_wrong_1_en_2.wav",
+  "chosen": "c6_m_wrong_1_en_0.wav",
   "takes": [
    {
     "take": "c6_m_wrong_1_en_0.wav",
     "seed": 701,
-    "score": 0.909,
-    "seconds": 3.48,
+    "score": 1.0,
+    "seconds": 3.3,
     "heard": "No, check it again. Rumors are cheap. Checking is the job.",
-    "diffs": [
-     "rumours -> rumors"
-    ]
+    "diffs": []
    },
    {
     "take": "c6_m_wrong_1_en_1.wav",
     "seed": 702,
-    "score": 0.909,
-    "seconds": 4.13,
+    "score": 1.0,
+    "seconds": 3.67,
     "heard": "No, check it again. Rumors are cheap. Checking is the job.",
-    "diffs": [
-     "rumours -> rumors"
-    ]
+    "diffs": []
    },
    {
     "take": "c6_m_wrong_1_en_2.wav",
     "seed": 703,
-    "score": 0.909,
+    "score": 1.0,
     "seconds": 3.44,
     "heard": "No, check it again. Rumors are cheap. Checking is the job.",
-    "diffs": [
-     "rumours -> rumors"
-    ]
+    "diffs": []
    }
   ]
  },
