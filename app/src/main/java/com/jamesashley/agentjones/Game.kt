@@ -459,6 +459,13 @@ object Game {
 
     /** A note waits on a shelf this chapter, not yet taken down (the scene shows the card and clears this). */
     @Volatile var shelfNote = false
+    /**
+     * The tesseract (chapter 4, scene/Tesseract.kt): open while the card's turn plays; [tessArrived] set by the scene
+     * when the rung pulse has brought the card out; [tessAutoRing] the game's word to ring it itself (8 s untouched).
+     */
+    @Volatile var tesseract = false
+    @Volatile var tessArrived = false
+    @Volatile var tessAutoRing = false
 
     /** Hack jobs whose "during" lines have played (see the hack's loop). */
     private val duringPlayed = HashSet<String>()
@@ -603,6 +610,8 @@ object Game {
     private const val RESTART_FADE_MS = 1200L
     /** How long the credits roll: the length of their music (95 s, the last 6 a fade). */
     const val CREDITS_MS = 92_000L
+    /** The tesseract's unfolding, before its 8 s of waiting to be rung begin. */
+    const val TESS_OPEN_MS = 2400L
 
     fun stop() {
         sfx.buzz(0f, 1f, 0f); sfx.sizzle(0f, 1f, 0f, false)
@@ -713,6 +722,7 @@ object Game {
             lostSessions = Chapters.all.take(chapterIndex).sumOf { it.beats.sessionsLost() }
             // A run from chapter 1 is a new player's: none of the last player's choices carry into it.
             shelfNote = ch.beats.any { it is Beat.Note && it.fromShelf }
+            tesseract = false; tessArrived = false; tessAutoRing = false
             val d = Director(ch, earned, if (chapterIndex == 0) emptySet() else marks())
             skipTo?.let { id -> skipTo = null; fastForward(d, id) }
             director = d
@@ -952,8 +962,18 @@ object Game {
                         while (!turnFaced && waited < TURN_MS && !(autoplay && waited > 1500)) { delay(40); if (!paused) waited += 40 }
                         Log.i(TAG, "turn: ${b.toward} ${if (turnFaced) "faced" else "not faced"} after %.1f s".format((System.nanoTime() - t0) / 1e9))
                         hold(350)
+                        // Chapter 4's card: the bookcase opens into the tesseract, and the card comes out when a thread
+                        // is rung (by the player, or by itself after 8 s; 2.5 s with autoplay; 30 s with "manualtess").
+                        if (b.toward == com.jamesashley.agentjones.core.Side.RIGHT && look == Look.LIBRARY && shelfNote && !noTesseract) {
+                            tessArrived = false; tessAutoRing = false; tesseract = true
+                            val limit = TESS_OPEN_MS + if (manualTess) 30_000L else if (autoplay) 2500L else 8000L
+                            var w = 0L
+                            while (!tessArrived && w < 45_000) { delay(40); if (!paused) w += 40; if (w > limit) tessAutoRing = true }
+                            Log.i(TAG, "tesseract: card ${if (tessArrived) "out" else "never came"} after %.1f s".format(w / 1000f))
+                            hold(500)
+                        }
                         // Back ahead, he returns to his place beside the player's face.
-                        if (b.toward == com.jamesashley.agentjones.core.Side.AHEAD) turning = null
+                        if (b.toward == com.jamesashley.agentjones.core.Side.AHEAD) { turning = null; tesseract = false }
                         d.done()
                     }
                     else -> d.done()
@@ -1107,6 +1127,11 @@ object Game {
     /** Testing the slop board's flick: a "flicktest" file throws its cards by a scripted hand (the first one wrong). */
     var flickTest = false
         private set
+    /** A "notesseract" file leaves chapter 4's card on the shelf as before (no tesseract), to compare. */
+    var noTesseract = false
+        private set
+    /** A "manualtess" file gives the tesseract 30 s before it rings itself, to ring it by hand (or look at it). */
+    private var manualTess = false
     /** An "oldcut" file plays chapter 4's cut as it was before 17 Dec (KEEP and CUT vessels), to compare. */
     var oldCut = false
         private set
@@ -1224,6 +1249,8 @@ object Game {
         manualBoard = context.getExternalFilesDir(null)?.resolve("manualboard")?.exists() == true
         flickTest = context.getExternalFilesDir(null)?.resolve("flicktest")?.exists() == true
         oldCut = context.getExternalFilesDir(null)?.resolve("oldcut")?.exists() == true
+        noTesseract = context.getExternalFilesDir(null)?.resolve("notesseract")?.exists() == true
+        manualTess = context.getExternalFilesDir(null)?.resolve("manualtess")?.exists() == true
         oldRumours = context.getExternalFilesDir(null)?.resolve("oldrumours")?.exists() == true
         wallRumours = context.getExternalFilesDir(null)?.resolve("wallrumours")?.exists() == true
         fakeRoom = context.getExternalFilesDir(null)?.resolve("fakeroom")?.exists() == true

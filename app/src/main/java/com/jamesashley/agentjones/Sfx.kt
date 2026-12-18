@@ -437,11 +437,32 @@ class Sfx(context: Context) {
             "hk_open" -> winOpenFiles.filter { it != 0 }.randomOrNull() ?: winOpenSound
             "hk_close" -> winCloseFiles.filter { it != 0 }.randomOrNull() ?: winCloseSound
             "hk_send" -> sendSound; "hk_warn" -> warnSound
+            "ts_pluck" -> tessPluck; "ts_arrive" -> tessArrive
             else -> return
         }
         val l = volume * (1f - pan.coerceIn(0f, 1f)); val r = volume * (1f + pan.coerceIn(-1f, 0f))
         pool.play(id, l, r, 2, 0, rate.coerceIn(0.5f, 2f))
     }
+
+    // The tesseract (chapter 4, scene/Tesseract.kt). A thread rung: a deep plucked string (Karplus-Strong: a burst of
+    // noise round a delay line of one period, each pass averaged, so it rings and darkens), 98 Hz, with a faint fifth.
+    private val tessPluck = run {
+        val period = (44100 / 98f).toInt(); val line = FloatArray(period); var i = 0; var filled = false
+        val p2 = (44100 / 147f).toInt(); val line2 = FloatArray(p2); var j = 0
+        pool.load(wav(context, "tess_pluck", 3.2f) { t, rnd ->
+            if (!filled) { for (k in line.indices) line[k] = rnd.nextFloat() * 2 - 1; for (k in line2.indices) line2[k] = 0.5f * (rnd.nextFloat() * 2 - 1); filled = true }
+            val a = line[i]; val nb = line[(i + 1) % period]; line[i] = 0.4985f * (a + nb); i = (i + 1) % period
+            val c = line2[j]; val nc = line2[(j + 1) % p2]; line2[j] = 0.497f * (c + nc); j = (j + 1) % p2
+            0.55f * (a + 0.35f * c) * (1f - exp(-t * 300f)) * (if (t > 2.6f) (3.2f - t) / 0.6f else 1f)
+        }, 1)
+    }
+    /** The card out: a soft low bell, two notes a fifth apart, the second a breath later. */
+    private val tessArrive = pool.load(wav(context, "tess_arrive", 2.2f) { t, _ ->
+        val tau = 2 * PI.toFloat()
+        fun bell(at: Float, f: Float): Float { val u = t - at; if (u < 0f) return 0f
+            return (1f - exp(-u * 200f)) * exp(-u * 2.2f) * (sin(tau * f * u) + 0.4f * sin(tau * f * 2.76f * u) * exp(-u * 4f) + 0.2f * sin(tau * f * 5.4f * u) * exp(-u * 8f)) }
+        0.3f * (bell(0f, 392f) + 0.8f * bell(0.14f, 587.3f))
+    }, 1)
 
     // The hack's windows: techy blips and glitches (tools/sfx/hackwin/build.py), one at random per window; the swept
     // sines above (the owner's "cartoonish pop") are only the fallback.

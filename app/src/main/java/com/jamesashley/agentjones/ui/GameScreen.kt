@@ -213,6 +213,8 @@ fun GameScreen() {
                     if (holodeckScene[0]?.owns(tap.targetEntity) == true) { Game.holoSleepTap = true; return@detectSpatialTapGesture }
                     // Chapter 6's orrery: a tap on a world pulls it close; on the close one sends it home.
                     if (com.jamesashley.agentjones.scene.Orrery.tap(tap.targetEntity)) return@detectSpatialTapGesture
+                    // Chapter 4's tesseract: a tap on the corridor rings a thread.
+                    if (com.jamesashley.agentjones.scene.Tesseract.tap(tap.targetEntity)) return@detectSpatialTapGesture
                     holodeckScene[0]?.let { h -> h.programOf(tap.targetEntity)?.let { p -> h.select(p); Log.i(Game.TAG, "holodeck: picked $p"); return@detectSpatialTapGesture } }
                     if (hackPuzzle[0]?.tap(tap.targetEntity) == true) return@detectSpatialTapGesture
                     // The rumour wall: a tap opens a post, strikes a claim, or files the post in focus.
@@ -402,6 +404,8 @@ fun GameScreen() {
                 // Chapter 4's wizard's study: the lectern under the essay, candles, the armillary sphere, scrolls, drifting pages.
                 val study = com.jamesashley.agentjones.scene.Study(root)
                 scope.launch { study.loadModels() }
+                // Chapter 4's tesseract: the card's bookcase opens into a corridor of its copies (FUI Lab's Tesseract).
+                val tesseract = com.jamesashley.agentjones.scene.Tesseract(root).apply { onSound = { cue, v, pan, rate -> Game.outsideSound(cue, v, pan, rate) } }
                 // Chapter 7's replay of a year ago: Kevin at his desk in points (the flipbook is read once chapter 7 is up).
                 val ghost = com.jamesashley.agentjones.scene.Ghost(root, context.applicationContext)
                 // Chapter 5's end: Jones's own room on his server (FUI Lab's Holodeck), and the bed he chooses.
@@ -716,6 +720,12 @@ fun GameScreen() {
                     }
                     study.update(dt, playing && Game.look == Look.LIBRARY && !Game.blackout, Layout.doc(), bd.docTurn(library = true), bd.docW(), bd.docH(),
                         boardUp != null, Layout.eye, Layout.floor)
+                    // The tesseract: made as the library comes up (chapter 4 only: the card's chapter), then run each frame.
+                    if (Game.look == Look.LIBRARY && Game.shelfNote && !Game.noTesseract) tesseract.build(bd.shelfCardAt, bd.cardCaseMid, bd.cardCaseHalf)
+                    tesseract.update(dt, playing && Game.tesseract && !Game.blackout,
+                        playing && Game.shelfNote && !Game.noTesseract && !Game.tessArrived, hands.whole.toList(), Game.tessAutoRing)
+                    if (tesseract.arrived && Game.tesseract && !Game.tessArrived) Game.tessArrived = true
+                    bd.caseOpen = tesseract.caseOpen; bd.cardOut = tesseract.cardOut
                     val runUp = if (playing) Game.run else null
                     bd.update(dt, boardUp, Game.look, d?.placed ?: emptySet(), Game.placing)
                     if (Game.hoverSlot != bd.hover) Game.hoverSlot = bd.hover

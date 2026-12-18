@@ -105,6 +105,15 @@ class Board(private val root: Entity) {
     private var shelfK = 0f
     /** A card waiting on the right-hand shelves (chapter 4): set each frame by the screen. */
     var shelfCard = false
+    /** The tesseract (chapter 4): 0 the card's bookcase stands, 1 it has stepped aside for the corridor. Set by the screen. */
+    var caseOpen = 0f
+    /** 0 the card is tucked into the shelf, unseen; 1 out and glowing (as before the tesseract). Set by the screen. */
+    var cardOut = 1f
+    /** The bookcase the card stands in (its books, wood and titles), which the tesseract opens. */
+    private val cardCase = ArrayList<Entity>()
+    /** That bookcase's middle bearing (radians from ahead, to the right) and half its width, m. */
+    var cardCaseMid = ca0; private set
+    var cardCaseHalf = 0.35f; private set
     private lateinit var card: Entity
     private lateinit var cardMat: UnlitMaterial
     /** Where the card sits on the shelf, and where the note window it becomes settles, in front of the shelf. */
@@ -337,14 +346,16 @@ class Board(private val root: Entity) {
                     a += da * if (rnd.nextFloat() < 0.04f) 6f else 1.04f
                 }
             }
+            val before = shelves.size
             for ((i, b) in books.withIndex()) if (!b.isEmpty) shelves += meshEntity("case${case}books$i", spinePbr[i], b).sorted(-445f)
             shelves += meshEntity("case${case}wood", woodPbr, wood).sorted(-446f)
             if (!titles.isEmpty) shelves += meshEntity("case${case}titles", gilt, titles).sorted(-444f)
+            if (ca0 in c0..c1) { cardCase += shelves.subList(before, shelves.size); cardCaseMid = (c0 + c1) / 2; cardCaseHalf = (at(c1, 0f) - at(c0, 0f)).len() / 2 }
             case++
             c0 = c1
         }
         // The card on the right-hand shelf, leaning on the books of the row just above the eyes.
-        val ca = Math.toRadians(78.0).toFloat()
+        val ca = Math.toRadians(CARD_DEG).toFloat()
         val rowY = (0 until 6).map { 0.16f + it * 0.36f }.minByOrNull { kotlin.math.abs(it - (Layout.eye + 0.15f)) } ?: 1.6f
         shelfCardAt = at(ca, rowY + 0.075f) + inward(ca) * 0.04f
         cardMat = glow(PAPER, 0f)
@@ -982,12 +993,20 @@ class Board(private val root: Entity) {
         if (shelvesUp) {
             val k = shelfK * shelfK * (3 - 2 * shelfK)
             shelves.forEach { it.fade(k.coerceIn(0.001f, 1f)) }
+            // The tesseract: the card's bookcase fades and steps aside (parked: a faded entity may still hide what is
+            // behind it), and comes back when it folds away.
+            if (cardCase.isNotEmpty()) {
+                val gone = caseOpen > 0.98f
+                cardCase.forEach { it.move(if (gone) PARKED else Vector3(0f, 0f, 0f)); if (!gone) it.fade((k * (1f - caseOpen)).coerceIn(0.001f, 1f)) }
+            }
             readingLight?.components?.get(PointLightComponent::class.java)?.intensity = READING_LUX * k
         }
         if (shelvesUp && shelfCard) {
             // Facing the player, glowing softly so it is found.
-            card.move(shelfCardAt, yawQuat(atan2(-shelfCardAt.x, -shelfCardAt.z)))
-            cardMat.setOpacity(0.75f + 0.25f * sin(time * 3f))
+            // Tucked into the shelf until the tesseract rings it out (cardOut), then forward and glowing.
+            val tuck = (1f - cardOut) * 0.07f
+            card.move(shelfCardAt + Vector3(sin(ca0), 0f, -cos(ca0)) * tuck, yawQuat(atan2(-shelfCardAt.x, -shelfCardAt.z)))
+            cardMat.setOpacity(cardOut * (0.75f + 0.25f * sin(time * 3f)) + (1f - cardOut) * 0.001f)
         } else { card.move(PARKED); cardMat.setOpacity(0f) }
         val on = b != null
         if (b?.id != shownId) {
@@ -1505,6 +1524,9 @@ class Board(private val root: Entity) {
         const val LINGER_S = 1.8f
         /** Shelves per bookcase: they rise past a room's ceiling. */
         const val SHELF_ROWS = 9
+        /** The card's bearing on the right-hand shelves, degrees from ahead (the tesseract opens there). */
+        const val CARD_DEG = 78.0
+        private val ca0 = Math.toRadians(CARD_DEG).toFloat()
         private val PUDDLE = Color4(0.42f, 0.42f, 0.44f, 1f)
         /** The spines' gold lettering. */
         private val GILT = Color4(0.93f, 0.78f, 0.47f, 1f)
