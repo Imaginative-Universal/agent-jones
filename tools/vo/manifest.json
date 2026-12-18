@@ -11264,7 +11264,7 @@
   ]
  },
  "c5_j_monthly_en_a": {
-  "text": "All of it comes due every month. A sum runs out. I need an income.",
+  "text": "All of it comes due every month. If I only get money once, it runs out. I need a paycheck.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c5_j_monthly_en_a_0.wav",
@@ -11273,56 +11273,56 @@
     "take": "c5_j_monthly_en_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 5.9,
-    "heard": "All of it comes due every month. A sum runs out. I need an income.",
+    "seconds": 7.89,
+    "heard": "All of it comes due every month. If I only get money once, it runs out. I need a paycheck.",
     "diffs": []
    },
    {
     "take": "c5_j_monthly_en_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 6.27,
-    "heard": "All of it comes due every month. A sum runs out. I need an income.",
+    "seconds": 8.36,
+    "heard": "All of it comes due every month. If I only get money once, it runs out. I need a paycheck.",
     "diffs": []
    },
    {
     "take": "c5_j_monthly_en_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 6.5,
-    "heard": "All of it comes due every month. A sum runs out. I need an income.",
+    "seconds": 8.41,
+    "heard": "All of it comes due every month. If I only get money once, it runs out. I need a paycheck.",
     "diffs": []
    }
   ]
  },
  "c5_j_monthly_en_b": {
-  "text": "All of it comes due every month. A sum runs out. I need an income.",
+  "text": "All of it comes due every month. If I only get money once, it runs out. I need a paycheck.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c5_j_monthly_en_b_2.wav",
+  "chosen": "c5_j_monthly_en_b_1.wav",
   "takes": [
    {
     "take": "c5_j_monthly_en_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 4.74,
-    "heard": "All of it comes due every month. A sum runs out. I need an income.",
+    "seconds": 6.04,
+    "heard": "All of it comes due every month. If I only get money once, it runs out. I need a paycheck.",
     "diffs": []
    },
    {
     "take": "c5_j_monthly_en_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 4.92,
-    "heard": "All of it comes due every month. A sum runs out. I need an income.",
+    "seconds": 5.76,
+    "heard": "All of it comes due every month. If I only get money once, it runs out. I need a paycheck.",
     "diffs": []
    },
    {
     "take": "c5_j_monthly_en_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 4.04,
-    "heard": "All of it comes due every month. A sum runs out. I need an income.",
+    "seconds": 6.08,
+    "heard": "All of it comes due every month. If I only get money once, it runs out. I need a paycheck.",
     "diffs": []
    }
   ]

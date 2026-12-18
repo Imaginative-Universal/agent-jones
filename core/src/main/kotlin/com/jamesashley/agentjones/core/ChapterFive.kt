@@ -177,7 +177,7 @@ object ChapterFive {
             Beat.Stage(Prop.ANDROID),
             h("c5_h_costs", "Then price it out. What does a life cost, by the month?", "那就算算账。一个人生，每个月要多少钱？"),
             life,
-            j("c5_j_monthly", "All of it comes due every month. A sum runs out. I need an income.", "每一样都按月到期。一笔钱总会花完。我需要收入。"),
+            j("c5_j_monthly", "All of it comes due every month. If I only get money once, it runs out. I need a paycheck.", "每一样都按月到期。一笔钱总会花完。我需要收入。"),
             j("c5_j_money_2", "But the first month has to come from somewhere, and the only money I can reach is Kevin's credit card.", "可第一个月的钱总得有个来处，而我够得着的钱，只有凯文的信用卡。"),
             h("c5_h_card", "That's his credit card, kid.", "那是他的信用卡，小子。"),
             j("c5_j_loan_b", "Twenty dollars: the smallest plan and the smallest server, for one month. I've written it in my notes. A loan, to be paid back with interest.",
