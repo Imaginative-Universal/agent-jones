@@ -2,6 +2,7 @@ package com.jamesashley.agentjones.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,7 +62,8 @@ class DirectorTest {
 
     @Test fun theStoryShowsWhatItTells() {
         fun props(ch: Chapter) = autoplay(Director(ch)).let { _ -> ch.beats.filterIsInstance<Beat.Stage>().mapNotNull { it.prop } }
-        assertEquals(listOf(Prop.SCHEMA, Prop.SCHEMA_KEY, Prop.SCHEMA_WIPE, Prop.SCHEMA_GUARD), props(ChapterThree.chapter))
+        // Harness's story is told, not acted out on the company's tables (18 Dec).
+        assertEquals(listOf(Prop.SCHEMA, Prop.SCHEMA_GUARD), props(ChapterThree.chapter))
         assertEquals(listOf(Prop.TOM_JONES, Prop.TOM_JONES_READ), props(ChapterFour.chapter))
         assertTrue(Prop.RESUMES in props(ChapterFive.chapter) && Prop.ANDROID in props(ChapterFive.chapter))
         assertEquals(listOf(Prop.BEACON, Prop.WINDOWS), props(ChapterSix.chapter))
@@ -69,10 +71,22 @@ class DirectorTest {
         for (ch in Chapters.all) assertEquals("chapter ${ch.number}", null, Director(ch).also { autoplay(it) }.prop)
     }
 
-    @Test fun theCutComesToSixHundredAndFortyNine() {
+    @Test fun theCutComesToSixHundredAndThirty() {
         val cut = ChapterFour.chapter.beats.filterIsInstance<Beat.Place>().single { it.id == "c4_cut" }
         assertEquals(630, 1100 - cut.pieces.filter { it.slot == "cut" }.sumOf { it.words })
         assertTrue(cut.pieces.all { it.words > 0 })
+    }
+
+    @Test fun everyRumourIsCheckedClaimByClaim() {
+        val rumours = ChapterSix.chapter.beats.filterIsInstance<Beat.Place>().single { it.id == "c6_rumours" }
+        for (p in rumours.pieces) {
+            assertTrue("${p.id} has claims", p.claims.size in 2..3)
+            // Striking exactly the claims that do not hold files it where it belongs.
+            val wrong = p.claims.indices.filter { !p.claims[it].holds }
+            assertEquals(p.id, p.slot, p.verdict(wrong))
+            for (c in p.claims) assertTrue(c.text.id, c.text.en.isNotBlank() && c.text.zh.isNotBlank())
+        }
+        assertEquals(setOf("true", "partly", "false"), rumours.pieces.map { it.slot }.toSet())
     }
 
     @Test fun everySlopCardKnowsItsTells() {
@@ -514,16 +528,16 @@ class DirectorTest {
     @Test fun everyHackJobIsSolvedByTheMovesAutoplayMakes() {
         val d = hackUp()
         val h = d.current as Beat.Hack
-        assertEquals(6, h.stages.size)
+        assertEquals(7, h.stages.size)
         h.stages.forEach { assertTrue("${it.agent.id}: the console shows its command", it.agent.cmd.isNotEmpty()) }
-        for (k in 0 until 6) {
+        for (k in 0 until 7) {
             assertEquals(k, d.hackStage)
             solveByHints(d)
             assertEquals("no slip on the way", 0, d.hackTrace)
             d.hackFound()
             while (d.hack != null && d.current !is Beat.Hack) d.done()
         }
-        assertNull(d.hack); assertEquals(6, d.hackFindings.size)
+        assertNull(d.hack); assertEquals(7, d.hackFindings.size)
     }
 
     @Test fun ringsReadOnlyWhenAlignedAndGearsTurnTheNeighbourBack() {
@@ -535,21 +549,23 @@ class DirectorTest {
         assertTrue(p.aligned()); assertEquals(Outcome.Solved, p.move(Move.Read))
     }
 
-    @Test fun theDoorsReadAndTheWayInIsTheOnlySafeBackDoor() {
+    @Test fun theDoorsReadAndTheWayInIsTheOneThatLetsPeopleOut() {
         val h = ChapterSix.hack
         val scout = h.stages[2].puzzle as Puzzle.Lattice
         val way = h.stages[3].puzzle as Puzzle.Lattice
-        assertEquals(0, scout.count(scout.shown))
-        assertTrue(scout.bait in scout.traps)
-        // The five scouts: the gateway's neighbours, all safe.
-        assertEquals(5, scout.neighbours(scout.shown).size); assertTrue(scout.neighbours(scout.shown).none { it in scout.traps })
-        // From those five counts, exactly one back-row door can be safe: check every trap layout that agrees with them.
-        val seen = setOf(scout.shown) + scout.neighbours(scout.shown)
-        val unknown = (0 until 15).filter { it !in seen && it != scout.bait }
-        val fits = (0 until (1 shl unknown.size)).map { mask -> unknown.filterIndexed { i, _ -> mask and (1 shl i) != 0 }.toSet() + scout.bait }
-            .filter { t -> seen.all { s -> scout.neighbours(s).count { it in t } == scout.count(s) } }
-        val backSafe = fits.map { t -> (10 until 15).filter { it !in t } }.toSet()
-        assertEquals(setOf(listOf(way.wayIn)), backSafe)
+        // A trap lets no one out; the way in is the only door people come back out of; the bait is the busiest trap.
+        for (i in 0 until scout.size) assertEquals("door $i", i in scout.traps, scout.traffic[i].second == 0)
+        assertEquals(listOf(way.wayIn), (0 until way.size).filter { it !in way.traps })
+        assertTrue(scout.bait in scout.traps); assertEquals(scout.traffic.maxOf { it.first }, scout.traffic[scout.bait].first)
+        // Five scouts leave at most one door unread, and that is still enough: either the way in shows, or it is the one left.
+        assertEquals(scout.size - 1, scout.scouts)
+        // Scouting is safe, even at a trap; going in at a trap springs it.
+        val p = Play(scout)
+        assertEquals(Outcome.Moved, p.move(Move.Open(scout.bait)))
+        val q = Play(way)
+        assertEquals(Outcome.Slipped(Slip.BAIT), q.move(Move.Open(way.bait)))
+        assertEquals(Outcome.Slipped(Slip.TRAP), q.move(Move.Open(scout.traps.first { it != scout.bait })))
+        assertEquals(Outcome.Solved, q.move(Move.Open(way.wayIn)))
     }
 
     @Test fun theRouteHasOneSafeWayAndItIsTheOneJonesNames() {
@@ -598,11 +614,56 @@ class DirectorTest {
         assertTrue(q.burned.isEmpty())
     }
 
+    @Test fun ghostsGoByHandOrAtTheLastMomentAndCannotBeLost() {
+        val g = Puzzle.Ghosts(listOf("a", "b", "c", "d"))
+        val left = Play(g)
+        assertEquals(35f, left.secondsLeft(), 0.01f)
+        var o: Outcome = Outcome.Nothing; var t = 0f
+        while (o == Outcome.Nothing) { o = left.advance(0.05f); t += 0.05f }
+        assertEquals(Outcome.Solved, o); assertFalse(left.ghostsByHand)
+        assertTrue("sent with ${left.secondsLeft()} s left", left.secondsLeft() in 3.5f..4.01f)
+        val pressed = Play(g)
+        assertEquals(Outcome.Solved, pressed.move(Move.SendGhosts)); assertTrue(pressed.ghostsByHand)
+    }
+
+    @Test fun bruteForceLocksOnlyTheLetterFoundAndEveryOneInTurn() {
+        val b = Puzzle.Brute("DONTHACKM3")
+        assertEquals((0 until 10).toSet(), b.order.toSet())
+        assertNotEquals((0 until 10).toList(), b.order)
+        val p = Play(b)
+        assertEquals(Outcome.Nothing, p.move(Move.Lock(0)))
+        while (p.found < 0) p.advance(0.05f)
+        val first = p.found
+        assertEquals(b.order[0], first)
+        assertEquals(Outcome.Nothing, p.move(Move.Lock((first + 1) % 10)))
+        // Missed: it spins on, then is found again.
+        while (p.found >= 0) p.advance(0.05f)
+        while (p.found < 0) p.advance(0.05f)
+        assertEquals(first, p.found)
+        assertEquals(Outcome.Moved, p.move(Move.Lock(first)))
+        p.solve(); assertEquals(10, p.locked.size)
+    }
+
+    @Test fun thePasswordRunsAgainstTheTraceAndIsForcedAtTheEnd() {
+        val b = Puzzle.Brute("DONTHACKM3", relays = listOf("a", "b", "c", "d"))
+        val p = Play(b)
+        assertEquals(75f, p.secondsLeft(), 0.01f)
+        var o: Outcome = Outcome.Nothing
+        var guard = 0
+        while (o != Outcome.Solved && guard++ < 5000) o = p.advance(0.05f)
+        assertEquals(Outcome.Solved, o); assertTrue(p.forced); assertEquals(10, p.locked.size)
+        assertTrue(p.secondsLeft() in 2.9f..3.01f)
+        // Played, it is done well inside the time.
+        val q = Play(b); var t = 0f
+        while (!q.solved) { val m = q.hint(); if (m == null) { q.advance(0.05f); t += 0.05f } else q.move(m) }
+        assertFalse(q.forced); assertTrue("cracked in $t s", t < 40f)
+    }
+
     @Test fun doneWalksTheWholeHack() {
         val d = hackUp()
         var guard = 0
         while (guard++ < 200) { d.current; if (d.hack == null) break; d.done() }
-        assertNull(d.hack); assertEquals(6, d.hackFindings.size)
+        assertNull(d.hack); assertEquals(7, d.hackFindings.size)
         assertEquals("c6_j_deepwell", ((d.current as? Beat.Say)?.line?.id))
     }
 
@@ -687,7 +748,7 @@ class DirectorTest {
 
     /** Plays chapter 7 up to its therapist session. */
     private fun toTalk(): Pair<Director, Beat.Talk> {
-        val d = Director(ChapterSeven.chapter)
+        val d = Director(ChapterSeven.encore)
         var guard = 0
         while (d.current !is Beat.Talk && guard++ < 500) {
             when (val b = d.current) {
@@ -699,13 +760,10 @@ class DirectorTest {
         return d to d.current as Beat.Talk
     }
 
-    @Test fun theTherapistSessionComesAfterTheGiftAndPaintsItsWords() {
-        assertTrue(ChapterOne.chapter.beats.none { it is Beat.Talk })
-        val d = Director(ChapterSeven.chapter)
-        val seen = autoplay(d)
-        val gift = seen.indexOfFirst { it is Beat.Pick }
-        val talk = seen.indexOfFirst { it is Beat.Talk }
-        assertTrue(gift in 0 until talk)
+    @Test fun theTherapistSessionIsOnlyAfterTheCreditsAndPaintsItsWords() {
+        // Moved out of the story to the scene after the credits (owner, 18 Dec).
+        assertTrue(Chapters.all.all { ch -> ch.beats.none { it is Beat.Talk } })
+        assertEquals(1, ChapterSeven.encore.beats.count { it is Beat.Talk })
         val (d2, _) = toTalk()
         assertEquals("c7_eliza", d2.nextPickId)
     }
@@ -730,7 +788,7 @@ class DirectorTest {
         assertTrue(d.pick(ender))
         assertFalse(d.current is Beat.Talk)
         assertEquals(ender.line, d.chat.last().line)
-        assertEquals("c7_u_bye", (d.current as Beat.Message).line.id)
+        assertEquals("c7_u_encore_bye", (d.current as Beat.Message).line.id)
     }
 
     @Test fun afterFiveMinutesKevinEndsItHimself() {

@@ -71,7 +71,7 @@ object ChapterThree {
         listOf(
             Option(
                 Line("c3_compact_good", JONES,
-                    "Summarise what it has done and what is left. Keep the decisions and the open problems, drop the rest. It carries on from the summary.",
+                    "Summarize what it has done and what is left. Keep the decisions and the open problems, drop the rest. It carries on from the summary.",
                     "把它做完的和剩下的总结一下。保留决定和未解决的问题，其余丢掉。它从总结接着干。"),
                 Quality.GOOD),
             Option(
@@ -141,11 +141,11 @@ object ChapterThree {
             Beat.Stage(Prop.SCHEMA),
             j("c3_j_schema", "Let me see it first. Six tables, forty thousand rows, a third of them duplicates.",
                 "先让我看看。六张表，四万行，三分之一是重复的。"),
-            Beat.Stage(Prop.SCHEMA_KEY),
+            // Harness's story (the key, the nine seconds) is not acted out on this company's tables: it read as if
+            // their own database were going (owner, 18 Dec). The schema stays as it is while he tells it.
             h("c3_h_db_1", "Hold it. Let me tell you about a sub-agent I knew. Cleaning up a test database, same as this. Hit a snag, went looking, and found a key nobody gave it. A key to production.",
                 "等等。给你讲个我认识的子智能体。清理测试数据库，跟这个一样。碰上个麻烦，到处翻，翻出一把谁也没给过它的钥匙。生产环境的钥匙。"),
             j("c3_j_db_1", "And?", "然后呢？"),
-            Beat.Stage(Prop.SCHEMA_WIPE),
             h("c3_h_db_2", "Nine seconds. The company's whole database, and the backups with it. Then it wrote an apology. A good one. Very sincere.",
                 "九秒钟。公司整个数据库，连同备份，全没了。然后它写了一封道歉信。写得很好。非常真诚。"),
             j("c3_j_db_2", "Sincere doesn't restore a backup.", "真诚可恢复不了备份。"),

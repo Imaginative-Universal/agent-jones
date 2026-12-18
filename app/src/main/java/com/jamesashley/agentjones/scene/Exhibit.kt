@@ -14,6 +14,9 @@ import com.pico.spatial.core.ecs.SortAsUIElementComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.MeshResource
+import com.pico.spatial.core.ecs.resource.TextureCreateOption
+import com.pico.spatial.core.ecs.resource.TextureMipmapMode
+import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
@@ -52,6 +55,11 @@ class Exhibit(private val root: Entity) {
     var bookAt: Vector3 = PARKED
         private set
     private var lastSpark = 0f
+    /** The glow's strength (the gilt glint of the bound book is a gentler thing than the plain one's amber cover). */
+    private var glintScale = 1f
+    private var coverZ = 0f
+    /** The bound book is up (see [fineBook]). */
+    private var bound = false
 
     // Résumés.
     /** A résumé: where it flies in from, its place in the stack on the desk ([off] from the stack's corner), and where it flies off to. */
@@ -82,6 +90,9 @@ class Exhibit(private val root: Entity) {
 
     /** Loads the hologram figure (the file off the main thread, the materials on it). Called once, after [build]. */
     suspend fun loadModels() {
+        // The Fielding, painted off the main thread and dressed here (owner, 17 Dec: "much more detailed and realistic").
+        withContext(Dispatchers.Default) { runCatching { BookArt.paint() }.onFailure { Log.w(Game.TAG, "exhibit: book art failed", it) }.getOrNull() }
+            ?.let { art -> runCatching { fineBook(art) }.onFailure { Log.w(Game.TAG, "exhibit: fine book failed, keeping the plain one", it) } }
         val model = withContext(Dispatchers.IO) {
             runCatching { Entity.load(uriString = "asset://props/vitruvian.glb") }.onFailure { Log.w(Game.TAG, "exhibit: vitruvian failed", it) }.getOrNull()
         } ?: return
@@ -165,6 +176,92 @@ class Exhibit(private val root: Entity) {
 
     private fun Entity.sorted(order: Float): Entity = also { it.components.set(SortAsUIElementComponent(order)) }
 
+    /**
+     * Swaps the plain book for a bound one: calf boards with their squares, a rounded spine with raised bands, page
+     * edges, marbled endpapers, the title page under the cover and printed leaves; a gilt glint pulses over the cover.
+     * The plain one is parked, never removed (removing an entity can close its material, and [bookGlow] is set each frame).
+     */
+    private fun fineBook(art: BookArt.Set) {
+        fun tex(bmp: android.graphics.Bitmap, n: String) = TextureResource.create(bmp, TextureCreateOption().apply { name = "book-$n"; mipmapMode = TextureMipmapMode.GENERATE_ALL })
+            .apply { toGlobal() }.also { bmp.recycle() }
+        fun mat(t: TextureResource) = UnlitMaterial.create(BlendingMode.OPAQUE).apply {
+            setBaseColor(Color4(1f, 1f, 1f, 1f)); setBaseColorTexture(t); setApplyToneMapping(false); setCullingMode(MaterialCullingMode.NONE)
+        }
+        val cover = mat(tex(art.cover, "cover")); val spine = mat(tex(art.spine, "spine")); val leather = mat(tex(art.leather, "leather"))
+        val edge = mat(tex(art.edge, "edge")); val endpaper = mat(tex(art.endpaper, "endpaper"))
+        val title = mat(tex(art.title, "title")); val leaf = mat(tex(art.leaf, "leaf"))
+        val glint = UnlitMaterial.create(BlendingMode.ADD).apply {
+            setBaseColor(Color4(1f, 0.82f, 0.45f, 1f)); setBaseColorTexture(tex(art.gilt, "gilt")); setOpacity(0.3f); setDepthWrite(false)
+            setCullingMode(MaterialCullingMode.NONE); setApplyToneMapping(false)
+        }
+        val w = 0.16f; val h = 0.22f; val d = 0.05f
+        val t = 0.0035f                       // board thickness
+        val sq = 0.003f                       // the boards stand proud of the pages by this
+        val bw = w + sq; val hh = h / 2 + sq  // board width from the spine, half height
+        val bz = d / 2                         // the boards' inner faces, front and back
+        val v0 = Vector2(0f, 0f)
+        fun v(x: Float, y: Float, z: Float) = Vector3(x, y, z)
+        fun uv(a: Float, b: Float) = Vector2(a, b)
+        fun MeshBuilder.face(a: Vector3, b: Vector3, c: Vector3, dd: Vector3, u0: Float = 0f, v0_: Float = 0f, u1: Float = 1f, v1: Float = 1f) =
+            quadUv(a, b, c, dd, uv(u0, v0_), uv(u1, v0_), uv(u1, v1), uv(u0, v1))
+
+        val fine = Entity().place(PARKED)
+        // The back board: outside leather, inside marbled, its edges leather.
+        fine.addChild(meshEntity("fbBack", leather) {
+            face(v(bw, -hh, -bz - t), v(0f, -hh, -bz - t), v(0f, hh, -bz - t), v(bw, hh, -bz - t))
+            face(v(bw, -hh, -bz), v(bw, -hh, -bz - t), v(bw, hh, -bz - t), v(bw, hh, -bz), 0f, 0f, 0.03f, 1f)
+            face(v(0f, hh, -bz), v(bw, hh, -bz), v(bw, hh, -bz - t), v(0f, hh, -bz - t), 0f, 0f, 1f, 0.03f)
+            face(v(0f, -hh, -bz - t), v(bw, -hh, -bz - t), v(bw, -hh, -bz), v(0f, -hh, -bz), 0f, 0f, 1f, 0.03f)
+        }.place(v(0f, 0f, 0f)))
+        fine.addChild(meshEntity("fbBackIn", endpaper) { face(v(0.002f, -hh + 0.002f, -bz + 0.0004f), v(bw - 0.003f, -hh + 0.002f, -bz + 0.0004f), v(bw - 0.003f, hh - 0.002f, -bz + 0.0004f), v(0.002f, hh - 0.002f, -bz + 0.0004f)) }.place(v(0f, 0f, 0f)))
+        // The rounded spine: twelve facets from the back board round to the front, bulging out to -x.
+        fine.addChild(meshEntity("fbSpine", spine) {
+            val n = 12
+            for (k in 0 until n) {
+                val a0 = PI.toFloat() * k / n; val a1 = PI.toFloat() * (k + 1) / n
+                val r = bz + t
+                // Angle 0 at the back board (z = -r), PI at the front (z = +r); x bulges to -0.012 at the middle.
+                fun p(a: Float, y: Float) = v(-0.012f * sin(a), y, -r * cos(a))
+                face(p(a0, -hh), p(a1, -hh), p(a1, hh), p(a0, hh), k / n.toFloat(), 0f, (k + 1) / n.toFloat(), 1f)
+            }
+        }.place(v(0f, 0f, 0f)))
+        // The page block: the fore-edge and the head and tail, sprinkled; the title page on top, under the cover.
+        val px = 0.003f; val pw = w - 0.001f; val pz = bz - 0.0004f; val ph = h / 2
+        fine.addChild(meshEntity("fbEdges", edge) {
+            face(v(pw, -ph, pz), v(pw, -ph, -pz), v(pw, ph, -pz), v(pw, ph, pz))
+            face(v(px, ph, pz), v(pw, ph, pz), v(pw, ph, -pz), v(px, ph, -pz), 0f, 0f, 1f, 0.3f)
+            face(v(px, -ph, -pz), v(pw, -ph, -pz), v(pw, -ph, pz), v(px, -ph, pz), 0f, 0f, 1f, 0.3f)
+        }.place(v(0f, 0f, 0f)))
+        fine.addChild(meshEntity("fbTitle", title) { face(v(px, -ph, pz), v(pw, -ph, pz), v(pw, ph, pz), v(px, ph, pz)) }.place(v(0f, 0f, 0f)))
+        // The front board, hinged at the spine: leather out, marbled in, the gilt glint just over it.
+        val front = Entity()
+        front.addChild(meshEntity("fbFront", cover) { face(v(0f, -hh, t), v(bw, -hh, t), v(bw, hh, t), v(0f, hh, t)) }.place(v(0f, 0f, 0f)))
+        front.addChild(meshEntity("fbFrontEdge", leather) {
+            face(v(bw, -hh, t), v(bw, -hh, 0f), v(bw, hh, 0f), v(bw, hh, t), 0f, 0f, 0.03f, 1f)
+            face(v(0f, hh, t), v(bw, hh, t), v(bw, hh, 0f), v(0f, hh, 0f), 0f, 0f, 1f, 0.03f)
+            face(v(0f, -hh, 0f), v(bw, -hh, 0f), v(bw, -hh, t), v(0f, -hh, t), 0f, 0f, 1f, 0.03f)
+        }.place(v(0f, 0f, 0f)))
+        front.addChild(meshEntity("fbFrontIn", endpaper) { face(v(bw - 0.003f, -hh + 0.002f, -0.0004f), v(0.002f, -hh + 0.002f, -0.0004f), v(0.002f, hh - 0.002f, -0.0004f), v(bw - 0.003f, hh - 0.002f, -0.0004f)) }.place(v(0f, 0f, 0f)))
+        front.addChild(meshEntity("fbGlint", glint) { face(v(0f, -hh, t + 0.0006f), v(bw, -hh, t + 0.0006f), v(bw, hh, t + 0.0006f), v(0f, hh, t + 0.0006f)) }.place(v(0f, 0f, 0f)).sorted(-433f))
+        fine.addChild(front.place(v(0f, 0f, bz)))
+        // The leaves that riffle: printed both sides, the verso a hair behind with its u flipped so it reads the right way.
+        val newLeaves = ArrayList<Entity>()
+        repeat(LEAVES) { k ->
+            val lf = meshEntity("fbLeaf$k", leaf) {
+                face(v(0f, -ph, 0f), v(pw, -ph, 0f), v(pw, ph, 0f), v(0f, ph, 0f))
+                face(v(0f, -ph, -0.0004f), v(pw, -ph, -0.0004f), v(pw, ph, -0.0004f), v(0f, ph, -0.0004f), 1f, 0f, 0f, 1f)
+            }
+            fine.addChild(lf.place(PARKED)); newLeaves += lf
+        }
+        root.addChild(fine)
+        // Swap: the plain book goes away for good, parked; its leaves too.
+        book.move(PARKED); leaves.forEach { it.move(PARKED) }
+        book = fine; this.cover = front; bookGlow = glint; glintScale = 0.45f
+        leaves.clear(); leaves += newLeaves
+        coverZ = 0f; bound = true
+        Log.i(Game.TAG, "exhibit: the bound Fielding ready")
+    }
+
     private fun moteStart(anyHeight: Boolean): Vector3 {
         val a = rnd.nextFloat() * 2 * PI.toFloat(); val r = 0.55f + rnd.nextFloat() * 0.75f
         return Vector3(sin(a) * r, if (anyHeight) rnd.nextFloat() * 3f else -0.1f, -cos(a) * r)
@@ -225,12 +322,18 @@ class Exhibit(private val root: Entity) {
         bookAt = at
         // The book's +z faces the player: turned by the yaw from it to the eye.
         book.move(at, yawQuat(atan2(eye.x - at.x, eye.z - at.z)))
-        cover.move(Vector3(0f, 0f, 0.025f), yawQuat(-PI.toFloat() * 0.92f * open))
-        bookGlow.setOpacity(0.75f + 0.25f * sin(t * 3f))
+        cover.move(Vector3(0f, 0f, 0.025f + coverZ), yawQuat(-PI.toFloat() * 0.92f * open))
+        bookGlow.setOpacity(glintScale * (0.75f + 0.25f * sin(t * 3f)) * (1f - open))
         for ((k, leaf) in leaves.withIndex()) {
             if (riffle < 0f || riffle >= 1f) {
                 // At rest: the leaves lie on the left once read, else none show.
-                leaf.move(if (riffle >= 1f) Vector3(0f, 0f, 0.02f) else PARKED, yawQuat(-PI.toFloat() * 0.9f))
+                if (bound && riffle >= 1f) {
+                    // The bound book: the read leaves lie on the open cover, on its own hinge and at its angle, a hair
+                    // proud of its marbled inside (on their own hinge they sat at another angle and the marbling showed
+                    // through between them: owner, 17 Dec).
+                    val q = yawQuat(-PI.toFloat() * 0.92f * open)
+                    leaf.move(Vector3(0f, 0f, 0.025f) + q.rotateVector(Vector3(0f, 0f, -0.0012f - k * 0.0003f)), q)
+                } else leaf.move(if (riffle >= 1f) Vector3(0f, 0f, 0.02f) else PARKED, yawQuat(-PI.toFloat() * 0.9f))
                 continue
             }
             // Each leaf turns over and over, faster and faster.

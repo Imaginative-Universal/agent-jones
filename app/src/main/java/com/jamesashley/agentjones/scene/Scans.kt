@@ -108,8 +108,12 @@ class Scans(private val root: Entity) {
 
     private fun add(e: Entity) { e.components.set(SortAsUIElementComponent(-499f)); root.addChild(e) }
 
+    /** Scans of rooms before this one: parked, never removed (removing them closed the shared tube material, and the
+     *  next room's scans then crashed on "a closed ShaderGraphMaterial": seen 17 Dec when the walls changed). */
+    private val retired = ArrayList<Entity>()
+
     private fun clear() {
-        (listOfNotNull(feet, sheetX, sheetZ, arm, ring) + walls).forEach { runCatching { it.removeFromParent() } }
+        (listOfNotNull(feet, sheetX, sheetZ, arm, ring) + walls).forEach { it.move(PARKED); retired += it }
         feet = null; sheetX = null; sheetZ = null; arm = null; ring = null; walls.clear(); pending.clear(); t = -1f
     }
 

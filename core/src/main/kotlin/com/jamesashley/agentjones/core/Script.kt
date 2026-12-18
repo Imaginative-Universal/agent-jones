@@ -44,6 +44,10 @@ enum class Look {
  * it. Some come in phases (the schema, then a key found, a wipe, the guard).
  */
 enum class Prop {
+    /** Ch. 5's end: Jones's own room on his server, a holodeck grid with the programs he has made (night, forest, sea). */
+    HOLODECK,
+    /** The same room, its SLEEP control offered: the player chooses when he stops; the bed, the lights out, chapter 6. */
+    HOLO_SLEEP,
     /** Ch. 3: the staging database as a hologram schema over the factory table, production padlocked behind it. */
     SCHEMA,
     /** A sub-agent's light crawls staging, finds a key nobody gave it, and a line jumps to production. */
@@ -122,7 +126,19 @@ data class Piece(
     val words: Int = 0,
     /** A rumour: who posted it and how many replied, shown on the card like a post. */
     val byline: Line? = null,
-)
+    /** A rumour's claims, checked one by one (chapter 6): strike the ones that do not hold, and [verdict] says which slot. */
+    val claims: List<Claim> = emptyList(),
+) {
+    /** The slot that striking the claims at [struck] files this under: none struck "true", all "false", else "partly". */
+    fun verdict(struck: Collection<Int>): String = when {
+        struck.isEmpty() -> "true"
+        claims.indices.all { it in struck } -> "false"
+        else -> "partly"
+    }
+}
+
+/** One claim inside a rumour: [text] as the card shows it, [holds] whether it is true. Unvoiced. */
+data class Claim(val text: Line, val holds: Boolean)
 
 /** What a node of the network is, for [Beat.Run]. */
 enum class NodeKind {
@@ -319,6 +335,8 @@ data class HackStage(
     val job: Line, val hint: Line, val puzzle: Puzzle, val agent: HackAgent, val show: HackShow, val found: Line,
     val before: List<Beat> = emptyList(), val after: List<Beat> = emptyList(),
     val slips: Map<Slip, List<Beat>> = emptyMap(), val restart: List<Beat> = emptyList(),
+    /** Said over the job while its puzzle stays live (the app plays them; the director does not wait). */
+    val during: List<Line> = emptyList(),
 )
 
 /**
@@ -328,7 +346,7 @@ data class HackStage(
 data class HackAgent(val id: String, val name: Line, val brief: Line, val cmd: String = "")
 
 /** What the windows play for a stage of the hack. */
-enum class HackShow { DECODE, TRACE, SCOUT, AUDIT, ROUTE, ESCAPE }
+enum class HackShow { DECODE, TRACE, SCOUT, AUDIT, ROUTE, ESCAPE, BRUTE }
 
 /** What turns up in Kevin's room while his keys are looked for, in the order found. */
 enum class Thing { WALLET, BOOK, KEYS }
@@ -373,11 +391,11 @@ fun List<Beat>.lines(): List<Line> = flatMap { b ->
         is Beat.If -> b.then.lines() + b.otherwise.lines()
         is Beat.Sort -> b.envelopes.flatMap { listOf(it.from, it.subject) + it.before.lines() + it.held.lines() + it.after.lines() } + b.grumbles.lines() + b.limit.lines()
         is Beat.Ask -> listOf(b.prompt, b.reply)
-        is Beat.Place -> b.slots.map { it.label } + b.pieces.flatMap { listOfNotNull(it.label, it.tell, it.byline) + it.after.lines() + it.rebuke.lines() } + b.grumbles.lines()
+        is Beat.Place -> b.slots.map { it.label } + b.pieces.flatMap { listOfNotNull(it.label, it.tell, it.byline) + it.claims.map { c -> c.text } + it.after.lines() + it.rebuke.lines() } + b.grumbles.lines()
         is Beat.Run -> b.nodes.map { it.label } + b.caught.lines() + b.trapped.lines()
         is Beat.Note -> b.lines
         is Beat.Talk -> b.bank.flatMap { listOf(it.kevin) + it.replies } + b.enders + b.timeUp
-        is Beat.Hack -> b.stages.flatMap { st -> listOf(st.job, st.hint, st.found, st.agent.name, st.agent.brief) + ((st.puzzle as? Puzzle.Route)?.places?.map { it.name } ?: emptyList()) + st.before.lines() + st.after.lines() + st.restart.lines() + st.slips.values.flatMap { it.lines() } }
+        is Beat.Hack -> b.stages.flatMap { st -> listOf(st.job, st.hint, st.found, st.agent.name, st.agent.brief) + ((st.puzzle as? Puzzle.Route)?.places?.map { it.name } ?: emptyList()) + st.before.lines() + st.during + st.after.lines() + st.restart.lines() + st.slips.values.flatMap { it.lines() } }
         else -> emptyList()
     }
 }

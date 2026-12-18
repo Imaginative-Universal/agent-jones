@@ -15,6 +15,10 @@ import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
+import com.pico.spatial.core.ecs.resource.TextureCreateOption
+import com.pico.spatial.core.ecs.resource.TextureMipmapMode
+import com.pico.spatial.core.ecs.resource.TextureResource
+import com.pico.spatial.core.math.Vector2
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.pow
@@ -48,6 +52,11 @@ class Enhance(private val root: Entity) {
     private var cross: Entity? = null
     private var objHolder: Entity? = null
     private var obj: Entity? = null
+    /** The thing's picture (owner, 17 Dec): after the first ENHANCE the points give way to it, laid on them. */
+    private var photo: Entity? = null
+    private var photoK = 0f
+    /** Where the pictures are read from (`assets/enhance/<thing>.png`, made by `tools/models/enhance_photos.py`). */
+    var assets: android.content.res.AssetManager? = null
     private val strokes = ArrayList<Entity>()
     private val owned = ArrayList<MeshResource>()
     private var pending = ArrayList<List<FloatArray>>()
@@ -124,6 +133,19 @@ class Enhance(private val root: Entity) {
         h.addChild(oh)
         objHolder = oh
         obj = ModelEntity(s.mesh, s.material).also { it.place(Vector3(0f, 0f, 0f), Quat(x, TILT)); it.fade(0.001f); oh.addChild(it) }
+        // The picture: a square PHOTO_SIDE across in the points' own frame, just over their top, seen from above (the
+        // picture's top is the points' -z, as the outline is laid).
+        photoK = 0f
+        photo = photoTexture(s.thing)?.let { tex ->
+            val side = PHOTO_SIDE.getValue(s.thing); val hs = side / 2; val top = PHOTO_TOP.getValue(s.thing)
+            val b = MeshBuilder().apply {
+                quadUv(Vector3(-hs, top, hs), Vector3(hs, top, hs), Vector3(hs, top, -hs), Vector3(-hs, top, -hs),
+                    Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
+            }
+            val mesh = b.build("enhPhoto"); owned += mesh
+            val m = glow(Color4(1f, 1f, 1f, 1f), 1f).apply { setBaseColorTexture(tex); setApplyToneMapping(false) }
+            ModelEntity(mesh, m).also { it.place(Vector3(0f, 0f, 0f), Quat(x, TILT)); it.fade(0.001f); oh.addChild(it) }
+        }
         // The outline at the size the thing ends up, cut into short pieces and dealt into strokes drawn one at a time.
         val k = FILL / s.half
         val pieces = ArrayList<FloatArray>()
@@ -182,6 +204,8 @@ class Enhance(private val root: Entity) {
         frame?.fade(level.coerceIn(0.001f, 1f)); grid?.fade(level.coerceIn(0.001f, 1f)); back?.fade(level.coerceIn(0.001f, 1f))
 
         val full = FILL / s.half
+        // After the first ENHANCE the points give way to the picture of the thing.
+        if (stage == Stage.ZOOM && step >= 1 || stage == Stage.READY || stage == Stage.EXTRACT) photoK = (photoK + dt / PHOTO_IN_S).coerceAtMost(1f)
         when (stage) {
             Stage.ZOOM -> {
                 val k = step
@@ -225,12 +249,12 @@ class Enhance(private val root: Entity) {
                     scan?.fade((level * 0.9f).coerceIn(0.001f, 1f))
                     objHolder?.move(Vector3((c0.first - fx) * mag + fx, (c0.second - fy) * mag + fy, 0.012f), null, s0 * mag)
                     // The picture breaks up while it moves and comes back as it settles.
-                    obj?.fade((level * (0.35f + 0.65f * p * p)).coerceIn(0.001f, 1f))
+                    obj?.fadeObj((level * (0.35f + 0.65f * p * p)).coerceIn(0.001f, 1f))
                 } else {
                     if (phase != 2) { phase = 2; say("HOLD", ack = false) }
                     box?.fade(0.001f); scan?.fade(0.001f)
                     objHolder?.move(Vector3(c1.first, c1.second, 0.012f), null, s1)
-                    obj?.fade(level.coerceIn(0.001f, 1f))
+                    obj?.fadeObj(level.coerceIn(0.001f, 1f))
                     if (t > PICK_S + PULL_S + REST_S) {
                         t = 0f; phase = -1; step++
                         if (step >= SCALES.size - 1) {
@@ -243,7 +267,7 @@ class Enhance(private val root: Entity) {
                 }
                 if (t < PICK_S) {
                     objHolder?.move(Vector3(c0.first, c0.second, 0.012f), null, s0)
-                    obj?.fade(level.coerceIn(0.001f, 1f))
+                    obj?.fadeObj(level.coerceIn(0.001f, 1f))
                     scan?.fade(0.001f)
                 }
                 if (t < 0f) {
@@ -256,7 +280,7 @@ class Enhance(private val root: Entity) {
             Stage.READY -> {
                 // Waiting for the tap: a cross-hair on the thing, breathing.
                 objHolder?.move(Vector3(0f, 0f, 0.012f), null, full)
-                obj?.fade(level.coerceIn(0.001f, 1f))
+                obj?.fadeObj(level.coerceIn(0.001f, 1f))
                 cross?.move(Vector3(0f, 0f, 0f), null, 1f + 0.15f * kotlin.math.sin(t * 5f))
                 cross?.fade((level * (0.6f + 0.4f * kotlin.math.sin(t * 5f))).coerceIn(0.001f, 1f))
                 box?.fade(0.001f); scan?.fade(0.001f)
@@ -266,7 +290,8 @@ class Enhance(private val root: Entity) {
                 // The points lie down flat and thin away; the outline is printed over them, a stroke at a time.
                 val flat = smooth((t / 0.4f).coerceIn(0f, 1f))
                 obj?.move(Vector3(0f, 0f, 0f), Quat(Vector3(1f, 0f, 0f), TILT + (FLAT - TILT) * flat))
-                obj?.fade((level * (1f - 0.8f * flat)).coerceIn(0.001f, 1f))
+                photo?.move(Vector3(0f, 0f, 0f), Quat(Vector3(1f, 0f, 0f), TILT + (FLAT - TILT) * flat))
+                obj?.fadeObj((level * (1f - 0.8f * flat)).coerceIn(0.001f, 1f))
                 if (!printing && t >= PRINT_AT) { printing = true; cue?.invoke("identify", 0.6f, 1f) }
                 val due = if (t < PRINT_AT) 0 else minOf(strokes.size, ((t - PRINT_AT) / STROKE_S).toInt() + 1)
                 while (shownStrokes < due) { strokes[shownStrokes].fade(1f); shownStrokes++ }
@@ -283,12 +308,30 @@ class Enhance(private val root: Entity) {
             }
             Stage.CLOSING -> {
                 for (e in strokes) e.fade(level.coerceIn(0.001f, 1f))
-                obj?.fade((level * 0.2f).coerceIn(0.001f, 1f))
+                obj?.fadeObj((level * 0.2f).coerceIn(0.001f, 1f))
                 if (t > 0.45f) { close(); Log.i(Game.TAG, "enhance: closed"); onDone?.invoke() }
             }
             Stage.CLOSED -> {}
         }
+        showPhoto()
     }
+
+    /** The points' fade as last set, shared with the picture: the points thin to nothing as the picture comes in. */
+    private var objLevel = 0f
+    private fun Entity.fadeObj(k: Float) { objLevel = k }
+    private fun showPhoto() {
+        val p = photo
+        val k = if (p == null) 0f else smooth(photoK)
+        obj?.fade((objLevel * (1f - k)).coerceIn(0.001f, 1f))
+        p?.fade((objLevel * k).let { if (stage == Stage.EXTRACT) it * 0.9f else it }.coerceIn(0.001f, 1f))
+    }
+
+    private fun photoTexture(t: Thing): TextureResource? = PHOTOS[t] ?: runCatching {
+        val a = assets ?: return null
+        val bmp = a.open("enhance/${t.name.lowercase()}.png").use { android.graphics.BitmapFactory.decodeStream(it) }
+        val option = TextureCreateOption().apply { name = "enhance-${t.name}"; mipmapMode = TextureMipmapMode.GENERATE_ALL }
+        TextureResource.create(bmp, option).apply { toGlobal() }.also { bmp.recycle(); PHOTOS[t] = it }
+    }.onFailure { Log.w(Game.TAG, "enhance: no picture of $t: $it") }.getOrNull()
 
     /** Where the thing sits in the frame at step [k]: off-centre at first, centred at the end. */
     private fun centre(k: Int): Pair<Float, Float> = CENTRES[k].let { it.first * mirror to it.second }
@@ -302,7 +345,7 @@ class Enhance(private val root: Entity) {
         holder?.let { runCatching { it.removeFromParent() } }
         for (m in owned) runCatching { m.close() }
         owned.clear(); strokes.clear(); pending.clear()
-        holder = null; frame = null; grid = null; back = null; box = null; scan = null; cross = null; objHolder = null; obj = null
+        holder = null; frame = null; grid = null; back = null; box = null; scan = null; cross = null; objHolder = null; obj = null; photo = null; photoK = 0f; objLevel = 0f
         subject = null; strokeMaterial = null
         stage = Stage.CLOSED
     }
@@ -329,6 +372,12 @@ class Enhance(private val root: Entity) {
         const val REST_S = 0.3f
         /** The thing is seen a little from the side while pulled in on, and from straight above for the outline. */
         const val TILT = 1.12f
+        /** The pictures, made once each (a texture's handle is kept for good). */
+        private val PHOTOS = HashMap<Thing, TextureResource>()
+        /** Each picture's side and the height of the thing's top (Outside.kt's measurements; enhance_photos.py's SIDE). */
+        private val PHOTO_SIDE = mapOf(Thing.WALLET to 0.14f, Thing.BOOK to 0.24f, Thing.KEYS to 0.16f)
+        private val PHOTO_TOP = mapOf(Thing.WALLET to 0.0175f, Thing.BOOK to 0.049f, Thing.KEYS to 0.013f)
+        const val PHOTO_IN_S = 0.7f
         const val FLAT = 1.5708f
         /** The extraction: when the printing starts, a stroke's time, the typing rate, and how long the result is left up. */
         const val PRINT_AT = 0.5f

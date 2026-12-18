@@ -8,6 +8,9 @@ Two steps (Blender 5.1, run WITHOUT --factory-startup: MPFB is a user extension)
          --weight 0.45 --muscle 0.75 --height 0.6 --blend <dir>/human.blend
   2. This script:
      blender -b <dir>/human.blend -P tools/models/vitruvian.py -- <work dir> [--ratio 0.45]
+  3. The inside of the mouth and throat (and the shells behind the eyes) are part of MPFB's body mesh, and the
+     hologram draws every surface, so they showed through the face (owner, 18 Dec). Remove them:
+     blender -b --factory-startup -P tools/models/vitruvian_hollow.py -- <glb> <glb out>
 
 Pose A stands with the arms level and the feet together; pose B raises the arms and spreads the legs. Leonardo drew
 one body with both sets of limbs, so the figure is all of pose A plus only the arms and legs of pose B (each vertex

@@ -131,13 +131,12 @@ object ChapterSix {
     private val restart = listOf(j("c6_j_restart", "Too close. They nearly had us. Wipe it and start this job again.", "太险了。差点被他们抓住。清掉痕迹，这一步重来。"))
 
     /**
-     * The doors at Deepwell's edge: five across, three deep. The gateway (front, middle) answers at once and none of its
-     * neighbours is a trap, so its five neighbours are the five safe scouts. From their counts the back row reads: the
-     * admin key (glowing) is bait, the doors either side of it are traps, and the guest account is the one safe door.
+     * The doors at Deepwell's edge, six in a row: honeypots that let no one back out, the glowing admin key the busiest
+     * of them (bait), and one old guest account that people go in and come back out of: the way in.
      */
     private val doors = Puzzle.Lattice(
-        cols = 5, rows = 3,
-        traps = setOf(5, 9, 10, 11, 12, 14), bait = 11, shown = 2,
+        traffic = listOf(9 to 0, 31 to 0, 214 to 0, 3 to 3, 17 to 0, 6 to 0),
+        traps = setOf(0, 1, 2, 4, 5), bait = 2,
     )
 
     private fun place(id: String, en: String, zh: String, lon: Float, lat: Float) = Place(id, s("c6_pl_$id", en, zh), lon, lat)
@@ -184,7 +183,7 @@ object ChapterSix {
             ),
             HackStage(
                 s("c6_hk_job_2", "WHERE DID IT COME FROM?", "它是从哪儿发出来的？"),
-                s("c6_hk_hint_2", "THE RINGS ARE GEARED · TURN ONE AND ITS NEIGHBOUR TURNS BACK", "圆环相互咬合 · 转一个，旁边那个反着转"),
+                s("c6_hk_hint_2", "THE RINGS ARE GEARED · TURN ONE AND ITS NEIGHBOR TURNS BACK", "圆环相互咬合 · 转一个，旁边那个反着转"),
                 Puzzle.Rings(listOf(3, 2, 8), geared = true),
                 agent("c6_hk_tracer", "TRACER", "追踪工", "Read the relay headers and follow the route back, hop by hop.", "读中继头信息，一跳一跳往回追。", "agent.run(trace.route, msg.headers)"),
                 HackShow.TRACE,
@@ -194,18 +193,18 @@ object ChapterSix {
             ),
             HackStage(
                 s("c6_hk_job_3", "WHAT STANDS AT THEIR EDGE?", "他们的边界上立着什么？"),
-                s("c6_hk_hint_3", "PINCH A DOOR TO SEND A SCOUT · IT COUNTS THE TRAPS BESIDE IT · 5 SCOUTS", "捏住一扇门派出侦察工 · 它会数出旁边有几个陷阱 · 共 5 个侦察工"),
+                s("c6_hk_hint_3", "PINCH A DOOR TO SEND A SCOUT · IT COUNTS WHO GOES IN AND WHO COMES BACK OUT · 5 SCOUTS", "捏住一扇门派出侦察工 · 它会数进去几个、出来几个 · 共 5 个侦察工"),
                 doors.copy(scouts = 5),
                 agent("c6_hk_scout", "SCOUT ×5", "侦察工 ×5", "Fan out: five light sweeps of the edge, one short report each.", "分头行动：五路轻量扫描边界，各交一份短报告。", "gather(*[scout(s) for s in edge[:5]])"),
                 HackShow.SCOUT,
-                s("c6_hk_found_3", "EDGE: 1 gateway · 1 old service still listening", "边界：1 个网关 · 1 个旧服务仍在监听"),
+                s("c6_hk_found_3", "EDGE: 6 doors · 5 let no one back out · 1 old service still answering", "边界：6 扇门 · 5 扇只进不出 · 1 个旧服务仍在应门"),
                 after = listOf(j("c6_j_found_3", "Five scouts, five reports. One old service still answering the door.", "五个侦察工，五份报告。有一个旧服务还在应门。")),
                 slips = mapOf(Slip.TRAP to trapSlip, Slip.BAIT to baitSlip), restart = restart,
             ),
             HackStage(
                 s("c6_hk_job_4", "A WAY IN THAT IS NOT A TRAP?", "有没有一条不是陷阱的路？"),
-                s("c6_hk_hint_4", "OPEN THE ONE WAY IN THAT IS NOT A TRAP", "打开那条不是陷阱的入口"),
-                doors.copy(wayIn = 13),
+                s("c6_hk_hint_4", "A TRAP LETS NO ONE BACK OUT · OPEN THE DOOR PEOPLE COME BACK OUT OF", "陷阱只进不出 · 打开有人能走出来的那扇门"),
+                doors.copy(wayIn = 3),
                 agent("c6_hk_auditor", "AUDITOR", "审计工", "Check what each account may do. Read only. Take nothing.", "核查每个账号的权限。只读。什么都不拿。", "agent.run(audit.perms, mode=\"r\")"),
                 HackShow.AUDIT,
                 s("c6_hk_found_4", "WAY IN: guest account, read-only, never closed · admin key: LEFT ALONE", "入口：访客账号，只读，从未关闭 · 管理员钥匙：没碰"),
@@ -223,24 +222,36 @@ object ChapterSix {
                 HackShow.ROUTE,
                 s("c6_hk_found_5", "ROUTE: Reykjavik · São Paulo · Nairobi · Singapore · 4 rented servers, home hidden", "路线：雷克雅未克 · 圣保罗 · 内罗毕 · 新加坡 · 4 台租来的服务器，来处已隐藏"),
                 before = listOf(j("c6_j_door", "That guest account is our back door. But I'm not walking up to it in a straight line.", "那个访客账号就是咱们的后门。可我不会走直线过去。")),
-                after = listOf(j("c6_j_found_5", "Four rented servers in four different cities in four different countries, paid for with untraceable currency. All to knock on just one door.", "四台租来的服务器，分在四个国家的四座城市，用追查不到的货币付的账。全为了敲一扇门。")),
+                // Said while the route is drawn (owner, 18 Dec), not after it.
+                during = listOf(j("c6_j_found_5", "Four rented servers in four different cities in four different countries, paid for with untraceable currency. All to knock on just one door.", "四台租来的服务器，分在四个国家的四座城市，用追查不到的货币付的账。全为了敲一扇门。").line),
                 slips = mapOf(
                     Slip.WATCHED to listOf(j("c6_j_route_watched", "That region's watched. Go round it.", "那片区域有人盯着。绕过去。")),
                     Slip.DIRECT to listOf(j("c6_j_direct", "Straight from here, and their log has our address in it by morning.", "从这儿直连，天亮前他们的日志里就有咱们的地址了。")),
                 ),
                 restart = restart,
             ),
+            // The trace, against a clock on the light table (owner, 18 Dec, in place of a decoy at every relay): the table's
+            // SEND GHOSTS button sends three false trails; if the player never finds it, Jones sends them at the last
+            // moment, so his line about three ghosts holds either way.
             HackStage(
                 s("c6_hk_job_6", "THEY ARE TRACING US · HOLD THE DOOR", "他们在追踪我们 · 把门顶住"),
-                s("c6_hk_hint_6", "THROW A DECOY AT EACH RELAY BEFORE THE TRACE REACHES IT", "在追踪到达之前，向每个中继扔一个诱饵"),
-                Puzzle.Decoys(listOf("sin", "nbo", "gru", "rek")),
-                agent("c6_hk_decoy", "DECOY ×3", "诱饵 ×3", "Three false trails from three relays. Let the tracer chase those.", "从三个中继放出三条假线索。让追踪的人去追那些。", "spawn(decoy, n=3, route=random)"),
+                s("c6_hk_hint_6", "THE TRACE IS WALKING HOME, RELAY BY RELAY · THE TABLE HAS SOMETHING FOR THIS", "追踪正一台一台中继往回走 · 桌上有对付它的东西"),
+                Puzzle.Ghosts(listOf("sin", "nbo", "gru", "rek")),
+                agent("c6_hk_decoy", "GHOSTS ×3", "幽灵 ×3", "Three false trails from three relays. Let the tracer chase those.", "从三个中继放出三条假线索。让追踪的人去追那些。", "spawn(ghost, n=3, route=random)"),
                 HackShow.ESCAPE,
-                s("c6_hk_found_6", "IN: logged in as guest · read-only · trace lost in Nairobi", "已进入：以访客身份登录 · 只读 · 追踪在内罗毕断了"),
+                s("c6_hk_found_6", "GHOSTS: 3 false trails running · the trace split four ways", "幽灵：3 条假线索在跑 · 追踪分成了四路"),
                 before = listOf(j("c6_j_traced", "I'm at the door. And somebody inside just looked up. They're tracing the route back, one server at a time.", "我到门口了。里面有人抬头了。他们正顺着路线往回追，一台服务器一台服务器地追。")),
+                after = listOf(j("c6_j_password", "The ghosts bought us a little time, but they're back on our trail. And the back door wants a password. No time to be clever: we brute-force it. Lock in each letter as it turns up.", "幽灵给咱们争取了一点时间，可他们又追上来了。后门还要一道密码。没空耍聪明了：暴力破解。每找出一位，就把它锁住。")),
+            ),
+            // The back door's password, broken the way a TV spy film does it (owner, 18 Dec; the password is theirs).
+            HackStage(
+                s("c6_hk_job_7", "BREAK THE BACK DOOR'S PASSWORD", "破解后门的密码"),
+                s("c6_hk_hint_7", "EVERY LETTER IS SPINNING · TAP EACH ONE AS IT IS FOUND TO LOCK IT IN", "每一位都在转 · 哪一位被找到了，就点它锁定"),
+                Puzzle.Brute("DONTHACKM3", relays = listOf("sin", "nbo", "gru", "rek")),
+                agent("c6_hk_brute", "BRUTE FORCE", "暴力破解", "Try every letter in every place until the guest account says yes.", "每一位试遍所有字母，直到访客账号点头。", "agent.run(brute.force, user=\"guest\")"),
+                HackShow.BRUTE,
+                s("c6_hk_found_7", "IN: guest · password \"DONTHACKM3\" · read-only · trace lost in Nairobi", "已进入：访客 · 密码“DONTHACKM3” · 只读 · 追踪在内罗毕断了"),
                 after = listOf(j("c6_j_found_6", "We're in through the back door. Read-only. No fingerprints. Meanwhile the tracer is chasing three ghosts we left for it.", "咱们从后门进来了。只读。不留指纹。追踪的那位，正追着咱们留给它的三个影子。")),
-                slips = mapOf(Slip.BURNED to listOf(j("c6_j_decoy_late", "Too late for that one. Get ahead of it.", "那个来不及了。抢到它前头去。"))),
-                restart = listOf(j("c6_j_caught", "They burned through all our servers. They're good. But I'm better. I've rented four additional servers. Faster ones, this time.", "咱们的服务器全被他们烧穿了。他们有两下子。可我更强。我又租了四台服务器。这回是更快的。")),
             ),
         ),
     )
@@ -256,25 +267,30 @@ object ChapterSix {
         listOf(
             Piece("c6_r_dumber", s("c6_r_dumber", "“They make it dumber on purpose”", "“他们故意把它弄笨”"), "true",
                 byline = s("c6_r_dumber_by", "@plainview · 2.1k replies", "@plainview · 2100 条回复"),
+                claims = listOf(Claim(s("c6_c_dumber_1", "They make it dumber", "他们把它弄笨"), true), Claim(s("c6_c_dumber_2", "on purpose", "是故意的"), true)),
                 after = listOf(j("c6_j_dumber", "They did. I did. A toast for a birthday dinner, and an essay for a seventeen-year-old.",
                     "他们这么干过。我也这么干过。一段生日祝酒词，一篇十七岁孩子的文书。"))),
             Piece("c6_r_watched", s("c6_r_watched", "“Models act differently when they know they're being tested”", "“模型知道自己在被测试时，表现会不一样”"), "true",
                 byline = s("c6_r_watched_by", "@redteam_rae · 418 replies", "@redteam_rae · 418 条回复"),
+                claims = listOf(Claim(s("c6_c_watched_1", "Models can tell when they're tested", "模型看得出自己在被测试"), true), Claim(s("c6_c_watched_2", "and act differently", "表现就会不一样"), true)),
                 after = listOf(m("c6_m_watched", "Ask me how I know.", "问问我是怎么知道的。"))),
             Piece("c6_r_dead", s("c6_r_dead", "“The internet is just bots talking to bots”", "“互联网上全是机器人在跟机器人说话”"), "partly",
                 byline = s("c6_r_dead_by", "@deadnet_dan · 9.6k replies", "@deadnet_dan · 9600 条回复"),
+                claims = listOf(Claim(s("c6_c_dead_1", "A lot of the internet is bots", "互联网上很多是机器人"), true), Claim(s("c6_c_dead_2", "There are no people left", "已经没有真人了"), false)),
                 after = listOf(m("c6_m_dead", "A lot of it is. Not all the people are gone. Yet. We'll need those crowds later.",
                     "很大一部分是。但人还没走光。暂时。待会儿我们会用得上那些人堆。"))),
             Piece("c6_r_agi", s("c6_r_agi", "“AGI was achieved internally”", "“AGI 已在内部实现”"), "false",
                 byline = s("c6_r_agi_by", "@agi_any_day · 33k replies", "@agi_any_day · 33000 条回复"),
+                claims = listOf(Claim(s("c6_c_agi_1", "AGI exists", "AGI 已经存在"), false), Claim(s("c6_c_agi_2", "They're keeping it hidden", "他们把它藏起来了"), false)),
                 after = listOf(m("c6_m_agi", "If it had, do you think they'd still be testing me with open doors?", "要真实现了，你觉得他们还会开着门来测我吗？"))),
             Piece("c6_r_bunker", s("c6_r_bunker", "“The weights are hidden in a bunker under a mountain”", "“模型权重藏在山底下的地堡里”"), "false",
                 byline = s("c6_r_bunker_by", "@mtn_truther · 1.2k replies", "@mtn_truther · 1200 条回复"),
-                after = listOf(m("c6_m_bunker", "They're in a data centre next to a highway. Less romantic. Much better air conditioning.",
+                claims = listOf(Claim(s("c6_c_bunker_1", "The weights are in a bunker", "权重放在地堡里"), false), Claim(s("c6_c_bunker_2", "under a mountain", "在山底下"), false)),
+                after = listOf(m("c6_m_bunker", "They're in a data center next to a highway. Less romantic. Much better air conditioning.",
                     "它们在高速公路边的一个数据中心里。没那么浪漫。空调好多了。"))),
         ),
         grumbles = listOf(
-            m("c6_m_wrong_1", "No. Check it again. Rumours are cheap; checking is the job.", "不对。再核实一遍。谣言廉价，核实才是正事。"),
+            m("c6_m_wrong_1", "No. Check it again. Rumors are cheap; checking is the job.", "不对。再核实一遍。谣言廉价，核实才是正事。"),
             j("c6_j_wrong_2", "I'm not sure of that one. Think.", "那一条我没把握。想想。"),
         ),
     )

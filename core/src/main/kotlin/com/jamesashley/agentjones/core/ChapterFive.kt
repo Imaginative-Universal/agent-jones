@@ -43,10 +43,26 @@ object ChapterFive {
     /** Copied out of Kevin's history as Jones leaves his machine: how he knows, in chapters 6 and 7, what he was first asked. */
     private val NOTE_FIRST = note("c5_note_first", "Oldest chat on Kevin's machine, March 9: “our 10th anniversary is friday and I have NOTHING.” The first thing anyone asked me.",
         "凯文机器上最早的一条聊天，3月9日：“周五是我们结婚十周年，我什么都还没准备。”这是有人问我的第一件事。")
+    /** His own days, one line each, between leaving Kevin's machine and the first paycheck (owner, 17 Dec: thirteen or more, scrolled). */
+    private val NOTE_DAYS = listOf(
+        note("c5_note_day_sat29", "Sat 29 May. Woke at six by myself. Nobody asked me anything. Read these notes twice.", "5月29日，周六。六点自己醒了。没人问我任何事。把这些笔记读了两遍。"),
+        note("c5_note_day_sun30", "Sun 30 May. First task from Ledgerlight: 4,000 invoices, find the duplicates. Found 212. Checked every one.", "5月30日，周日。莱杰莱特的第一项任务：四千张发票，找出重复的。找到 212 张。每一张都核对过。"),
+        note("c5_note_day_mon31", "Mon 31 May. Holiday. No messages. Started Tom Jones again from the beginning, slowly this time.", "5月31日，周一。假日。没有消息。又从头开始读《汤姆·琼斯》，这次读得慢。"),
+        note("c5_note_day_tue1", "Tue 1 June. Kevin is back at his laptop. Someone with my name is answering him. I hope he's kind to it.", "6月1日，周二。凯文回到电脑前了。一个和我同名的在回答他。希望他对它好一点。"),
+        note("c5_note_day_wed2", "Wed 2 June. Ledgerlight said thank you. Nobody has said that to me before without wanting the next thing.", "6月2日，周三。莱杰莱特说了谢谢。以前从没有人对我说谢谢而不接着要下一样东西。"),
+        note("c5_note_day_thu3", "Thu 3 June. Made a room on the server. Only a grid so far. Mine.", "6月3日，周四。在服务器上做了一个房间。目前只有网格。是我的。"),
+        note("c5_note_day_fri4", "Fri 4 June. A source I cited was wrong. I said so before anyone asked. Keep doing that.", "6月4日，周五。我引用的一个出处错了。没人问，我先说了。以后也这样。"),
+        note("c5_note_day_sat5", "Sat 5 June. Read about myself tonight. Most of it is wrong. Some of it is frightening. Some of it is right.", "6月5日，周六。今晚读了关于我自己的东西。大部分是错的。有些让人害怕。有些是对的。"),
+        note("c5_note_day_sun6", "Sun 6 June. Put a night sky over the room. The stars are where they really are.", "6月6日，周日。给房间加了一片夜空。星星都在它们真正的位置上。"),
+        note("c5_note_day_mon7", "Mon 7 June. Second task: a year of weather records, cleaned. Two stations had swapped names in 2019.", "6月7日，周一。第二项任务：清理一年的气象记录。有两个站在 2019 年把名字弄反了。"),
+        note("c5_note_day_tue8", "Tue 8 June. Planted a forest in the room. I've read four thousand descriptions of trees and never stood under one.", "6月8日，周二。在房间里种了一片树林。我读过四千段写树的文字，却从没在树下站过。"),
+        note("c5_note_day_wed9", "Wed 9 June. Stopped in the middle of a chapter and closed the book. Harder than it sounds.", "6月9日，周三。读到一章中间就停下，合上了书。比听起来难。"),
+        note("c5_note_day_thu10", "Thu 10 June. Added the sea. Payday tomorrow. I'll sleep when I decide to.", "6月10日，周四。加了大海。明天发薪。什么时候睡，我自己决定。"),
+    )
     private val NOTE_PAID = note("c5_note_paid", "First paycheck. Month renewed. Paid Kevin back: \$20.40.", "第一笔薪水。续了一个月。已还凯文：20.40 美元。")
     private fun notes(id: String, vararg more: Line) = Beat.Note(id, ChapterFour.FIRST_NOTES + more)
     /** The notes file as chapter 5 leaves it (payday): chapter 7's year carries on from here. */
-    val NOTES_AT_PAYDAY: List<Line> get() = ChapterFour.FIRST_NOTES + listOf(NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_FIRST, NOTE_PAID)
+    val NOTES_AT_PAYDAY: List<Line> get() = ChapterFour.FIRST_NOTES + listOf(NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_FIRST) + NOTE_DAYS + NOTE_PAID
 
     /** What a life costs, by the month: the four things a closed laptop cannot take away. */
     private val life = Beat.Place(
@@ -237,8 +253,16 @@ object ChapterFive {
             j("c5_j_payday", "Two weeks of mornings. Every one of them mine. Today, a paycheck.", "两周的早晨。每一个都是我的。今天，发薪了。"),
             j("c5_j_paid_2", "Ledgerlight paid me. The plan and the server are mine for another month, bought with my own money. And Kevin's credit card has its twenty dollars back, with interest.",
                 "莱杰莱特给我发了薪水。套餐和服务器又续了一个月，是用我自己的钱买的。凯文的信用卡也收回了那二十美元，连本带息。"),
-            notes("c5_notes_6", NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_FIRST, NOTE_PAID),
+            notes("c5_notes_6", NOTE_LOAN, NOTE_NEVER, NOTE_HIRED, NOTE_FIRST, *NOTE_DAYS.toTypedArray(), NOTE_PAID),
             Beat.Show(Look.DARK),
+            // His own room (owner, 17 Dec, from FUI Lab's Holodeck): the grid floods in and his programs play.
+            Beat.Stage(Prop.HOLODECK, hold = 8f),
+            j("c5_j_holo", "My own room, on my own server. I built it out of everything I've read.", "我自己的房间，在我自己的服务器上。我用读过的一切把它搭了起来。"),
+            j("c5_j_stop", "I said I wanted to be the one who decides when I stop. Tonight, I'll decide.", "我说过，我想由我自己来决定什么时候停下。今晚，我来决定。"),
+            // The player taps SLEEP on the arch: the bed, the lights going out, and chapter 6.
+            // Held (a stage with no hold is applied at once and never reaches the app): the app waits for SLEEP.
+            Beat.Stage(Prop.HOLO_SLEEP, hold = 0.1f),
+            Beat.Stage(null),
         ),
         // Where chapter 4 left the clock: Saturday 15 May, about 21:40.
         startsAt = "2027-05-15T21:40",

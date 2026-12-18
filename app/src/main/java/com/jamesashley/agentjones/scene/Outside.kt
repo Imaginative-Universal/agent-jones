@@ -117,6 +117,7 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
     private var lastEye = Vector3(0f, 0f, 0f)
     private var lastYaw = 0f
     private val enhance = Enhance(root).apply {
+        assets = context.assets
         cue = { name, volume, rate -> onSound?.invoke(name, volume, 0f, rate) }
         onDone = { cur?.let { it.foundAt = time; Log.i(Game.TAG, "outside: ${it.plan.thing} named after %.1f s".format(time - pingAt)) }; onFound?.invoke() }
     }

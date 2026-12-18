@@ -65,7 +65,11 @@ class Study(private val root: Entity) {
 
     private class Flame(val core: Entity, val halo: Entity, val phase: Float)
     private val flames = ArrayList<Flame>()
-    private var candleLight: Entity? = null
+    /** One light at each candlestick's flame (owner, 17 Dec: one light between them put a bright flame on the lectern's
+     * face where there is no candle). */
+    private val candleLights = ArrayList<Entity>()
+    /** How far the study is in (0..1). */
+    private var level = 0f
 
     private class Hanging(val e: Entity, val at: Vector3, val yaw: Float, val phase: Float)
     private val scrolls = ArrayList<Hanging>()
@@ -111,7 +115,8 @@ class Study(private val root: Entity) {
         quillMat = UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color4(0.7f, 0.66f, 0.58f, 1f)); setApplyToneMapping(false) }
         leather = pbr(Color4(0.11f, 0.028f, 0.018f, 1f), 0.55f)
         pageEdge = pbr(Color4(0.62f, 0.52f, 0.36f, 1f), 0.9f)
-        gilt = pbr(Color4(0.62f, 0.44f, 0.15f, 1f), 0.3f).apply { setMetallic(1f) }
+        // Worn gilt: rough enough that a candle makes a soft sheen on it, not a hot spot (owner, 17 Dec).
+        gilt = pbr(Color4(0.5f, 0.36f, 0.13f, 1f), 0.62f).apply { setMetallic(0.85f) }
         queueMeshes()
         ready = true
     }
@@ -146,7 +151,7 @@ class Study(private val root: Entity) {
                 root.addChild(core.place(PARKED)); root.addChild(halo.place(PARKED))
                 flames += Flame(core, halo, rnd.nextFloat() * 10f)
             }
-            candleLight = Entity().place(PARKED).apply { components.set(PointLightComponent(Color4(1f, 0.66f, 0.36f, 1f), CANDLE_LUX, 2.2f)) }
+            repeat(2) { candleLights += Entity().place(PARKED).apply { components.set(PointLightComponent(Color4(1f, 0.66f, 0.36f, 1f), CANDLE_LUX, 1.8f)) } }
         }
         // Scrolls: one mesh each (its own cell of the paper texture), and one for the rods and cords.
         var rodMesh: MeshResource? = null
@@ -391,20 +396,27 @@ class Study(private val root: Entity) {
         if (!ready) return
         tasks.removeFirstOrNull()?.invoke()
         time += dt
-        if (on != shown) {
-            shown = on
-            candleLight?.let { l -> if (on) root.addChild(l) else root.removeChild(l) }
-            Log.i(Game.TAG, "study: ${if (on) "up" else "down"}")
-            if (!on) {
+        // Faded in and out with the shelves (Board.LIBRARY_IN_S / OUT_S), not cut, between the library and the database.
+        level = (level + dt / (if (on) Board.LIBRARY_IN_S else Board.LIBRARY_OUT_S) * (if (on) 1f else -1f)).coerceIn(0f, 1f)
+        val vis = level > 0.004f
+        if (vis != shown) {
+            shown = vis
+            candleLights.forEach { l -> if (vis) root.addChild(l) else root.removeChild(l) }
+            Log.i(Game.TAG, "study: ${if (vis) "up" else "down"}")
+            if (!vis) {
                 listOfNotNull(base, top, stand, body, cover).forEach { it.move(PARKED) }
                 (rings + sticks + sconces).forEach { it.move(PARKED) }
                 flames.forEach { it.core.move(PARKED); it.halo.move(PARKED) }
                 scrolls.forEach { it.e.move(PARKED) }
                 drifters.forEach { it.e.move(PARKED) }
-                candleLight?.move(PARKED)
+                candleLights.forEach { it.move(PARKED) }
             }
         }
-        if (!on) return
+        if (!vis) return
+        val k = (level * level * (3 - 2 * level)).coerceIn(0.001f, 1f)
+        (listOfNotNull(base, top, stand, body, cover) + rings + sticks + sconces).forEach { it.fade(k) }
+        flames.forEach { it.core.fade(k); it.halo.fade(k) }
+        scrolls.forEach { it.e.fade(k) }; drifters.forEach { it.e.fade(k) }
         // The book: rebuilt when the panel's size is known or changes (the scale is measured after start).
         if (kotlin.math.abs(docW - bookW) > 0.005f || kotlin.math.abs(docH - bookH) > 0.005f) buildBook(docW, docH)
         fun local(v: Vector3) = docAt + docTurn.rotateVector(v)
@@ -451,13 +463,12 @@ class Study(private val root: Entity) {
             f.core.components[TransformComponent::class.java]?.setScaleVector(Vector3(1f, k, 1f))
             f.halo.move(w, Quat.identity(), 0.9f + 0.1f * k)
         }
-        val light: Entity? = candleLight
-        if (light != null) {
-            val mid = if (wicks.size >= 2) (wicks[0] + wicks[1]) * 0.5f + Vector3(0f, 0.08f, 0f) else PARKED
-            light.move(mid)
-            val t = time * 7f
+        for ((i, light) in candleLights.withIndex()) {
+            // Just over the flame, so what it lights and any glint on the wood are where the candle is.
+            light.move(wicks.getOrNull(i)?.let { it + Vector3(0f, 0.04f, 0f) } ?: PARKED)
+            val t = time * 7f + i * 2.3f
             val c: PointLightComponent? = light.components[PointLightComponent::class.java]
-            c?.intensity = CANDLE_LUX * (0.85f + 0.1f * sin(t) * sin(t * 0.53f) + 0.05f * sin(t * 3.1f))
+            c?.intensity = level * CANDLE_LUX * (0.85f + 0.1f * sin(t) * sin(t * 0.53f) + 0.05f * sin(t * 3.1f))
         }
         // The armillary sphere, on the left front, its rings turning at their own rates.
         val armAt = run { val a = Math.toRadians(ARM_DEG.toDouble()).toFloat(); Vector3(sin(a) * ARM_R, floor, -cos(a) * ARM_R) }
@@ -503,7 +514,13 @@ class Study(private val root: Entity) {
             val fw = w - 0.07f; val fh = h - 0.07f
             box(this, Vector3(0f, fh / 2, 0.009f), fw, 0.004f, 0.002f); box(this, Vector3(0f, -fh / 2, 0.009f), fw, 0.004f, 0.002f)
             box(this, Vector3(fw / 2, 0f, 0.009f), 0.004f, fh, 0.002f); box(this, Vector3(-fw / 2, 0f, 0.009f), 0.004f, fh, 0.002f)
-            box(this, Vector3(0f, 0f, 0.009f), 0.08f, 0.08f, 0.002f)
+            // A ruled lozenge in the middle (it was a solid gilt square, which caught the candles and glowed like a lamp).
+            val r = 0.045f
+            for (k in 0 until 4) {
+                val a0 = k * PI.toFloat() / 2; val a1 = a0 + PI.toFloat() / 2
+                val p0 = Vector3(sin(a0) * r, cos(a0) * r * 1.3f, 0.0105f); val p1 = Vector3(sin(a1) * r, cos(a1) * r * 1.3f, 0.0105f)
+                strip(p0, p1, 0.004f, Vector3(0f, 0f, 1f)); strip(p1, p0, 0.004f, Vector3(0f, 0f, -1f))
+            }
         }
         listOfNotNull(body, cover).forEach { root.removeChild(it) }
         body = Entity().apply {
@@ -530,7 +547,7 @@ class Study(private val root: Entity) {
         private const val FLAME_W = 0.02f
         private const val FLAME_H = 0.05f
         private const val HALO = 0.16f
-        private const val CANDLE_LUX = 1600f
+        private const val CANDLE_LUX = 520f
         /** Sconces on every other bookcase upright (Board's uprights: from 30 degrees, every 0.7 m of arc at r 1.32). */
         private val SCONCE_AT = listOf(60.4f, 121.2f, 182f, 242.8f, 303.6f)
         /** The uprights' front face. */

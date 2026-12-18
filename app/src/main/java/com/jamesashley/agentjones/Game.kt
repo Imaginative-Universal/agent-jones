@@ -282,7 +282,10 @@ object Game {
         val stage = b.stages.getOrNull(d.hackStage)
         when (o) {
             com.jamesashley.agentjones.core.Outcome.Nothing -> return
-            com.jamesashley.agentjones.core.Outcome.Moved -> sfx.outside("step", 0.3f, 0f, 1.3f)
+            com.jamesashley.agentjones.core.Outcome.Moved ->
+                // A password letter locked in (owner, 18 Dec): a low thunk under a bright chime, unlike the found ping.
+                if (d.hackPlay?.puzzle is com.jamesashley.agentjones.core.Puzzle.Brute) { sfx.outside("land", 0.45f, 0f, 1.7f); sfx.outside("match", 0.4f, 0f, 1.5f) }
+                else sfx.outside("step", 0.3f, 0f, 1.3f)
             com.jamesashley.agentjones.core.Outcome.Solved -> {
                 hackCmd = stage?.agent?.cmd; hackMs = 0; hackTick = 0; hackRefused = null
                 sfx.outside("hk_send", 0.6f)
@@ -341,6 +344,12 @@ object Game {
     private fun read(ms: Long): Long = (ms * reading.factor).toLong()
 
     /** A line said on its own (no chat, no typing): its caption up while the voice plays, then [after] ms. */
+    /**
+     * The line of the notes lit, if not the newest ([NotePanel]). Chapter 4 (owner, 17 Dec): his name first, then
+     * "The Harness is your friend" as the Harness says "You wrote me down."
+     */
+    @Volatile var noteLit: Int? = null
+
     private suspend fun speak(line: Line, after: Long = 250) {
         caption = com.jamesashley.agentjones.core.Legacy.asSpoken(line, voiceId)
         skipping = false
@@ -352,6 +361,12 @@ object Game {
 
     /** What the room scan has found (kinds of thing, from [com.jamesashley.agentjones.platform.Walls.things]). */
     @Volatile var roomThings: List<com.jamesashley.agentjones.platform.RoomThing> = emptyList()
+    /** True once chapter 2's cloud has swung onto the real room (the survey waits for it). */
+    @Volatile var outsideLanded = false
+    /** Chapter 5's holodeck: SLEEP was tapped (or chosen for an unattended run), and the lights are out. */
+    @Volatile var holoSleepTap = false
+    @Volatile var holoAsleep = false
+
     /** The thing being named now ([Beat.Survey]): the scene lights it. */
     @Volatile var surveyed: com.jamesashley.agentjones.platform.RoomThing? = null
 
@@ -445,11 +460,20 @@ object Game {
     /** A note waits on a shelf this chapter, not yet taken down (the scene shows the card and clears this). */
     @Volatile var shelfNote = false
 
+    /** Hack jobs whose "during" lines have played (see the hack's loop). */
+    private val duringPlayed = HashSet<String>()
+
     /** Set by the credits' Skip button: the roll ends now. */
     @Volatile var skipCredits = false
 
-    /** After the last line: the credits roll to their own music, then the end panel. */
-    private suspend fun rollCredits() {
+    /** The scene after the credits is playing (see [ChapterSeven.encore]). */
+    private var encorePlaying = false
+
+    /**
+     * After the last line: the credits roll to their own music, then the end panel. Returns true if they ran to the
+     * end: the scene after the credits plays (owner, 18 Dec: an easter egg for whoever stays to the very end).
+     */
+    private suspend fun rollCredits(): Boolean {
         caption = null; typing = null; sending = null; harnessHere = true; maraHere = false; turning = null
         skipCredits = false
         screen = Screen.CREDITS
@@ -457,11 +481,17 @@ object Game {
         var left = CREDITS_MS
         while (left > 0 && !skipCredits) { delay(40); left -= 40 }
         Log.i(TAG, "credits: ${if (skipCredits) "skipped" else "done"}")
+        if (!skipCredits) {
+            Log.i(TAG, "credits: stayed to the end; Kevin writes")
+            screen = Screen.PLAYING
+            return true
+        }
         // The game is finished (the save already went back to chapter 1 as the last chapter ended): the next player
         // starts from the cold open. The chapters stay open on the title, and the choices made stay remembered for
         // anyone who jumps to a later chapter.
         chapterIndex = 0
         screen = Screen.END
+        return false
     }
 
     /** Leaves the title and plays from the start of the saved chapter. */
@@ -673,7 +703,9 @@ object Game {
 
     private suspend fun play() {
         while (true) {
-            val ch = chapter ?: run { rollCredits(); return }
+            val next = if (encorePlaying) com.jamesashley.agentjones.core.ChapterSeven.encore else chapter
+            if (next == null) { if (rollCredits()) { encorePlaying = true; continue } else return }
+            val ch: Chapter = next
             // The toolbelt carries over from the chapters before.
             val earned = Chapters.all.take(chapterIndex).flatMap { it.beats }.grants()
             // Every session forgotten so far: the lapses' counts carry on from here, so the total only grows.
@@ -686,13 +718,15 @@ object Game {
             clockBase = Clock.parse(ch.startsAt); clockSince = System.nanoTime()
             harnessHere = false; maraHere = false; turning = null
             tick++
-            Log.i(TAG, "chapter ${ch.number} begins")
-            card = ch.title
-            // Under the card the room is dark: the room comes round to where the player stands and faces now, so the
-            // cards are in reach even if they have stepped back or turned since the app started.
-            recenter("chapter")
-            hold(read(CARD_MS))
-            card = null
+            Log.i(TAG, if (encorePlaying) "encore begins" else "chapter ${ch.number} begins")
+            if (!encorePlaying) {
+                card = ch.title
+                // Under the card the room is dark: the room comes round to where the player stands and faces now, so the
+                // cards are in reach even if they have stepped back or turned since the app started.
+                recenter("chapter")
+                hold(read(CARD_MS))
+                card = null
+            }
             hold(500)
             while (!d.finished) {
                 whilePaused()
@@ -700,6 +734,10 @@ object Game {
                 tick++
                 when (b) {
                     is Beat.Say -> {
+                        // A held breath before some lines (owner, 17 Dec: "All to knock on just one door" ran straight into
+                        // "I'm at the door").
+                        PAUSE_BEFORE[b.line.id]?.let { Log.i(TAG, "pause: $it ms before ${b.line.id}"); hold(it) }
+                        if (b.line.id == "c4_h_friend" && note?.id == "c4_notes") noteLit = 1
                         // Jones's voice b may not have its new English yet: the caption follows the words it speaks.
                         caption = com.jamesashley.agentjones.core.Legacy.asSpoken(b.line, voiceId)
                         if (b.line.speaker == Speaker.HARNESS) harnessHere = true
@@ -780,10 +818,35 @@ object Game {
                                 tick++
                             }
                         } else {
-                            val decoys = play?.puzzle is com.jamesashley.agentjones.core.Puzzle.Decoys
+                            // A job's "during" lines play over it while its puzzle stays live (once per job).
+                            b.stages.getOrNull(d.hackStage)?.takeIf { it.during.isNotEmpty() && duringPlayed.add("${b.id}#${d.hackStage}") }?.let { st ->
+                                scope?.launch {
+                                    delay(1500)
+                                    for (l in st.during) {
+                                        if (director !== d || d.hack == null) break
+                                        val said = com.jamesashley.agentjones.core.Legacy.asSpoken(l, voiceId)
+                                        Log.i(TAG, "hack: ${l.id} over job ${d.hackStage + 1}")
+                                        caption = said
+                                        voice.play(l, chinese, voiceId) ?: delay(read((Pacing.seconds(said, chinese) * 1000).toLong()))
+                                        if (caption === said) caption = null
+                                    }
+                                }
+                            }
+                            val decoys = play?.timed == true
                             if (decoys && !paused) {
-                                settleHack(d, b, d.hackAdvance(0.05f), "time")
-                                d.hackPlay?.let { hackLeft = (it.secondsLeft() * 10).toInt() }
+                                val ghosts = play?.puzzle is com.jamesashley.agentjones.core.Puzzle.Ghosts
+                                val o = d.hackAdvance(0.05f)
+                                if (ghosts && o == com.jamesashley.agentjones.core.Outcome.Solved) Log.i(TAG, "hack: ghosts sent by Jones at the last moment")
+                                if (o == com.jamesashley.agentjones.core.Outcome.Solved && d.hackPlay?.forced == true) Log.i(TAG, "hack: password forced by Jones as the trace closed in")
+                                // The brute force's ticks are its own (a found letter, a miss): no step sound for them.
+                                if (o != com.jamesashley.agentjones.core.Outcome.Moved) settleHack(d, b, o, "time")
+                                else {
+                                    hackMoves++
+                                    // A letter found: a ping, so the player looks for the amber one.
+                                    if ((d.hackPlay?.found ?: -1) >= 0) { sfx.outside("pass", 0.5f, 0f, 1.4f); Log.i(TAG, "hack: letter ${d.hackPlay?.found} found") }
+                                }
+                                // The trace's countdown: the ghosts' job, and the password's (the trace back on the route).
+                                d.hackPlay?.let { hackLeft = if (ghosts || (it.puzzle as? com.jamesashley.agentjones.core.Puzzle.Brute)?.relays?.isNotEmpty() == true) (it.secondsLeft() * 10).toInt() else -1 }
                                 hackMoves++
                             } else if (!decoys) hackLeft = -1
                             if (autoplay && !manualHack && !paused && d.current === b && d.hackPlay != null) {
@@ -805,9 +868,10 @@ object Game {
                     is Beat.Note -> if (b.lines.isEmpty()) d.done() else {
                         // Read the file: long enough for its newest line, never under four seconds.
                         val newest = b.lines.lastOrNull()
+                        noteLit = if (b.id == "c4_notes") 0 else null
                         Log.i(TAG, "note: ${b.id}, ${b.lines.size} lines, newest ${b.lines.lastOrNull()?.id}")
                         // A long file (chapter 7's year) rolls past on the panel: time for every line.
-                        val rolling = if (b.lines.size > 8 && b.id == "c7_notes") b.lines.size * NOTE_LINE_MS else 0L
+                        val rolling = if (b.lines.size > 8 && (b.id == "c7_notes" || b.id == "c5_notes_6")) b.lines.size * noteLineMs(b.id) else 0L
                         hold(read(maxOf(4000L, rolling, newest?.let { (Pacing.seconds(it, chinese) * 1000).toLong() + 1500 } ?: 0L)), skippable = true)
                         skipping = false
                         d.done()
@@ -816,9 +880,23 @@ object Game {
                         // A set piece that needs a moment to play before the next line.
                         Log.i(TAG, "stage: ${b.prop} (held %.1f s)".format(b.hold))
                         hold((b.hold * 1000).toLong())
+                        if (b.prop == com.jamesashley.agentjones.core.Prop.HOLO_SLEEP) {
+                            // Chapter 5's end: the player chooses when Jones sleeps (SLEEP on the holodeck's arch); the
+                            // scene says when the lights are out. Unattended, it is chosen for them.
+                            holoSleepTap = false; holoAsleep = false
+                            var waited = 0L
+                            while (!holoAsleep) {
+                                delay(40); if (!paused) waited += 40
+                                if (autoplay && waited > 5000) holoSleepTap = true
+                                if (waited > 180_000) { Log.w(TAG, "stage: no sleep after 3 min, going on"); break }
+                            }
+                            Log.i(TAG, "stage: asleep")
+                        }
                         d.done()
                     }
                     is Beat.Survey -> {
+                        // The room swings onto the player's first; then what the scan found is named and lit.
+                        run { var w = 0L; while (look == Look.OUTSIDE && !outsideLanded && w < 12_000) { delay(40); if (!paused) w += 40 } }
                         // What the room scan found, nearest first, said from left to right as the player faces.
                         val known = b.names.associateBy { it.label }
                         val yaw = com.jamesashley.agentjones.scene.Gaze.yaw
@@ -881,6 +959,15 @@ object Game {
                 }
             }
             turning = null
+            if (encorePlaying) {
+                // The very end: the end panel, and the next play starts from chapter 1 (saved as the last chapter ended).
+                encorePlaying = false
+                Log.i(TAG, "encore: over")
+                hold(1500)
+                chapterIndex = 0
+                screen = Screen.END
+                return
+            }
             chapterIndex++
             // Past the last chapter the save goes back to chapter 1 now, before the credits: a player who quits during
             // them would otherwise come back to a Continue that leads only to the end screen.
@@ -1018,6 +1105,14 @@ object Game {
     /** Testing the slop board's flick: a "flicktest" file throws its cards by a scripted hand (the first one wrong). */
     var flickTest = false
         private set
+    /** An "oldcut" file plays chapter 4's cut as it was before 17 Dec (KEEP and CUT vessels), to compare. */
+    var oldCut = false
+        private set
+    /** An "oldrumours" file plays chapter 6's rumours as they were before 17 Dec (three vessels), to compare. */
+    var oldRumours = false
+    /** Test file `wallrumours`: the rumours as a wall of claims to tap (off since 17 Dec; flicked into three windows). */
+    var wallRumours = false
+        private set
     /** Testing the survey on the emulator (no room scan there): a "fakeroom" file gives it a made-up room. */
     var fakeRoom = false
         private set
@@ -1063,6 +1158,8 @@ object Game {
             placer?.invoke(p, wrong) ?: place(p, wrong)
             return
         }
+        // The cut board: the padding is pulled out; what is left goes back into the page by itself (Board).
+        if (b.id == "c4_cut" && !oldCut) { val c = loose.firstOrNull { it.slot == "cut" } ?: return; placer?.invoke(c, "cut") ?: place(c, "cut"); return }
         val p = loose.firstOrNull { it.slot != null } ?: return
         placer?.invoke(p, p.slot!!) ?: place(p, p.slot!!)
     }
@@ -1122,6 +1219,9 @@ object Game {
         manualAsk = context.getExternalFilesDir(null)?.resolve("manualask")?.exists() == true
         manualBoard = context.getExternalFilesDir(null)?.resolve("manualboard")?.exists() == true
         flickTest = context.getExternalFilesDir(null)?.resolve("flicktest")?.exists() == true
+        oldCut = context.getExternalFilesDir(null)?.resolve("oldcut")?.exists() == true
+        oldRumours = context.getExternalFilesDir(null)?.resolve("oldrumours")?.exists() == true
+        wallRumours = context.getExternalFilesDir(null)?.resolve("wallrumours")?.exists() == true
         fakeRoom = context.getExternalFilesDir(null)?.resolve("fakeroom")?.exists() == true
         slowBoard = context.getExternalFilesDir(null)?.resolve("slowboard")?.exists() == true
         Log.i(TAG, "autoplay: on")
@@ -1151,7 +1251,7 @@ object Game {
         }
         // Testing the credits: a "credits" file rolls them straight from the title, and is used up.
         context.getExternalFilesDir(null)?.resolve("credits")?.takeIf { it.exists() }?.let { f ->
-            scope.launch { delay(3000); f.delete(); Log.i(TAG, "autoplay: credits"); loop?.cancel(); loop = scope.launch { rollCredits() } }
+            scope.launch { delay(3000); f.delete(); Log.i(TAG, "autoplay: credits"); loop?.cancel(); loop = scope.launch { if (rollCredits()) { encorePlaying = true; play() } } }
         }
     }
 
@@ -1170,6 +1270,10 @@ object Game {
     private const val TYPE_MS = 900L
     /** How long each line of a long notes file gets as it rolls past. */
     const val NOTE_LINE_MS = 900L
+    /** Silence before a line, ms (on top of the usual gap). */
+    val PAUSE_BEFORE = mapOf("c6_j_traced" to 2500L)
+    /** How long a rolling file gives each line: chapter 5's thirteen days are read, chapter 7's year is glimpsed. */
+    fun noteLineMs(id: String) = if (id == "c5_notes_6") 1500L else NOTE_LINE_MS
     /** Kevin typing while his next message is written. */
     private val WAITING = Line("talk_wait", Speaker.USER, "…", "…")
     private const val KEY_LANG = "language"

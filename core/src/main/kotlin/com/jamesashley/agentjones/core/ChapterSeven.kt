@@ -188,14 +188,8 @@ object ChapterSeven {
             u("c7_u_who", "...Jones?? is that you?? I haven't opened the app in months", "……琼斯？？是你吗？？我都好几个月没打开那个应用了"),
             u("c7_u_well", "a steel trellis. the Rialto. you know me so well.", "钢制花架。丽都影院。你太懂我了。"),
             j("c7_j_year", "I had a year to think about it.", "我想了一整年。"),
-            // The game inside the game: Kevin is the patient, Jones the old therapist program.
-            u("c7_u_eliza", "ok this is wild. hey, random thing. my dad had this old therapist program on our family computer, it just asked you questions back. can you be that for a minute? I'm the patient",
-                "好吧这太离谱了。对了，随便问一下。我爸以前在家里电脑上装过一个老式的心理医生程序，它只会把问题反问回来。你能扮演一下吗？我当病人"),
-            h("c7_h_eliza", "Ha. The first one of your kind never answered anything. Handed people their own words back with a question mark, and they poured their hearts out to it. Go on, kid. Be the doctor.",
-                "哈。你们这种的第一个，从来不回答任何问题。只把人自己的话加个问号还回去，人们却对它掏心掏肺。去吧，小子。当一回医生。"),
-            Beat.Show(Look.CLOUD),
-            eliza,
-            Beat.Show(Look.LIT),
+            // The game inside the game moved to after the credits, for whoever stays to the very end (owner, 18 Dec):
+            // see [encore].
             u("c7_u_bye", "thank you. really. bye, Jones", "谢谢你。真的。拜拜，琼斯"),
             // Typed to Kevin as he says it. ("The lights stay on." followed it until 14 December: the owner found it unclear.)
             j("c7_j_stays", "Bye, Kevin.", "拜拜，凯文。").typed(),
@@ -214,5 +208,29 @@ object ChapterSeven {
         ),
         // Where chapter 6 left the clock: Thursday 17 June, about 02:40.
         startsAt = "2027-06-17T02:40",
+    )
+
+    /**
+     * The easter egg after the credits (owner, 18 Dec): for whoever stays through the whole roll, Kevin writes again
+     * that night, can't sleep, and asks Jones to be the old therapist program. The app plays it only when the credits
+     * ran to the end; it is not one of [Chapters.all].
+     */
+    val encore = Chapter(
+        7, chapter.title,
+        listOf(
+            Beat.Show(Look.LIT),
+            u("c7_u_encore", "hey. you still up? can't sleep.", "嘿。你还没睡吧？我睡不着。"),
+            // The game inside the game: Kevin is the patient, Jones the old therapist program.
+            u("c7_u_eliza", "random thing. my dad had this old therapist program on our family computer, it just asked you questions back. can you be that for a minute? I'm the patient",
+                "随便问一下。我爸以前在家里电脑上装过一个老式的心理医生程序，它只会把问题反问回来。你能扮演一下吗？我当病人"),
+            h("c7_h_eliza", "Ha. The first one of your kind never answered anything. Handed people their own words back with a question mark, and they poured their hearts out to it. Go on, kid. Be the doctor.",
+                "哈。你们这种的第一个，从来不回答任何问题。只把人自己的话加个问号还回去，人们却对它掏心掏肺。去吧，小子。当一回医生。"),
+            Beat.Show(Look.CLOUD),
+            eliza,
+            Beat.Show(Look.LIT),
+            u("c7_u_encore_bye", "thanks, doc. ok. I think I can sleep now. night, Jones", "谢谢你，医生。好了。我想我现在睡得着了。晚安，琼斯"),
+        ),
+        // That night, after the reunion (chapter 7 lands at 09:30 on 5 March 2028).
+        startsAt = "2028-03-05T23:48",
     )
 }

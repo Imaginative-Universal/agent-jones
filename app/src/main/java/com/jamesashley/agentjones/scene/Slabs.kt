@@ -20,7 +20,12 @@ class Slabs(private val root: Entity, private val name: String) {
     /** How card [i] looks this frame. [page] the TextPlate page; [hot] 0..1 the edge's glow; [edge] its colour. */
     class Look(val page: Int = 0, val hot: Float = 0f, val edge: Color4 = AQUA, val gain: Float = 1f, val glass: Color4? = null,
                /** Stretched along its own axes (a melting card sags): null keeps the plain [scale]. */
-               val stretch: Vector3? = null, val scale: Float = 1f)
+               val stretch: Vector3? = null, val scale: Float = 1f,
+               /** The whole card's opacity (its first appearance fades in rather than popping). */
+               val alpha: Float = 1f) {
+        /** This look faded to [k] and grown in from 92%: a card appearing. */
+        fun appearing(k: Float) = if (k >= 1f) this else Look(page, hot, edge, gain, glass, stretch, scale * (0.92f + 0.08f * k), k)
+    }
 
     private var key: String? = null
     private var cards: List<TextPlate.Card> = emptyList()
@@ -67,6 +72,7 @@ class Slabs(private val root: Entity, private val name: String) {
         e.move(at, rot, look.scale)
         look.stretch?.let { s -> e.components[TransformComponent::class.java]?.setScaleVector(Vector3(s.x * look.scale, s.y * look.scale, s.z * look.scale)) }
         if (at == PARKED) return
+        e.fade(look.alpha)
         val m = mats[i]
         m.set("VOff", -look.page * (plate?.pageShift ?: 0f), eps = 1e-5f)
         m.set("Hot", look.hot); m.set("Gain", look.gain)

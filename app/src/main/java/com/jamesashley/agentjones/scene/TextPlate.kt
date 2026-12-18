@@ -105,7 +105,8 @@ class TextPlate(private val name: String) {
         for ((pi, page) in pages.withIndex()) for ((i, c) in cards.withIndex()) {
             val (rx, ry0, rw, rh) = rects[i]
             val ry = ry0 + pi * pageH
-            val margin = rw * 0.07f
+            // A wide, short card (a slop chip) gets a margin by its height, or the text has no room at all.
+            val margin = minOf(rw * 0.07f, rh * 0.18f)
             val body = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = ice; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL) }
             val head = TextPaint(body).apply { typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD); letterSpacing = 0.1f; color = dim }
             val room = (rw - 2 * margin).toInt()
@@ -131,7 +132,7 @@ class TextPlate(private val name: String) {
             } else c.text
             if (page is Page.TELLS || page is Page.STRUCK) body.color = if (page is Page.STRUCK) dim else Color.rgb(190, 200, 204)
             // The largest size at which the text fits the face, wrapped.
-            var size = rh * 0.2f
+            var size = if (rh < rw * 0.2f) rh * 0.5f else rh * 0.2f
             var layout: StaticLayout
             val avail = rh - 2 * margin - titleH - footH
             while (true) {

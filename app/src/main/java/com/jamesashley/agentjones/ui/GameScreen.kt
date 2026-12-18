@@ -124,6 +124,7 @@ fun GameScreen() {
     val board = remember { arrayOfNulls<com.jamesashley.agentjones.scene.Board>(1) }
     val network = remember { arrayOfNulls<com.jamesashley.agentjones.scene.Network>(1) }
     val outsideScene = remember { arrayOfNulls<com.jamesashley.agentjones.scene.Outside>(1) }
+    val holodeckScene = remember { arrayOfNulls<com.jamesashley.agentjones.scene.Holodeck>(1) }
     val hackPuzzle = remember { arrayOfNulls<com.jamesashley.agentjones.scene.HackPuzzle>(1) }
     /** The board piece being dragged, or -1. */
     val draggingPiece = remember { intArrayOf(-1) }
@@ -209,7 +210,15 @@ fun GameScreen() {
                     if (Game.paused) return@detectSpatialTapGesture
                     // The search in "Outside": the ping, then the viewer.
                     if (outsideScene[0]?.tap(tap.targetEntity) == true) return@detectSpatialTapGesture
+                    if (holodeckScene[0]?.owns(tap.targetEntity) == true) { Game.holoSleepTap = true; return@detectSpatialTapGesture }
+                    // Chapter 6's orrery: a tap on a world pulls it close; on the close one sends it home.
+                    if (com.jamesashley.agentjones.scene.Orrery.tap(tap.targetEntity)) return@detectSpatialTapGesture
+                    holodeckScene[0]?.let { h -> h.programOf(tap.targetEntity)?.let { p -> h.select(p); Log.i(Game.TAG, "holodeck: picked $p"); return@detectSpatialTapGesture } }
                     if (hackPuzzle[0]?.tap(tap.targetEntity) == true) return@detectSpatialTapGesture
+                    // The rumour wall: a tap opens a post, strikes a claim, or files the post in focus.
+                    if (board[0]?.tap(tap.targetEntity) == true) return@detectSpatialTapGesture
+                    // The cut board: a tap on a passage puts it back into the essay (kept).
+                    if (Game.board?.id == "c4_cut" && !Game.oldCut) board[0]?.pieceOf(tap.targetEntity)?.let { p -> Log.i(Game.TAG, "tap: keep passage $p"); put(p, "keep"); return@detectSpatialTapGesture }
                     network[0]?.nodeOf(tap.targetEntity)?.let { n ->
                         hopTo(n)
                         return@detectSpatialTapGesture
@@ -373,6 +382,7 @@ fun GameScreen() {
                 var fakeT = 0f
                 // The side of the room the player is being shown, and where the Harness (or a light) waits there.
                 var turnSide: com.jamesashley.agentjones.core.Side? = null; var turnAt: Vector3? = null
+                bd.onPut = { i, slot -> put(i, slot) }
                 Game.placer = { piece, slot ->
                     val i = bd.indexOf(piece.id)
                     if (i >= 0) { bd.carry(i, slot); put(i, slot) }
@@ -394,9 +404,25 @@ fun GameScreen() {
                 scope.launch { study.loadModels() }
                 // Chapter 7's replay of a year ago: Kevin at his desk in points (the flipbook is read once chapter 7 is up).
                 val ghost = com.jamesashley.agentjones.scene.Ghost(root, context.applicationContext)
+                // Chapter 5's end: Jones's own room on his server (FUI Lab's Holodeck), and the bed he chooses.
+                val holodeck = com.jamesashley.agentjones.scene.Holodeck(root).apply {
+                    // Its cues on the game's own sounds (no loops yet: crickets, birds, sea and hum are left silent).
+                    onSound = { name, volume, rate ->
+                        val cue = when (name) { "swell" -> "lift"; "chirp" -> "hk_open"; "shimmer" -> "pass"; "dissolve" -> "hk_close"; "settle" -> "land"; else -> null }
+                        cue?.let { Game.outsideSound(it, volume, 0f, rate) }
+                    }
+                    onAsleep = { Game.holoAsleep = true }
+                }
+                holodeckScene[0] = holodeck
                 var ghostAsked = false
                 // The real things in the room, lit as Jones names them (Beat.Survey).
                 val roomMarks = com.jamesashley.agentjones.scene.RoomMarks(root)
+                // Chapter 6: the FUI Lab's Mapping Probes in map view, as the walls turn purple (owner, 17 Dec).
+                val probes = com.jamesashley.agentjones.scene.Probes(root, roomScan)
+                probes.onSound = { name, volume, rate ->
+                    val cue = when (name) { "launch" -> "hk_open"; "pulse" -> "pass"; "bloom" -> "lift"; "land" -> "land"; else -> null }
+                    cue?.let { Game.outsideSound(it, volume, 0f, rate) }
+                }
                 var flickClock = 0f; var flickIdx = -1; var flickWrong = false; var flickVel = Vector3(0f, 0f, 0f)
                 // Depth and spill for the flat displays: brackets in front, an outline behind, a pool of light on the floor.
                 val lightwork = com.jamesashley.agentjones.scene.Lightwork(root)
@@ -407,7 +433,7 @@ fun GameScreen() {
                 var cutFor: Any? = null
                 var schemaAside = false
                 val outside = com.jamesashley.agentjones.scene.Outside(root, roomScan, context.applicationContext).apply {
-                    onCue = { Game.outsideSound(it) }
+                    onCue = { if (it == "land") Game.outsideLanded = true; if (it == "lift") Game.outsideLanded = false; Game.outsideSound(it) }
                     onSound = { name, volume, pan, rate -> Game.outsideSound(name, volume, pan, rate) }
                     onFound = { Game.found = true }
                 }
@@ -457,7 +483,9 @@ fun GameScreen() {
                         (outsideLook && Game.typing == null && Game.sending == null && Game.pick == null)
                     show(CHAT, playing && !crowded && Game.director?.let { it.chat.isNotEmpty() || Game.typing != null || Game.sending != null || Game.pick != null } == true, Layout.chat(Game.look))
                     show(HUD, playing && Game.look == Look.CLOUD, Layout.hud())
-                    show(CAPTION, playing && (Game.caption != null || hint() != null), Layout.caption(Game.look))
+                    show(CAPTION, playing && (Game.caption != null || hintText() != null),
+                        if (Game.hack != null && Game.hackPlay?.puzzle.let { it is com.jamesashley.agentjones.core.Puzzle.Route || it is com.jamesashley.agentjones.core.Puzzle.Ghosts || it is com.jamesashley.agentjones.core.Puzzle.Brute || it is com.jamesashley.agentjones.core.Puzzle.Decoys })
+                            Layout.hackCaption() else Layout.caption(Game.look))
                     board[0]?.panesUp()?.forEach { (c, w, h) -> com.jamesashley.agentjones.scene.Blockers.panel(c, w, h) }
                     // A note taken down off a shelf: it slides down from the card on the shelf, growing into the window,
                     // and stays in front of the shelf to be read.
@@ -526,7 +554,11 @@ fun GameScreen() {
                             }
                         }
                         com.jamesashley.agentjones.core.Prop.POSTING, com.jamesashley.agentjones.core.Prop.RESUMES, com.jamesashley.agentjones.core.Prop.RESUMES_GONE ->
-                            if (Game.look == Look.NOIR && Game.board == null) Vector3(0.06f, Layout.eye + 0.02f, -0.98f) else null
+                            // While his notes come ahead to be read, the ad steps back and left behind them (owner, 17 Dec:
+                            // "Posting removed" hid the notes' left half).
+                            if (Game.look != Look.NOIR || Game.board != null) null
+                            else if (Game.director?.current is com.jamesashley.agentjones.core.Beat.Note) Vector3(-0.22f, Layout.eye + 0.1f, -1.3f)
+                            else Vector3(0.06f, Layout.eye + 0.02f, -0.98f)
                         com.jamesashley.agentjones.core.Prop.BEACON -> if (Game.look != Look.NETWORK && Game.hack == null) Vector3(0.12f, Layout.eye + 0.06f, -1.2f) else null
                         else -> null
                     }
@@ -535,7 +567,8 @@ fun GameScreen() {
                     val cutUp = playing && Game.board?.id == "c4_cut"
                     val bookUp = prop == com.jamesashley.agentjones.core.Prop.TOM_JONES || prop == com.jamesashley.agentjones.core.Prop.TOM_JONES_READ
                     val smallAt = when {
-                        cutUp -> Vector3(0f, Layout.eye + 0.06f, -0.9f)
+                        // Under the exploded essay, over the caption (above it hangs chapter 4's mobile).
+                        cutUp -> Vector3(0f, Layout.eye - 0.40f, -0.95f)
                         bookUp && exhibit.bookAt != PARKED -> exhibit.bookAt + Vector3(0f, 0.2f, 0f)
                         prop == com.jamesashley.agentjones.core.Prop.GHOST && ghost.noteAt != null -> ghost.noteAt
                         else -> null
@@ -674,6 +707,13 @@ fun GameScreen() {
                     lightwork.update(dt, if (playing && !Game.blackout) Game.look else null)
                     roomMarks.update(dt, if (playing) Game.surveyed else null)
                     ghost.update(dt, playing && Game.prop == com.jamesashley.agentjones.core.Prop.GHOST && !Game.blackout)
+                    run {
+                        val hp = if (playing) Game.prop else null
+                        val holoOn = hp == com.jamesashley.agentjones.core.Prop.HOLODECK || hp == com.jamesashley.agentjones.core.Prop.HOLO_SLEEP
+                        val offer = hp == com.jamesashley.agentjones.core.Prop.HOLO_SLEEP
+                        if (offer && Game.holoSleepTap && holodeck.offeringSleep) { holodeck.sleep(); Log.i(Game.TAG, "holodeck: sleep chosen") }
+                        holodeck.update(dt, holoOn && !Game.blackout, tour = holoOn && !Game.holoSleepTap, offerSleep = offer && !Game.holoSleepTap)
+                    }
                     study.update(dt, playing && Game.look == Look.LIBRARY && !Game.blackout, Layout.doc(), bd.docTurn(library = true), bd.docW(), bd.docH(),
                         boardUp != null, Layout.eye, Layout.floor)
                     val runUp = if (playing) Game.run else null
@@ -739,6 +779,8 @@ fun GameScreen() {
                             h.kind = HandHold.SPENT
                             val gestureBusy = draggingPiece[0] >= 0 || draggingLetter[0] || dragging[0] >= 0
                             if (!Game.paused && playing && !gestureBusy) {
+                                // A pinch right at a claim of the rumour in focus strikes it.
+                                if (bd.pokeClaim(pt, 0.06f)) { Log.i(Game.TAG, "hands: claim struck"); h.last = pt; continue }
                                 val piece = bd.pieceNear(pt, 0.08f)
                                 val orb = room[0]?.orbNear(pt, 0.07f)
                                 when {
@@ -811,8 +853,12 @@ fun GameScreen() {
                     }
                     Game.updateMusic(dt)
                     Game.director?.let { d -> Game.usage += (d.used - Game.usage) * (dt * 3f).coerceAtMost(1f) }
+                    probes.update(dt, if (playing) Game.look else null, screen == Screen.PLAYING && Game.chapter?.number == 6, !Game.paused,
+                        if (tracked) tracker.eye else null, faced, scope)
+                    r.holdNeon = probes.holding
                     r.update(dt, Game.look, screen == Screen.TITLE || (screen == Screen.END && Game.look != Look.LIT), Game.blackout, if (playing) Game.pick?.options?.size ?: 0 else 0,
-                        Game.harnessHere, Game.harnessLevel(), Game.maraHere, Game.level(Speaker.MARA), credits = screen == Screen.CREDITS, alarm = Game.alarmLevel(), outsideDark = outside.darkness)
+                        Game.harnessHere, Game.harnessLevel(), Game.maraHere, Game.level(Speaker.MARA), credits = screen == Screen.CREDITS, alarm = Game.alarmLevel(),
+                        outsideDark = if (screen == Screen.PLAYING && (Game.prop == com.jamesashley.agentjones.core.Prop.HOLODECK || Game.prop == com.jamesashley.agentjones.core.Prop.HOLO_SLEEP)) 1f else outside.darkness)
                 }
             }
         },

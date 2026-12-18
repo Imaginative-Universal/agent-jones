@@ -172,7 +172,9 @@ object ChapterTwoOutside {
             "那是一张图。一排排数字。你们这种分不清房间的照片和房间本身。"),
         j("c2o_j_work", "Then I'll work out the room.", "那我就把这个房间算出来。"),
         Beat.Show(Look.LIFTED),
-        // What is really in the player's room, named and lit one by one; the old line when the scan found nothing.
+        Beat.Show(Look.OUTSIDE),
+        j("c2o_j_here", "This room. The box is his spare room.", "就是这个房间。那个盒子，就是他的空房间。"),
+        // What is really in the player's room, named and lit one by one once the room has swung onto the player's (owner, 17 Dec); the old line when the scan found nothing.
         Beat.Survey(
             j("c2o_j_depth_open", "Depth.", "深度。").line,
             listOf(
@@ -196,8 +198,6 @@ object ChapterTwoOutside {
             ),
             j("c2o_j_depth", "Depth. A wall behind him. A door.", "深度。他身后有面墙。一扇门。").line,
         ),
-        Beat.Show(Look.OUTSIDE),
-        j("c2o_j_here", "This room. The box is his spare room.", "就是这个房间。那个盒子，就是他的空房间。"),
         h("c2o_h_there", "Over there. With his back to you, face to the screen. He thinks you're in his room.",
             "在那边。背对着你，脸对着屏幕。他以为你在他的房间里。"),
         j("c2o_j_ami", "He looks like he is in my room. Wait. Which way is it? Is he in my world or am I in his?", "看起来他在我的房间里。等等。到底是哪边？是他在我的世界里，还是我在他的世界里？"),
@@ -214,7 +214,7 @@ object ChapterTwoOutside {
         // He tells Kevin, so it is typed into the chat as he says it.
         j("c2o_j_wallet", "Leather. Cards. Not keys. Kevin, I found your wallet.", "皮革。卡片。不是钥匙。凯文，我找到你的钱包了。")
             .typed("Kevin, I found your wallet.", "凯文，我找到你的钱包了。"),
-        u("c2o_u_wallet", "my WALLET?? i cancelled all my cards on tuesday", "我的钱包？？我周二把卡全挂失了"),
+        u("c2o_u_wallet", "my WALLET?? i canceled all my cards on tuesday", "我的钱包？？我周二把卡全挂失了"),
         wallet,
         u("c2o_u_bank", "a week on hold with the bank. for nothing. ok. keys??", "跟银行耗了一个星期。白耗了。好吧。钥匙呢？？"),
         Beat.Find("c2o_find_book", Thing.BOOK),

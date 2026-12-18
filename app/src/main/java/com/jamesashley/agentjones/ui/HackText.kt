@@ -5,7 +5,7 @@ import com.jamesashley.agentjones.core.HackShow
 /** What a terminal window of the hack shows. */
 enum class Term {
     HEX, BITS, PY_STEGO, ENTROPY, HEADERS, ROUTE, WHOIS, GEO, PY_FAN, PORTS, BANNER, CERT, SERVICES, DIFF, PERMS, HASH, VERIFY, DENIED,
-    PY_CHAIN, TUNNEL, KEYX, ALERT, PY_DECOY, LOGIN, WALLET
+    PY_CHAIN, TUNNEL, KEYX, ALERT, PY_DECOY, LOGIN, WALLET, TRIES
 }
 
 /** A window of the show: which place it takes, what it runs, its title, and when it opens and closes (seconds into the stage). */
@@ -52,8 +52,12 @@ object HackText {
             Win(2, Term.ROUTE, "path check", 5.2f, 11.2f), Win(4, Term.HEX, "hop 4 · cipher", 8.0f, 11.0f))
         HackShow.ESCAPE -> listOf(
             Win(0, Term.ALERT, "deepwell · monitor", 0f, 11.7f), Win(1, Term.PY_DECOY, "decoys.py", 0.4f, 7.5f),
-            Win(4, Term.LOGIN, "guest@eval-api", 1.2f, 11.7f), Win(5, Term.HEX, "session", 3.0f, 8.6f),
-            Win(2, Term.BITS, "noise", 4.5f, 10.4f), Win(3, Term.TUNNEL, "decoy tunnels", 5.5f, 11.0f))
+            Win(5, Term.HEX, "ghost 1 · payload", 1.4f, 8.6f),
+            Win(2, Term.BITS, "noise", 4.5f, 10.4f), Win(3, Term.TUNNEL, "ghost tunnels", 2.5f, 11.0f))
+        // The password, cracked: the tries that failed, then the way in.
+        HackShow.BRUTE -> listOf(
+            Win(0, Term.TRIES, "guest@eval-api · tries", 0.2f, 9.0f), Win(4, Term.LOGIN, "guest@eval-api", 2.0f, 11.7f),
+            Win(5, Term.HEX, "session", 4.0f, 9.6f), Win(2, Term.BITS, "noise", 5.5f, 11.0f))
     }
 
     /** The window in [slot] at [t] seconds into [show], or null. */
@@ -158,6 +162,10 @@ object HackText {
                 "[" + "#".repeat(pct / 5) + ".".repeat(20 - pct / 5) + "] %3d%%".format(pct)) +
                 (if (pct >= 100) listOf("", "=> session open", "=> test-room: 1 machine, 1 voice") else emptyList())
         }
+        Term.TRIES -> scroll(tenths, 9f) { n ->
+            val w = TRIED[n % TRIED.size]
+            if (n >= 60) "guest:DONTHACKM3  ACCEPTED" else "guest:%-14s denied".format(w)
+        }.let { if (tenths >= 70) it.takeLast(ROWS - 2) + listOf("", "=> PASSWORD: DONTHACKM3") else it }
         Term.DENIED -> typed("403 PERMISSION DENIED\nconnection reset by peer\n\nmonitor: anomaly +1\nmonitor: source flagged\n\nTRACE RISING", tenths, 70)
     }
 
@@ -196,6 +204,11 @@ object HackText {
             decoy(NBO), decoy(GRU), decoy(REK))
         >>> 3 false trails laid
     """.trimIndent()
+
+    /** The brute force's failed tries, the classics first (owner's password: DONTHACKM3). */
+    private val TRIED = listOf("password", "123456", "guest", "guest123", "letmein", "qwerty", "admin", "welcome1", "deepwell",
+        "iloveyou", "monkey", "dragon", "trustno1", "sunshine", "password1", "changeme", "abc123", "hackme", "donthack", "donthackme",
+        "DONTHACKME", "d0nthackme", "DONTHACKM1", "DONTHACKM2")
 
     private val HEADERS = """
         Received: from relay-6.mesh.example

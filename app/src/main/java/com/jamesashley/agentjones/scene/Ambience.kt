@@ -42,7 +42,8 @@ import kotlin.random.Random
  * - [Look.NOIR]: an ashtray on the desk, its cigarette's smoke curling up (a looping flipbook), while the desk is up.
  * - [Look.NETWORK]: veins grow over the floor from round the player's feet, pulses running outward along them.
  * - [Prop.WINDOWS] (chapter 6, "This is a lot of windows."): hundreds of lit windows open all round in a ripple,
- *   inside a field of points that fills the room (the open internet, every machine a point; the player stands in it).
+ *   inside the [Orrery]: a star map that unfolds from a seed of light and fills the room, with worlds to look at and
+ *   pull close (FUI Lab's Orrery; it replaced the first field of points on 18 December).
  */
 class Ambience(private val root: Entity) {
     private var time = 0f
@@ -94,10 +95,8 @@ class Ambience(private val root: Entity) {
     private var winT = 0f
     private var winShown = 0f
 
-    // WINDOWS' field of points: by radial band and sector, opening outward from the player.
-    private class FieldStage(val e: Entity, val m: UnlitMaterial, val delay: Float)
-    private val field = ArrayList<FieldStage>()
-    private var fieldPts: List<PointCloud.Points>? = null
+    // WINDOWS' star map round the player (its own pieces, made after these).
+    private val orrery = Orrery(root)
 
     private val pending = ArrayDeque<Pair<String, () -> Unit>>()
     private val ready = HashSet<String>()
@@ -105,8 +104,9 @@ class Ambience(private val root: Entity) {
     fun build() {
         // Pieces are made one a frame in [update] (all at once held the main thread for 6 s on the emulator).
         pending += listOf("mobile" to ::buildMobile, "tesseract" to ::buildTesseract, "attractor" to ::buildAttractor, "noir" to ::buildNoir,
-            "windows" to ::buildWindows, "veins" to ::buildVeins, "vines" to ::buildVines) +
-            (0 until FIELD_BANDS * FIELD_SECTORS).map { i -> "field$i" to { buildField(i / FIELD_SECTORS, i % FIELD_SECTORS) } }
+            "windows" to ::buildWindows, "veins" to ::buildVeins, "vines" to ::buildVines)
+        // The orrery samples off the main thread now; its meshes are made once these pieces are done.
+        orrery.build()
     }
 
     // ---------------------------------------------------------------- DARK
@@ -530,105 +530,6 @@ class Ambience(private val root: Entity) {
         }
     }
 
-    /**
-     * The field: about ten thousand points from 0.9 m to 4.6 m round the player, above and below the eyes, gathered in
-     * clusters strung on filaments (the open internet, a machine a point), with a fine dust between. Ice blue and
-     * white, a few warm. Sampled once; each [band] (0 nearest) is cut into [FIELD_SECTORS] sectors, a mesh each, one
-     * a frame (a band at once held the main thread 110 to 216 ms, emulator). Points face the eye; the nearest are the
-     * smallest and dimmest, so nothing glares in the face.
-     */
-    private fun buildField(band: Int, k: Int) {
-        val pts = fieldPts ?: sampleField().also { fieldPts = it }
-        val eye = Vector3(0f, Layout.eye, 0f)
-        val p = pts[band * FIELD_SECTORS + k]
-        if (p.size == 0) return
-        val mesh = PointCloud.mesh("field$band-$k", p, 0, p.size, 0.0045f + band * 0.003f) { q -> (eye - q).normalized() } ?: return
-        val m = addMat()
-        val e = ModelEntity(mesh, m).place(PARKED).sorted(-476f)
-        root.addChild(e)
-        val mid = abs((k + 0.5f) / FIELD_SECTORS * 2 - 1)
-        field += FieldStage(e, m, band * 0.55f + mid * 1.6f)
-    }
-
-    private fun sampleField(): List<PointCloud.Points> {
-        val r = java.util.Random(61)
-        val eyeY = Layout.eye
-        val bins = List(FIELD_BANDS * FIELD_SECTORS) { ArrayList<Float>() }
-        fun band(d: Float) = (((d - 0.9f) / (4.6f - 0.9f)) * FIELD_BANDS).toInt().coerceIn(0, FIELD_BANDS - 1)
-        fun add(q: Vector3, c: FloatArray) {
-            val dx = q.x; val dy = q.y - eyeY; val dz = q.z
-            val d = kotlin.math.sqrt(dx * dx + dy * dy + dz * dz)
-            if (d < 0.9f || d > 4.6f || q.y < 0.02f) return
-            val a = kotlin.math.atan2(q.x, -q.z)
-            val sec = (((a + PI.toFloat()) / (2 * PI.toFloat())) * FIELD_SECTORS).toInt().coerceIn(0, FIELD_SECTORS - 1)
-            // Dimmer near: a point at arm's length is a ghost, the far ones are bright.
-            val k = (0.35f + 0.65f * ((d - 0.9f) / 1.6f).coerceIn(0f, 1f))
-            bins[band(d) * FIELD_SECTORS + sec].apply { add(q.x); add(q.y); add(q.z); add(c[0] * k); add(c[1] * k); add(c[2] * k) }
-        }
-        fun tone(): FloatArray = when (val t = r.nextFloat()) {
-            in 0f..0.55f -> floatArrayOf(0.32f, 0.62f, 0.9f)
-            in 0.55f..0.82f -> floatArrayOf(0.7f, 0.86f, 1f)
-            in 0.82f..0.93f -> floatArrayOf(0.2f, 0.85f, 0.8f)
-            else -> floatArrayOf(0.95f, 0.66f, 0.3f)
-        }
-        fun gauss() = r.nextGaussian().toFloat()
-        fun shell(): Vector3 {
-            while (true) {
-                val v = Vector3(gauss(), gauss() * 0.7f, gauss())
-                val l = v.length(); if (l < 1e-3f) continue
-                val d = 1.3f + r.nextFloat() * 3.2f
-                val q = Vector3(v.x / l * d, eyeY + v.y / l * d, v.z / l * d)
-                if (q.y in 0.05f..3.8f) return q
-            }
-        }
-        val centres = List(110) { shell() }
-        // Clusters: a few dozen to a hundred machines round each centre.
-        for (c in centres) {
-            val col = tone(); val spread = 0.05f + r.nextFloat() * 0.16f
-            repeat(30 + r.nextInt(90)) { add(Vector3(c.x + gauss() * spread, c.y + gauss() * spread, c.z + gauss() * spread), col) }
-            // A bright heart.
-            add(c, floatArrayOf(1f, 1f, 1f))
-        }
-        // Filaments: each centre strung to its two nearest.
-        for ((i, c) in centres.withIndex()) {
-            val near = centres.indices.filter { it != i }.sortedBy { (centres[it] - c).length() }.take(2)
-            for (j in near) {
-                if (j < i) continue
-                val o = centres[j]; val len = (o - c).length()
-                val n = (len * 55).toInt().coerceIn(8, 160)
-                val col = floatArrayOf(0.22f, 0.45f, 0.7f)
-                repeat(n) { val t = r.nextFloat(); add(c + (o - c) * t + Vector3(gauss(), gauss(), gauss()) * 0.012f, col) }
-            }
-        }
-        // Dust.
-        repeat(2400) { add(shell(), floatArrayOf(0.16f, 0.28f, 0.42f)) }
-        val out = bins.map { b ->
-            val n = b.size / 6
-            val xyz = FloatArray(n * 3); val rgb = FloatArray(n * 3)
-            for (i in 0 until n) for (k in 0 until 3) { xyz[i * 3 + k] = b[i * 6 + k]; rgb[i * 3 + k] = b[i * 6 + 3 + k] }
-            PointCloud.Points(xyz, rgb)
-        }
-        Log.i(Game.TAG, "ambience: field of ${out.sumOf { it.size }} points")
-        return out
-    }
-
-    private var fieldT = 0f
-    private var fieldShown = 0f
-    private fun updateField(dt: Float, on: Boolean) {
-        fieldShown = ease(fieldShown, if (on) 1f else 0f, dt, if (on) 3f else 1.2f)
-        if (fieldShown < 0.003f) { for (f in field) f.e.move(PARKED); fieldT = 0f; return }
-        if (on) fieldT += dt
-        for ((i, f) in field.withIndex()) {
-            val open = ((fieldT - f.delay) / 1.4f).coerceIn(0f, 1f)
-            if (open <= 0f) { f.e.move(PARKED); continue }
-            // Each piece turns very slowly about the player, a little each its own way, so the field lives.
-            val drift = (fieldT * 0.006f) * (if (i % 2 == 0) 1f else -0.6f)
-            f.e.move(Vector3(0f, 0f, 0f), com.pico.spatial.core.math.Quat(UP, drift))
-            val twinkle = 0.88f + 0.12f * sin(time * (0.5f + (i % 7) * 0.21f) + i)
-            f.m.setBaseColor(grey(open * open * fieldShown * twinkle))
-        }
-    }
-
     // ---------------------------------------------------------------- frame
 
     /**
@@ -640,10 +541,12 @@ class Ambience(private val root: Entity) {
         // The hanging piece ([hang]: chapters 3 to 5): the mobile and the tesseract, HANG_TURN_S each, one fading as the other comes.
         if (hang) hangT += dt
         val mobileTurn = (hangT / HANG_TURN_S).toInt() % 2 == 0
-        pending.removeFirstOrNull()?.let { (name, f) ->
+        val made = pending.removeFirstOrNull()?.let { (name, f) ->
             val t1 = System.nanoTime(); f(); ready += name
             Log.i(Game.TAG, "ambience: $name in ${(System.nanoTime() - t1) / 1_000_000} ms")
         }
+        // The orrery's pieces once these are made, so two meshes never share a frame.
+        if (made == null) orrery.step()
         if ("attractor" in ready) updateDark(dt, look == Look.DARK)
         if ("mobile" in ready) updateMobile(dt, hang && mobileTurn)
         if ("tesseract" in ready) updateTesseract(dt, hang && !mobileTurn)
@@ -651,7 +554,7 @@ class Ambience(private val root: Entity) {
         if ("noir" in ready) updateNoir(dt, look == Look.NOIR && desk)
         if ("veins" in ready) updateVeins(dt, look == Look.NETWORK)
         if ("windows" in ready) updateWindows(dt, prop == Prop.WINDOWS && look != null)
-        if ("field${FIELD_BANDS * FIELD_SECTORS - 1}" in ready) updateField(dt, prop == Prop.WINDOWS && look != null)
+        orrery.update(dt, prop == Prop.WINDOWS && look != null)
     }
 
     private fun Entity.sorted(order: Float): Entity = also { it.components.set(SortAsUIElementComponent(order)) }
@@ -688,8 +591,6 @@ class Ambience(private val root: Entity) {
         const val VEIN_GROW_S = 8f
         const val WIN_SECTORS = 12
         const val WIN_OPEN_S = 3f
-        const val FIELD_BANDS = 4
-        const val FIELD_SECTORS = 8
         private val INK = Color4(0.16f, 0.16f, 0.18f, 1f)
         private val SAP = Color4(0.36f, 0.52f, 0.28f, 1f)
         private val MADDER = Color4(0.78f, 0.34f, 0.38f, 1f)

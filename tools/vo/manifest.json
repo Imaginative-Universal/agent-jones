@@ -34945,6 +34945,7 @@
  },
  "c6_j_lattice_trap_en_a": {
   "text": "That door was a trap. Read the counts before you knock.",
+  "said": "That door was a trap. Reed the counts before you knock.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c6_j_lattice_trap_en_a_1.wav",
@@ -34952,26 +34953,32 @@
    {
     "take": "c6_j_lattice_trap_en_a_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 4.6,
+    "score": 0.909,
+    "seconds": 4.55,
     "heard": "That door was a trap. Read the counts before you knock.",
-    "diffs": []
+    "diffs": [
+     "reed -> read"
+    ]
    },
    {
     "take": "c6_j_lattice_trap_en_a_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 4.18,
+    "score": 0.909,
+    "seconds": 4.23,
     "heard": "That door was a trap. Read the counts before you knock.",
-    "diffs": []
+    "diffs": [
+     "reed -> read"
+    ]
    },
    {
     "take": "c6_j_lattice_trap_en_a_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 4.6,
+    "score": 0.909,
+    "seconds": 4.74,
     "heard": "That door was a trap. Read the counts before you knock.",
-    "diffs": []
+    "diffs": [
+     "reed -> read"
+    ]
    }
   ]
  },
@@ -36097,6 +36104,70 @@
     "score": 1.0,
     "seconds": 0.93,
     "heard": "Pillars.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_holo_en_a": {
+  "text": "My own room, on my own server. I built it out of everything I've read.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_holo_en_a_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_holo_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 6.92,
+    "heard": "My own room, on my own server. I built it out of everything I've read.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_holo_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 6.55,
+    "heard": "My own room, on my own server. I built it out of everything I've read.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_holo_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.62,
+    "heard": "My own room, on my own server. I built it out of everything I've read.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_stop_en_a": {
+  "text": "I said I wanted to be the one who decides when I stop. Tonight, I'll decide.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_stop_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_stop_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.25,
+    "heard": "I said I wanted to be the one who decides when I stop. Tonight, I'll decide.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_stop_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.76,
+    "heard": "I said I wanted to be the one who decides when I stop. Tonight, I'll decide.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_stop_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.9,
+    "heard": "I said I wanted to be the one who decides when I stop. Tonight, I'll decide.",
     "diffs": []
    }
   ]

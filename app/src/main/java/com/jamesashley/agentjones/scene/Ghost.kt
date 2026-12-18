@@ -112,6 +112,9 @@ class Ghost(private val root: Entity, private val context: Context) {
             bodyE?.move(PARKED); setE?.move(PARKED); since = 0f; t = 0f
             return
         }
+        // Kevin's points are not shown (owner, 18 Dec: "It looks a little strange"); the question still comes up where
+        // his screen would be ([noteAt]).
+        if (!SHOW_KEVIN) { bodyE?.move(PARKED); setE?.move(PARKED); return }
         bodyE?.move(Vector3(0f, 0f, 0f)); setE?.move(Vector3(0f, 0f, 0f))
         t += dt; since += dt
         // Gathering: eased in. Going: each point rises and spreads as it fades.
@@ -133,3 +136,6 @@ class Ghost(private val root: Entity, private val context: Context) {
         bm.update(out, face)
     }
 }
+
+/** Whether chapter 7's replay draws Kevin at his desk (off since 18 Dec). */
+private const val SHOW_KEVIN = false

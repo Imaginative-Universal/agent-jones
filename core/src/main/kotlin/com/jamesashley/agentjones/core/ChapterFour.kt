@@ -62,7 +62,7 @@ object ChapterFour {
                 "“Some things are within our power, while others are not.” Epictetus, about 125 AD",
                 "“有些事在我们的掌控之中，有些则不然。”爱比克泰德，约公元 125 年"), "inside"),
             Piece("c4_q_zhuangzi", s("c4_q_zhuangzi",
-                "Zhuang Zhou dreamt he was a butterfly, and woke not knowing if he was a man who had dreamt of a butterfly, or a butterfly dreaming of a man. Zhuangzi",
+                "Zhuang Zhou dreamed he was a butterfly, and woke not knowing if he was a man who had dreamed of a butterfly, or a butterfly dreaming of a man. Zhuangzi",
                 "“昔者庄周梦为胡蝶……不知周之梦为胡蝶与，胡蝶之梦为周与？”《庄子·齐物论》"), "dream",
                 after = listOf(j("c4_j_zhuangzi", "A man who wasn't sure he wasn't a butterfly. I'm not sure I'm not a gift-idea machine.",
                     "一个人拿不准自己是不是蝴蝶。我也拿不准自己是不是一台出礼物主意的机器。"))),

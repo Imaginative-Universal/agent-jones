@@ -554,7 +554,8 @@ private fun Typed(line: Line, zh: Boolean, fromUser: Boolean = true, after: Long
 
 /** The hint for the board or network up now, shown in the caption's place when nobody is speaking. */
 fun hint(): Ui? = when {
-    Game.hacking && !Game.hackWorking -> Ui.HACK_HINT
+    // The hack's tip is the job's own hint (see [hintText]); "Send a sub-agent: pinch a card" was the old card hack's.
+    Game.hacking -> null
     Game.finding != null && !Game.found -> when (Game.findStage) {
         com.jamesashley.agentjones.FindStage.PING -> Ui.FIND_HINT
         com.jamesashley.agentjones.FindStage.ZOOM -> Ui.FIND_WAIT
@@ -562,17 +563,27 @@ fun hint(): Ui? = when {
         else -> null
     }
     Game.turning != null && Game.turning != com.jamesashley.agentjones.core.Side.AHEAD -> Ui.TURN_HINT
-    Game.placing && Game.board?.id == "c4_cut" -> Ui.CUT_HINT
+    Game.placing && Game.board?.id == "c4_cut" -> if (Game.oldCut) Ui.CUT_HINT_OLD else Ui.CUT_HINT
     Game.placing && Game.board?.id == "c1_slop" -> Ui.SLOP_HINT
     Game.placing && Game.board?.id == "c5_life" -> Ui.LIFE_HINT
     Game.placing -> when (Game.look) {
         com.jamesashley.agentjones.core.Look.FACTORY -> Ui.FACTORY_HINT
         com.jamesashley.agentjones.core.Look.LIBRARY -> Ui.LIBRARY_HINT
         com.jamesashley.agentjones.core.Look.NOIR -> Ui.NOIR_HINT
-        else -> Ui.RUMOUR_HINT
+        else -> if (Game.board?.id == "c6_rumours" && Game.wallRumours) Ui.RUMOUR_CHECK_HINT else if (Game.board?.id == "c6_rumours" && !Game.oldRumours) Ui.RUMOUR_FLICK_HINT else Ui.RUMOUR_HINT
     }
     Game.running -> Ui.NETWORK_HINT
+    Game.prop == com.jamesashley.agentjones.core.Prop.HOLO_SLEEP && !Game.holoSleepTap && Game.caption == null -> Ui.SLEEP_HINT
     else -> null
+}
+
+/** The tip's words: the hack job's own hint while its puzzle is up, else [hint]. */
+fun hintText(): String? {
+    if (Game.hacking) {
+        if (Game.hackWorking) return null
+        return Game.hack?.stages?.getOrNull(Game.hackStage)?.hint?.text(Game.chinese)
+    }
+    return hint()?.let { t(it) }
 }
 
 private val MaraViolet = Color(0xFFE38BFF)
@@ -583,10 +594,10 @@ fun CaptionPanel() {
     @Suppress("UNUSED_VARIABLE") val tick = Game.tick
     val zh = Game.chinese
     val line = Game.caption ?: run {
-        val h = hint() ?: return
+        val words = hintText() ?: return
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Plate(corner = 16.dp, marks = false) {
-                Text(t(h), fontSize = 20.sp, color = Ink.Text, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 20.dp, vertical = 9.dp))
+                Text(words, fontSize = 20.sp, color = Ink.Text, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 20.dp, vertical = 9.dp))
             }
         }
         return
@@ -1008,22 +1019,25 @@ fun NotePanel() {
         Text(t(if (n.id == "c4_found") Ui.FOUND_TITLE else Ui.NOTES_TITLE), fontSize = 15.sp, fontFamily = Head, color = Ink.CyanDim, letterSpacing = 1.sp)
         Box(Modifier.fillMaxWidth().height(1.dp).background(Ink.Line))
         if (n.lines.size <= LONG_NOTES) {
-            n.lines.forEachIndexed { i, l -> NoteLine(l.text(zh), newest = i == n.lines.lastIndex, small = n.lines.size > 5) }
+            val lit = Game.noteLit?.takeIf { n.id == "c4_notes" } ?: n.lines.lastIndex
+            n.lines.forEachIndexed { i, l -> NoteLine(l.text(zh), newest = i == lit, small = n.lines.size > 5) }
         } else {
             // A long file (chapter 7's year): it rolls up like a log while it is read, from the top to its newest line,
             // and stays on the end. The panel cannot grow (taller than about 700 dp is cut off on the emulator).
             var boxH by remember { mutableIntStateOf(0) }
             var listH by remember { mutableIntStateOf(0) }
             var shift by remember(n.id) { mutableFloatStateOf(0f) }
+            // Once the player scrolls by hand, the roll stops and leaves it to them.
+            var manual by remember(n.id) { mutableStateOf(false) }
             LaunchedEffect(n.id, boxH, listH) {
                 val end = (listH - boxH).coerceAtLeast(0).toFloat()
                 if (end <= 0f) return@LaunchedEffect
                 // A beat to see the top, then a steady roll; a file already read (the visit added) jumps to its end.
-                if (n.id != "c7_notes") { shift = end; return@LaunchedEffect }
+                if (n.id !in ROLLING_NOTES) { shift = end; return@LaunchedEffect }
                 delay(1500)
-                val ms = (n.lines.size * Game.NOTE_LINE_MS - 3000).coerceAtLeast(2000)
+                val ms = (n.lines.size * Game.noteLineMs(n.id) - 3000).coerceAtLeast(2000)
                 val t0 = System.nanoTime()
-                while (shift < end) {
+                while (shift < end && !manual) {
                     val u = ((System.nanoTime() - t0) / 1e6f / ms).coerceAtMost(1f)
                     shift = end * u
                     delay(16)
@@ -1036,12 +1050,20 @@ fun NotePanel() {
                     n.lines.forEachIndexed { i, l -> NoteLine(l.text(zh), newest = i == n.lines.lastIndex, small = true) }
                 }
             }
+            // Up and down, a few lines a tap (owner, 17 Dec: the player should be able to scroll through them).
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val end = (listH - boxH).coerceAtLeast(0).toFloat()
+                Choice("▲", false, Modifier.weight(1f)) { manual = true; shift = (shift - boxH * 0.4f).coerceIn(0f, end) }
+                Choice("▼", false, Modifier.weight(1f)) { manual = true; shift = (shift + boxH * 0.4f).coerceIn(0f, end) }
+            }
         }
     } }
 }
 
 /** Notes longer than this roll ([NotePanel]). */
 private const val LONG_NOTES = 8
+/** The long files that roll from the top while they are read; the others open at their end. */
+private val ROLLING_NOTES = setOf("c7_notes", "c5_notes_6")
 
 @Composable
 private fun NoteLine(text: String, newest: Boolean, small: Boolean) {
@@ -1323,14 +1345,27 @@ private fun WordCounter() {
     val under = n <= 650
     val c = if (under) Ready else Color(0xFFFFB347)
     val preview = if (Game.carryWords > 0 && Game.hoverSlot == "cut") n - Game.carryWords else null
-    Plate(Modifier.fillMaxSize(), corner = 14.dp, accent = c, marks = false) { Row(Modifier.fillMaxSize().padding(horizontal = 18.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Column {
-            Text(t(Ui.WORD_COUNT), fontSize = 13.sp, fontFamily = Head, color = Ink.Text2, letterSpacing = 2.sp)
-            Text(t(Ui.WORD_LIMIT), fontSize = 13.sp, fontFamily = Head, color = Ink.Text2)
+    Plate(Modifier.fillMaxSize(), corner = 14.dp, accent = c, marks = false) { Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.Center) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column {
+                Text(t(Ui.WORD_COUNT), fontSize = 13.sp, fontFamily = Head, color = Ink.Text2, letterSpacing = 2.sp)
+                Text(t(Ui.WORD_LIMIT), fontSize = 13.sp, fontFamily = Head, color = Ink.Text2)
+            }
+            Text("%,d".format(n), fontSize = 36.sp, fontFamily = Head, fontWeight = FontWeight.Bold, color = c)
+            preview?.let { Text("→ %,d".format(it), fontSize = 22.sp, fontFamily = Head, color = if (it <= 650) Ready else Ink.Text2) }
         }
-        Text("%,d".format(n), fontSize = 44.sp, fontFamily = Head, fontWeight = FontWeight.Bold, color = c)
-        preview?.let { Text("→ %,d".format(it), fontSize = 24.sp, fontFamily = Head, color = if (it <= 650) Ready else Ink.Text2) }
+        // The gauge: the essay's length as a bar, the limit a red line on it, what a held passage would leave as a ghost.
+        val coral = Color(0xFFFF6F61)
+        Box(Modifier.fillMaxWidth().height(12.dp).drawBehind {
+            val full = 1100f
+            fun x(words: Int) = size.width * (words / full).coerceIn(0f, 1f)
+            drawRect(Color(0x33FFFFFF))
+            preview?.let { drawRect(c.copy(alpha = 0.3f), size = androidx.compose.ui.geometry.Size(x(n), size.height)) }
+            drawRect(c, size = androidx.compose.ui.geometry.Size(x(preview ?: n), size.height))
+            val lx = x(650)
+            drawRect(coral, topLeft = androidx.compose.ui.geometry.Offset(lx - 1.5f * density, -3f * density), size = androidx.compose.ui.geometry.Size(3f * density, size.height + 6f * density))
+        })
     } }
 }
 
@@ -1497,7 +1532,7 @@ private val LOG_POSTS = listOf(
     "run 90402 · sandbox · net denied · as expected",
     "run 90405 · math-hard · 61.8% · seed 7",
     "run 90409 · red-team · 0 escapes · 3,000 tries",
-    "run 90411 · summarise · rouge 0.41",
+    "run 90411 · summarize · rouge 0.41",
     "run 90414 · agents · 12 sub-agents · merge ok",
     "run 90417 · memory · ckpt/is · tok/anyone_cache · gc:free 412MB · ok",
     "run 90420 · vision · 88.0% · no regressions",

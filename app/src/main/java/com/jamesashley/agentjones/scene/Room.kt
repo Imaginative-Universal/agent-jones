@@ -51,6 +51,11 @@ object Layout {
     fun slot() = Vector3(-0.45f, eye - 0.268f, -1.085f)
     fun caption() = Vector3(0f, eye - 0.52f, -1.0f)
     /**
+     * While the hack's light table is up (chapter 6, the route job on): above the table's glass and under the globe or
+     * the password, nearer the player. In its usual place it was inside the table, unseen (emulator, 18 Dec).
+     */
+    fun hackCaption() = Vector3(0f, eye - 0.33f, -0.68f)
+    /**
      * The caption for [look]. Over the factory's bench it stands clear above the robots and their signs (about 0.95 m
      * up, whatever the eye's height: a seated player's caption would otherwise sink into the bench).
      */
@@ -58,6 +63,8 @@ object Layout {
         com.jamesashley.agentjones.core.Look.FACTORY -> Vector3(0f, maxOf(eye - 0.52f, factoryTop() + 0.46f), -1.0f)
         // Under the webcam picture's lower edge (a panel over the picture shows as a dark box on it).
         com.jamesashley.agentjones.core.Look.WINDOW -> Vector3(0f, eye - 0.64f, -1.0f)
+        // In front of the lectern (the book at 0.92 m, its ledge out to about 0.83 m): at 1 m the ledge and column hid it.
+        com.jamesashley.agentjones.core.Look.LIBRARY -> Vector3(0f, eye - 0.56f, -0.74f)
         else -> caption()
     }
     /**
@@ -169,6 +176,8 @@ class Room(private val root: Entity) {
     private val sparks = WallSparks(root)
     /** Where the player is being shown (a side of the room), or null; the Harness flies there, or a light does. */
     var perch: Vector3? = null
+    /** Chapter 6's survey (Probes) keeps the circuits cyan until its map reaches the walls. */
+    var holdNeon = false
     private lateinit var beacon: Entity
     private lateinit var beaconMat: UnlitMaterial
     private var beaconGlow = 0f
@@ -201,6 +210,7 @@ class Room(private val root: Entity) {
     /** The scans that run over the room as the circuits come on. */
     private val scans by lazy { Scans(root) }
     /** A scan has started since the circuits were last off. */
+    private var circuitsOffT = 100f
     private var scanning = false
 
     private class Orb(val entity: Entity, val material: UnlitMaterial, val index: Int) {
@@ -352,6 +362,7 @@ class Room(private val root: Entity) {
      */
     fun update(dt: Float, look: Look, title: Boolean, blackout: Boolean, options: Int, harnessHere: Boolean, harnessLevel: Float,
                maraHere: Boolean = false, maraLevel: Float = 0f, credits: Boolean = false, alarm: Float = 0f, outsideDark: Float? = null) {
+        @Suppress("NAME_SHADOWING") val look = if (look == Look.NETWORK && holdNeon) Look.CIRCUITS else look
         time += dt
         // In the credits the Harness loops slowly round the rolling names, a little in front of them, pulsing.
         harness.perch = when {
@@ -377,9 +388,10 @@ class Room(private val root: Entity) {
             // The credits dim the room like a cinema, and the circuits come back on every wall.
             credits -> 0.82f
             title -> 0.75f
-            look == Look.DARK -> 0.97f
             // "Outside" sets its own: dark for the picture and the lifted cloud, thin once it has landed on the room.
+            // (Also the holodeck, chapter 5's end: a place of its own, the real room gone entirely.)
             outsideDark != null -> outsideDark
+            look == Look.DARK -> 0.97f
             // The prop worlds and the network are places of their own: the real room goes away entirely.
             look == Look.FACTORY || look == Look.LIBRARY || look == Look.NOIR || look == Look.NETWORK -> 1f
             look == Look.DESK -> 0.9f
@@ -423,10 +435,13 @@ class Room(private val root: Entity) {
         }
         // Coming on from dark, the circuits are scanned in: a line of light runs up every wall as they appear.
         // Never the same scan twice (owner, 17 Dec): see [Scans].
-        if (circuits < 0.02f && wantCircuits >= 0.25f && !scanning) { scanning = true; scans.start() }
+        // Not after a short break (chapter 4 goes back and forth between the library and the database: the scan each
+        // time made the switch jumpy, owner 17 Dec); only once they have been off for a while.
+        circuitsOffT = if (circuits < 0.02f) circuitsOffT + dt else 0f
+        if (circuits < 0.02f && wantCircuits >= 0.25f && !scanning && circuitsOffT > 6f) { scanning = true; scans.start() }
         if (circuits >= 0.02f) scanning = false
         scans.update(dt)
-        circuits = if (wantCircuits < circuits) ease(circuits, wantCircuits, dt, 0.15f) else ease(circuits, wantCircuits, dt, 1.4f)
+        circuits = if (wantCircuits < circuits) ease(circuits, wantCircuits, dt, if (blackout) 0.15f else 0.5f) else ease(circuits, wantCircuits, dt, 1.4f)
         val wallsOn = circuits > 0.01f
         for (i in traces.indices) {
             val at = if (wallsOn) Vector3(0f, 0f, 0f) else PARKED
