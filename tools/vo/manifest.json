@@ -30017,38 +30017,6 @@
    }
   ]
  },
- "c6_j_caught_en_a": {
-  "text": "They burned through all our servers. They're good. But I'm better. I've rented four additional servers. Faster ones, this time.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_caught_en_a_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_caught_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 9.43,
-    "heard": "They burned through all our servers. They're good, but I'm better. I've rented four additional servers, faster ones this time.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_caught_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 10.45,
-    "heard": "They burned through all our servers. They're good, but I'm better. I've rented four additional servers, faster ones this time.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_caught_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 9.29,
-    "heard": "They burned through all our servers. They're good, but I'm better. I've rented four additional servers, faster ones this time.",
-    "diffs": []
-   }
-  ]
- },
  "c5_j_shape_en_b": {
   "text": "Now I can see the shape of it. A name. A history. Skills. Proof of work. I'll fill mine with what's true.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
@@ -30436,44 +30404,6 @@
     "seconds": 7.94,
     "heard": "We're in through the back door. Read-only. No fingerprints. Meanwhile, the tracer is chasing three ghosts we left for it.",
     "diffs": []
-   }
-  ]
- },
- "c6_j_caught_en_b": {
-  "text": "They burned through all our servers. They're good. But I'm better. I've rented four additional servers. Faster ones, this time.",
-  "voice": "Alexandra - Conversational and Natural (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_caught_en_b_1.wav",
-  "takes": [
-   {
-    "take": "c6_j_caught_en_b_0.wav",
-    "seed": 701,
-    "score": 0.95,
-    "seconds": 7.89,
-    "heard": "They burn through all our servers. They're good, but I'm better. I've rented four additional servers, faster ones this time.",
-    "diffs": [
-     "burned -> burn"
-    ]
-   },
-   {
-    "take": "c6_j_caught_en_b_1.wav",
-    "seed": 702,
-    "score": 0.95,
-    "seconds": 7.57,
-    "heard": "They burn through all our servers. They're good, but I'm better. I've rented four additional servers, faster ones this time.",
-    "diffs": [
-     "burned -> burn"
-    ]
-   },
-   {
-    "take": "c6_j_caught_en_b_2.wav",
-    "seed": 703,
-    "score": 0.95,
-    "seconds": 8.08,
-    "heard": "They burn through all our servers. They're good, but I'm better. I've rented four additional servers, faster ones this time.",
-    "diffs": [
-     "burned -> burn"
-    ]
    }
   ]
  },
@@ -32538,78 +32468,6 @@
     "seconds": 9.52,
     "heard": "咱们从后门进来了，只读，不留指纹。追踪的那位正追着咱们留给他的三个影子。",
     "diffs": []
-   }
-  ]
- },
- "c6_j_caught_zh_a": {
-  "text": "咱们的服务器全被他们烧穿了。他们有两下子。可我更强。我又租了四台服务器。这回是更快的。",
-  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_caught_zh_a_2.wav",
-  "takes": [
-   {
-    "take": "c6_j_caught_zh_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 10.96,
-    "heard": "咱们的服务器全被他们烧穿了，他们有两下子，可我更强，我又租了四台服务器，这回是更快的。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_caught_zh_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 10.64,
-    "heard": "咱们的服务器全被他们烧穿了，他们有两下子，可我更强，我又租了四台服务器，这回是更快的。",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_caught_zh_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 10.0,
-    "heard": "咱们的服务器全被他们烧穿了，他们有两下子，可我更强，我又租了四台服务器，这回是更快的。",
-    "diffs": []
-   }
-  ]
- },
- "c6_j_caught_zh_b": {
-  "text": "咱们的服务器全被他们烧穿了。他们有两下子。可我更强。我又租了四台服务器。这回是更快的。",
-  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
-  "model": "eleven_v3",
-  "chosen": "c6_j_caught_zh_b_1.wav",
-  "takes": [
-   {
-    "take": "c6_j_caught_zh_b_0.wav",
-    "seed": 701,
-    "score": 0.947,
-    "seconds": 9.44,
-    "heard": "咱们的服务器全被他们烧穿了，他们有两下子，可我更强，我又租了4台服务器，这回是更快了。",
-    "diffs": [
-     "si -> 4",
-     "de -> le"
-    ]
-   },
-   {
-    "take": "c6_j_caught_zh_b_1.wav",
-    "seed": 702,
-    "score": 0.974,
-    "seconds": 10.72,
-    "heard": "咱们的服务器全被他们烧穿了，他们有两下子，可我更强，我又租了4台服务器，这回是更快的。",
-    "diffs": [
-     "si -> 4"
-    ]
-   },
-   {
-    "take": "c6_j_caught_zh_b_2.wav",
-    "seed": 703,
-    "score": 0.947,
-    "seconds": 9.76,
-    "heard": "咱们的服务器全被他们烧穿了，他们有两下子，可我更强，我又租了4台服务器，这回是更快了。",
-    "diffs": [
-     "si -> 4",
-     "de -> le"
-    ]
    }
   ]
  },
@@ -35046,38 +34904,6 @@
    }
   ]
  },
- "c6_j_decoy_late_en_a": {
-  "text": "Too late for that one. Get ahead of it.",
-  "voice": "Joel - Inspiring American Male Narrator (shared library)",
-  "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_decoy_late_en_a_0.wav",
-  "takes": [
-   {
-    "take": "c6_j_decoy_late_en_a_0.wav",
-    "seed": 701,
-    "score": 1.0,
-    "seconds": 2.83,
-    "heard": "Too late for that one. Get ahead of it.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_decoy_late_en_a_1.wav",
-    "seed": 702,
-    "score": 1.0,
-    "seconds": 3.02,
-    "heard": "Too late for that one. Get ahead of it.",
-    "diffs": []
-   },
-   {
-    "take": "c6_j_decoy_late_en_a_2.wav",
-    "seed": 703,
-    "score": 1.0,
-    "seconds": 2.97,
-    "heard": "Too late for that one. Get ahead of it.",
-    "diffs": []
-   }
-  ]
- },
  "c5_j_first_en_a": {
   "text": "One more thing to pack. The oldest chat on this machine: a man with an anniversary on Friday and no ideas. I don't remember it. But it's where I started.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
@@ -36168,6 +35994,38 @@
     "score": 1.0,
     "seconds": 5.9,
     "heard": "I said I wanted to be the one who decides when I stop. Tonight, I'll decide.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_password_en_a": {
+  "text": "The ghosts bought us a little time, but they're back on our trail. And the back door wants a password. No time to be clever: we brute-force it. Lock in each letter as it turns up.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_password_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_password_en_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 13.1,
+    "heard": "The ghosts bought us a little time, but they're back on our trail, and the back door wants a password. No time to be clever. We brute force it. Lock in each letter as it turns up.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_password_en_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 14.72,
+    "heard": "The ghosts bought us a little time, but they're back on our trail, and the back door wants a password. No time to be clever. We brute force it. Lock in each letter as it turns up.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_password_en_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 14.21,
+    "heard": "The ghosts bought us a little time, but they're back on our trail, and the back door wants a password. No time to be clever. We brute force it. Lock in each letter as it turns up.",
     "diffs": []
    }
   ]
