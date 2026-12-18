@@ -821,6 +821,10 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         tableNamesMat = textMat(LtInk.WHITE).also { lay(tableNames!!, it, -297f, Y_NAME) }
         tableTraceE = sorted(ModelEntity(traceMarkMesh!!, ltGlow(LtInk.RED, 1f)), -296f).place(PARKED).also { tp.addChild(it) }
         tableChainMat = mat(P_GREEN, 0.9f)
+        // A keeper: a parked speck that holds the route's material for as long as the table is up. With the route back to
+        // one place (stepped home, or caught) no line used it, the engine released it, and the table's fade crashed
+        // the app ("setOpacity with a closed UnlitMaterial", headset, 18 Dec).
+        tableChainMat?.let { cm -> tp.addChild(ModelEntity(MeshResource.createSphere(0.0005f).also { owned += it }, cm).place(PARKED)) }
         tableT = 0f
         // The side sections a frame later: the table takes 1.5 s to open, and the route job opened with a 1 s stall.
         later += { val t1 = System.nanoTime(); runCatching { buildPanels(tp, route) }.onFailure { Log.w(Game.TAG, "hack table: panels did not build", it) }

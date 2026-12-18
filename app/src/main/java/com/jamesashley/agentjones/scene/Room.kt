@@ -51,10 +51,11 @@ object Layout {
     fun slot() = Vector3(-0.45f, eye - 0.268f, -1.085f)
     fun caption() = Vector3(0f, eye - 0.52f, -1.0f)
     /**
-     * While the hack's light table is up (chapter 6, the route job on): above the table's glass and under the globe or
-     * the password, nearer the player. In its usual place it was inside the table, unseen (emulator, 18 Dec).
+     * While the hack's light table is up (chapter 6, the route job on): in the console's empty lower band, just in front
+     * of it, above the globe. In its usual place it was inside the table, unseen; over the table it hid the cities
+     * there (owner, 18 Dec).
      */
-    fun hackCaption() = Vector3(0f, eye - 0.33f, -0.68f)
+    fun hackCaption() = Vector3(0f, eye + 0.045f, -1.15f)
     /**
      * The caption for [look]. Over the factory's bench it stands clear above the robots and their signs (about 0.95 m
      * up, whatever the eye's height: a seated player's caption would otherwise sink into the bench).
