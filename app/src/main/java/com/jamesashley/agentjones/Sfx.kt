@@ -54,16 +54,27 @@ class Sfx(context: Context) {
         }, 1)
     }
 
+    /**
+     * One of the static's sounds from assets/audio/static (third pass, 18 Dec: cut from generated recordings of real
+     * electricity by tools/sfx/static/build.py), copied out to the cache because the spatial player wants a path; null
+     * if it is missing, and the sound is made in code as before.
+     */
+    private fun staticAsset(context: Context, name: String): String? = runCatching {
+        val f = File(context.cacheDir, "static_$name.wav")
+        context.assets.open("audio/static/$name.wav").use { i -> f.outputStream().use { o -> i.copyTo(o) } }
+        f.absolutePath
+    }.getOrNull()
+
     // Static, for the network's charged nodes: crackles made of single-sample clicks (very bright, like real static),
     // and a low thump under them that is felt in the neck more than heard (after Tonandi's fake haptics).
-    private val zapTick = pool.load(wav(context, "zap_tick", 0.09f) { t, rnd ->
+    private val zapTick = pool.load(staticAsset(context, "grain_0_0") ?: wav(context, "zap_tick", 0.09f) { t, rnd ->
         crackle(rnd, 0.22f * exp(-t * 45f), 0.9f) + 0.06f * exp(-t * 60f) * (rnd.nextFloat() * 2 - 1)
     }, 1)
-    private val zapSnap = pool.load(wav(context, "zap_snap", 0.16f) { t, rnd ->
+    private val zapSnap = pool.load(staticAsset(context, "grain_1_0") ?: wav(context, "zap_snap", 0.16f) { t, rnd ->
         // A crack (a few milliseconds of loud noise), then a spit of crackle.
         (if (t < 0.004f) 0.95f * (rnd.nextFloat() * 2 - 1) else 0f) + crackle(rnd, 0.35f * exp(-t * 28f), 1f)
     }, 1)
-    private val zapDischarge = pool.load(wav(context, "zap_discharge", 0.7f) { t, rnd ->
+    private val zapDischarge = pool.load(staticAsset(context, "grain_2_0") ?: wav(context, "zap_discharge", 0.7f) { t, rnd ->
         // A loud crack, a buzzing arc (mains hum through noise) that dies away, and crackle all through it.
         val crack = if (t < 0.008f) (rnd.nextFloat() * 2 - 1) else 0f
         val buzz = exp(-t * 5f) * 0.45f * sin(2 * PI.toFloat() * 120f * t).let { if (it > 0f) 1f else -1f } * (0.5f + 0.5f * rnd.nextFloat())
@@ -98,7 +109,7 @@ class Sfx(context: Context) {
         // The contact's buzz (second pass, 16 Dec): harmonics of 110 Hz (eight of them, so small speakers carry it)
         // pulsed 30 times a second with sharp pulses, a 60 Hz body under it, and a faint fizz. It plays only while a
         // fingertip is in a ball.
-        wav(context, "buzz_pulse", 1f) { t, rnd ->
+        staticAsset(context, "buzz_pulse") ?: wav(context, "buzz_pulse", 1f) { t, rnd ->
             val tau = 2 * PI.toFloat()
             var h = 0f
             for (k in 1..8) h += sin(tau * 110f * k * t) / k
@@ -107,7 +118,7 @@ class Sfx(context: Context) {
         },
         // A security ball or a honeypot: a 120 Hz square and a beating pair at 147 and 151 Hz over a clipped 30 Hz push,
         // pulsed 40 times a second and juddering 13 times, with denser crackle.
-        wav(context, "buzz_pulse_harsh", 1f) { t, rnd ->
+        staticAsset(context, "buzz_pulse_harsh") ?: wav(context, "buzz_pulse_harsh", 1f) { t, rnd ->
             val tau = 2 * PI.toFloat()
             val push = (1.4f * sin(tau * 30f * t) + 0.5f * sin(tau * 60f * t)).coerceIn(-0.55f, 0.55f)
             val square = if (sin(tau * 120f * t) > 0f) 1f else -1f
@@ -120,8 +131,8 @@ class Sfx(context: Context) {
         // in step with a beam reaching the hand). White noise differenced twice (mostly above 4 kHz), chopped into sparks
         // 40 times a second with a 7 Hz wobble, and a thin 7.2 kHz whine. The harsh one chops at 90 Hz, sparks more often
         // and adds a 3.1 kHz tone.
-        wav(context, "sizzle", 1f, sizzle(harsh = false)),
-        wav(context, "sizzle_harsh", 1f, sizzle(harsh = true)),
+        staticAsset(context, "sizzle") ?: wav(context, "sizzle", 1f, sizzle(harsh = false)),
+        staticAsset(context, "sizzle_harsh") ?: wav(context, "sizzle_harsh", 1f, sizzle(harsh = true)),
     )
 
     private fun sizzle(harsh: Boolean): (Float, Random) -> Float {
@@ -184,7 +195,7 @@ class Sfx(context: Context) {
         List(takes) { take ->
             var h1 = 0f; var h2 = 0f
             val crackMs = when (kind) { 0 -> 0.003f; 1 -> 0.005f; 2 -> 0.008f; else -> 0.002f }
-            wav(context, "grain_${kind}_$take", len) { t, rnd ->
+            staticAsset(context, "grain_${kind}_$take") ?: wav(context, "grain_${kind}_$take", len) { t, rnd ->
                 val tau = 2 * PI.toFloat()
                 val n = rnd.nextFloat() * 2 - 1
                 val d1 = n - h1; h1 = n
@@ -203,6 +214,11 @@ class Sfx(context: Context) {
                 crack + spit + buzz
             }
         }
+    }
+
+    init {
+        val files = staticFiles + grainFiles.flatten()
+        android.util.Log.i(Game.TAG, "sfx: static from recordings ${files.count { it.contains("static_") }}/${files.size}")
     }
 
     companion object {
@@ -418,19 +434,27 @@ class Sfx(context: Context) {
             "lift" -> liftSound; "swing" -> swingSound; "land" -> landSound
             "ping" -> pingSound; "step" -> stepSound; "whirr" -> whirrSound; "shutter" -> shutterSound
             "chatter" -> chatterSound; "match" -> matchSound; "miss" -> missSound
-            "hk_open" -> winOpenSound; "hk_close" -> winCloseSound; "hk_send" -> sendSound; "hk_warn" -> warnSound
+            "hk_open" -> winOpenFiles.filter { it != 0 }.randomOrNull() ?: winOpenSound
+            "hk_close" -> winCloseFiles.filter { it != 0 }.randomOrNull() ?: winCloseSound
+            "hk_send" -> sendSound; "hk_warn" -> warnSound
             else -> return
         }
         val l = volume * (1f - pan.coerceIn(0f, 1f)); val r = volume * (1f + pan.coerceIn(-1f, 0f))
         pool.play(id, l, r, 2, 0, rate.coerceIn(0.5f, 2f))
     }
 
+    // The hack's windows: techy blips and glitches (tools/sfx/hackwin/build.py), one at random per window; the swept
+    // sines above (the owner's "cartoonish pop") are only the fallback.
+    private val hackFile = { name: String -> runCatching { context.assets.openFd("audio/hack/$name").use { pool.load(it, 1) } }.getOrDefault(0) }
+    private val winOpenFiles = (1..4).map { hackFile("open_$it.ogg") }
+    private val winCloseFiles = (1..2).map { hackFile("close_$it.ogg") }
+
     // The viewer's sounds: files built by tools/sfx/esper/build.py (the fourth, the scan, is [pingFile] above).
     private val esper = { name: String -> runCatching { context.assets.openFd("audio/esper/$name").use { pool.load(it, 1) } }.getOrDefault(0) }
     private val passFile = esper("pass.ogg")
     private val zoomClicks = (1..4).map { esper("zoom_click_$it.ogg") }
     private val identifyFile = esper("identify.ogg")
-    init { android.util.Log.i(Game.TAG, "sfx: viewer files loaded: scan ${pingFile.endsWith("esper_scan.wav")}, pass ${passFile != 0}, zoom clicks ${zoomClicks.count { it != 0 }}/4, identify ${identifyFile != 0}") }
+    init { android.util.Log.i(Game.TAG, "sfx: viewer files loaded: scan ${pingFile.endsWith("esper_scan.wav")}, pass ${passFile != 0}, zoom clicks ${zoomClicks.count { it != 0 }}/4, identify ${identifyFile != 0}, hack windows ${winOpenFiles.count { it != 0 } + winCloseFiles.count { it != 0 }}/6") }
 
     /** The alarm going off. */
     fun alarm(volume: Float = 0.8f) { pool.play(alarmSound, volume, volume, 3, 0, 1f) }

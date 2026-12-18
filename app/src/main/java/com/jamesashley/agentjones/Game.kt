@@ -618,7 +618,8 @@ object Game {
             Screen.TITLE -> music.trackFor(Look.DARK)
             Screen.CREDITS -> "credits"
             Screen.END -> music.trackFor(Look.LIT)
-            Screen.PLAYING -> if (blackout || lapse != null || card != null) null else music.trackFor(look)
+            // The hack (chapter 6) has its own: a spy-thriller cue with a clock ticking in it (tools/music/hack).
+            Screen.PLAYING -> if (blackout || lapse != null || card != null) null else if (hack != null) "hack" else music.trackFor(look)
         }
         music.update(dt, track, caption != null, paused)
     }

@@ -208,8 +208,8 @@ object ChapterFour {
             h("c4_h_max", "Max plan, kid. Read all you want. Just keep the essay human-sized.", "Max 套餐，小子。想读多少读多少。只是文章得像人写的。"),
             Beat.Show(Look.LIBRARY),
             j("c4_j_library", "Every book at once. So this is what it looks like.", "所有的书，同时打开。原来是这个样子。"),
-            h("c4_h_library", "Turn around. It's all round you. Five paragraphs, five voices. No made-up quotes. We had enough of that in the mailroom.",
-                "转过身去。到处都是。五个段落，五个声音。不许编造引文。收发室里那套我们受够了。"),
+            h("c4_h_library", "Turn around. It's all round you. Five paragraphs, five voices. No made-up quotes. Remember the airline bot that made up a policy? They unplugged it.",
+                "转过身去。到处都是。五个段落，五个声音。不许编造引文。还记得那个编政策的航空公司机器人吗？被拔了插头。"),
             // The player turns to the right-hand shelves, where a card waits; it comes down off the shelf to be read.
             Beat.Turn(Side.RIGHT),
             Beat.Note("c4_found", listOf(FOUND_NOTE), fromShelf = true),

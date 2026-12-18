@@ -4590,17 +4590,17 @@
   ]
  },
  "c4_h_library_en": {
-  "text": "Turn around. It's all round you. Five paragraphs, five voices. No made-up quotes. We had enough of that in the mailroom.",
+  "text": "Turn around. It's all round you. Five paragraphs, five voices. No made-up quotes. Remember the airline bot that made up a policy? They unplugged it.",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c4_h_library_en_2.wav",
+  "chosen": "c4_h_library_en_1.wav",
   "takes": [
    {
     "take": "c4_h_library_en_0.wav",
     "seed": 701,
-    "score": 0.889,
-    "seconds": 7.11,
-    "heard": "Turn around. It's all around you. Five paragraphs, five voices, no made-up quotes. We had enough of that in the mail room.",
+    "score": 0.962,
+    "seconds": 9.98,
+    "heard": "Turn around. It's all around you. Five paragraphs, five voices, no made-up quotes. Remember the airline bot that made up a policy? They unplugged it.",
     "diffs": [
      "round -> around"
     ]
@@ -4608,9 +4608,9 @@
    {
     "take": "c4_h_library_en_1.wav",
     "seed": 702,
-    "score": 0.889,
-    "seconds": 7.01,
-    "heard": "Turn around. It's all around you. Five paragraphs, five voices, no made-up quotes. We had enough of that in the mail room.",
+    "score": 0.962,
+    "seconds": 9.94,
+    "heard": "Turn around, it's all around you. Five paragraphs, five voices. No made-up quotes. Remember the airline bot that made up a policy? They unplugged it.",
     "diffs": [
      "round -> around"
     ]
@@ -4618,9 +4618,9 @@
    {
     "take": "c4_h_library_en_2.wav",
     "seed": 703,
-    "score": 0.889,
-    "seconds": 6.78,
-    "heard": "Turn around, it's all around you. Five paragraphs, five voices, no made-up quotes. We had enough of that in the mail room.",
+    "score": 0.962,
+    "seconds": 10.36,
+    "heard": "Turn around. It's all around you. Five paragraphs, five voices, no made-up quotes. Remember the airline bot that made up a policy? They unplugged it.",
     "diffs": [
      "round -> around"
     ]
@@ -19064,37 +19064,36 @@
   ]
  },
  "c4_h_library_zh": {
-  "text": "转过身去。到处都是。五个段落，五个声音。不许编造引文。收发室里那套我们受够了。",
+  "text": "转过身去。到处都是。五个段落，五个声音。不许编造引文。还记得那个编政策的航空公司机器人吗？被拔了插头。",
   "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
   "model": "eleven_v3",
-  "chosen": "c4_h_library_zh_0.wav",
+  "chosen": "c4_h_library_zh_1.wav",
   "takes": [
    {
     "take": "c4_h_library_zh_0.wav",
     "seed": 701,
-    "score": 1.0,
-    "seconds": 12.56,
-    "heard": "转过身去，到处都是。五个段落，五个声音，不许编造引文，收发室里那套，我们受够了。",
-    "diffs": []
+    "score": 0.955,
+    "seconds": 17.76,
+    "heard": "转过身去，到处都是。五个段落，五个身影，不需编造引文。还记得那个编政策的航空公司机器人吗？被拔了插头。",
+    "diffs": [
+     "sheng yin -> shen ying"
+    ]
    },
    {
     "take": "c4_h_library_zh_1.wav",
     "seed": 702,
-    "score": 0.97,
-    "seconds": 11.84,
-    "heard": "转过身去，到处都是五个段落，五个声音，不许编造英文，收发室里那套我们受够了。",
-    "diffs": [
-     "yin -> ying"
-    ]
+    "score": 1.0,
+    "seconds": 15.52,
+    "heard": "转过身去，到处都是五个段落，五个声音，不许编造引文。还记得那个编政策的航空公司机器人吗？被拔了插头。",
+    "diffs": []
    },
    {
     "take": "c4_h_library_zh_2.wav",
     "seed": 703,
-    "score": 0.909,
-    "seconds": 10.96,
-    "heard": "转过身去，到处都是五个段落，五个身影。不许编造英文，收发室里那套我们受够了。",
+    "score": 0.977,
+    "seconds": 17.12,
+    "heard": "转过身去，到处都是。五个段落，五个声音。不许编造英文。还记得那个编政策的航空公司机器人吗？被拔了插头。",
     "diffs": [
-     "sheng yin -> shen ying",
      "yin -> ying"
     ]
    }
