@@ -55,6 +55,7 @@ private val NEON_HALO = Color4(0.22f, 1f, 0.08f, 1f)
 private const val DOOR_W = 0.115f
 private const val DOOR_H = 0.075f
 private const val DOOR_STEP = 0.135f
+private const val TILT0 = 0.35f
 
 class HackPuzzle(private val root: Entity, private val assets: android.content.res.AssetManager) {
     private sealed interface Target {
@@ -62,6 +63,8 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         data object Core : Target
         data class Door(val door: Int) : Target
         data class Spot(val id: String) : Target
+        /** A place's marker on the light table: always tappable, nothing hides it (owner, 18 Dec). */
+        data class TableSpot(val id: String) : Target
         data object Body : Target
         /** The light table's SEND GHOSTS button. */
         data object Ghosts : Target
@@ -91,6 +94,12 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
     private var pivot: Entity? = null
     private var yaw = 0f
     private var yawTo = 0f
+    /** The globe's tilt toward the player: dragged up and down as well as round (owner, 18 Dec: far north and south
+     *  were out of reach), and turned to the latitude of the place the route reaches. */
+    private var tilt = TILT0
+    private var tiltTo = TILT0
+    /** The place looked at last (the globe's preview line): a tap on the globe's body, or on a pin too near its edge, goes there. */
+    private var lookedLast: String? = null
     private val spots = LinkedHashMap<String, Pair<Entity, UnlitMaterial>>()
     private var places: Map<String, com.jamesashley.agentjones.core.Place> = emptyMap()
     private var chainE: Entity? = null
@@ -202,10 +211,33 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
 
     private fun sorted(e: Entity, order: Float): Entity = e.also { it.components.set(SortAsUIElementComponent(order)) }
 
+    /**
+     * What was taken down, let go two seconds later: the puzzle's entities parked (removing them closes their
+     * materials), then removed, and its meshes closed. Removed in the same frame, the engine still ran that frame's
+     * setOpacity calls on the closed materials afterwards and the app crashed ("closed UnlitMaterial"): on the headset,
+     * when the route was caught and the hack hid for the restart line (owner, 18 Dec).
+     */
+    private val dying = ArrayList<Pair<Long, () -> Unit>>()
+
+    private fun closeDying(all: Boolean = false) {
+        if (dying.isEmpty()) return
+        val now = System.nanoTime()
+        val it = dying.iterator()
+        while (it.hasNext()) { val (at, r) = it.next(); if (all || now - at > 2_000_000_000L) { runCatching { r() }; it.remove() } }
+    }
+
+    /** An entity and its mesh replaced: parked now, removed and closed later (see [dying]). */
+    private fun retire(e: Entity?, m: MeshResource?) {
+        val now = System.nanoTime()
+        e?.let { it.move(PARKED); dying += now to { it.removeFromParent() } }
+        m?.let { dying += now to { it.close() } }
+    }
+
     private fun takeDown() {
-        holder?.let { runCatching { it.removeFromParent() } }
-        for (m in owned) runCatching { m.close() }
-        chainMesh?.let { runCatching { it.close() } }; previewMesh?.let { runCatching { it.close() } }; tableChainMesh?.let { runCatching { it.close() } }
+        val now = System.nanoTime()
+        holder?.let { h -> h.move(PARKED); dying += now to { h.removeFromParent() } }
+        for (m in owned.toList()) dying += now to { m.close() }
+        listOfNotNull(chainMesh, previewMesh, tableChainMesh).forEach { m -> dying += now to { m.close() } }
         tablePv = null; tableChainE = null; tableChainMesh = null; tableTraceE = null; tableChainMat = null; tableMats.clear(); tableT = 0f
         tableMarks.clear(); tableNamesMat = null; tableSheenE = null; tableSheenMat = null
         owned.clear(); targets.clear(); ringE.clear(); ringMat.clear(); ringShown.clear(); doors.clear(); spots.clear(); textMats.clear()
@@ -223,6 +255,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
 
     fun update(dt: Float, up: Boolean) {
         dtLast = dt
+        closeDying()
         val play = Game.hackPlay
         if (!up || Game.hack == null || play == null) { if (holder != null) { takeDown(); Log.i(Game.TAG, "hack puzzle: taken down") }; return }
         time += dt
@@ -396,7 +429,9 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
     private val R = 0.15f
     /** The land dots are made in this many meshes, one a frame (see [prebuildGlobe]). */
     private val LAND_CHUNKS = 4
-    private val TILT = 0.35f
+
+    /** The tilt that brings latitude [lat] to the front, a little below the eye. */
+    private fun tiltFor(lat: Float) = (Math.toRadians(lat.toDouble()).toFloat() - 0.12f).coerceIn(-1.15f, 1.25f)
 
     private fun unit(lon: Float, lat: Float): Vector3 {
         val lo = Math.toRadians(lon.toDouble()).toFloat(); val la = Math.toRadians(lat.toDouble()).toFloat()
@@ -405,15 +440,15 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
     /** A point of the globe's own frame turned as the globe is now, as an offset from its centre. */
     private fun turn(p: Vector3): Vector3 {
         val x1 = p.x * cos(yaw) + p.z * sin(yaw); val z1 = -p.x * sin(yaw) + p.z * cos(yaw)
-        return Vector3(x1, p.y * cos(TILT) - z1 * sin(TILT), p.y * sin(TILT) + z1 * cos(TILT))
+        return Vector3(x1, p.y * cos(tilt) - z1 * sin(tilt), p.y * sin(tilt) + z1 * cos(tilt))
     }
     private fun spotWorld(id: String): Vector3? = places[id]?.let { globeCentre() + turn(unit(it.lon, it.lat)) * R }
-    private fun facing(id: String): Boolean {
+    private fun facing(id: String, min: Float = 0.15f): Boolean {
         val pl = places[id] ?: return false
         val n = turn(unit(pl.lon, pl.lat))
         val c = globeCentre(); val eye = Gaze.eye ?: Vector3(0f, Layout.eye, 0f)
         val to = (eye - c).normalized()
-        return n.x * to.x + n.y * to.y + n.z * to.z > 0.15f
+        return n.x * to.x + n.y * to.y + n.z * to.z > min
     }
 
     private fun slerp(a: Vector3, b: Vector3, t: Float): Vector3 {
@@ -780,6 +815,8 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             tp.addChild(sorted(ModelEntity(markSleeveMesh!!, sleeve), -299.2f).place(at - Vector3(0f, 0.0003f, 0f), Quat.identity(), 1.25f))
             val m = ltGlow(LtInk.WHITE, 0f).also { tableMarks[pl.id] = it }
             tp.addChild(sorted(ModelEntity(if (pl.id == route.start) homeMarkMesh!! else markMesh!!, m), -298f).place(at, Quat.identity(), 1.25f))
+            // Its hit box: the cities can be tapped on the table as well as on the globe (owner, 18 Dec).
+            Entity().place(at + Vector3(0f, 0.006f, 0f)).also { tappable(it, Vector3(0.03f, 0.016f, 0.024f), Target.TableSpot(pl.id)); tp.addChild(it) }
         }
         tableNamesMat = textMat(LtInk.WHITE).also { lay(tableNames!!, it, -297f, Y_NAME) }
         tableTraceE = sorted(ModelEntity(traceMarkMesh!!, ltGlow(LtInk.RED, 1f)), -296f).place(PARKED).also { tp.addChild(it) }
@@ -792,7 +829,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
 
     /** The route on the table: flat lines on the glass between the markers, the short way round (split where it crosses the edge). */
     private fun rebuildTableChain(ids: List<String>) {
-        tableChainE?.let { runCatching { it.removeFromParent() } }; tableChainMesh?.let { runCatching { it.close() } }
+        retire(tableChainE, tableChainMesh)
         tableChainE = null; tableChainMesh = null
         if (ids.size < 2) return
         val m = MeshBuilder().apply {
@@ -840,7 +877,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             val u = unit(pl.lon, pl.lat)
             val mat = glow(P_CYAN, 0.9f)
             val e = sorted(ModelEntity(pin, mat), -298f).place(u * (R * 1.01f))
-            tappable(e, Vector3(0.035f, 0.035f, 0.035f), Target.Spot(pl.id))
+            tappable(e, Vector3(0.045f, 0.045f, 0.045f), Target.Spot(pl.id))
             pv.addChild(e)
             spots[pl.id] = e to mat
         }
@@ -856,14 +893,14 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         traceE = sorted(ModelEntity(MeshResource.createSphere(0.009f).also { owned += it }, glow(P_RED, 1f)), -296f).place(PARKED).also { pv.addChild(it) }
         runCatching { buildTable(h, route) }.onFailure { Log.w(Game.TAG, "hack table: did not build", it) }
         // Face the Atlantic: home, Reykjavik and São Paulo in front; Singapore and the door round the back.
-        yaw = Math.toRadians(35.0).toFloat(); yawTo = yaw
+        yaw = Math.toRadians(35.0).toFloat(); yawTo = yaw; tilt = TILT0; tiltTo = TILT0; lookedLast = null
     }
 
     private fun rebuildChain(ids: List<String>, partial: Float = 1f) {
         val key = ids.joinToString(",") + "|" + (partial * 20).toInt()
         if (key == chainKey) return
         chainKey = key
-        chainE?.let { runCatching { it.removeFromParent() } }; chainMesh?.let { runCatching { it.close() } }
+        retire(chainE, chainMesh)
         chainE = null; chainMesh = null
         if (ids.size < 2) { rebuildTableChain(ids); return }
         val m = MeshBuilder().apply {
@@ -881,7 +918,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         val key = "$from>$to:$safe"
         if (key == previewKey) return
         previewKey = key
-        previewE?.let { runCatching { it.removeFromParent() } }; previewMesh?.let { runCatching { it.close() } }
+        retire(previewE, previewMesh)
         previewE = null; previewMesh = null
         val a = places[from ?: return] ?: return; val b = places[to ?: return] ?: return
         val m = MeshBuilder().apply { arc(unit(a.lon, a.lat), unit(b.lon, b.lat), 0.0018f) }.build("hackPreview")
@@ -903,16 +940,17 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         if (dragging != Target.Body) {
             if (tracing != null) {
                 val id = tracing.getOrNull(play.heading()) ?: route.start
-                places[id]?.let { yawTo = -Math.toRadians(it.lon.toDouble()).toFloat() }
+                places[id]?.let { yawTo = -Math.toRadians(it.lon.toDouble()).toFloat(); tiltTo = tiltFor(it.lat) }
             } else if (Game.hackMoves != seenMoves) {
                 seenMoves = Game.hackMoves
-                places[play.chain.last()]?.let { yawTo = -Math.toRadians(it.lon.toDouble()).toFloat() }
+                places[play.chain.last()]?.let { yawTo = -Math.toRadians(it.lon.toDouble()).toFloat(); tiltTo = tiltFor(it.lat) }
             }
             var d = yawTo - yaw
             while (d > PI) d -= (2 * PI).toFloat(); while (d < -PI) d += (2 * PI).toFloat()
             yaw += d * (dt * 2.5f).coerceAtMost(1f)
+            tilt += (tiltTo - tilt) * (dt * 2.5f).coerceAtMost(1f)
         }
-        pivot?.move(globeCentre(), Quat(Vector3(1f, 0f, 0f), TILT) * Quat(UP, yaw))
+        pivot?.move(globeCentre(), Quat(Vector3(1f, 0f, 0f), tilt) * Quat(UP, yaw))
         // The password stands where the globe was: the globe folds away, the table and its countdown stay.
         if (brute != null) { pivot?.move(PARKED); haloE?.move(PARKED); slabE?.move(PARKED) }
         else { haloE?.move(globeCentre()); slabE?.move(globeCentre() + Vector3(0f, 0f, -0.02f)) }
@@ -922,6 +960,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             val ids = spots.keys.toList()
             Gaze.pick(ids.map { if (facing(it)) spotWorld(it) else null }).takeIf { it >= 0 }?.let { ids[it] }
         } else null
+        if (lookedAt != null) lookedLast = lookedAt else if (tracing != null || play.solved) lookedLast = null
         val end = play.chain.lastOrNull()
         if (lookedAt != null && end != null && lookedAt != end && lookedAt !in play.chain)
             rebuildPreview(end, lookedAt, route.isSafe(end, lookedAt) && !(end == route.start && lookedAt == route.goal))
@@ -1325,14 +1364,21 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             }
             is Target.Letter -> Game.hackMove(Move.Lock(t.pos))
             is Target.Spot -> {
-                if (!facing(t.id)) return true
-                val decoys = Game.hackPlay?.puzzle as? Puzzle.Decoys
-                if (decoys != null) decoys.relays.indexOf(t.id).takeIf { it >= 0 }?.let { Game.hackMove(Move.Decoy(it)) }
-                else Game.hackMove(Move.Link(t.id))
+                // A pin at the globe's edge: whatever the player is looking at, if anything (taps there went nowhere).
+                val id = if (facing(t.id, 0f)) t.id else lookedLast ?: return true
+                Log.i(Game.TAG, "hack puzzle: globe tap on $id")
+                spotMove(id)
             }
-            Target.Body -> {}
+            is Target.TableSpot -> { Log.i(Game.TAG, "hack puzzle: table tap on ${t.id}"); spotMove(t.id) }
+            Target.Body -> lookedLast?.let { Log.i(Game.TAG, "hack puzzle: globe tap near $it"); spotMove(it) }
         }
         return true
+    }
+
+    private fun spotMove(id: String) {
+        val decoys = Game.hackPlay?.puzzle as? Puzzle.Decoys
+        if (decoys != null) decoys.relays.indexOf(id).takeIf { it >= 0 }?.let { Game.hackMove(Move.Decoy(it)) }
+        else if (Game.hackPlay?.puzzle is Puzzle.Route) Game.hackMove(Move.Link(id))
     }
 
     /** A drag starts: true if it was on the puzzle (a ring to turn, or the globe). */
@@ -1366,8 +1412,12 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
                 while (turned < -notchRad / 2) { turned += notchRad; Game.hackMove(Move.Turn(t.ring, -1)); dragMovedAt = System.currentTimeMillis() }
             }
             Target.Body -> {
-                yaw += d.x / R; yawTo = yaw; turned += abs(d.x)
-                if (turned > 0.02f) dragMovedAt = System.currentTimeMillis()
+                // Round with a sideways drag, tipped toward or away with an up-and-down one.
+                yaw += d.x / R; yawTo = yaw
+                tilt = (tilt - d.y / R).coerceIn(-1.15f, 1.25f); tiltTo = tilt
+                turned += abs(d.x) + abs(d.y)
+                // A tap's small wobble is not a turn (taps were lost to it).
+                if (turned > 0.035f) dragMovedAt = System.currentTimeMillis()
             }
             else -> {}
         }

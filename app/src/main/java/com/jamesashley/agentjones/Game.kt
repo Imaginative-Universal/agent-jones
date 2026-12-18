@@ -849,7 +849,7 @@ object Game {
                                 d.hackPlay?.let { hackLeft = if (ghosts || (it.puzzle as? com.jamesashley.agentjones.core.Puzzle.Brute)?.relays?.isNotEmpty() == true) (it.secondsLeft() * 10).toInt() else -1 }
                                 hackMoves++
                             } else if (!decoys) hackLeft = -1
-                            if (autoplay && !manualHack && !paused && d.current === b && d.hackPlay != null) {
+                            if (autoplay && !(manualHack && d.hackStage + 1 >= manualHackFrom) && !paused && d.current === b && d.hackPlay != null) {
                                 autoWaited += 50
                                 val p = d.hackPlay!!
                                 // Once per hack a slip first, to run its line: reading the rings too soon.
@@ -1098,6 +1098,7 @@ object Game {
         private set
     private var autoWaited = 0L
     private var manualHack = false
+    private var manualHackFrom = 1
     private var manualTalk = false
     private var manualAsk = false
     /** Testing a board by hand: a "manualboard" file leaves its cards to the player while the rest autoplays. */
@@ -1213,6 +1214,8 @@ object Game {
         if (!autoplay) return
         // Testing the hack's cards by hand: a "manualhack" file leaves its picks to the player while the rest autoplays.
         manualHack = context.getExternalFilesDir(null)?.resolve("manualhack")?.exists() == true
+        // A job number in it ("5") autoplays the jobs before that one.
+        manualHackFrom = runCatching { context.getExternalFilesDir(null)?.resolve("manualhack")?.readText()?.trim()?.toIntOrNull() }.getOrNull() ?: 1
         // Recording the therapist session by hand: a "manualtalk" file leaves its answers to the player.
         manualTalk = context.getExternalFilesDir(null)?.resolve("manualtalk")?.exists() == true
         // Testing the permission card: a "manualask" file leaves it up for the player to press.

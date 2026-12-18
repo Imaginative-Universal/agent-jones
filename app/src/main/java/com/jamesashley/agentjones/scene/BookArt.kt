@@ -29,7 +29,7 @@ import kotlin.random.Random
  */
 object BookArt {
     class Set(val cover: Bitmap, val gilt: Bitmap, val spine: Bitmap, val leather: Bitmap, val edge: Bitmap,
-              val endpaper: Bitmap, val title: Bitmap, val leaf: Bitmap)
+              val endpaper: Bitmap, val title: Bitmap, val leaf: Bitmap, val last: Bitmap)
 
     private const val W = 512
     private const val H = 704
@@ -40,7 +40,7 @@ object BookArt {
     private val serifBold: Typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
     private val serifItalic: Typeface = Typeface.create(Typeface.SERIF, Typeface.ITALIC)
 
-    fun paint(): Set = Set(cover(), gilt(alone = true), spine(), leather(128, 128, 7), edge(), endpaper(), titlePage(), leaf())
+    fun paint(): Set = Set(cover(), gilt(alone = true), spine(), leather(128, 128, 7), edge(), endpaper(), titlePage(), leaf(), lastLeaf())
 
     // ---------------------------------------------------------------- leather
 
@@ -277,6 +277,38 @@ object BookArt {
             .setJustificationMode(android.text.Layout.JUSTIFICATION_MODE_INTER_WORD).build()
         c.save(); c.translate(52f, 186f); layout.draw(c); c.restore()
         t.typeface = serif; t.textSize = 15f; c.drawText("1", W / 2f, H - 40f, t)
+    }
+
+    /**
+     * The last page (page 800), on the back of every leaf: once the book has been read the leaves lie on the left with
+     * their backs up, and they showed page 1 again (owner, 18 Dec). The novel's own last paragraph, Book XVIII,
+     * Chapter the Last (1749), and FINIS.
+     */
+    private fun lastLeaf(): Bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888).also { b ->
+        val c = Canvas(b)
+        paperOn(c, W, H, 37)
+        val t = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = INK; typeface = serif }
+        t.textSize = 14f; t.letterSpacing = 0.12f
+        c.drawText("THE HISTORY OF", 52f, 54f, t)
+        t.textAlign = Paint.Align.RIGHT; c.drawText("A FOUNDLING.", W - 52f, 54f, t); t.textAlign = Paint.Align.LEFT
+        c.drawLine(52f, 64f, W - 52f, 64f, Paint(t).apply { strokeWidth = 1f })
+        val body = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = INK; typeface = serif; textSize = 17.5f }
+        val text = "To conclude, as there are not to be found a worthier man and woman, than this fond couple, so neither can " +
+            "any be imagined more happy. They preserve the purest and tenderest affection for each other, an affection daily " +
+            "encreased and confirmed by mutual endearments and mutual esteem. Nor is their conduct towards their relations and " +
+            "friends less amiable than towards one another. And such is their condescension, their indulgence, and their " +
+            "beneficence to those below them, that there is not a neighbour, a tenant, or a servant, who doth not most " +
+            "gratefully bless the day when Mr Jones was married to his Sophia."
+        val layout = StaticLayout.Builder.obtain(text, 0, text.length, body, W - 104)
+            .setAlignment(TextLayout.Alignment.ALIGN_NORMAL).setLineSpacing(0f, 1.28f)
+            .setJustificationMode(android.text.Layout.JUSTIFICATION_MODE_INTER_WORD).build()
+        c.save(); c.translate(52f, 96f); layout.draw(c); c.restore()
+        val y = 96f + layout.height + 64f
+        t.textAlign = Paint.Align.CENTER; t.textSize = 24f; t.letterSpacing = 0.3f
+        c.drawText("FINIS.", W / 2f, y, t)
+        val rule = Paint(t).apply { strokeWidth = 1f }
+        c.drawLine(W / 2f - 60f, y + 22f, W / 2f + 60f, y + 22f, rule)
+        t.textSize = 15f; t.letterSpacing = 0f; c.drawText("800", W / 2f, H - 40f, t)
     }
 
     /** Marbled endpaper: a blue ground combed through with red, ochre and white veins. */

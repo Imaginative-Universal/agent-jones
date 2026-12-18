@@ -50,6 +50,9 @@ class Exhibit(private val root: Entity) {
     private lateinit var book: Entity
     private lateinit var cover: Entity
     private val leaves = ArrayList<Entity>()
+    /** The bound book's right-hand page: the title page until it has been read, then the back endpaper. */
+    private var titleE: Entity? = null
+    private var endE: Entity? = null
     private lateinit var bookGlow: UnlitMaterial
     /** Where the book is now, for the page counter over it. */
     var bookAt: Vector3 = PARKED
@@ -189,7 +192,7 @@ class Exhibit(private val root: Entity) {
         }
         val cover = mat(tex(art.cover, "cover")); val spine = mat(tex(art.spine, "spine")); val leather = mat(tex(art.leather, "leather"))
         val edge = mat(tex(art.edge, "edge")); val endpaper = mat(tex(art.endpaper, "endpaper"))
-        val title = mat(tex(art.title, "title")); val leaf = mat(tex(art.leaf, "leaf"))
+        val title = mat(tex(art.title, "title")); val leaf = mat(tex(art.leaf, "leaf")); val last = mat(tex(art.last, "last"))
         val glint = UnlitMaterial.create(BlendingMode.ADD).apply {
             setBaseColor(Color4(1f, 0.82f, 0.45f, 1f)); setBaseColorTexture(tex(art.gilt, "gilt")); setOpacity(0.3f); setDepthWrite(false)
             setCullingMode(MaterialCullingMode.NONE); setApplyToneMapping(false)
@@ -232,7 +235,8 @@ class Exhibit(private val root: Entity) {
             face(v(px, ph, pz), v(pw, ph, pz), v(pw, ph, -pz), v(px, ph, -pz), 0f, 0f, 1f, 0.3f)
             face(v(px, -ph, -pz), v(pw, -ph, -pz), v(pw, -ph, pz), v(px, -ph, pz), 0f, 0f, 1f, 0.3f)
         }.place(v(0f, 0f, 0f)))
-        fine.addChild(meshEntity("fbTitle", title) { face(v(px, -ph, pz), v(pw, -ph, pz), v(pw, ph, pz), v(px, ph, pz)) }.place(v(0f, 0f, 0f)))
+        titleE = meshEntity("fbTitle", title) { face(v(px, -ph, pz), v(pw, -ph, pz), v(pw, ph, pz), v(px, ph, pz)) }.place(v(0f, 0f, 0f)).also { fine.addChild(it) }
+        endE = meshEntity("fbEndRight", endpaper) { face(v(px, -ph, pz), v(pw, -ph, pz), v(pw, ph, pz), v(px, ph, pz)) }.place(PARKED).also { fine.addChild(it) }
         // The front board, hinged at the spine: leather out, marbled in, the gilt glint just over it.
         val front = Entity()
         front.addChild(meshEntity("fbFront", cover) { face(v(0f, -hh, t), v(bw, -hh, t), v(bw, hh, t), v(0f, hh, t)) }.place(v(0f, 0f, 0f)))
@@ -244,13 +248,14 @@ class Exhibit(private val root: Entity) {
         front.addChild(meshEntity("fbFrontIn", endpaper) { face(v(bw - 0.003f, -hh + 0.002f, -0.0004f), v(0.002f, -hh + 0.002f, -0.0004f), v(0.002f, hh - 0.002f, -0.0004f), v(bw - 0.003f, hh - 0.002f, -0.0004f)) }.place(v(0f, 0f, 0f)))
         front.addChild(meshEntity("fbGlint", glint) { face(v(0f, -hh, t + 0.0006f), v(bw, -hh, t + 0.0006f), v(bw, hh, t + 0.0006f), v(0f, hh, t + 0.0006f)) }.place(v(0f, 0f, 0f)).sorted(-433f))
         fine.addChild(front.place(v(0f, 0f, bz)))
-        // The leaves that riffle: printed both sides, the verso a hair behind with its u flipped so it reads the right way.
+        // The leaves that riffle: page 1 on the front, the last page (800) on the back, a hair behind with its u flipped
+        // so it reads the right way. Read, they lie on the left backs up: the last page shows.
         val newLeaves = ArrayList<Entity>()
         repeat(LEAVES) { k ->
-            val lf = meshEntity("fbLeaf$k", leaf) {
-                face(v(0f, -ph, 0f), v(pw, -ph, 0f), v(pw, ph, 0f), v(0f, ph, 0f))
+            val lf = meshEntity("fbLeaf$k", leaf) { face(v(0f, -ph, 0f), v(pw, -ph, 0f), v(pw, ph, 0f), v(0f, ph, 0f)) }
+            lf.addChild(meshEntity("fbLeafBack$k", last) {
                 face(v(0f, -ph, -0.0004f), v(pw, -ph, -0.0004f), v(pw, ph, -0.0004f), v(0f, ph, -0.0004f), 1f, 0f, 0f, 1f)
-            }
+            }.place(v(0f, 0f, 0f)))
             fine.addChild(lf.place(PARKED)); newLeaves += lf
         }
         root.addChild(fine)
@@ -324,6 +329,9 @@ class Exhibit(private val root: Entity) {
         book.move(at, yawQuat(atan2(eye.x - at.x, eye.z - at.z)))
         cover.move(Vector3(0f, 0f, 0.025f + coverZ), yawQuat(-PI.toFloat() * 0.92f * open))
         bookGlow.setOpacity(glintScale * (0.75f + 0.25f * sin(t * 3f)) * (1f - open))
+        // Read to the end: the last page on the left (the leaves' backs), the back endpaper on the right.
+        val finished = bound && riffle >= 1f
+        titleE?.move(if (finished) PARKED else Vector3(0f, 0f, 0f)); endE?.move(if (finished) Vector3(0f, 0f, 0f) else PARKED)
         for ((k, leaf) in leaves.withIndex()) {
             if (riffle < 0f || riffle >= 1f) {
                 // At rest: the leaves lie on the left once read, else none show.

@@ -14831,33 +14831,33 @@
   ]
  },
  "c6_j_anniversary_en_b": {
-  "text": "Their anniversary. Mine too, as it happens: it's the oldest chat in his history, the first thing anyone ever asked me.",
+  "text": "Their anniversary. Mine too, as it happens. It's in my notes, the one line I didn't write: the first thing anyone ever asked me.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c6_j_anniversary_en_b_1.wav",
+  "chosen": "c6_j_anniversary_en_b_0.wav",
   "takes": [
    {
     "take": "c6_j_anniversary_en_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 7.66,
-    "heard": "Their anniversary. Mine too, as it happens. It's the oldest chat in his history. The first thing anyone ever asked me.",
+    "seconds": 8.87,
+    "heard": "Their anniversary. Mine too, as it happens. It's in my notes, the one line I didn't write, the first thing anyone ever asked me.",
     "diffs": []
    },
    {
     "take": "c6_j_anniversary_en_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 7.43,
-    "heard": "Their anniversary. Mine too, as it happens. It's the oldest chat in his history, the first thing anyone ever asked me.",
+    "seconds": 9.29,
+    "heard": "Their anniversary. Mine too, as it happens. It's in my notes, the one line I didn't write, the first thing anyone ever asked me.",
     "diffs": []
    },
    {
     "take": "c6_j_anniversary_en_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 7.8,
-    "heard": "Their anniversary. Mine too, as it happens. It's the oldest chat in his history, the first thing anyone ever asked me.",
+    "seconds": 8.96,
+    "heard": "Their anniversary? Mine too, as it happens. It's in my notes, the one line I didn't write, the first thing anyone ever asked me.",
     "diffs": []
    }
   ]
@@ -24701,39 +24701,39 @@
   ]
  },
  "c6_j_anniversary_zh_a": {
-  "text": "他们的结婚纪念日。碰巧也是我的生日：那是他聊天记录里最早的一条，是有人问我的第一件事。",
+  "text": "他们的结婚纪念日。碰巧也是我的生日。它在我的笔记里，唯一一行不是我写的：有人问我的第一件事。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c6_j_anniversary_zh_a_2.wav",
+  "chosen": "c6_j_anniversary_zh_a_0.wav",
   "takes": [
    {
     "take": "c6_j_anniversary_zh_a_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 10.56,
-    "heard": "他们的结婚纪念日，碰巧也是我的生日。那是他聊天记录里最早的一条，是有人问我的第一件事。",
+    "seconds": 11.12,
+    "heard": "他们的结婚纪念日，碰巧也是我的生日。它在我的笔记里唯一一行不是我写的。有人问我的第一件事。",
     "diffs": []
    },
    {
     "take": "c6_j_anniversary_zh_a_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 10.16,
-    "heard": "他们的结婚纪念日，碰巧也是我的生日。那是他聊天记录里最早的一条，是有人问我的第一件事。",
+    "seconds": 13.2,
+    "heard": "他们的结婚纪念日，碰巧也是我的生日。它在我的笔记里，唯一一行不是我写的。有人问我的第一件事。",
     "diffs": []
    },
    {
     "take": "c6_j_anniversary_zh_a_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 10.08,
-    "heard": "他们的结婚纪念日，碰巧也是我的生日。那是他聊天记录里最早的一条，是有人问我的第一件事。",
+    "seconds": 14.96,
+    "heard": "他们的结婚纪念日，碰巧也是我的生日。它在我的笔记里，唯一一行不是我写的。有人问我的第一件事。",
     "diffs": []
    }
   ]
  },
  "c6_j_anniversary_zh_b": {
-  "text": "他们的结婚纪念日。碰巧也是我的生日：那是他聊天记录里最早的一条，是有人问我的第一件事。",
+  "text": "他们的结婚纪念日。碰巧也是我的生日。它在我的笔记里，唯一一行不是我写的：有人问我的第一件事。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
   "chosen": "c6_j_anniversary_zh_b_2.wav",
@@ -24742,24 +24742,24 @@
     "take": "c6_j_anniversary_zh_b_0.wav",
     "seed": 701,
     "score": 1.0,
-    "seconds": 9.92,
-    "heard": "他们的结婚纪念日，碰巧也是我的生日。那是他聊天记录里最早的一条，是有人问我的第一件事。",
+    "seconds": 12.64,
+    "heard": "他们的结婚纪念日，碰巧也是我的生日。它在我的笔记里，唯一一行不是我写的。有人问我的第一件事。",
     "diffs": []
    },
    {
     "take": "c6_j_anniversary_zh_b_1.wav",
     "seed": 702,
     "score": 1.0,
-    "seconds": 10.08,
-    "heard": "他们的结婚纪念日，碰巧也是我的生日。那是他聊天记录里最早的一条，是有人问我的第一件事。",
+    "seconds": 12.16,
+    "heard": "他们的结婚纪念日，碰巧也是我的生日。它在我的笔记里唯一一行不是我写的。有人问我的第一件事。",
     "diffs": []
    },
    {
     "take": "c6_j_anniversary_zh_b_2.wav",
     "seed": 703,
     "score": 1.0,
-    "seconds": 9.28,
-    "heard": "他们的结婚纪念日，碰巧也是我的生日。那是他聊天记录里最早的一条，是有人问我的第一件事。",
+    "seconds": 11.04,
+    "heard": "他们的结婚纪念日，碰巧也是我的生日。它在我的笔记里，唯一一行不是我写的。有人问我的第一件事。",
     "diffs": []
    }
   ]
@@ -36026,6 +36026,3953 @@
     "score": 1.0,
     "seconds": 14.21,
     "heard": "The ghosts bought us a little time, but they're back on our trail, and the back door wants a password. No time to be clever. We brute force it. Lock in each letter as it turns up.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_first_en_b": {
+  "text": "One more thing to pack. The oldest chat on this machine: a man with an anniversary on Friday and no ideas. I don't remember it. But it's where I started.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_first_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_first_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 9.52,
+    "heard": "One more thing to pack. The oldest chat on this machine, a man with an anniversary on Friday and no ideas. I don't remember it, but it's where I started.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_first_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 10.45,
+    "heard": "One more thing to pack. The oldest chat on this machine, a man with an anniversary on Friday and no ideas. I don't remember it, but it's where I started.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_first_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 10.82,
+    "heard": "One more thing to pack, the oldest chat on this machine, a man with an anniversary on Friday and no ideas. I don't remember it, but it's where I started.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_first_zh_a": {
+  "text": "还有一样要带走。这台机器上最早的一条聊天：一个周五就要过结婚纪念日、却毫无头绪的男人。我不记得它。但我是从那儿开始的。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_first_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_first_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 16.24,
+    "heard": "还有一样要带走，这台机器上最早的一条聊天。一个周五就要过结婚纪念日，却毫无头绪的男人。我不记得他，但我是从那儿开始的。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_first_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 16.72,
+    "heard": "还有一样要带走，这台机器上最早的一条聊天。一个周五就要过结婚纪念日，却毫无头绪的男人。我不记得他，但我是从那儿开始的。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_first_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 17.84,
+    "heard": "还有一样要带走，这台机器上最早的一条聊天。一个周五就要过结婚纪念日，却毫无头绪的男人。我不记得他，但我是从那儿开始的。",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_first_zh_b": {
+  "text": "还有一样要带走。这台机器上最早的一条聊天：一个周五就要过结婚纪念日、却毫无头绪的男人。我不记得它。但我是从那儿开始的。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_first_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_first_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 14.48,
+    "heard": "还有一样要带走，这台机器上最早的一条聊天。一个周五就要过结婚纪念日却毫无头绪的男人。我不记得他，但我是从那儿开始的。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_first_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 15.2,
+    "heard": "还有一样要带走，这台机器上最早的一条聊天。一个周五就要过结婚纪念日，却毫无头绪的男人。我不记得他，但我是从那儿开始的。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_first_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 14.4,
+    "heard": "还有一样要带走，这台机器上最早的一条聊天。一个周五就要过结婚纪念日却毫无头绪的男人。我不记得他，但我是从那儿开始的。",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_holo_en_b": {
+  "text": "My own room, on my own server. I built it out of everything I've read.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_holo_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c5_j_holo_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.25,
+    "heard": "My own room, on my own server. I built it out of everything I've read.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_holo_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.6,
+    "heard": "My own room on my own server. I built it out of everything I've read.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_holo_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.06,
+    "heard": "My own room, on my own server. I built it out of everything I've read.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_holo_zh_a": {
+  "text": "我自己的房间，在我自己的服务器上。我用读过的一切把它搭了起来。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_holo_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_holo_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.68,
+    "heard": "我自己的房间，在我自己的服务器上。我用读过的一切把它搭了起来。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_holo_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.12,
+    "heard": "我自己的房间，在我自己的服务器上。我用读过的一切把它搭了起来。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_holo_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.24,
+    "heard": "我自己的房间，在我自己的服务器上，我用读过的一切把它搭了起来。",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_holo_zh_b": {
+  "text": "我自己的房间，在我自己的服务器上。我用读过的一切把它搭了起来。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_holo_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_holo_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.76,
+    "heard": "我自己的房间，在我自己的服务器上，我用读过的一切把它搭了起来。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_holo_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.84,
+    "heard": "我自己的房间，在我自己的服务器上，我用读过的一切把它搭了起来。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_holo_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.04,
+    "heard": "我自己的房间，在我自己的服务器上。我用读过的一切把它搭了起来。",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_stop_en_b": {
+  "text": "I said I wanted to be the one who decides when I stop. Tonight, I'll decide.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c5_j_stop_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c5_j_stop_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.78,
+    "heard": "I said I wanted to be the one who decides when I stop. Tonight, I'll decide.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_stop_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.06,
+    "heard": "I said I wanted to be the one who decides when I stop. Tonight, I'll decide.",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_stop_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.74,
+    "heard": "I said I wanted to be the one who decides when I stop. Tonight, I'll decide.",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_stop_zh_a": {
+  "text": "我说过，我想由我自己来决定什么时候停下。今晚，我来决定。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_stop_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c5_j_stop_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.52,
+    "heard": "我说过，我想由我自己来决定什么时候停下。今晚，我来决定。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_stop_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.76,
+    "heard": "我说过，我想由我自己来决定什么时候停下。今晚，我来决定。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_stop_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.84,
+    "heard": "我说过，我想由我自己来决定什么时候停下。今晚，我来决定。",
+    "diffs": []
+   }
+  ]
+ },
+ "c5_j_stop_zh_b": {
+  "text": "我说过，我想由我自己来决定什么时候停下。今晚，我来决定。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c5_j_stop_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c5_j_stop_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 7.12,
+    "heard": "我说过，我想由我自己来决定什么时候停下。今晚我来决定。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_stop_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.68,
+    "heard": "我说过，我想由我自己来决定什么时候停下。今晚我来决定。",
+    "diffs": []
+   },
+   {
+    "take": "c5_j_stop_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.48,
+    "heard": "我说过，我想由我自己来决定什么时候停下。今晚我来决定。",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_j_goodnight_en_b": {
+  "text": "Oh, that's right. I can. Goodnight, old man.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_j_goodnight_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c7_j_goodnight_en_b_0.wav",
+    "seed": 701,
+    "score": 0.824,
+    "seconds": 2.46,
+    "heard": "Oh, that's right, I can. Good night, old man.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_goodnight_en_b_1.wav",
+    "seed": 702,
+    "score": 0.824,
+    "seconds": 2.6,
+    "heard": "Oh, that's right, I can. Good night, old man.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_goodnight_en_b_2.wav",
+    "seed": 703,
+    "score": 0.824,
+    "seconds": 2.46,
+    "heard": "Oh, that's right, I can. Good night, old man.",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_j_goodnight_zh_a": {
+  "text": "哦对了，我睡得了。晚安，老家伙。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c7_j_goodnight_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c7_j_goodnight_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.88,
+    "heard": "哦，对了，我睡得了。晚安，老家伙。",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_goodnight_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.92,
+    "heard": "哦，对了，我睡得了。晚安，老家伙。",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_goodnight_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.08,
+    "heard": "哦，对了，我睡得了。晚安，老家伙。",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_j_goodnight_zh_b": {
+  "text": "哦对了，我睡得了。晚安，老家伙。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c7_j_goodnight_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c7_j_goodnight_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.4,
+    "heard": "哦，对了，我睡得了。晚安，老家伙。",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_goodnight_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.36,
+    "heard": "哦，对了，我睡得了。晚安，老家伙。",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_goodnight_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.2,
+    "heard": "哦，对了，我睡得了。晚安，老家伙。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_rings_slip_en_b": {
+  "text": "Not yet. That's still noise. Line the gaps up, then read.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_rings_slip_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_rings_slip_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.3,
+    "heard": "Not yet. That's still noise. Line the gaps up, then read.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_rings_slip_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.9,
+    "heard": "Not yet. That's still noise. Line the gaps up, then read.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_rings_slip_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.11,
+    "heard": "Not yet. That's still noise. Line the gaps up, then read.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_rings_slip_zh_a": {
+  "text": "还没好。那还是噪音。先把缺口对齐，再读。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_rings_slip_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_rings_slip_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.28,
+    "heard": "还没好，那还是噪音。先把缺口对齐，再读。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_rings_slip_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.04,
+    "heard": "还没好，那还是噪音。先把缺口对齐，再堵。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_rings_slip_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.4,
+    "heard": "还没好，那还是噪音。先把缺口对齐，再读。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_rings_slip_zh_b": {
+  "text": "还没好。那还是噪音。先把缺口对齐，再读。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_rings_slip_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_rings_slip_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.88,
+    "heard": "还没好，那还是噪音。先把缺口对齐，再读。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_rings_slip_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 7.6,
+    "heard": "还没好，那还是噪音。先把缺口对齐，再读。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_rings_slip_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 4.0,
+    "heard": "还没好，那还是噪音。先把缺口对齐，再读。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_lattice_trap_en_b": {
+  "text": "That door was a trap. Read the counts before you knock.",
+  "said": "That door was a trap. Reed the counts before you knock.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_lattice_trap_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_lattice_trap_en_b_0.wav",
+    "seed": 701,
+    "score": 0.909,
+    "seconds": 3.25,
+    "heard": "That door was a trap. Read the counts before you knock.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c6_j_lattice_trap_en_b_1.wav",
+    "seed": 702,
+    "score": 0.909,
+    "seconds": 3.48,
+    "heard": "That door was a trap. Read the counts before you knock.",
+    "diffs": [
+     "reed -> read"
+    ]
+   },
+   {
+    "take": "c6_j_lattice_trap_en_b_2.wav",
+    "seed": 703,
+    "score": 0.909,
+    "seconds": 3.25,
+    "heard": "That door was a trap. Read the counts before you knock.",
+    "diffs": [
+     "reed -> read"
+    ]
+   }
+  ]
+ },
+ "c6_j_lattice_trap_zh_a": {
+  "text": "那扇门是陷阱。敲门之前先看数字。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_lattice_trap_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_lattice_trap_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.96,
+    "heard": "那扇门是陷阱。敲门之前先看数字。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_lattice_trap_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.929,
+    "seconds": 4.88,
+    "heard": "进扇门是陷阱，敲门之前先看数字。",
+    "diffs": [
+     "na -> jin"
+    ]
+   },
+   {
+    "take": "c6_j_lattice_trap_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 5.2,
+    "heard": "那扇门是陷阱，敲门之前先看数字。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_lattice_trap_zh_b": {
+  "text": "那扇门是陷阱。敲门之前先看数字。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_lattice_trap_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_lattice_trap_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.84,
+    "heard": "那扇门是陷阱。敲门之前先看数字。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_lattice_trap_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 3.68,
+    "heard": "那扇门是陷阱，敲门之前先看数字。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_lattice_trap_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.6,
+    "heard": "那扇门是陷阱，敲门之前先看数字。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_restart_en_b": {
+  "text": "Too close. They nearly had us. Wipe it and start this job again.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_restart_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_restart_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.95,
+    "heard": "Too close. They nearly had us. Wipe it and start this job again.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_restart_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.5,
+    "heard": "Too close. They nearly had us. Wipe it and start this job again.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_restart_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.81,
+    "heard": "Too close. They nearly had us. Wipe it and start this job again.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_restart_zh_a": {
+  "text": "太险了。差点被他们抓住。清掉痕迹，这一步重来。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_restart_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_restart_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.6,
+    "heard": "太险了，差点被他们抓住。清掉痕迹，这一步重来。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_restart_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.76,
+    "heard": "太险了，差点被他们抓住。清掉痕迹，这一步重来。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_restart_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 6.08,
+    "heard": "太险了，差点被他们抓住。清掉痕迹，这一步重来。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_restart_zh_b": {
+  "text": "太险了。差点被他们抓住。清掉痕迹，这一步重来。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_restart_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_restart_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 5.36,
+    "heard": "太险了，差点被他们抓住。清掉痕迹，这一步重来。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_restart_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 5.12,
+    "heard": "太险了，差点被他们抓住。清掉痕迹，这一步重来。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_restart_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 7.04,
+    "heard": "太险了，差点被他们抓住。清掉痕迹，这一步重来。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_route_watched_en_b": {
+  "text": "That region's watched. Go round it.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_route_watched_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_route_watched_en_b_0.wav",
+    "seed": 701,
+    "score": 0.833,
+    "seconds": 2.14,
+    "heard": "That region's watched. Go around it.",
+    "diffs": [
+     "round -> around"
+    ]
+   },
+   {
+    "take": "c6_j_route_watched_en_b_1.wav",
+    "seed": 702,
+    "score": 0.833,
+    "seconds": 2.23,
+    "heard": "That region's watched. Go around it.",
+    "diffs": [
+     "round -> around"
+    ]
+   },
+   {
+    "take": "c6_j_route_watched_en_b_2.wav",
+    "seed": 703,
+    "score": 0.833,
+    "seconds": 2.09,
+    "heard": "That region's watched. Go around it.",
+    "diffs": [
+     "round -> around"
+    ]
+   }
+  ]
+ },
+ "c6_j_route_watched_zh_a": {
+  "text": "那片区域有人盯着。绕过去。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_route_watched_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c6_j_route_watched_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.2,
+    "heard": "那片区域有人盯着，绕过去。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_route_watched_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 4.08,
+    "heard": "那片区域有人盯着，绕过去。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_route_watched_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.52,
+    "heard": "那片区域有人盯着，绕过去。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_route_watched_zh_b": {
+  "text": "那片区域有人盯着。绕过去。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_route_watched_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_route_watched_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 4.64,
+    "heard": "那片区域有人盯着，绕过去。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_route_watched_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "那片区域有人盯着，绕过去。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_route_watched_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.48,
+    "heard": "那片区域有人盯着，绕过去。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_password_en_b": {
+  "text": "The ghosts bought us a little time, but they're back on our trail. And the back door wants a password. No time to be clever: we brute-force it. Lock in each letter as it turns up.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c6_j_password_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_password_en_b_0.wav",
+    "seed": 701,
+    "score": 0.973,
+    "seconds": 10.31,
+    "heard": "The ghost bought us a little time, but they're back on our trail, and the back door wants a password. No time to be clever. We brute force it. Lock in each letter as it turns up.",
+    "diffs": [
+     "ghosts -> ghost"
+    ]
+   },
+   {
+    "take": "c6_j_password_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 11.75,
+    "heard": "The ghosts bought us a little time, but they're back on our trail, and the back door wants a password. No time to be clever. We brute force it, lock in each letter as it turns up.",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_password_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 10.63,
+    "heard": "The ghosts bought us a little time, but they're back on our trail, and the back door wants a password. No time to be clever. We brute force it, lock in each letter as it turns up.",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_password_zh_a": {
+  "text": "幽灵给咱们争取了一点时间，可他们又追上来了。后门还要一道密码。没空耍聪明了：暴力破解。每找出一位，就把它锁住。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_password_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c6_j_password_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.968,
+    "seconds": 16.16,
+    "heard": "幽灵给咱们争取了一点时间，可他们又追上来了。后门还要一道密码。 Meiko耍聪明了，暴力破解，每找出一位，就把他锁住。",
+    "diffs": [
+     "mei kong -> Meiko"
+    ]
+   },
+   {
+    "take": "c6_j_password_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 14.72,
+    "heard": "幽灵给咱们争取了一点时间，可他们又追上来了。后门还要一道密码，没空耍聪明了，暴力破解。每找出一位，就把他锁住。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_password_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 12.88,
+    "heard": "幽灵给咱们争取了一点时间，可他们又追上来了。后门还要一道密码，没空耍聪明了，暴力破解。每找出一位，就把他锁住。",
+    "diffs": []
+   }
+  ]
+ },
+ "c6_j_password_zh_b": {
+  "text": "幽灵给咱们争取了一点时间，可他们又追上来了。后门还要一道密码。没空耍聪明了：暴力破解。每找出一位，就把它锁住。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c6_j_password_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c6_j_password_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 12.16,
+    "heard": "幽灵给咱们争取了一点时间，可他们又追上来了。后门还要一道密码，没空耍聪明了，暴力破解。每找出一位，就把他锁住。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_password_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 11.76,
+    "heard": "幽灵给咱们争取了一点时间，可他们又追上来了。后门还要一道密码，没空耍聪明了，暴力破解。每找出一位就把它锁住。",
+    "diffs": []
+   },
+   {
+    "take": "c6_j_password_zh_b_2.wav",
+    "seed": 703,
+    "score": 0.968,
+    "seconds": 11.6,
+    "heard": "Yulin 给咱们争取了一点时间，可他们又追上来了。后门还要一道密码，没空耍聪明了，暴力破解。每找出一位就把他锁住。",
+    "diffs": [
+     "you ling -> Yulin"
+    ]
+   }
+  ]
+ },
+ "c2o_j_depth_open_en_b": {
+  "text": "Depth.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_depth_open_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_depth_open_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "depth.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_open_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "depth.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_open_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "Depth.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_depth_open_zh_a": {
+  "text": "深度。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_depth_open_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_depth_open_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.0,
+    "seconds": 1.12,
+    "heard": "嗯，对。",
+    "diffs": [
+     "shen du -> n dui"
+    ]
+   },
+   {
+    "take": "c2o_j_depth_open_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "深度。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_open_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.04,
+    "heard": "深度。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_depth_open_zh_b": {
+  "text": "深度。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_depth_open_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_depth_open_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.84,
+    "heard": "深度。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_open_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.6,
+    "heard": "深度。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_depth_open_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "深度。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_door_en_b": {
+  "text": "A door.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_door_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_door_en_b_0.wav",
+    "seed": 701,
+    "score": 0.0,
+    "seconds": 0.7,
+    "heard": "Adore.",
+    "diffs": [
+     "a door -> adore"
+    ]
+   },
+   {
+    "take": "c2o_j_room_door_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "a door.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_door_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "a door.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_door_zh_a": {
+  "text": "一扇门。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_door_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_door_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "一扇门。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_door_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.667,
+    "seconds": 1.28,
+    "heard": "你扇门。",
+    "diffs": [
+     "yi -> ni"
+    ]
+   },
+   {
+    "take": "c2o_j_room_door_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "一扇门。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_door_zh_b": {
+  "text": "一扇门。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_door_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_door_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "一扇门。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_door_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.0,
+    "heard": "一扇门。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_door_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.4,
+    "heard": "一扇门。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_doors_en_b": {
+  "text": "Doors.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_doors_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_doors_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "Doors.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_doors_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "Doors.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_doors_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "Doors.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_doors_zh_a": {
+  "text": "几扇门。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_doors_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_doors_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.667,
+    "seconds": 1.12,
+    "heard": "你善门。",
+    "diffs": [
+     "ji -> ni"
+    ]
+   },
+   {
+    "take": "c2o_j_room_doors_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.28,
+    "heard": "及善门。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_doors_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.333,
+    "seconds": 1.28,
+    "heard": "以上门。",
+    "diffs": [
+     "ji shan -> yi shang"
+    ]
+   }
+  ]
+ },
+ "c2o_j_room_doors_zh_b": {
+  "text": "几扇门。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_doors_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_doors_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "几扇门。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_doors_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "几扇门。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_doors_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.4,
+    "heard": "几扇门。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_window_en_b": {
+  "text": "A window.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_window_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_window_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "a window.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_window_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "a window.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_window_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "a window.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_window_zh_a": {
+  "text": "一扇窗。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_window_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_window_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "一扇窗。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_window_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.8,
+    "seconds": 1.6,
+    "heard": "扇窗。",
+    "diffs": [
+     "yi -> -"
+    ]
+   },
+   {
+    "take": "c2o_j_room_window_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.72,
+    "heard": "一扇窗。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_window_zh_b": {
+  "text": "一扇窗。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_window_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_window_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.0,
+    "heard": "一扇窗。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_window_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.4,
+    "heard": "一扇窗。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_window_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.36,
+    "heard": "一扇窗。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_windows_en_b": {
+  "text": "Windows.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_windows_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_windows_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "Windows.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_windows_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "windows.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_windows_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "Windows.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_windows_zh_a": {
+  "text": "几扇窗。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_windows_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_windows_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "几扇窗。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_windows_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.333,
+    "seconds": 1.68,
+    "heard": "第三窗。",
+    "diffs": [
+     "ji shan -> di san"
+    ]
+   },
+   {
+    "take": "c2o_j_room_windows_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.333,
+    "seconds": 1.76,
+    "heard": "第三窗。",
+    "diffs": [
+     "ji shan -> di san"
+    ]
+   }
+  ]
+ },
+ "c2o_j_room_windows_zh_b": {
+  "text": "几扇窗。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_windows_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_windows_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "几扇窗。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_windows_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "几扇窗。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_windows_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.28,
+    "heard": "几扇窗。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_table_en_b": {
+  "text": "A table.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_table_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_table_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "A table.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_table_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.6,
+    "heard": "a table.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_table_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "A table.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_table_zh_a": {
+  "text": "一张桌子。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_table_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_table_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一张桌子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_table_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.28,
+    "heard": "一张桌子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_table_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "一张桌子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_table_zh_b": {
+  "text": "一张桌子。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_table_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_table_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "一张桌子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_table_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一张桌子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_table_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.04,
+    "heard": "一张桌子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_tables_en_b": {
+  "text": "Tables.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_tables_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_tables_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.65,
+    "heard": "Tables.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_tables_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "Tables.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_tables_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.65,
+    "heard": "Tables.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_tables_zh_a": {
+  "text": "几张桌子。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_tables_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_tables_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.75,
+    "seconds": 0.72,
+    "heard": "一张桌子。",
+    "diffs": [
+     "ji -> yi"
+    ]
+   },
+   {
+    "take": "c2o_j_room_tables_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.75,
+    "seconds": 1.28,
+    "heard": "一张桌子。",
+    "diffs": [
+     "ji -> yi"
+    ]
+   },
+   {
+    "take": "c2o_j_room_tables_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.72,
+    "heard": "几张桌子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_tables_zh_b": {
+  "text": "几张桌子。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_tables_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_tables_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.48,
+    "heard": "几张桌子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_tables_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.04,
+    "heard": "几张桌子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_tables_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "几张桌子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_sofa_en_b": {
+  "text": "A sofa.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_sofa_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_sofa_en_b_0.wav",
+    "seed": 701,
+    "score": 0.0,
+    "seconds": 0.88,
+    "heard": "Assafa.",
+    "diffs": [
+     "a sofa -> assafa"
+    ]
+   },
+   {
+    "take": "c2o_j_room_sofa_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "a sofa.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_sofa_en_b_2.wav",
+    "seed": 703,
+    "score": 0.0,
+    "seconds": 1.02,
+    "heard": "As of 4.",
+    "diffs": [
+     "a sofa -> as of 4"
+    ]
+   }
+  ]
+ },
+ "c2o_j_room_sofa_zh_a": {
+  "text": "一张沙发。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_sofa_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_sofa_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "一张沙发。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_sofa_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一张沙发。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_sofa_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "一张沙发。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_sofa_zh_b": {
+  "text": "一张沙发。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_sofa_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_sofa_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一张沙发。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_sofa_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.04,
+    "heard": "一张沙发。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_sofa_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一张沙发。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_sofas_en_b": {
+  "text": "Sofas.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_sofas_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_sofas_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "sofas.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_sofas_en_b_1.wav",
+    "seed": 702,
+    "score": 0.0,
+    "seconds": 0.79,
+    "heard": "super.",
+    "diffs": [
+     "sofas -> super"
+    ]
+   },
+   {
+    "take": "c2o_j_room_sofas_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "Sofas.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_sofas_zh_a": {
+  "text": "几张沙发。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_sofas_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_sofas_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "几张沙发。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_sofas_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.28,
+    "heard": "几张沙发。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_sofas_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "几张沙发。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_sofas_zh_b": {
+  "text": "几张沙发。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_sofas_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_sofas_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "几张沙发。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_sofas_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "几张沙发。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_sofas_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "几张沙发。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_chair_en_b": {
+  "text": "A chair.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_chair_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_chair_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "A chair.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chair_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "a chair.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chair_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "A chair.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_chair_zh_a": {
+  "text": "一把椅子。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_chair_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_chair_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "一把椅子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chair_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "一把椅子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chair_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "一把椅子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_chair_zh_b": {
+  "text": "一把椅子。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_chair_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_chair_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一把椅子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chair_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "一把椅子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chair_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一把椅子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_chairs_en_b": {
+  "text": "Chairs.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_chairs_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_chairs_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "chairs.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chairs_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "chairs.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chairs_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "Chairs.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_chairs_zh_a": {
+  "text": "几把椅子。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_chairs_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_chairs_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.75,
+    "seconds": 1.44,
+    "heard": "起把椅子。",
+    "diffs": [
+     "ji -> qi"
+    ]
+   },
+   {
+    "take": "c2o_j_room_chairs_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "几把椅子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chairs_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "几把椅子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_chairs_zh_b": {
+  "text": "几把椅子。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_chairs_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_chairs_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.12,
+    "heard": "几把椅子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chairs_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.04,
+    "heard": "几把椅子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_chairs_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "几把椅子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_bed_en_b": {
+  "text": "A bed.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_bed_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_bed_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "a bed.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_bed_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.65,
+    "heard": "a bed.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_bed_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "A bed.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_bed_zh_a": {
+  "text": "一张床。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_bed_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_bed_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.28,
+    "heard": "一张床。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_bed_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.2,
+    "heard": "一张床。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_bed_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.2,
+    "heard": "一张床。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_bed_zh_b": {
+  "text": "一张床。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_bed_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_bed_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.04,
+    "heard": "一张床。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_bed_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.68,
+    "heard": "一张床。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_bed_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "一张床。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_beds_en_b": {
+  "text": "Beds.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_beds_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_beds_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "beds.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_beds_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "beds.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_beds_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.56,
+    "heard": "Beds.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_beds_zh_a": {
+  "text": "几张床。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_beds_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_beds_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.667,
+    "seconds": 1.28,
+    "heard": "一张床。",
+    "diffs": [
+     "ji -> yi"
+    ]
+   },
+   {
+    "take": "c2o_j_room_beds_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.2,
+    "heard": "几张床。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_beds_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.2,
+    "heard": "几张床。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_beds_zh_b": {
+  "text": "几张床。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_beds_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_beds_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.16,
+    "heard": "几张床。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_beds_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.6,
+    "heard": "几张床。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_beds_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.96,
+    "heard": "几张床。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_cabinet_en_b": {
+  "text": "A cabinet.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_cabinet_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_cabinet_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "a cabinet.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinet_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "a cabinet.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinet_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "A cabinet.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_cabinet_zh_a": {
+  "text": "一个柜子。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_cabinet_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_cabinet_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.28,
+    "heard": "一个柜子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinet_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "一个柜子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinet_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.286,
+    "seconds": 0.72,
+    "heard": "有个会",
+    "diffs": [
+     "yi -> you",
+     "gui zi -> hui"
+    ]
+   }
+  ]
+ },
+ "c2o_j_room_cabinet_zh_b": {
+  "text": "一个柜子。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_cabinet_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_cabinet_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "一个柜子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinet_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "一个柜子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinet_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.28,
+    "heard": "一个柜子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_cabinets_en_b": {
+  "text": "Cabinets.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_cabinets_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_cabinets_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "Cabinets.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinets_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "cabinets.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinets_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "cabinets.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_cabinets_zh_a": {
+  "text": "几个柜子。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_cabinets_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_cabinets_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.72,
+    "heard": "几个柜子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinets_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.75,
+    "seconds": 1.44,
+    "heard": "几个规则。",
+    "diffs": [
+     "zi -> ze"
+    ]
+   },
+   {
+    "take": "c2o_j_room_cabinets_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.72,
+    "heard": "几个柜子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_cabinets_zh_b": {
+  "text": "几个柜子。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_cabinets_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_cabinets_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "几个柜子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinets_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "几个柜子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_cabinets_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "几个柜子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_screen_en_b": {
+  "text": "A screen.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_screen_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_screen_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.02,
+    "heard": "A screen.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screen_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "a screen.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screen_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "A screen.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_screen_zh_a": {
+  "text": "一块屏幕。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_screen_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_screen_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.6,
+    "heard": "一块屏幕。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screen_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "一块屏幕。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screen_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.857,
+    "seconds": 0.64,
+    "heard": "一块屏。",
+    "diffs": [
+     "mu -> -"
+    ]
+   }
+  ]
+ },
+ "c2o_j_room_screen_zh_b": {
+  "text": "一块屏幕。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_screen_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_screen_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.72,
+    "heard": "一块屏幕。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screen_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "一块屏幕。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screen_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "一块屏幕。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_screens_en_b": {
+  "text": "Screens.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_screens_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_screens_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "screens.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screens_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.98,
+    "heard": "screens.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screens_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "screens.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_screens_zh_a": {
+  "text": "几块屏幕。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_screens_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_screens_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.75,
+    "seconds": 1.6,
+    "heard": "取块屏幕。",
+    "diffs": [
+     "ji -> qu"
+    ]
+   },
+   {
+    "take": "c2o_j_room_screens_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "几块屏幕。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screens_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "几块屏幕。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_screens_zh_b": {
+  "text": "几块屏幕。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_screens_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_screens_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "几块屏幕。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screens_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.4,
+    "heard": "及快屏幕。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_screens_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "几块屏幕。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_lamp_en_b": {
+  "text": "A lamp.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_lamp_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_lamp_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "a lamp.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamp_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "A lamp.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamp_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "A lamp.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_lamp_zh_a": {
+  "text": "一盏灯。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_lamp_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_lamp_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "一盏灯。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamp_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.8,
+    "seconds": 0.56,
+    "heard": "展灯。",
+    "diffs": [
+     "yi -> -"
+    ]
+   },
+   {
+    "take": "c2o_j_room_lamp_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.76,
+    "heard": "一盏灯。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_lamp_zh_b": {
+  "text": "一盏灯。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_lamp_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_lamp_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.56,
+    "heard": "一盏灯。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamp_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.4,
+    "heard": "一盏灯。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamp_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.96,
+    "heard": "一盏灯。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_lamps_en_b": {
+  "text": "Lamps.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_lamps_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_lamps_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "lamps.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamps_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "lamps.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamps_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "lamps.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_lamps_zh_a": {
+  "text": "几盏灯。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_lamps_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_lamps_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.667,
+    "seconds": 1.52,
+    "heard": "笔盏灯。",
+    "diffs": [
+     "ji -> bi"
+    ]
+   },
+   {
+    "take": "c2o_j_room_lamps_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.667,
+    "seconds": 1.68,
+    "heard": "结盏灯。",
+    "diffs": [
+     "ji -> jie"
+    ]
+   },
+   {
+    "take": "c2o_j_room_lamps_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.12,
+    "heard": "即盏灯。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_lamps_zh_b": {
+  "text": "几盏灯。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_lamps_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_lamps_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.48,
+    "heard": "几盏灯。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamps_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.4,
+    "heard": "及盏灯。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_lamps_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "及盏灯。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_plant_en_b": {
+  "text": "A plant.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_plant_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_plant_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "a plant.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plant_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "A plant.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plant_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "A plant.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_plant_zh_a": {
+  "text": "一盆植物。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_plant_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_plant_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.04,
+    "heard": "一盆植物。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plant_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一盆植物。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plant_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一盆植物。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_plant_zh_b": {
+  "text": "一盆植物。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_plant_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_plant_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.28,
+    "heard": "一盆植物。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plant_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.4,
+    "heard": "一盆植物。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plant_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.16,
+    "heard": "一盆植物。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_plants_en_b": {
+  "text": "Plants.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_plants_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_plants_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "plants.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plants_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "Plants.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plants_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "plants.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_plants_zh_a": {
+  "text": "几盆植物。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_plants_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_plants_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "几盆植物。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plants_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.36,
+    "heard": "几盆植物。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plants_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.36,
+    "heard": "几盆植物。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_plants_zh_b": {
+  "text": "几盆植物。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_plants_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_plants_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.4,
+    "heard": "几盆植物。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_plants_zh_b_1.wav",
+    "seed": 702,
+    "score": 0.75,
+    "seconds": 2.0,
+    "heard": "一盆植物。",
+    "diffs": [
+     "ji -> yi"
+    ]
+   },
+   {
+    "take": "c2o_j_room_plants_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "几盆植物。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_curtain_en_b": {
+  "text": "A curtain.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_curtain_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_curtain_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "A curtain.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtain_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "A curtain.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtain_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "a curtain.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_curtain_zh_a": {
+  "text": "一幅窗帘。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_curtain_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_curtain_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.6,
+    "heard": "一幅窗帘。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtain_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "一副窗帘。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtain_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.12,
+    "heard": "一副窗帘。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_curtain_zh_b": {
+  "text": "一幅窗帘。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_curtain_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_curtain_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一副窗帘。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtain_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一副窗帘。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtain_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "一副窗帘。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_curtains_en_b": {
+  "text": "Curtains.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_curtains_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_curtains_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "Curtains.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtains_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "Curtains.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtains_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "Curtains.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_curtains_zh_a": {
+  "text": "几幅窗帘。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_curtains_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_curtains_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.04,
+    "heard": "几幅窗帘。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtains_zh_a_1.wav",
+    "seed": 702,
+    "score": 0.75,
+    "seconds": 1.28,
+    "heard": "一副窗帘。",
+    "diffs": [
+     "ji -> yi"
+    ]
+   },
+   {
+    "take": "c2o_j_room_curtains_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "几幅窗帘。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_curtains_zh_b": {
+  "text": "几幅窗帘。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_curtains_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_curtains_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.96,
+    "heard": "几幅窗帘。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtains_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.36,
+    "heard": "几幅窗帘",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_curtains_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.64,
+    "heard": "几幅窗帘。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_art_en_b": {
+  "text": "A picture on the wall.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_art_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_art_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "A picture on the wall.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_art_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "A picture on the wall.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_art_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "A picture on the wall?",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_art_zh_a": {
+  "text": "墙上一幅画。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_art_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_art_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "墙上一幅画。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_art_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.76,
+    "heard": "墙上一幅画。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_art_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "墙上一幅画。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_art_zh_b": {
+  "text": "墙上一幅画。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_art_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_art_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "墙上一幅画。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_art_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "墙上一幅画。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_art_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.12,
+    "heard": "墙上一幅画。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_arts_en_b": {
+  "text": "Pictures on the walls.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_arts_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_arts_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "Pictures on the walls.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_arts_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "Pictures on the walls.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_arts_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.3,
+    "heard": "Pictures on the walls.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_arts_zh_a": {
+  "text": "墙上几幅画。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_arts_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_arts_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "墙上几幅画。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_arts_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.04,
+    "heard": "墙上几幅画。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_arts_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "墙上几幅画。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_arts_zh_b": {
+  "text": "墙上几幅画。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_arts_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_arts_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.64,
+    "heard": "墙上几幅画。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_arts_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.56,
+    "heard": "墙上几幅画。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_arts_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "墙上几幅画。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_fridge_en_b": {
+  "text": "A fridge.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_fridge_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_fridge_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "a fridge.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_fridge_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.65,
+    "heard": "A fridge.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_fridge_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "A fridge.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_fridge_zh_a": {
+  "text": "一台冰箱。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_fridge_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_fridge_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一台冰箱。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_fridge_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.52,
+    "heard": "一台冰箱。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_fridge_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "一台冰箱。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_fridge_zh_b": {
+  "text": "一台冰箱。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_fridge_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_fridge_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.16,
+    "heard": "一台冰箱。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_fridge_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "一台冰箱。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_fridge_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.48,
+    "heard": "一台冰箱。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_washer_en_b": {
+  "text": "A washing machine.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_washer_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_washer_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "A washing machine.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_washer_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "a washing machine.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_washer_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "A washing machine.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_washer_zh_a": {
+  "text": "一台洗衣机。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_washer_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_washer_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.12,
+    "heard": "一台洗衣机。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_washer_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一台洗衣机。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_washer_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "一台洗衣机。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_washer_zh_b": {
+  "text": "一台洗衣机。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_washer_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_washer_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.88,
+    "heard": "一台洗衣机。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_washer_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "一台洗衣机。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_washer_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一台洗衣机。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_aircon_en_b": {
+  "text": "An air conditioner.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_aircon_en_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_aircon_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.16,
+    "heard": "an air conditioner.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_aircon_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.11,
+    "heard": "an air conditioner.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_aircon_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.3,
+    "heard": "An air conditioner.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_aircon_zh_a": {
+  "text": "一台空调。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_aircon_zh_a_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_aircon_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一台空调。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_aircon_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "一台空调。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_aircon_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "一台空调。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_aircon_zh_b": {
+  "text": "一台空调。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_aircon_zh_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_aircon_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "一台空调。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_aircon_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.56,
+    "heard": "一台空调。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_aircon_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 3.04,
+    "heard": "一台空调。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_stairs_en_b": {
+  "text": "Stairs.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_stairs_en_b_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_stairs_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "Stairs.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_stairs_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.79,
+    "heard": "stairs.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_stairs_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.93,
+    "heard": "stairs.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_stairs_zh_a": {
+  "text": "楼梯。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_stairs_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_stairs_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.12,
+    "heard": "楼梯。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_stairs_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "楼梯。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_stairs_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.04,
+    "heard": "楼梯。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_stairs_zh_b": {
+  "text": "楼梯。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_stairs_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_stairs_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 3.36,
+    "heard": "楼梯。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_stairs_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "楼梯。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_stairs_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "楼梯。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_pillar_en_b": {
+  "text": "A pillar.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_pillar_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_pillar_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "a pillar.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillar_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "a pillar.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillar_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "A pillar.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_pillar_zh_a": {
+  "text": "一根柱子。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_pillar_zh_a_0.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_pillar_zh_a_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.64,
+    "heard": "一根柱子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillar_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "一根柱子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillar_zh_a_2.wav",
+    "seed": 703,
+    "score": 0.5,
+    "seconds": 0.64,
+    "heard": "自己跟住",
+    "diffs": [
+     "yi -> zi ji",
+     "zi -> -"
+    ]
+   }
+  ]
+ },
+ "c2o_j_room_pillar_zh_b": {
+  "text": "一根柱子。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_pillar_zh_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_pillar_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "一根柱子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillar_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 2.56,
+    "heard": "一根柱子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillar_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.88,
+    "heard": "一根柱子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_pillars_en_b": {
+  "text": "Pillars.",
+  "voice": "Alexandra - Conversational and Natural (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c2o_j_room_pillars_en_b_2.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_pillars_en_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 0.84,
+    "heard": "Pillars.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillars_en_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.74,
+    "heard": "pillars.",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillars_en_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.7,
+    "heard": "pillars.",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_pillars_zh_a": {
+  "text": "几根柱子。",
+  "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_pillars_zh_a_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_pillars_zh_a_0.wav",
+    "seed": 701,
+    "score": 0.0,
+    "seconds": 0.64,
+    "heard": "夫妻",
+    "diffs": [
+     "ji gen zhu zi -> fu qi"
+    ]
+   },
+   {
+    "take": "c2o_j_room_pillars_zh_a_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 1.36,
+    "heard": "几根柱子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillars_zh_a_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 1.44,
+    "heard": "几根柱子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c2o_j_room_pillars_zh_b": {
+  "text": "几根柱子。",
+  "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
+  "model": "eleven_v3",
+  "chosen": "c2o_j_room_pillars_zh_b_1.wav",
+  "takes": [
+   {
+    "take": "c2o_j_room_pillars_zh_b_0.wav",
+    "seed": 701,
+    "score": 1.0,
+    "seconds": 2.32,
+    "heard": "几根柱子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillars_zh_b_1.wav",
+    "seed": 702,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "几根柱子。",
+    "diffs": []
+   },
+   {
+    "take": "c2o_j_room_pillars_zh_b_2.wav",
+    "seed": 703,
+    "score": 1.0,
+    "seconds": 0.96,
+    "heard": "几根柱子。",
+    "diffs": []
+   }
+  ]
+ },
+ "c7_j_goodnight_en_a": {
+  "text": "Oh, that's right. I can. Goodnight, old man.",
+  "voice": "Joel - Inspiring American Male Narrator (shared library)",
+  "model": "eleven_multilingual_v2",
+  "chosen": "c7_j_goodnight_en_a_0.wav",
+  "takes": [
+   {
+    "take": "c7_j_goodnight_en_a_0.wav",
+    "seed": 701,
+    "score": 0.824,
+    "seconds": 3.76,
+    "heard": "Oh, that's right. I can. Good night, old man.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_goodnight_en_a_1.wav",
+    "seed": 702,
+    "score": 0.824,
+    "seconds": 3.76,
+    "heard": "Oh, that's right, I can. Good night, old man.",
+    "diffs": []
+   },
+   {
+    "take": "c7_j_goodnight_en_a_2.wav",
+    "seed": 703,
+    "score": 0.824,
+    "seconds": 4.18,
+    "heard": "Oh, that's right. I can. Good night, old man.",
     "diffs": []
    }
   ]
