@@ -108,6 +108,8 @@ class Board(private val root: Entity) {
     private lateinit var inkMat: UnlitMaterial
     /** The library as lit solids: book blocks (one PBR material per spine colour) and wooden boards. */
     private val spinePbr = ArrayList<PhysicallyBasedMaterial>()
+    /** The titles on the spines, gilt ([Spines]): brighter as the essay fills. */
+    private var titleMat: UnlitMaterial? = null
     /** The reading room's warm light overhead, in the scene only while the shelves are up. */
     private var readingLight: Entity? = null
     // Noir.
@@ -218,6 +220,12 @@ class Board(private val root: Entity) {
             if (bottom) face(c - hh - hd, hw, hd)
         }
         val rnd = Random(11)
+        // Real titles on the spines, gilt, in no order a neighbour would repeat.
+        val gilt = glow(GILT, 0.55f).apply { setApplyToneMapping(false) }
+        titleMat = gilt
+        Spines.onTexture { tex -> runCatching { gilt.setBaseColorTexture(tex) } }
+        val order = Spines.TITLES.indices.shuffled(Random(23))
+        var titleNo = 0
         val r = 1.32f
         val from = Math.toRadians(30.0).toFloat(); val to = Math.toRadians(330.0).toFloat()
         fun at(a: Float, y: Float) = Vector3(sin(a) * r, y, -cos(a) * r)
@@ -232,6 +240,7 @@ class Board(private val root: Entity) {
             // back (the emulator drew nothing there), as if culled by a wrong bounding box.
             val books = List(SPINE_RGB.size) { MeshBuilder() }
             val wood = MeshBuilder()
+            val titles = MeshBuilder()
             val tall = SHELF_ROWS * 0.36f + 0.2f
             for (edge in listOf(c0, c1)) {
                 val along = UP.cross(inward(edge)).normalized()
@@ -270,12 +279,19 @@ class Board(private val root: Entity) {
                     val along = UP.cross(inward(mid)).normalized()
                     val k = rnd.nextInt(books.size)
                     // Set back a little from the board's edge, some further than others, as books stand.
-                    block(books[k], at(mid, y0 + h / 2) - inward(mid) * (0.008f + rnd.nextFloat() * 0.02f), along, inward(mid), w * 0.9f, h, 0.15f + rnd.nextFloat() * 0.04f)
+                    val front = at(mid, y0 + h / 2) - inward(mid) * (0.008f + rnd.nextFloat() * 0.02f)
+                    block(books[k], front, along, inward(mid), w * 0.9f, h, 0.15f + rnd.nextFloat() * 0.04f)
+                    // Its title down the spine, read with the head tipped right; a little above the middle, as gilt is.
+                    val across = w * 0.62f
+                    val length = minOf(across * Spines.ASPECT, h * 0.78f)
+                    titles.label(front + inward(mid) * 0.0012f + UP * (h * 0.04f), UP * -1f, along, length, across,
+                        Spines.uv(order[titleNo++ % order.size]))
                     a += da * if (rnd.nextFloat() < 0.04f) 6f else 1.04f
                 }
             }
             for ((i, b) in books.withIndex()) if (!b.isEmpty) shelves += meshEntity("case${case}books$i", spinePbr[i], b).sorted(-445f)
             shelves += meshEntity("case${case}wood", woodPbr, wood).sorted(-446f)
+            if (!titles.isEmpty) shelves += meshEntity("case${case}titles", gilt, titles).sorted(-444f)
             case++
             c0 = c1
         }
@@ -793,6 +809,7 @@ class Board(private val root: Entity) {
             for ((i, m) in spineMats.withIndex()) m.setBaseColor(mix(GREYS[i], SPINE_RGB[i], progress))
             // Cloth colours are darker than the flat drawing's, which glowed: lit, the full colour reads too bright.
             for ((i, m) in spinePbr.withIndex()) m.setBaseColor(mix(GREYS[i], SPINE_RGB[i], progress).let { Color4(it.red * 0.7f, it.green * 0.7f, it.blue * 0.7f, 1f) })
+            titleMat?.setOpacity(0.55f + 0.4f * progress)
         }
 
         // The slot under the piece being carried lights up, with a tick as it lights.
@@ -1047,6 +1064,8 @@ class Board(private val root: Entity) {
         /** Shelves per bookcase: they rise past a room's ceiling. */
         const val SHELF_ROWS = 9
         private val PUDDLE = Color4(0.42f, 0.42f, 0.44f, 1f)
+        /** The spines' gold lettering. */
+        private val GILT = Color4(0.93f, 0.78f, 0.47f, 1f)
         const val MAX_PIECES = 10
         /** The noir light table's ends (x) and its front and back edges (z), m from the desk's origin. */
         const val LIGHT_X0 = -0.58f
