@@ -714,6 +714,21 @@ object Game {
     /** Set by the scene: a catch or a honeypot discharges at that node. */
     var onCaught: ((String) -> Unit)? = null
 
+    /** The player has been shown all round the room since the app started (chapters 1 and 6 do it themselves). */
+    private var lookedRound = false
+    /** Testing: a "noscan" file plays the look round as if no wall were known. */
+    private var noScan = false
+
+    /**
+     * Whether to show the player round the room now (owner, 19 Dec): a game started straight at a chapter with no full
+     * look round of its own leaves the headset knowing only what is ahead. Due as the room first comes up, when fewer than
+     * three walls are known; once a session, and never when the room's permission was refused ([walls] below 0).
+     */
+    private fun lookRoundDue(ch: Chapter, d: Director): Boolean =
+        !lookedRound && !encorePlaying && !outsideOnly && ch.number != 1 && ch.number != 6 &&
+            (d.look == Look.CIRCUITS || d.look == Look.LIT) &&
+            (noScan || (walls >= 0 && com.jamesashley.agentjones.scene.RoomFit.walls.size < 3))
+
     private suspend fun play() {
         while (true) {
             val next = if (encorePlaying) com.jamesashley.agentjones.core.ChapterSeven.encore else chapter
@@ -744,6 +759,11 @@ object Game {
             hold(500)
             while (!d.finished) {
                 whilePaused()
+                if (d.current != null && lookRoundDue(ch, d)) {
+                    lookedRound = true
+                    Log.i(TAG, "look round: ${com.jamesashley.agentjones.scene.RoomFit.walls.size} walls known in chapter ${ch.number}; showing the room first")
+                    d.interject(com.jamesashley.agentjones.core.ChapterSix.lookRound)
+                }
                 val b = d.current ?: break
                 tick++
                 when (b) {
@@ -977,6 +997,7 @@ object Game {
                         }
                         // Back ahead, he returns to his place beside the player's face.
                         if (b.toward == com.jamesashley.agentjones.core.Side.AHEAD) { turning = null; tesseract = false }
+                        if (b.toward == com.jamesashley.agentjones.core.Side.BEHIND) lookedRound = true
                         d.done()
                     }
                     else -> d.done()
@@ -1265,6 +1286,7 @@ object Game {
         manualTess = context.getExternalFilesDir(null)?.resolve("manualtess")?.exists() == true
         oldRumours = context.getExternalFilesDir(null)?.resolve("oldrumours")?.exists() == true
         wallRumours = context.getExternalFilesDir(null)?.resolve("wallrumours")?.exists() == true
+        noScan = context.getExternalFilesDir(null)?.resolve("noscan")?.exists() == true
         fakeRoom = context.getExternalFilesDir(null)?.resolve("fakeroom")?.exists() == true
         fakeMove = context.getExternalFilesDir(null)?.resolve("fakemove")?.exists() == true
         fakeStairs = context.getExternalFilesDir(null)?.resolve("fakestairs")?.exists() == true

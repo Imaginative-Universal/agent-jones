@@ -614,6 +614,17 @@ class DirectorTest {
         assertTrue(q.burned.isEmpty())
     }
 
+    @Test fun aLookRoundGoesInFrontAndTheChapterCarriesOn() {
+        for (ch in Chapters.all.filter { it.number in setOf(2, 3, 4, 5, 7) }) {
+            val d = Director(ch)
+            while (d.look != Look.CIRCUITS && d.look != Look.LIT) d.done()
+            val next = d.current; val look = d.look
+            d.interject(ChapterSix.lookRound)
+            for (b in ChapterSix.lookRound) { assertTrue("chapter ${ch.number}", d.current === b); assertEquals(look, d.look); d.done() }
+            assertTrue("chapter ${ch.number} carries on", d.current === next)
+        }
+    }
+
     @Test fun ghostsGoByHandOrAtTheLastMomentAndCannotBeLost() {
         val g = Puzzle.Ghosts(listOf("a", "b", "c", "d"))
         val left = Play(g)

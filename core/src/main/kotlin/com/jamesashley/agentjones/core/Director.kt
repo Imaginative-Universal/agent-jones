@@ -81,6 +81,9 @@ class Director(chapter: Chapter, tools: Set<Tool> = emptySet(), marks: Set<Strin
         version++
     }
 
+    /** Plays [beats] before whatever comes next; the script then carries on where it was. */
+    fun interject(beats: List<Beat>) { current; beats.asReversed().forEach { queue.addFirst(it) }; version++ }
+
     /** The player dropped [option] into the reply of the current pick. Returns true if it was taken. */
     fun pick(option: Option): Boolean {
         if (current is Beat.Talk) return talkReply(option)

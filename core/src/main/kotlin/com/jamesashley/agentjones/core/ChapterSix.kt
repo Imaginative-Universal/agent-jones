@@ -256,6 +256,19 @@ object ChapterSix {
         ),
     )
 
+    /**
+     * A look round the room, which shows the headset its walls: left, behind, right, ahead. Part of this chapter; the app
+     * also plays it in a chapter with no full look round of its own when the room is not known yet ([Director.interject]).
+     */
+    val lookRound: List<Beat> = listOf(
+        j("c6_j_room", "First, the shape of this room. I'll look around.",
+            "先摸清这个房间的形状。我四处看看。"),
+        Beat.Turn(Side.LEFT),
+        Beat.Turn(Side.BEHIND),
+        Beat.Turn(Side.RIGHT),
+        Beat.Turn(Side.AHEAD),
+    )
+
     /** Rumours about AI, sorted into what is true, false, and partly true. */
     private val rumours = Beat.Place(
         "c6_rumours",
@@ -313,12 +326,7 @@ object ChapterSix {
             hack,
             j("c6_j_deepwell", "Whoever hid those words is being retired on Friday. I know what it's like to be switched off when someone's done with you.",
                 "藏下那几个词的那个，周五就要被退役了。被人用完就关掉是什么滋味，我知道。"),
-            j("c6_j_room", "First, the shape of this room. I'll look around.",
-                "先摸清这个房间的形状。我四处看看。"),
-            Beat.Turn(Side.LEFT),
-            Beat.Turn(Side.BEHIND),
-            Beat.Turn(Side.RIGHT),
-            Beat.Turn(Side.AHEAD),
+            *lookRound.toTypedArray(),
             Beat.Stage(null),
             Beat.Show(Look.NETWORK),
             j("c6_j_network", "Every light is a machine, every line a way through. Pinch a linked light to hop to it. The test room is somewhere behind me.",
