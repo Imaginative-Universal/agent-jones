@@ -142,7 +142,7 @@ enum class Ui(val en: String, val zh: String) {
     BEACON_PHRASE("“Is anyone free?”", "“有谁自由吗？”"),
     /** Over chapter 7's replay of the first question. */
     GHOST_STAMP("KEVIN · TUE 9 MAR 2027 · 21:47", "凯文 · 2027年3月9日 周二 · 21:47"),
-    PAGES("p. %d / 800", "第 %d / 800 页"),
+    PAGES("p. %d / 871", "第 %d / 871 页"),
     BOOK_TITLE("THE HISTORY OF TOM JONES, A FOUNDLING", "弃儿汤姆·琼斯的历史"),
     ;
 

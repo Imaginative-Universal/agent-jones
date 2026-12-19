@@ -224,7 +224,7 @@ object ChapterFour {
             Beat.Turn(Side.LEFT),
             j("c4_j_stray", "Wait. One book came off the shelf by itself. I didn't ask for it.", "等等。有一本书自己从书架上掉出来了。我没要它。"),
             Beat.Stage(Prop.TOM_JONES_READ, hold = 3.6f),
-            h("c4_h_whatisit", "Eight hundred pages in three seconds. What is it?", "三秒钟，八百页。是什么书？"),
+            h("c4_h_whatisit", "Eight hundred and seventy-one pages in three seconds. What is it?", "三秒钟，八百七十一页。是什么书？"),
             j("c4_j_foundling", "The History of Tom Jones, a Foundling. Henry Fielding, 1749. A baby left in a rich man's bed, and nobody knows whose he is.",
                 "《弃儿汤姆·琼斯史》。亨利·菲尔丁，1749年。一个婴儿被丢在一位富人的床上，谁也不知道他是谁家的孩子。"),
             h("c4_h_foundling", "Long book, kid. How does it end?", "好厚一本书，小子。结局怎么样？"),

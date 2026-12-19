@@ -62,7 +62,7 @@ object Queries {
         "c2o_book" to q(listOf(Lexicon.VERSE, Lexicon.MIND),
             "Tom Jones" to "汤姆·琼斯", "Fielding" to "菲尔丁", "foundling" to "弃儿", "novel" to "小说", "read again" to "重读", "cracked spine" to "翻裂的书脊",
             "1749" to "1749", "digress" to "岔开", "reader" to "读者", "narrator" to "叙述者", "chapter" to "章", "paperback" to "平装本",
-            "English major" to "英文系", "to teach" to "教书", "eight hundred pages" to "八百页", "margin notes" to "页边笔记", "missing" to "丢失", "years" to "多年",
+            "English major" to "英文系", "to teach" to "教书", "871 pages" to "871页", "margin notes" to "页边笔记", "missing" to "丢失", "years" to "多年",
             "history" to "历史", "why this one" to "为什么是这本", "favorite" to "最爱", "bookshelf" to "书架", "literature" to "文学", "a story" to "故事"),
         "c2o_see" to q(listOf(Lexicon.MIND, Lexicon.SCIENCE),
             "keys" to "钥匙", "behind you" to "在你身后", "metal" to "金属", "found" to "找到了", "a real room" to "真实的房间", "to remember" to "记住",

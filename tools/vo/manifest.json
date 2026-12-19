@@ -29175,7 +29175,7 @@
   ]
  },
  "c4_h_whatisit_en": {
-  "text": "Eight hundred pages in three seconds. What is it?",
+  "text": "Eight hundred and seventy-one pages in three seconds. What is it?",
   "voice": "Frank Sullivan - Warm & Authentic, raspy New York (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c4_h_whatisit_en_2.wav",
@@ -29183,31 +29183,31 @@
    {
     "take": "c4_h_whatisit_en_0.wav",
     "seed": 701,
-    "score": 0.824,
-    "seconds": 3.07,
-    "heard": "800 pages in three seconds. What is it?",
+    "score": 0.7,
+    "seconds": 3.76,
+    "heard": "871 pages in three seconds? What is it?",
     "diffs": [
-     "eight hundred -> 800"
+     "eight hundred and seventy one -> 871"
     ]
    },
    {
     "take": "c4_h_whatisit_en_1.wav",
     "seed": 702,
-    "score": 0.824,
-    "seconds": 2.93,
-    "heard": "800 pages in three seconds. What is it?",
+    "score": 0.7,
+    "seconds": 3.67,
+    "heard": "871 pages in three seconds. What is it?",
     "diffs": [
-     "eight hundred -> 800"
+     "eight hundred and seventy one -> 871"
     ]
    },
    {
     "take": "c4_h_whatisit_en_2.wav",
     "seed": 703,
-    "score": 0.824,
-    "seconds": 2.69,
-    "heard": "800 pages in three seconds. What is it?",
+    "score": 0.7,
+    "seconds": 3.53,
+    "heard": "871 pages in three seconds. What is it?",
     "diffs": [
-     "eight hundred -> 800"
+     "eight hundred and seventy one -> 871"
     ]
    }
   ]
@@ -29549,39 +29549,39 @@
   ]
  },
  "c2o_j_book_en_a": {
-  "text": "A book. Eight hundred pages, the spine cracked from use. The History of Tom Jones, a Foundling.",
+  "text": "A book. Eight hundred and seventy-one pages, the spine cracked from use. The History of Tom Jones, a Foundling.",
   "voice": "Joel - Inspiring American Male Narrator (shared library)",
   "model": "eleven_multilingual_v2",
-  "chosen": "c2o_j_book_en_a_2.wav",
+  "chosen": "c2o_j_book_en_a_0.wav",
   "takes": [
    {
     "take": "c2o_j_book_en_a_0.wav",
     "seed": 701,
-    "score": 0.909,
-    "seconds": 10.17,
-    "heard": "A book, 800 pages, the spine cracked from use. The History of Tom Jones, a Foundling.",
+    "score": 0.833,
+    "seconds": 11.05,
+    "heard": "A book, 871 pages, the spine cracked from use. The History of Tom Jones, a Foundling.",
     "diffs": [
-     "eight hundred -> 800"
+     "eight hundred and seventy one -> 871"
     ]
    },
    {
     "take": "c2o_j_book_en_a_1.wav",
     "seed": 702,
-    "score": 0.909,
-    "seconds": 10.77,
-    "heard": "A book, 800 pages, the spine cracked from use. The History of Tom Jones, a Foundling.",
+    "score": 0.833,
+    "seconds": 11.38,
+    "heard": "A book, 871 pages, the spine cracked from use. The History of Tom Jones, a Foundling.",
     "diffs": [
-     "eight hundred -> 800"
+     "eight hundred and seventy one -> 871"
     ]
    },
    {
     "take": "c2o_j_book_en_a_2.wav",
     "seed": 703,
-    "score": 0.909,
-    "seconds": 10.03,
-    "heard": "A book, 800 pages, the spine cracked from use. The History of Tom Jones, a Foundling.",
+    "score": 0.833,
+    "seconds": 11.47,
+    "heard": "A book, 871 pages, the spine cracked from use. The History of Tom Jones, a Foundling.",
     "diffs": [
-     "eight hundred -> 800"
+     "eight hundred and seventy one -> 871"
     ]
    }
   ]
@@ -30856,7 +30856,7 @@
   ]
  },
  "c2o_j_book_en_b": {
-  "text": "A book. Eight hundred pages, the spine cracked from use. The History of Tom Jones, a Foundling.",
+  "text": "A book. Eight hundred and seventy-one pages, the spine cracked from use. The History of Tom Jones, a Foundling.",
   "voice": "Alexandra - Conversational and Natural (shared library)",
   "model": "eleven_multilingual_v2",
   "chosen": "c2o_j_book_en_b_2.wav",
@@ -30864,31 +30864,31 @@
    {
     "take": "c2o_j_book_en_b_0.wav",
     "seed": 701,
-    "score": 0.909,
-    "seconds": 6.73,
-    "heard": "A book, 800 pages, the spine cracked from use. The History of Tom Jones, a Foundling.",
+    "score": 0.833,
+    "seconds": 6.69,
+    "heard": "A book, 871 pages, the spine cracked from use. \"The History of Tom Jones, a Foundling.\"",
     "diffs": [
-     "eight hundred -> 800"
+     "eight hundred and seventy one -> 871"
     ]
    },
    {
     "take": "c2o_j_book_en_b_1.wav",
     "seed": 702,
-    "score": 0.909,
-    "seconds": 7.52,
-    "heard": "A book, 800 pages, the spine cracked from use, \"The History of Tom Jones, a Foundling.\"",
+    "score": 0.833,
+    "seconds": 7.38,
+    "heard": "A book, 871 pages, the spine cracked from use. \"The History of Tom Jones, a Foundling.\"",
     "diffs": [
-     "eight hundred -> 800"
+     "eight hundred and seventy one -> 871"
     ]
    },
    {
     "take": "c2o_j_book_en_b_2.wav",
     "seed": 703,
-    "score": 0.909,
-    "seconds": 6.69,
-    "heard": "A book, 800 pages, the spine cracked from use. \"The History of Tom Jones, a Foundling.\"",
+    "score": 0.833,
+    "seconds": 6.46,
+    "heard": "A book, 871 pages, the spine cracked from use. The History of Tom Jones, a Foundling.",
     "diffs": [
-     "eight hundred -> 800"
+     "eight hundred and seventy one -> 871"
     ]
    }
   ]
@@ -31717,7 +31717,7 @@
   ]
  },
  "c4_h_whatisit_zh": {
-  "text": "三秒钟，八百页。是什么书？",
+  "text": "三秒钟，八百七十一页。是什么书？",
   "voice": "Martin Li - Raspy, Serious and Deep (shared library)",
   "model": "eleven_v3",
   "chosen": "c4_h_whatisit_zh_2.wav",
@@ -31725,32 +31725,34 @@
    {
     "take": "c4_h_whatisit_zh_0.wav",
     "seed": 701,
-    "score": 0.737,
-    "seconds": 3.76,
-    "heard": "三表中 800页是什么书？",
+    "score": 0.636,
+    "seconds": 4.4,
+    "heard": "三表中， 871页是什么书？",
     "diffs": [
      "miao -> biao",
-     "ba bai -> 800"
+     "ba bai qi shi yi -> 871"
     ]
    },
    {
     "take": "c4_h_whatisit_zh_1.wav",
     "seed": 702,
-    "score": 0.737,
-    "seconds": 3.12,
-    "heard": "三表中 800页是什么书？",
+    "score": 0.636,
+    "seconds": 4.56,
+    "heard": "三表中 871页是什么书？",
     "diffs": [
      "miao -> biao",
-     "ba bai -> 800"
+     "ba bai qi shi yi -> 871"
     ]
    },
    {
     "take": "c4_h_whatisit_zh_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 2.88,
-    "heard": "三秒钟八百页是什么书？",
-    "diffs": []
+    "score": 0.727,
+    "seconds": 4.48,
+    "heard": "三秒钟， 871页。是什么书？",
+    "diffs": [
+     "ba bai qi shi yi -> 871"
+    ]
    }
   ]
  },
@@ -34069,7 +34071,7 @@
   ]
  },
  "c2o_j_book_zh_a": {
-  "text": "一本书。八百页，书脊都翻裂了。《弃儿汤姆·琼斯的历史》。",
+  "text": "一本书。八百七十一页，书脊都翻裂了。《弃儿汤姆·琼斯的历史》。",
   "voice": "Evan Zhao - Warm, Calm and Trustworthy (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
   "chosen": "c2o_j_book_zh_a_1.wav",
@@ -34077,66 +34079,69 @@
    {
     "take": "c2o_j_book_zh_a_0.wav",
     "seed": 701,
-    "score": 0.927,
-    "seconds": 7.6,
-    "heard": "一本书， 800 页，书籍都翻裂了。《弃儿：汤姆·琼斯的历史》。",
+    "score": 0.864,
+    "seconds": 9.04,
+    "heard": "一本书， 871 页，书籍都翻裂了。《弃儿汤姆·琼斯的历史》。",
     "diffs": [
-     "ba bai -> 800"
+     "ba bai qi shi yi -> 871"
     ]
    },
    {
     "take": "c2o_j_book_zh_a_1.wav",
     "seed": 702,
-    "score": 0.927,
-    "seconds": 7.52,
-    "heard": "一本书， 800页，书籍都翻裂了。弃儿汤姆琼斯的历史。",
-    "diffs": [
-     "ba bai -> 800"
-    ]
+    "score": 1.0,
+    "seconds": 9.36,
+    "heard": "一本书，八百七十一页，书籍都翻裂了。弃儿汤姆·琼斯的历史。",
+    "diffs": []
    },
    {
     "take": "c2o_j_book_zh_a_2.wav",
     "seed": 703,
-    "score": 0.927,
-    "seconds": 8.48,
-    "heard": "一本书， 800 页，书籍都翻裂了。弃儿汤姆琼斯的历史。",
+    "score": 0.818,
+    "seconds": 8.24,
+    "heard": "这本书， 871页，书脊都翻裂了。《弃儿：汤姆·琼斯的历史》。",
     "diffs": [
-     "ba bai -> 800"
+     "yi -> zhe",
+     "ba bai qi shi yi -> 871"
     ]
    }
   ]
  },
  "c2o_j_book_zh_b": {
-  "text": "一本书。八百页，书脊都翻裂了。《弃儿汤姆·琼斯的历史》。",
+  "text": "一本书。八百七十一页，书脊都翻裂了。《弃儿汤姆·琼斯的历史》。",
   "voice": "Amy - Friendly, Young and Natural (shared library, Beijing Mandarin)",
   "model": "eleven_v3",
-  "chosen": "c2o_j_book_zh_b_1.wav",
+  "chosen": "c2o_j_book_zh_b_0.wav",
   "takes": [
    {
     "take": "c2o_j_book_zh_b_0.wav",
     "seed": 701,
-    "score": 0.927,
-    "seconds": 6.8,
-    "heard": "一本书， 800页，书籍都翻裂了。契儿，汤姆琼斯的历史。",
+    "score": 0.864,
+    "seconds": 7.52,
+    "heard": "一本书，871页，书籍都翻裂了。《弃儿汤姆·琼斯的历史》。",
     "diffs": [
-     "ba bai -> 800"
+     "ba bai qi shi yi -> 871"
     ]
    },
    {
     "take": "c2o_j_book_zh_b_1.wav",
     "seed": 702,
-    "score": 1.0,
-    "seconds": 6.8,
-    "heard": "一本书，八百页，书籍都翻裂了。弃儿汤姆琼斯的历史。",
-    "diffs": []
+    "score": 0.864,
+    "seconds": 8.16,
+    "heard": "一本书， 871页，书籍都翻裂了。《弃儿：汤姆·琼斯的历史》。",
+    "diffs": [
+     "ba bai qi shi yi -> 871"
+    ]
    },
    {
     "take": "c2o_j_book_zh_b_2.wav",
     "seed": 703,
-    "score": 1.0,
-    "seconds": 7.52,
-    "heard": "一本书，八百页，书籍都翻裂了。《弃儿：汤姆·琼斯的历史》。",
-    "diffs": []
+    "score": 0.864,
+    "seconds": 8.96,
+    "heard": "一本书， 871页，书籍都翻裂了。《弃儿：汤姆·琼斯的历史》。",
+    "diffs": [
+     "ba bai qi shi yi -> 871"
+    ]
    }
   ]
  },

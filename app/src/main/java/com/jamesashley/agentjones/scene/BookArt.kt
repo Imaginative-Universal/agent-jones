@@ -280,7 +280,7 @@ object BookArt {
     }
 
     /**
-     * The last page (page 800), on the back of every leaf: once the book has been read the leaves lie on the left with
+     * The last page (page 871), on the back of every leaf: once the book has been read the leaves lie on the left with
      * their backs up, and they showed page 1 again (owner, 18 Dec). The novel's own last paragraph, Book XVIII,
      * Chapter the Last (1749), and FINIS.
      */
@@ -308,7 +308,7 @@ object BookArt {
         c.drawText("FINIS.", W / 2f, y, t)
         val rule = Paint(t).apply { strokeWidth = 1f }
         c.drawLine(W / 2f - 60f, y + 22f, W / 2f + 60f, y + 22f, rule)
-        t.textSize = 15f; t.letterSpacing = 0f; c.drawText("800", W / 2f, H - 40f, t)
+        t.textSize = 15f; t.letterSpacing = 0f; c.drawText("871", W / 2f, H - 40f, t)
     }
 
     /** Marbled endpaper: a blue ground combed through with red, ochre and white veins. */

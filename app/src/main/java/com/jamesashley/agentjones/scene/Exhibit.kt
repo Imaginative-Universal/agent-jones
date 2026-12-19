@@ -248,7 +248,7 @@ class Exhibit(private val root: Entity) {
         front.addChild(meshEntity("fbFrontIn", endpaper) { face(v(bw - 0.003f, -hh + 0.002f, -0.0004f), v(0.002f, -hh + 0.002f, -0.0004f), v(0.002f, hh - 0.002f, -0.0004f), v(bw - 0.003f, hh - 0.002f, -0.0004f)) }.place(v(0f, 0f, 0f)))
         front.addChild(meshEntity("fbGlint", glint) { face(v(0f, -hh, t + 0.0006f), v(bw, -hh, t + 0.0006f), v(bw, hh, t + 0.0006f), v(0f, hh, t + 0.0006f)) }.place(v(0f, 0f, 0f)).sorted(-433f))
         fine.addChild(front.place(v(0f, 0f, bz)))
-        // The leaves that riffle: page 1 on the front, the last page (800) on the back, a hair behind with its u flipped
+        // The leaves that riffle: page 1 on the front, the last page (871) on the back, a hair behind with its u flipped
         // so it reads the right way. Read, they lie on the left backs up: the last page shows.
         val newLeaves = ArrayList<Entity>()
         repeat(LEAVES) { k ->
@@ -314,13 +314,13 @@ class Exhibit(private val root: Entity) {
                 open = ease((t - 0.5f) / 0.3f)
                 riffle = ((t - 0.7f) / READ_S).coerceIn(0f, 1f)
                 if (t in 0.7f..(0.7f + READ_S)) {
-                    val p = (1 + 799 * riffle * riffle).toInt().coerceAtMost(800)
+                    val p = (1 + 870 * riffle * riffle).toInt().coerceAtMost(871)
                     if (p / 50 != Game.exhibitCount / 50) Game.tickSoft()
                     Game.exhibitCount = p
                     // Print streaming off the pages.
                     lastSpark += dt
                     if (lastSpark > 0.09f) { lastSpark = 0f; sparks.burst(at + Vector3(0.03f, 0.04f, 0.02f), PAGE, 4) }
-                } else if (t > 0.7f + READ_S) Game.exhibitCount = 800
+                } else if (t > 0.7f + READ_S) Game.exhibitCount = 871
             }
             else -> { book.move(PARKED); bookAt = PARKED; return }
         }
