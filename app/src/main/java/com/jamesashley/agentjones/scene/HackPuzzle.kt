@@ -1286,7 +1286,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         val paneW = n * LETTER_STEP + 0.05f; val top = hh + 0.075f; val bottom = -hh - 0.05f
         val mid = letterAt(0, 1)
         val pane = glow(Color4(0.004f, 0.016f, 0.028f, 1f), 0f); val edge = glow(P_CYAN, 0f)
-        panes.add(pane to 1f); panes.add(edge to 0.45f)
+        panes.add(pane to 0.9f); panes.add(edge to 0.45f)
         h.addChild(sorted(ModelEntity(mesh("hackPwPane") {
             quad(Vector3(-paneW / 2, bottom, 0f), Vector3(paneW / 2, bottom, 0f), Vector3(paneW / 2, top, 0f), Vector3(-paneW / 2, top, 0f))
         }, pane), -307f).place(mid + Vector3(0f, 0f, -0.006f)))
