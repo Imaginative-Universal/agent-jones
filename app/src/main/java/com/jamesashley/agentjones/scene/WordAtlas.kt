@@ -28,8 +28,15 @@ import java.util.concurrent.Executors
 class WordAtlas(
     private val name: String,
     private val grid: Grid = Grid.WORDS,
+    /** The typeface (null: the system's bold sans, regular for Chinese). */
+    private val typeface: Typeface? = null,
+    /** How word [Int] of the list is painted. */
+    private val ink: (Int) -> Ink = { Ink.BOTH },
     private val words: (String?) -> List<Lexicon.Word>,
 ) {
+    /** The crisp word over its glow, the word alone, or its glow alone (to be coloured apart from it). */
+    enum class Ink { BOTH, CRISP, GLOW }
+
     /** A texture [w] x [h] cut into [cols] columns of [cellH]-pixel rows: room for [cells] words. */
     class Grid(val w: Int, val h: Int, val cols: Int, val cellH: Int) {
         val cellW = w / cols
@@ -101,7 +108,7 @@ class WordAtlas(
     private fun make(chinese: Boolean, list: List<Lexicon.Word>): TextureResource {
         val bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        val face = Typeface.create(Typeface.SANS_SERIF, if (chinese) Typeface.NORMAL else Typeface.BOLD)
+        val face = typeface ?: Typeface.create(Typeface.SANS_SERIF, if (chinese) Typeface.NORMAL else Typeface.BOLD)
         val crisp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; typeface = face; textAlign = Paint.Align.CENTER }
         val halo = Paint(crisp).apply { alpha = 150; maskFilter = BlurMaskFilter(CELL_H * 0.11f, BlurMaskFilter.Blur.NORMAL) }
         val room = (CELL_W - 2 * PAD) * 0.93f
@@ -116,8 +123,8 @@ class WordAtlas(
             if (wide > room) size *= room / wide
             crisp.textSize = size; halo.textSize = size
             val base = yTop + CELL_H / 2f - (crisp.descent() + crisp.ascent()) / 2f
-            canvas.drawText(text, x, base, halo)
-            canvas.drawText(text, x, base, crisp)
+            if (ink(i) != Ink.CRISP) canvas.drawText(text, x, base, halo)
+            if (ink(i) != Ink.GLOW) canvas.drawText(text, x, base, crisp)
         }
         // Straight alpha, as the texture reads it.
         val px = IntArray(W * H)

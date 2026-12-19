@@ -1,5 +1,6 @@
 package com.jamesashley.agentjones.scene
 
+import android.graphics.Typeface
 import android.util.Log
 import com.jamesashley.agentjones.Game
 import com.jamesashley.agentjones.core.Lexicon
@@ -152,8 +153,12 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
     private val panelMats = ArrayList<Pair<UnlitMaterial, Float>>()
 
     // The password (the brute force)
-    private class LetterView(val at: Vector3, val segs: List<Entity>, val lit: UnlitMaterial, val bracket: UnlitMaterial, var shown: Char = ' ', var next: Float = 0f,
-                             var halo: UnlitMaterial? = null, var lockedAt: Float = -1f)
+    private class LetterView(val at: Vector3, val shapes: Map<Char, Entity>, val lit: UnlitMaterial, val halo: UnlitMaterial, val bracket: UnlitMaterial,
+                             var shown: Char = ' ', var next: Float = 0f, var lockedAt: Float = -1f) {
+        val chars = shapes.keys.toList()
+    }
+    /** The password's pane and its edge, with the opacity each fades in to. */
+    private val panes = ArrayList<Pair<UnlitMaterial, Float>>()
     private val letters = ArrayList<LetterView>()
     private var tapLabel: Entity? = null
     private var tapLabelMat: UnlitMaterial? = null
@@ -245,7 +250,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         traceE = null; trailE = null; coreMat = null; slotMat = null; watchMat = null; dragging = null; labelMeshes.clear()
         tableK = 0f; relayRows.clear(); sweepE = null; blips.clear(); etaSegs.clear(); etaAt.clear(); etaMat = null; etaDot = null; etaFrozen = -1f
         buttonFill = null; buttonEdge = null; rippleE = null; rippleMat = null; pressT = -1f; ghostsOutE = null; lampMats.clear(); trailsMat = null; meterBars.clear(); meterMat = null; panelMats.clear()
-        letters.clear(); tapLabel = null; tapLabelMat = null; later.clear(); bruteQueued = false; haloE = null; slabE = null
+        letters.clear(); panes.clear(); tapLabel = null; tapLabelMat = null; later.clear(); bruteQueued = false; haloE = null; slabE = null
     }
 
     private fun mesh(name: String, b: MeshBuilder.() -> Unit): MeshResource = MeshBuilder().apply(b).build(name).also { owned += it }
@@ -280,6 +285,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             val ms = (System.nanoTime() - t1) / 1_000_000; if (ms > 20) Log.i(Game.TAG, "hack puzzle: later piece in $ms ms") }
         (play.puzzle as? Puzzle.Brute)?.let { if (letters.isEmpty() && !bruteQueued) { bruteQueued = true; buildBrute(it) } }
         words.want(Game.chinese)
+        glyphs.want(false)
         // The globe's fixed meshes are made ahead, one piece a frame while an earlier job's sub-agent works, so the
         // route job does not open with a 300 ms stall (emulator, 17 Dec).
         if (kind != Puzzle.Route::class.java && Game.hackWorking) prebuildGlobe()
@@ -1243,63 +1249,84 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
 
     // ---------------------------------------------------------------- the password
 
-    private val LETTER_W = 0.046f
-    private val LETTER_STEP = 0.068f
+    private val LETTER_W = 0.05f
+    private val LETTER_STEP = 0.07f
+    /** A capital's height, and the height and width of its cell's quad (the capital is 0.444 of the cell). */
+    private val CAP_H = 0.075f
+    private val GLYPH_H = CAP_H * 250f / 113.7f
+    private val GLYPH_W = 0.09f
     private fun letterAt(i: Int, n: Int) = Vector3((i - (n - 1) / 2f) * LETTER_STEP, Layout.eye - 0.17f, -0.8f)
 
+    /** The password, letter by letter, then the others a spinning place runs through (none like another: no 0, I or 1). */
+    private val pwWord = com.jamesashley.agentjones.core.Chapters.all.flatMap { it.beats }.filterIsInstance<com.jamesashley.agentjones.core.Beat.Hack>()
+        .flatMap { it.stages }.firstNotNullOf { it.puzzle as? Puzzle.Brute }.word
+    private val glyphChars: List<Char> = (pwWord + "R7XB5EZ2PS4W").toList().distinct()
+    private val pwChars: List<Char> = pwWord.toList().distinct()
+    /** The glyphs, crisp, then the password's glows on their own. */
+    private val glyphs = WordAtlas("password", WordAtlas.Grid(2048, 1024, 12, 256), Typeface.create("sans-serif-condensed", Typeface.BOLD),
+        ink = { if (it < glyphChars.size) WordAtlas.Ink.CRISP else WordAtlas.Ink.GLOW }) { _ -> (glyphChars + pwChars).map { Lexicon.Word("$it", "$it") } }
+    private var glyphTex: com.pico.spatial.core.ecs.resource.TextureResource? = null
+
+    init {
+        glyphs.onTexture { tex -> glyphTex = tex; letters.forEach { v -> runCatching { v.lit.setBaseColorTexture(tex); v.halo.setBaseColorTexture(tex) } } }
+    }
+
+    private fun glyphMat(color: Color4) = glow(color, 0f).apply { setApplyToneMapping(false); glyphTex?.let { t -> runCatching { setBaseColorTexture(t) } } }
+
     /**
-     * The brute force (owner, 18 Dec): the password's places in a row, each an eighteen-segment letter spinning through
-     * the alphabet over its own dim ghost segments, in a bracket. A found letter turns amber and pulses, its bracket
-     * lights and TAP TO LOCK shows under it; locked, it is green.
+     * The brute force (owner, 18 Dec): the password's places in a row, each a letter spinning through others. A found
+     * letter turns amber and pulses, its bracket lights and TAP TO LOCK shows under it; locked, it is neon green.
+     * Solid letters on a dark pane since 19 December (the owner wanted them easier to read): the segment letters had
+     * gaps, unlit strokes and the walls' circuits all showing through them.
      */
     private fun buildBrute(p: Puzzle.Brute) {
         val h = holder!!
-        val ax = Vector3(LETTER_W, 0f, 0f); val ay = Vector3(0f, LETTER_W, 0f)
-        val o = Vector3(-LETTER_W / 2, -LETTER_W, 0f)
-        val segMesh = Seg18.ORDER.associateWith { c -> val sg = Seg18.SEGS[c]!!; mesh("hackSeg$c") { cellSeg(o, ax, ay, sg[0], sg[1], sg[2], sg[3], 0.13f) } }
-        val ghost = mesh("hackSegGhost") { for (sg in Seg18.SEGS.values) cellSeg(o, ax, ay, sg[0], sg[1], sg[2], sg[3], 0.13f) }
-        val hw = LETTER_W / 2 + 0.01f; val hh = LETTER_W + 0.014f
+        val n = p.word.length
+        val hw = LETTER_W / 2 + 0.008f; val hh = CAP_H / 2 + 0.014f
+        val paneW = n * LETTER_STEP + 0.05f; val top = hh + 0.075f; val bottom = -hh - 0.05f
+        val mid = letterAt(0, 1)
+        val pane = glow(Color4(0.004f, 0.016f, 0.028f, 1f), 0f); val edge = glow(P_CYAN, 0f)
+        panes.add(pane to 1f); panes.add(edge to 0.45f)
+        h.addChild(sorted(ModelEntity(mesh("hackPwPane") {
+            quad(Vector3(-paneW / 2, bottom, 0f), Vector3(paneW / 2, bottom, 0f), Vector3(paneW / 2, top, 0f), Vector3(-paneW / 2, top, 0f))
+        }, pane), -307f).place(mid + Vector3(0f, 0f, -0.006f)))
+        h.addChild(sorted(ModelEntity(mesh("hackPwEdge") {
+            val z = Vector3(0f, 0f, 1f)
+            for (y in listOf(top, bottom)) strip(Vector3(-paneW / 2, y, 0f), Vector3(paneW / 2, y, 0f), 0.0016f, z)
+            for (x in listOf(-paneW / 2, paneW / 2)) strip(Vector3(x, bottom, 0f), Vector3(x, top, 0f), 0.0016f, z)
+        }, edge), -306f).place(mid + Vector3(0f, 0f, -0.005f)))
         val bracket = mesh("hackLetterBracket") {
             for (sx in listOf(-1f, 1f)) for (sy in listOf(-1f, 1f)) {
                 val x = sx * hw; val yy = sy * hh
                 strip(Vector3(x, yy, 0f), Vector3(x - sx * 0.012f, yy, 0f), 0.0022f, Vector3(0f, 0f, 1f))
                 strip(Vector3(x, yy, 0f), Vector3(x, yy - sy * 0.012f, 0f), 0.0022f, Vector3(0f, 0f, 1f))
             }
-            strip(Vector3(-LETTER_W / 2, -hh - 0.008f, 0f), Vector3(LETTER_W / 2, -hh - 0.008f, 0f), 0.0018f, Vector3(0f, 0f, 1f))
         }
-        // The unlit segments only just there: brighter, they made every place a blur of crosses (emulator, 18 Dec).
-        val ghostMat = glow(P_CYAN, 0.022f)
-        val n = p.word.length
+        // One mesh a glyph, made one a frame; a place shows one of its own few at a time, the others parked.
+        val meshes = HashMap<Int, MeshResource>()
+        for (g in 0 until glyphChars.size + pwChars.size) later += {
+            meshes[g] = mesh("hackGlyph$g") { label(Vector3(0f, 0f, 0f), Vector3(1f, 0f, 0f), UP, GLYPH_W, GLYPH_H, glyphs.uv(g)) }
+        }
         for (i in 0 until n) later += {
             val at = letterAt(i, n)
-            h.addChild(sorted(ModelEntity(ghost, ghostMat), -306f).place(at))
-            val lit = glow(P_CYAN, 0.5f)
-            val segs = Seg18.ORDER.map { c -> sorted(ModelEntity(segMesh[c]!!, lit), -305f).place(PARKED).also { h.addChild(it) } }
+            val lit = glyphMat(P_CYAN); val halo = glyphMat(NEON_HALO)
+            val mine = (listOf(p.word[i]) + glyphChars.filter { it != p.word[i] }.shuffled(spin).take(7))
+            val shapes = mine.associateWith { c -> sorted(ModelEntity(meshes[glyphChars.indexOf(c)]!!, lit), -305f).place(PARKED).also { h.addChild(it) } }
+            h.addChild(sorted(ModelEntity(meshes[glyphChars.size + pwChars.indexOf(p.word[i])]!!, halo), -305.5f).place(at + Vector3(0f, 0f, -0.001f)))
             val br = glow(P_AMBER, 0f)
             h.addChild(sorted(ModelEntity(bracket, br), -304f).place(at))
             val hit = Entity().place(at); h.addChild(hit)
             tappable(hit, Vector3(LETTER_STEP * 0.95f, 2 * hh, 0.04f), Target.Letter(i))
-            letters += LetterView(at, segs, lit, br)
+            letters += LetterView(at, shapes, lit, halo, br)
         }
         val tw = 0.3f
         val title = extraWord(5)
         h.addChild(sorted(ModelEntity(mesh("hackPwTitle") { label(Vector3(0f, 0f, 0f), Vector3(1f, 0f, 0f), UP, tw, words.heightFor(tw), words.uv(title)) }, textMat(P_ICE)), -303f)
-            .place(letterAt(0, 1) + Vector3(0f, LETTER_W + 0.06f, 0f)))
-        val tapW = 0.09f; val tapWord = extraWord(4)
+            .place(mid + Vector3(0f, hh + 0.04f, 0f)))
+        val tapW = 0.12f; val tapWord = extraWord(4)
         val tm = textMat(P_AMBER).also { tapLabelMat = it }
         tapLabel = sorted(ModelEntity(mesh("hackTapLock") { label(Vector3(0f, 0f, 0f), Vector3(1f, 0f, 0f), UP, tapW, words.heightFor(tapW), words.uv(tapWord)) }, tm), -303f)
             .place(PARKED).also { h.addChild(it) }
-    }
-
-    /** The neon's halo for a letter just locked: the glyph again in wide strokes, behind it. */
-    private fun lockNeon(v: LetterView, c: Char) {
-        v.lit.setApplyToneMapping(false)
-        val lit = Seg18.FONT[c] ?: ""
-        val ax = Vector3(LETTER_W, 0f, 0f); val ay = Vector3(0f, LETTER_W, 0f); val o = Vector3(-LETTER_W / 2, -LETTER_W, 0f)
-        val m = mesh("hackNeon$c") { for (k in lit) { val sg = Seg18.SEGS[k] ?: continue; cellSeg(o, ax, ay, sg[0], sg[1], sg[2], sg[3], 0.42f) } }
-        val hm = glow(NEON_HALO, 0f).apply { setApplyToneMapping(false) }
-        holder?.addChild(sorted(ModelEntity(m, hm), -305.5f).place(v.at + Vector3(0f, 0f, -0.001f)))
-        v.halo = hm; v.lockedAt = time
     }
 
     private var flipT = 0f
@@ -1322,30 +1349,30 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             val found = play.found == i
             val want = when {
                 locked || found || play.solved -> p.word[i]
-                time >= v.next -> { v.next = time + 0.05f + spin.nextFloat() * 0.05f; Seg18.ALPHABET[spin.nextInt(Seg18.ALPHABET.length)] }
+                time >= v.next -> { v.next = time + 0.05f + spin.nextFloat() * 0.05f; v.chars[spin.nextInt(v.chars.size)] }
                 else -> v.shown
             }
             if (want != v.shown) {
+                v.shapes[v.shown]?.move(PARKED)
                 v.shown = want
-                val lit = Seg18.FONT[want] ?: ""
-                for ((k, c) in Seg18.ORDER.withIndex()) v.segs[k].move(if (c in lit) v.at else PARKED)
+                v.shapes[want]?.move(v.at)
             }
-            // Locked: neon (owner, 18 Dec): a bright core, not tone-mapped, over a wide soft halo of the same letter that
-            // flares as it locks and settles to a hum.
+            // Locked: neon (owner, 18 Dec): a bright solid letter, not tone-mapped, over a soft green glow of itself that
+            // flares as it locks and settles to a hum. Spinning ones stay well back, so the locked ones read as a word.
             val neon = locked || play.solved
-            if (neon && v.halo == null) lockNeon(v, p.word[i])
+            if (neon && v.lockedAt < 0f) v.lockedAt = time
+            val on = if (glyphTex != null) dim else 0f
             v.lit.setBaseColor(when { neon -> NEON_CORE; found -> P_AMBER; else -> P_CYAN })
-            v.lit.setOpacity(dim * when { neon -> 1f; found -> 0.75f + 0.25f * pulse; else -> 0.3f })
-            v.halo?.let { hm ->
-                val since = time - v.lockedAt
-                val flare = if (since < 0.5f) 1f - since / 0.5f else 0f
-                hm.setOpacity(dim * (0.32f + 0.05f * sin(time * 11f + i) + 0.6f * flare))
-            }
+            v.lit.setOpacity(on * when { neon -> 1f; found -> 0.85f + 0.15f * pulse; else -> 0.28f })
+            val since = time - v.lockedAt
+            val flare = if (neon && since < 0.5f) 1f - since / 0.5f else 0f
+            v.halo.setOpacity(if (neon) on * (0.5f + 0.04f * sin(time * 11f + i) + 0.46f * flare) else 0f)
             v.bracket.setBaseColor(if (found) P_AMBER else NEON_HALO)
-            v.bracket.setOpacity(dim * when { found -> 0.6f + 0.4f * pulse; locked || play.solved -> 0.35f; else -> 0f })
+            v.bracket.setOpacity(dim * when { found -> 0.6f + 0.4f * pulse; else -> 0f })
         }
+        for ((m, o) in panes) m.setOpacity(dim * o)
         val f = play.found
-        tapLabel?.move(if (f >= 0 && f < letters.size) letters[f].at + Vector3(0f, -LETTER_W - 0.045f, 0f) else PARKED)
+        tapLabel?.move(if (f >= 0 && f < letters.size) letters[f].at + Vector3(0f, -CAP_H / 2 - 0.037f, 0f) else PARKED)
         if (wordsReady) { textMats.forEach { it.setOpacity(dim) }; tapLabelMat?.setOpacity(dim * (0.6f + 0.4f * pulse)) }
     }
 
