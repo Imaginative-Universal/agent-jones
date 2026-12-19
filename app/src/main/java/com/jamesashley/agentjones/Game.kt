@@ -109,7 +109,7 @@ object Game {
      * clock's last figure, the chapter card. A player who reads fast picks a shorter wait. Voiced lines are not
      * affected: they last as long as the voice.
      */
-    var reading by mutableStateOf(Reading.NORMAL)
+    var reading by mutableStateOf(Reading.FAST)
         private set
     var screen by mutableStateOf(Screen.TITLE)
         private set
@@ -318,7 +318,7 @@ object Game {
         chinese = prefs.getString(KEY_LANG, null)?.let { it == "zh" }
             ?: (context.resources.configuration.locales[0].language == "zh")
         voiceId = prefs.getString(KEY_VOICE, "a") ?: "a"
-        reading = prefs.getString(KEY_READING, null)?.let { r -> Reading.entries.firstOrNull { it.name == r } } ?: Reading.NORMAL
+        reading = prefs.getString(KEY_READING, null)?.let { r -> Reading.entries.firstOrNull { it.name == r } } ?: Reading.FAST
         chapterIndex = prefs.getInt(KEY_CHAPTER, 0)
         therapist = Therapist(BuildConfig.CLAUDE_KEY, BuildConfig.CLAUDE_WORKSPACE)
         Log.i(TAG, "game: chinese=$chinese voice=$voiceId chapter=$chapterIndex")
