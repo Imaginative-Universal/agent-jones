@@ -46,9 +46,10 @@ sealed interface Puzzle {
      * The trace walks back along [relays] (ids, from the door's end) toward home, one leg every [legS] seconds, a
      * countdown on the light table (owner, 18 Dec, in place of [Decoys]). The table's SEND GHOSTS button sends three
      * false trails and ends it; a player who never finds the button has them sent for them with [lastS] seconds left,
-     * so Jones's line about three ghosts holds either way. Nothing here can be lost.
+     * so Jones's line about three ghosts holds either way. Nothing here can be lost. The ghosts leave from the relay the
+     * trace is about to reach ([Play.heading]); [lastS] is over a leg, so that is always a relay and never home.
      */
-    data class Ghosts(val relays: List<String>, val legS: Float = 7f, val lastS: Float = 4f) : Puzzle
+    data class Ghosts(val relays: List<String>, val legS: Float = 7f, val lastS: Float = 8f) : Puzzle
 
     /**
      * Brute force on the back door's password (owner, 18 Dec: a TV spy film's cracker). Every letter of [word] spins;

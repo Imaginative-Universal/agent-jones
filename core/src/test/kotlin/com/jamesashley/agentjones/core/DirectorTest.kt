@@ -621,7 +621,8 @@ class DirectorTest {
         var o: Outcome = Outcome.Nothing; var t = 0f
         while (o == Outcome.Nothing) { o = left.advance(0.05f); t += 0.05f }
         assertEquals(Outcome.Solved, o); assertFalse(left.ghostsByHand)
-        assertTrue("sent with ${left.secondsLeft()} s left", left.secondsLeft() in 3.5f..4.01f)
+        assertTrue("sent with ${left.secondsLeft()} s left", left.secondsLeft() in 7.5f..8.01f)
+        assertEquals("still short of the last relay", g.relays.lastIndex, left.heading())
         val pressed = Play(g)
         assertEquals(Outcome.Solved, pressed.move(Move.SendGhosts)); assertTrue(pressed.ghostsByHand)
     }

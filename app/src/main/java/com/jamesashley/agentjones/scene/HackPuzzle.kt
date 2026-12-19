@@ -39,6 +39,8 @@ private val P_ICE = Color4(0.85f, 0.97f, 1f, 1f)
 private val P_GREEN = Color4(0.45f, 1f, 0.7f, 1f)
 private val P_RED = Color4(1f, 0.3f, 0.35f, 1f)
 private val P_AMBER = Color4(1f, 0.72f, 0.3f, 1f)
+/** The ghosts: their own colour, so a false trail is never taken for the route (green), the trace (red) or a relay (amber). */
+private val P_GHOST = Color4(0.80f, 0.58f, 1f, 1f)
 /** The password's locked letters: neon green, a near-white core and a saturated halo. */
 private val NEON_CORE = Color4(0.78f, 1f, 0.62f, 1f)
 private val NEON_HALO = Color4(0.22f, 1f, 0.08f, 1f)
@@ -147,7 +149,6 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
     private var pressT = -1f
     private var ghostsOutE: Entity? = null
     private val lampMats = ArrayList<UnlitMaterial>()
-    private var trailsMat: UnlitMaterial? = null
     private val meterBars = ArrayList<Entity>()
     private var meterMat: UnlitMaterial? = null
     private val panelMats = ArrayList<Pair<UnlitMaterial, Float>>()
@@ -249,7 +250,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         holder = null; mode = null; pivot = null; chainE = null; chainMesh = null; chainKey = ""; previewE = null; previewMesh = null; previewKey = ""
         traceE = null; trailE = null; coreMat = null; slotMat = null; watchMat = null; dragging = null; labelMeshes.clear()
         tableK = 0f; relayRows.clear(); sweepE = null; blips.clear(); etaSegs.clear(); etaAt.clear(); etaMat = null; etaDot = null; etaFrozen = -1f
-        buttonFill = null; buttonEdge = null; rippleE = null; rippleMat = null; pressT = -1f; ghostsOutE = null; lampMats.clear(); trailsMat = null; meterBars.clear(); meterMat = null; panelMats.clear()
+        buttonFill = null; buttonEdge = null; rippleE = null; rippleMat = null; pressT = -1f; ghostsOutE = null; lampMats.clear(); ghostViews.clear(); burstE = null; tableBurstE = null; burstMats.clear(); ghostT0 = -1f; ghostFrom = null; meterBars.clear(); meterMat = null; panelMats.clear()
         letters.clear(); panes.clear(); tapLabel = null; tapLabelMat = null; later.clear(); bruteQueued = false; haloE = null; slabE = null
     }
 
@@ -624,9 +625,10 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
                     val m = slerp(unit(pa.lon, pa.lat), unit(pb.lon, pb.lat), 0.5f).normalized()
                     val (lon, lat) = lonLat(m)
                     val c = mapAt(lon, lat, 0f)
-                    val rad = 0.03f
-                    fring(c.x, c.z, rad, 0.0014f, 48)
-                    fdashes(c.x, c.z, rad + 0.006f, 0.0009f, 24, 0.5f)
+                    // As large as the globe's red rings (0.11 rad); at 3 cm they covered safe hops.
+                    val rad = 0.0112f
+                    fring(c.x, c.z, rad, 0.0013f, 40)
+                    fdashes(c.x, c.z, rad + 0.003f, 0.0008f, 18, 0.5f)
                     fseg(c.x - rad * 0.5f, c.z, c.x + rad * 0.5f, c.z, 0.0009f)
                     fseg(c.x, c.z - rad * 0.5f, c.x, c.z + rad * 0.5f, 0.0009f)
                 }
@@ -837,7 +839,16 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             Log.i(Game.TAG, "hack table: panels in ${(System.nanoTime() - t1) / 1_000_000} ms") }
     }
 
-    /** The route on the table: flat lines on the glass between the markers, the short way round (split where it crosses the edge). */
+    /**
+     * The point [t] of the way from [a] to [b] on the table, on the same great circle as the globe's arc: drawn as straight
+     * lines of the map, the last hop ran up to 6 cm from the globe's and the first through a watched circle (owner, 19 Dec).
+     */
+    private fun tablePoint(a: com.jamesashley.agentjones.core.Place, b: com.jamesashley.agentjones.core.Place, t: Float, y: Float): Vector3 {
+        val (lon, lat) = lonLat(slerp(unit(a.lon, a.lat), unit(b.lon, b.lat), t).normalized())
+        return mapAt(lon, lat, y)
+    }
+
+    /** The route on the table: the globe's arcs laid flat on the glass (split where they cross the map's edge). */
     private fun rebuildTableChain(ids: List<String>) {
         retire(tableChainE, tableChainMesh)
         tableChainE = null; tableChainMesh = null
@@ -845,15 +856,10 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         val m = MeshBuilder().apply {
             for (k in 0 until ids.size - 1) {
                 val a = places[ids[k]] ?: continue; val b = places[ids[k + 1]] ?: continue
-                var dl = b.lon - a.lon
-                if (dl > 180f) dl -= 360f; if (dl < -180f) dl += 360f
                 var prev: Vector3? = null
-                val n = 32
+                val n = 48
                 for (i in 0..n) {
-                    val t = i / n.toFloat()
-                    var lon = a.lon + dl * t
-                    if (lon > 180f) lon -= 360f; if (lon < -180f) lon += 360f
-                    val p = mapAt(lon, a.lat + (b.lat - a.lat) * t, 0f)
+                    val p = tablePoint(a, b, i / n.toFloat(), 0f)
                     val q = prev
                     if (q != null && abs(p.x - q.x) < TW / 2) fseg(q.x, q.z, p.x, p.z, 0.0024f)
                     prev = p
@@ -901,6 +907,7 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         tappable(slab, Vector3(2.2f * R, 2.2f * R, 0.02f), Target.Body)
         h.addChild(slab)
         traceE = sorted(ModelEntity(MeshResource.createSphere(0.009f).also { owned += it }, glow(P_RED, 1f)), -296f).place(PARKED).also { pv.addChild(it) }
+        buildGhosts(pv)
         runCatching { buildTable(h, route) }.onFailure { Log.w(Game.TAG, "hack table: did not build", it) }
         // Face the Atlantic: home, Reykjavik and São Paulo in front; Singapore and the door round the back.
         yaw = Math.toRadians(35.0).toFloat(); yawTo = yaw; tilt = TILT0; tiltTo = TILT0; lookedLast = null
@@ -1000,13 +1007,15 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         }
         // The trace walking home, and the false trail it is chasing.
         val tr = traceE
-        if (tracing != null && tr != null) {
+        syncGhosts(play, dim, tk, pulse)
+        val split = ghostT0 >= 0f && brute == null && time - ghostT0 > SPLIT_S
+        if (tracing != null && tr != null && !split) {
             val chainBack = path.asReversed() // door, sin, nbo, gru, rek, you
             val leg = play.heading().coerceAtMost(chainBack.size - 2)
             val a = places[chainBack[leg]]!!; val b = places[chainBack[leg + 1]]!!
-            val at = if (play.holdLeft > 0f) 1f else play.legDone()
+            val at = if (play.holdLeft > 0f) 1f else if (ghostT0 >= 0f && brute == null) tracerAt else play.legDone()
             tr.move(arcPoint(unit(a.lon, a.lat), unit(b.lon, b.lat), at), null, 1f + 0.4f * pulse)
-            tr.fade(dim)
+            tr.fade(if (ghostT0 >= 0f && brute == null) 1f else dim)
         } else tr?.move(PARKED)
         if (wordsReady) textMats.forEach { it.setOpacity(dim) }
         // The table follows its opening ([tk]), and keeps the trace in step with the globe's.
@@ -1020,21 +1029,148 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             tableSheenMat?.setOpacity(0.05f * (0.6f + 0.4f * sin(time * 0.23f)) * dim * k)
             tableSheenE?.move(Vector3(0.03f * sin(time * 0.11f), Y_SHEEN, 0f))
             val tt = tableTraceE
-            if (tracing != null && tt != null && tr != null) {
+            if (tracing != null && tt != null && tr != null && !split) {
                 val chainBack = path.asReversed()
                 val leg = play.heading().coerceAtMost(chainBack.size - 2)
                 val a = places[chainBack[leg]]!!; val b = places[chainBack[leg + 1]]!!
-                val at = if (play.holdLeft > 0f) 1f else play.legDone()
-                var dl = b.lon - a.lon
-                if (dl > 180f) dl -= 360f; if (dl < -180f) dl += 360f
-                var lon = a.lon + dl * at
-                if (lon > 180f) lon -= 360f; if (lon < -180f) lon += 360f
-                val lat = a.lat + (b.lat - a.lat) * at
-                tt.move(mapAt(lon, lat, Y_TRACE), null, 1f + 0.4f * pulse)
-                tt.fade(dim * k)
+                val at = if (play.holdLeft > 0f) 1f else if (ghostT0 >= 0f && brute == null) tracerAt else play.legDone()
+                tt.move(tablePoint(a, b, at, Y_TRACE), null, 1f + 0.4f * pulse)
+                tt.fade((if (ghostT0 >= 0f && brute == null) 1f else dim) * k)
             } else tt?.move(PARKED)
             tableK = k
             syncPanels(play, dim, k, pulse)
+        }
+    }
+
+    // ---------------------------------------------------------------- the ghosts
+
+    /**
+     * A ghost: its marker on the globe and on the table, the crumbs it leaves on its first leg, and the copy of the trace
+     * that goes after it. Crumbs are one small mesh each shared by all, moved into place as the ghost passes.
+     */
+    private class GhostView(var stops: List<com.jamesashley.agentjones.core.Place>, val globe: Entity, val table: Entity, val globeRed: Entity, val tableRed: Entity,
+                            val crumbs: List<Entity>, val tableCrumbs: List<Entity>, val crumbMat: UnlitMaterial, val tableCrumbMat: UnlitMaterial) { var laid = 0; var sounded = false }
+    private val ghostViews = ArrayList<GhostView>()
+    private var burstE: Entity? = null
+    private var tableBurstE: Entity? = null
+    private val burstMats = ArrayList<UnlitMaterial>()
+    /** When the ghosts went ([time]; below 0: not yet), from which relay, and how far along its leg the trace was. */
+    private var ghostT0 = -1f
+    private var ghostFrom: String? = null
+    private var ghostLeg0 = 0f
+    /** The trace on its last leg, to the relay the ghosts left from. */
+    private var tracerAt = 0f
+    private val GHOST_STEP = 0.3f
+    private val GHOST_LEG_S = 2.4f
+    private val TRACER_S = 1.5f
+    /** The trace stands at the empty relay a moment, then splits in three. */
+    private val SPLIT_S = 2f
+    private val CRUMBS = 24
+
+    /** Crumbs evenly spaced, whatever the leg's length (about one every 6 degrees). */
+    private fun crumbsTo(a: com.jamesashley.agentjones.core.Place, b: com.jamesashley.agentjones.core.Place): Int {
+        val p = unit(a.lon, a.lat); val q = unit(b.lon, b.lat)
+        return (acos((p.x * q.x + p.y * q.y + p.z * q.z).coerceIn(-1f, 1f)) / 0.105f).toInt().coerceIn(3, CRUMBS)
+    }
+
+    /**
+     * Where ghost [g] runs: first to a place the route never went (Mexico City, but Cape Town from Reykjavik: that way
+     * lies over home), then round Sydney, Cairo and Cape Town. No hop passes near home, as the trace goes after them.
+     */
+    private fun ghostStops(g: Int, from: String): List<com.jamesashley.agentjones.core.Place> {
+        val syd = places["syd"]!!; val cai = places["cai"]!!; val cape = syd.copy(id = "cape", lon = 18.4f, lat = -33.9f)
+        val loop = listOf(syd, cai, cape)
+        val round = List(3) { loop[(g + it) % 3] }
+        return if (g == 2 && from != "rek") listOf(places["mex"]!!) + loop else round
+    }
+
+    private fun ghostSent(g: Int) = ghostT0 >= 0f && time - ghostT0 >= g * GHOST_STEP
+
+    /** The globe's half at once, the table's with it ([tablePv] is made next), a ghost a frame. */
+    private fun buildGhosts(pv: Entity) {
+        val ball = MeshResource.createSphere(0.0075f).also { owned += it }
+        val crumb = MeshResource.createSphere(0.0024f).also { owned += it }
+        val red = MeshResource.createSphere(0.0075f).also { owned += it }
+        later += {
+            val bm = glow(P_GHOST, 0f); val tm = ltGlow(P_GHOST, 0f); burstMats += bm; burstMats += tm
+            burstE = sorted(ModelEntity(ball, bm), -295f).place(PARKED).also { pv.addChild(it) }
+            tableBurstE = sorted(ModelEntity(markSleeveMesh!!, tm), -295f).place(PARKED).also { tablePv?.addChild(it) }
+        }
+        for (g in 0 until 3) later += {
+            val tp = tablePv
+            if (tp != null) {
+                fun onGlobe(m: MeshResource, c: Color4, o: Float) = sorted(ModelEntity(m, glow(c, o)), -296f).place(PARKED).also { pv.addChild(it) }
+                fun onTable(m: MeshResource, c: Color4) = sorted(ModelEntity(m, ltGlow(c, 1f)), -295.5f).place(PARKED).also { tp.addChild(it) }
+                val cm = glow(P_GHOST, 0.9f); val tcm = ltGlow(P_GHOST, 0.95f)
+                val dot = mesh("hackCrumb$g") { fdiamond(0f, 0f, 0.0018f, 0.0020f) }
+                ghostViews += GhostView(emptyList(),
+                    onGlobe(ball, P_GHOST, 1f), onTable(markMesh!!, P_GHOST), onGlobe(red, P_RED, 1f), onTable(traceMarkMesh!!, LtInk.RED),
+                    List(CRUMBS) { sorted(ModelEntity(crumb, cm), -297f).place(PARKED).also { pv.addChild(it) } },
+                    List(CRUMBS) { sorted(ModelEntity(dot, tcm), -296.5f).place(PARKED).also { tp.addChild(it) } }, cm, tcm)
+            }
+        }
+    }
+
+    /**
+     * The ghosts on both maps (owner, 19 Dec: they must be seen to go, and from the relay the trace is about to reach). A
+     * burst there; three violet ghosts fly out one after another to places the route never went, leaving crumbs; the
+     * trace arrives, finds nobody, splits in three and goes after them, and the green way home is left alone. They keep
+     * running through the password, the chasers gone (the trace is back on the route by then).
+     */
+    private fun syncGhosts(play: Play, dim: Float, k: Float, pulse: Float) {
+        val g = play.puzzle as? Puzzle.Ghosts
+        val brute = play.puzzle as? Puzzle.Brute
+        if (g != null && play.solved && ghostT0 < 0f) {
+            ghostT0 = time; ghostFrom = g.relays[play.heading().coerceAtMost(g.relays.lastIndex)]
+            ghostLeg0 = if (play.heading() > g.relays.lastIndex) 1f else play.legDone()
+            Log.i(Game.TAG, "hack ghosts: sent from $ghostFrom, the trace ${(ghostLeg0 * 100).toInt()}% of the way to it")
+        }
+        // The password reached without the ghosts' job (a test's skip): they have long gone.
+        if (brute != null && ghostT0 < 0f) { ghostT0 = time - 60f; ghostFrom = brute.relays.getOrNull(1) }
+        val from = places[ghostFrom ?: return] ?: return
+        val since = time - ghostT0
+        tracerAt = (ghostLeg0 + (1f - ghostLeg0) * (since / TRACER_S).coerceIn(0f, 1f)).coerceIn(0f, 1f)
+        // Bright while the sub-agent works, when the rest is dimmed: this is what there is to see.
+        val bright = if (brute != null) dim * 0.55f else 1f
+        val u0 = unit(from.lon, from.lat)
+        val b = since / 1.1f
+        if (b < 1f) {
+            burstE?.move(u0 * (R * 1.01f), null, 1f + 3.5f * b); burstMats.getOrNull(0)?.setOpacity(0.7f * (1f - b))
+            tableBurstE?.move(mapAt(from.lon, from.lat, Y_TRACE), null, 1f + 3.5f * b); burstMats.getOrNull(1)?.setOpacity(0.95f * (1f - b) * k)
+        } else { burstE?.move(PARKED); tableBurstE?.move(PARKED) }
+        for ((i, v) in ghostViews.withIndex()) {
+            val t = since - i * GHOST_STEP
+            if (t < 0f) continue
+            if (!v.sounded) { v.sounded = true; if (brute == null) Game.outsideSound("pass", 0.4f, (i - 1) * 0.5f, 0.9f + 0.25f * i) }
+            val done = (t / GHOST_LEG_S).coerceAtMost(1f)
+            if (v.stops.isEmpty()) v.stops = ghostStops(i, from.id)
+            val first = v.stops[0]
+            // The crumbs of the first leg, laid as it passes; they stay.
+            val n = crumbsTo(from, first)
+            while (v.laid < n && (v.laid + 1f) / (n + 1) <= done) {
+                val at = (v.laid + 1f) / (n + 1)
+                v.crumbs[v.laid].move(arcPoint(u0, unit(first.lon, first.lat), at))
+                v.tableCrumbs[v.laid].move(tablePoint(from, first, at, Y_CHAIN + 0.0003f))
+                v.laid++
+            }
+            fun walk(time: Float, globe: Entity, table: Entity, size: Float, o: Float) {
+                // The first leg from the relay, then on from place to place, slower.
+                val a: com.jamesashley.agentjones.core.Place; val c: com.jamesashley.agentjones.core.Place; val at: Float
+                if (time < GHOST_LEG_S) { a = from; c = first; at = time / GHOST_LEG_S }
+                else {
+                    val legs = (time - GHOST_LEG_S) / (GHOST_LEG_S * 2f); val n = legs.toInt()
+                    // The first stop only once when the round does not come back to it.
+                    val s = v.stops; val skip = s.size - 3
+                    fun stop(j: Int) = if (j < s.size) s[j] else s[skip + (j - skip) % 3]
+                    a = stop(n); c = stop(n + 1); at = legs - n
+                }
+                globe.move(arcPoint(unit(a.lon, a.lat), unit(c.lon, c.lat), at), null, size); globe.fade(o)
+                table.move(tablePoint(a, c, at, Y_TRACE + 0.0004f), null, size); table.fade(o * k)
+            }
+            walk(t, v.globe, v.table, 1.15f + 0.25f * pulse, bright)
+            v.crumbMat.setOpacity(0.9f * bright); v.tableCrumbMat.setOpacity(0.95f * bright * k)
+            if (brute == null && since > SPLIT_S) walk(since - SPLIT_S, v.globeRed, v.tableRed, 0.9f + 0.3f * pulse, 1f)
+            else { v.globeRed.move(PARKED); v.tableRed.move(PARKED) }
         }
     }
 
@@ -1063,7 +1199,8 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         val y = Y_PANEL
         // The words: one mesh for the fixed ones.
         val relays = ghostsPuzzle()?.relays ?: listOf("sin", "nbo", "gru", "rek")
-        val rowZ = { k: Int -> -TD / 2 + 0.055f + k * 0.04f }
+        // In the route's order, home's end at the top: the hops light down the list, the trace burns up it.
+        val rowZ = { k: Int -> -TD / 2 + 0.055f + (relays.size - 1 - k) * 0.04f }
         val bx0 = left[0] + 0.105f; val bx1 = left[2] - 0.01f
         val text = mesh("hackPanelText") {
             fun word(i: Int, w: Float, cx: Float, cz: Float) { if (i >= 0) label(Vector3(cx, 0f, cz), flatU, flatV, w, words.heightFor(w), words.uv(i)) }
@@ -1136,34 +1273,11 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         // Three lamps for the ghosts, and the words once they are out.
         val lamp = mesh("hackLamp") { fdiamond(0f, 0f, 0.007f, 0.0016f); fdiamond(0f, 0f, 0.003f, 0.003f) }
         for (g in 0 until 3) {
-            val m = ltGlow(P_AMBER, 0f).also { lampMats += it }
+            val m = ltGlow(P_GHOST, 0f).also { lampMats += it }
             put(lamp, m, Vector3(bx + (g - 1) * 0.04f, y, 0.105f))
         }
         val outWord = extraWord(3)
-        ghostsOutE = put(mesh("hackGhostsOut") { label(Vector3(0f, 0f, 0f), flatU, flatV, 0.1f, words.heightFor(0.1f), words.uv(outWord)) }, textMat(P_AMBER), PARKED, -294f)
-        }
-        later += {
-        // The ghosts' false trails on the map: from the door out to three places the route never went.
-        val far = listOf("syd", "mex", "cai").mapNotNull { places[it] }
-        val door = places[route.goal]
-        if (door != null && far.isNotEmpty()) {
-            val tm = ltGlow(P_AMBER, 0f).also { trailsMat = it }
-            put(mesh("hackTrails") {
-                for (f in far) {
-                    var dl = f.lon - door.lon
-                    if (dl > 180f) dl -= 360f; if (dl < -180f) dl += 360f
-                    val n = 40
-                    for (i in 0 until n step 2) {
-                        fun at(t: Float): Vector3 {
-                            var lon = door.lon + dl * t; if (lon > 180f) lon -= 360f; if (lon < -180f) lon += 360f
-                            return mapAt(lon, door.lat + (f.lat - door.lat) * t, 0f)
-                        }
-                        val a = at(i / n.toFloat()); val c = at((i + 1) / n.toFloat())
-                        if (abs(a.x - c.x) < TW / 2) fseg(a.x, a.z, c.x, c.z, 0.0018f)
-                    }
-                }
-            }, tm, Vector3(0f, Y_CHAIN + 0.0002f, 0f))
-        }
+        ghostsOutE = put(mesh("hackGhostsOut") { label(Vector3(0f, 0f, 0f), flatU, flatV, 0.1f, words.heightFor(0.1f), words.uv(outWord)) }, textMat(P_GHOST), PARKED, -294f)
         }
         later += {
         // The signal meter: a row of bars nearest the player, growing away from them.
@@ -1188,7 +1302,8 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
         for ((m, o) in panelMats) m.setOpacity(o * f)
         // The relays: in the route job lit as the chain takes them; against the trace, filled as it walks through them.
         for ((j, row) in relayRows.withIndex()) {
-            val through = if (tracing) (play.tracePos - j).coerceIn(0f, 1f) else 0f
+            val chased = if (ghosts != null && play.solved && j == play.heading()) tracerAt else 0f
+            val through = if (tracing) maxOf(play.tracePos - j, chased).coerceIn(0f, 1f) else 0f
             row.fill.components[com.pico.spatial.core.ecs.TransformComponent::class.java]?.setScaleVector(Vector3(maxOf(0.0001f, through * (sections()[0][2] - 0.01f - (sections()[0][0] + 0.105f))), 1f, 1f))
             row.fillMat.setBaseColor(if (through >= 1f) LtInk.RED else P_AMBER)
             row.fillMat.setOpacity(f * if (through >= 1f) 0.85f else 0.6f + 0.4f * pulse)
@@ -1235,9 +1350,8 @@ class HackPuzzle(private val root: Entity, private val assets: android.content.r
             rippleMat?.setOpacity(f * (1f - g) * 0.9f)
         } else { rippleE?.move(PARKED); rippleMat?.setOpacity(0f) }
         val out = (ghosts != null && play.solved) || bruteTrace != null
-        lampMats.forEachIndexed { g, m -> m.setOpacity(f * if (out) 0.75f + 0.25f * sin(time * 5f + g * 2f) else 0.12f) }
+        lampMats.forEachIndexed { g, m -> m.setOpacity(f * if (out && ghostSent(g)) 0.75f + 0.25f * sin(time * 5f + g * 2f) else 0.12f) }
         ghostsOutE?.move(if (out) Vector3((sections()[1][0] + sections()[1][2]) / 2, Y_PANEL + 0.0004f, 0.135f) else PARKED)
-        trailsMat?.setOpacity(if (out) f * (0.5f + 0.4f * pulse) else 0f)
         // The signal: restless while the trace runs, quiet otherwise.
         meterMat?.setOpacity(f * 0.75f)
         val loud = if (tracing && !play.solved) 1f else 0.35f
