@@ -84,6 +84,9 @@ class Probes(private val root: Entity, private val scan: RoomScan) {
     private var prepares = 0
     private var triedRank = -1
     private var readyFor = 0f
+    private var staleFor = 0f
+    private var redone = 0
+    private var fakeMoved = false
     private var lastLook: Look? = null
     private var played = false
     private var inChapter = false
@@ -147,13 +150,17 @@ class Probes(private val root: Entity, private val scan: RoomScan) {
             uploads(dt)
             return
         }
-        inChapter = true
+        if (!inChapter) { inChapter = true; redone = 0 }
+        if (playing && cur?.plan?.frame != Layout.frame) stop("the room was moved")
         readyFor += dt
+        if (Game.fakeMove && !fakeMoved && cur != null && readyFor > 3f) { fakeMoved = true; Game.recenter("test") }
         val avail = available()
         if (!preparing && queue.isEmpty() && !playing) {
             val have = cur?.plan?.rank ?: -1
             if (cur == null && prepares < 3 && (prepares == 0 || readyFor > 8f)) prepare(scope, e)
             // A better room turned up after the first one was laid out (the scan mesh after the wall planes, say).
+            // The root was put somewhere new, or the floor turned out to be at another height: the survey is out of place.
+            else if (stale() && !played && redone < 6) { staleFor += dt; if (staleFor > 1.2f) { redone++; prepare(scope, e) } }
             else if (cur != null && prepares < 3 && readyFor > 8f && avail > max(have, triedRank)) prepare(scope, e)
         }
 
@@ -176,6 +183,12 @@ class Probes(private val root: Entity, private val scan: RoomScan) {
         uploads(dt)
     }
 
+    /** The room laid out no longer fits: the root has moved since, or the floor plane found since is elsewhere. */
+    private fun stale(): Boolean {
+        val p = cur?.plan ?: return false
+        return p.frame != Layout.frame || Layout.floorFound?.let { abs(it - p.room.floorY) > 0.15f } == true
+    }
+
     /** 2 a scan mesh to use, 1 wall planes, 0 neither. */
     private fun available() = when {
         scan.pieces > 0 -> 2
@@ -189,18 +202,19 @@ class Probes(private val root: Entity, private val scan: RoomScan) {
     private fun prepare(scope: CoroutineScope, eye: Vector3) {
         val gen = ++generation
         preparing = true
+        staleFor = 0f
         prepares++
         readyFor = 0f
         triedRank = available()
         // The mesh's anchors are read on the main thread; everything after that is pure.
         val pieces = if (scan.pieces > 0) runCatching { scan.snapshot(root) }.getOrNull() else null
         val spans = RoomFit.walls
-        val floor = Layout.floor
+        val floor = Layout.floor; val plane = Layout.floorFound; val frame = Layout.frame
         Log.i(Game.TAG, "probes: preparing (${pieces?.size ?: 0} mesh pieces, ${spans.size} walls)")
         scope.launch {
             val t0 = System.nanoTime()
             val plan = withContext(Dispatchers.Default) {
-                runCatching { work(pieces, spans, floor, eye) }.onFailure { Log.w(Game.TAG, "probes: preparing failed: $it") }.getOrNull()
+                runCatching { work(pieces, spans, floor, plane, frame, eye) }.onFailure { Log.w(Game.TAG, "probes: preparing failed: $it") }.getOrNull()
             }
             if (gen != generation) return@launch
             preparing = false
@@ -296,6 +310,7 @@ class Probes(private val root: Entity, private val scan: RoomScan) {
     private fun start(scope: CoroutineScope, eye: Vector3, yaw: Float) {
         val rig = cur
         if (rig == null) { Log.i(Game.TAG, "probes: the walls turned before the survey was ready; skipped"); return }
+        if (rig.plan.frame != Layout.frame) { Log.i(Game.TAG, "probes: the room was moved and is not surveyed again yet; skipped"); return }
         playing = true
         t = 0f; waitT = 0f; cues = 0; applied = false; flight = null
         for (c in rig.chunks) { c.park(); c.shown = 0; c.dirty = true; c.full = FloatArray(0); c.times = FloatArray(0) }
@@ -318,6 +333,8 @@ class Probes(private val root: Entity, private val scan: RoomScan) {
             for ((i, c) in rig.chunks.withIndex()) { c.full = res.fulls[i]; c.times = res.times[i] }
             flight = res
             applied = true
+            val ys = (1 until res.track.size step 3).map { res.track[it] }.filter { !it.isNaN() }
+            Log.i(Game.TAG, "probes: they fly %.2f to %.2f m above the floor".format((ys.minOrNull() ?: 0f) - Layout.floor, (ys.maxOrNull() ?: 0f) - Layout.floor))
             Log.i(Game.TAG, "probes: survey lit %d of %d points (%.0f%%) in %d ms".format(res.lit, rig.plan.room.n, 100f * res.lit / rig.plan.room.n, (System.nanoTime() - t0) / 1_000_000))
         }
     }
@@ -491,25 +508,29 @@ class Probes(private val root: Entity, private val scan: RoomScan) {
     // -----------------------------------------------------------------------------------------------------------------
     // The room (pure; off the main thread)
 
-    private class Plan(val room: Samples, val source: String, val rank: Int, val centre: Vector3,
+    private class Plan(val room: Samples, val source: String, val rank: Int, val frame: Int, val centre: Vector3,
                        val quads: List<IntArray>, val boxes: List<Pair<Vector3, Vector3>>)
 
     /**
      * The room's triangles (scan mesh, else wall planes, else the virtual walls), sampled, centred and split into
-     * quarters round [eye]. [floor]: the real floor in the root's frame (the spans' heights are above it).
+     * quarters round [eye]. [plane]: the headset's floor plane in the root's frame, if it has one; [hint]: the last one
+     * known (the spans' heights are above it). [frame]: the root's place ([Layout.frame]) all this was read in.
      */
-    private fun work(pieces: List<RoomScan.Piece>?, spans: List<WallSpan>, floor: Float, eye: Vector3): Plan {
+    private fun work(pieces: List<RoomScan.Piece>?, spans: List<WallSpan>, hint: Float, plane: Float?, frame: Int, eye: Vector3): Plan {
         var tris: FloatArray? = null
         var source = "virtual walls"; var rank = 0
+        var floor = plane ?: hint
         if (!pieces.isNullOrEmpty()) {
-            val tr = RoomScan.triangles(pieces)
-            if (tr.size / 9 >= 300) { tris = tr; source = "scan mesh"; rank = 2 }
+            val all = RoomScan.triangles(pieces)
+            val under = RoomScan.floorUnder(all, eye, plane)
+            val tr = RoomScan.above(all, under)
+            if (tr.size / 9 >= 300) { tris = tr; floor = under; source = "scan mesh"; rank = 2 }
         }
         if (tris == null && spans.isNotEmpty()) fromSpans(spans, floor)?.let { tris = it; source = "wall planes"; rank = 1 }
-        val room = runCatching { Samples(tris ?: virtual(), N) }.getOrElse {
+        val room = runCatching { Samples(tris ?: virtual(floor), N, floor) }.getOrElse {
             Log.w(Game.TAG, "probes: $source unusable ($it); the virtual walls instead")
             source = "virtual walls"; rank = 0
-            Samples(virtual(), N)
+            Samples(virtual(floor), N, floor)
         }
         val centre = Vector3((room.loX + room.hiX) / 2, room.floorY, (room.loZ + room.hiZ) / 2)
         // Quarters by bearing round the player, each with its own culling box in the room's frame (point corners and the
@@ -536,14 +557,14 @@ class Probes(private val root: Entity, private val scan: RoomScan) {
             quads += ids
             boxes += Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) to Vector3((x1 - x0) / 2 + pad, (y1 - y0) / 2 + pad, (z1 - z0) / 2 + pad)
         }
-        return Plan(room, source, rank, centre, quads, boxes)
+        return Plan(room, source, rank, frame, centre, quads, boxes)
     }
 
     /** The game's virtual room, as the circuits draw it: a square [Layout.ROOM_HALF] each way, with a floor and a ceiling. */
-    private fun virtual(): FloatArray {
+    private fun virtual(floor: Float): FloatArray {
         val s = Soup()
         val h = Layout.ROOM_TALL; val r = Layout.ROOM_HALF
-        fun p(x: Float, y: Float, z: Float) = Vector3(x, y, z)
+        fun p(x: Float, y: Float, z: Float) = Vector3(x, floor + y, z)
         s.quad(p(-r, 0f, -r), p(r, 0f, -r), p(r, 0f, r), p(-r, 0f, r))
         s.quad(p(-r, h, -r), p(r, h, -r), p(r, h, r), p(-r, h, r))
         s.quad(p(-r, 0f, -r), p(r, 0f, -r), p(r, h, -r), p(-r, h, -r))
@@ -592,14 +613,14 @@ class Probes(private val root: Entity, private val scan: RoomScan) {
      * The room as [n] area-weighted surface samples with normals, percentile bounds for the flight volume, and a coarse
      * grid for "what lies near here" (FUI Lab's RoomData). Pure.
      */
-    private class Samples(tris: FloatArray, val n: Int) {
+    private class Samples(tris: FloatArray, val n: Int, val floorY: Float) {
         val pos = FloatArray(n * 3)
         val nrm = FloatArray(n * 3)
         val triangleCount = tris.size / 9
         var minX = Float.MAX_VALUE; var minY = Float.MAX_VALUE; var minZ = Float.MAX_VALUE
         var maxX = -Float.MAX_VALUE; var maxY = -Float.MAX_VALUE; var maxZ = -Float.MAX_VALUE
         var loX = 0f; var hiX = 0f; var loZ = 0f; var hiZ = 0f
-        var floorY = 0f; var ceilY = 2.6f
+        var ceilY = 2.6f
         var cs = 0.4f
         var nx = 1; var ny = 1; var nz = 1
         var ox = 0f; var oy = 0f; var oz = 0f
@@ -658,7 +679,7 @@ class Probes(private val root: Entity, private val scan: RoomScan) {
                 return a[(q * (n - 1)).toInt().coerceIn(0, n - 1)]
             }
             loX = pct(0, 0.01f); hiX = pct(0, 0.99f); loZ = pct(2, 0.01f); hiZ = pct(2, 0.99f)
-            floorY = pct(1, 0.02f); ceilY = pct(1, 0.98f)
+            ceilY = pct(1, 0.98f)
             if (ceilY - floorY < 1.6f) ceilY = floorY + 2.4f
         }
 

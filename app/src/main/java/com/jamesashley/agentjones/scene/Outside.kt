@@ -421,12 +421,12 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
         val gen = ++generation
         val pieces = scan.snapshot(root)
         val walls = RoomFit.walls
-        val floorHint = Layout.floor
+        val floorHint = Layout.floor; val floorPlane = Layout.floorFound
         Log.i(Game.TAG, "outside: preparing from ${pieces.size} mesh pieces, ${walls.size} walls; eye (%.2f, %.2f, %.2f) yaw %.0f"
             .format(eye.x, eye.y, eye.z, Math.toDegrees(yaw.toDouble())))
         scope.launch {
             val t0 = System.nanoTime()
-            val p = withContext(Dispatchers.Default) { runCatching { work(pieces, walls, floorHint, eye, yaw) }.onFailure { Log.w(Game.TAG, "outside: preparing failed: $it") }.getOrNull() }
+            val p = withContext(Dispatchers.Default) { runCatching { work(pieces, walls, floorHint, floorPlane, eye, yaw) }.onFailure { Log.w(Game.TAG, "outside: preparing failed: $it") }.getOrNull() }
             if (gen != generation || state != State.PREPARING) return@launch
             if (p == null) { state = State.IDLE; return@launch }
             Log.i(Game.TAG, "outside: prepared ${p.chunks.size} chunks, ${p.chunks.sumOf { it.to - it.from }} points in ${(System.nanoTime() - t0) / 1_000_000} ms")
@@ -678,9 +678,11 @@ class Outside(private val root: Entity, private val scan: RoomScan, private val 
 
     // ------------------------------------------------------------------ off the main thread
 
-    private fun work(pieces: List<RoomScan.Piece>, walls: List<com.jamesashley.agentjones.platform.WallSpan>, floorHint: Float, eye: Vector3, yaw: Float): Plan {
+    private fun work(pieces: List<RoomScan.Piece>, walls: List<com.jamesashley.agentjones.platform.WallSpan>, floorHint: Float, floorPlane: Float?, eye: Vector3, yaw: Float): Plan {
         val rnd = Random(11)
         var tris = RoomScan.triangles(pieces)
+        // Upstairs the scan can hold the storey below (a stairwell): only what is above the player's own floor counts.
+        if (tris.isNotEmpty()) tris = RoomScan.above(tris, RoomScan.floorUnder(tris, eye, floorPlane))
         val fromMesh = tris.isNotEmpty()
         if (!fromMesh) tris = standIn(walls, floorHint)
         val bag = PointCloud.sample(tris, ROOM_POINTS, rnd)

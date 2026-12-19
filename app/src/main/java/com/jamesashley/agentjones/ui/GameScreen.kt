@@ -374,6 +374,7 @@ fun GameScreen() {
                         quaternion = yawQuat(yaw)
                     }
                     stageYaw[0] = yaw
+                    Layout.frame++; Layout.floorFound = null
                     // The real table is found again in the new frame.
                     Layout.table = null
                     Log.i(Game.TAG, "anchor ($why): eye (%.2f, %.2f, %.2f) yaw %.0f deg; root y %.2f, eye height %.2f"
@@ -892,7 +893,7 @@ fun GameScreen() {
                         com.jamesashley.agentjones.scene.RoomFit.walls = spans
                         Game.roomThings = runCatching { walls.things(root) }.getOrElse { emptyList() }
                             .ifEmpty { if (Game.fakeRoom) fakeRoom() else emptyList() }
-                        runCatching { walls.floor(root) }.getOrNull()?.let { Layout.floor = it }
+                        runCatching { walls.floor(root) }.getOrNull()?.let { Layout.floor = it; Layout.floorFound = it }
                         val key = spans.joinToString("|") { it.key }
                         if (key != wallSeen) { wallSeen = key; wallSince = 0f } else wallSince += 1f
                         if (key != wallKey && key.isNotEmpty() && wallSince >= 2f && !moved(spans, drawnSpans)) wallKey = key

@@ -33,6 +33,10 @@ object Layout {
     var mPerDp = 0.001f
     /** The real floor's height in the root's frame, once the scan finds it (the Stage's y = 0 is not always the floor). */
     var floor = 0f
+    /** The scanned floor plane's height in the root's frame as it stands now; null until it is read (again, after the root moves). */
+    var floorFound: Float? = null
+    /** Counts the times the root was put somewhere new: anything laid out from the scan before that is out of place. */
+    var frame = 0
     fun title() = Vector3(0f, eye, -1.25f)
     /**
      * The credits: a little further off than the title, so the Harness can loop round them, and centred at the eyes so

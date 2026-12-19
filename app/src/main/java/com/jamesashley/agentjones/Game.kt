@@ -1148,6 +1148,12 @@ object Game {
     /** Testing the survey on the emulator (no room scan there): a "fakeroom" file gives it a made-up room. */
     var fakeRoom = false
         private set
+    /** Testing (a "fakestairs" file): the room scan also holds a piece of the storey below, as a stairwell's does. */
+    var fakeStairs = false
+        private set
+    /** Testing (a "fakemove" file): the room is recentered once, 3 s after chapter 6's survey is ready. */
+    var fakeMove = false
+        private set
     /** A `slowboard` file beside `autoplay`: boards and answers are played five times slower, to watch (and capture) each drop. */
     private var slowBoard = false
     /** Testing the design refresh: a `glasslab` file shows its spikes in place of the title (scene/GlassLab.kt). */
@@ -1260,6 +1266,8 @@ object Game {
         oldRumours = context.getExternalFilesDir(null)?.resolve("oldrumours")?.exists() == true
         wallRumours = context.getExternalFilesDir(null)?.resolve("wallrumours")?.exists() == true
         fakeRoom = context.getExternalFilesDir(null)?.resolve("fakeroom")?.exists() == true
+        fakeMove = context.getExternalFilesDir(null)?.resolve("fakemove")?.exists() == true
+        fakeStairs = context.getExternalFilesDir(null)?.resolve("fakestairs")?.exists() == true
         slowBoard = context.getExternalFilesDir(null)?.resolve("slowboard")?.exists() == true
         Log.i(TAG, "autoplay: on")
         // Testing a set piece: a "skipto" file ("<chapter> <line id>") starts that chapter and runs its script, unplayed,

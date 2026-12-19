@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import com.jamesashley.agentjones.Game
+import com.jamesashley.agentjones.scene.cross
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.lifecycle.Cancellable
 import com.pico.spatial.core.math.Quat
@@ -95,7 +96,51 @@ class RoomScan(private val context: Context) {
             val all = FloatArray(parts.sumOf { it.size })
             var o = 0
             for (t in parts) { t.copyInto(all, o); o += t.size }
-            return all
+            return if (Game.fakeStairs) all + stairs() else all
+        }
+
+        /**
+         * The height of the floor the player is on: [plane], the headset's own floor plane, when it has one; else the
+         * lowest broad level surface in [tris] within 1.5 m of [eye] and 0.3 to 2.4 m below it; else 0 (the root's own
+         * floor). Never the lowest thing scanned: upstairs, a stairwell shows the storey below (owner, 18 Dec: the probes
+         * flew under the floor). Pure.
+         */
+        fun floorUnder(tris: FloatArray, eye: Vector3, plane: Float?): Float {
+            if (plane != null) return plane
+            val bins = FloatArray(42)
+            for (i in 0 until tris.size / 9) {
+                val o = i * 9
+                val x = (tris[o] + tris[o + 3] + tris[o + 6]) / 3 - eye.x; val z = (tris[o + 2] + tris[o + 5] + tris[o + 8]) / 3 - eye.z
+                if (x * x + z * z > 1.5f * 1.5f) continue
+                val n = Vector3(tris[o + 3] - tris[o], tris[o + 4] - tris[o + 1], tris[o + 5] - tris[o + 2])
+                    .cross(Vector3(tris[o + 6] - tris[o], tris[o + 7] - tris[o + 1], tris[o + 8] - tris[o + 2]))
+                val a = kotlin.math.sqrt(n.x * n.x + n.y * n.y + n.z * n.z)
+                if (a < 1e-9f || kotlin.math.abs(n.y) < 0.85f * a) continue
+                val up = (tris[o + 1] + tris[o + 4] + tris[o + 7]) / 3 - (eye.y - 2.4f)
+                val k = kotlin.math.floor(up / 0.05f).toInt()
+                if (k in bins.indices) bins[k] += a / 2
+            }
+            val most = bins.max()
+            if (most < 0.1f) return 0f
+            return eye.y - 2.4f + (bins.indexOfFirst { it >= most * 0.25f } + 0.5f) * 0.05f
+        }
+
+        /** [tris] without what lies below [floor] (a triangle goes by its middle). Pure. */
+        fun above(tris: FloatArray, floor: Float): FloatArray {
+            val out = FloatArray(tris.size); var k = 0
+            for (i in 0 until tris.size / 9) {
+                val o = i * 9
+                if ((tris[o + 1] + tris[o + 4] + tris[o + 7]) / 3 < floor - 0.15f) continue
+                tris.copyInto(out, k, o, o + 9); k += 9
+            }
+            return out.copyOf(k)
+        }
+
+        /** For the "fakestairs" test: a 4 m square of floor 2.7 m down, off to the right, with a wall up from it. */
+        private fun stairs(): FloatArray {
+            val x0 = 1f; val x1 = 5f; val z0 = -2f; val z1 = 2f; val y0 = -2.7f; val y1 = -0.3f
+            return floatArrayOf(x0, y0, z0, x0, y0, z1, x1, y0, z1, x0, y0, z0, x1, y0, z1, x1, y0, z0,
+                x1, y0, z0, x1, y0, z1, x1, y1, z1, x1, y0, z0, x1, y1, z1, x1, y1, z0)
         }
     }
 }
