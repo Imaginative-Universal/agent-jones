@@ -14,8 +14,8 @@ android {
         applicationId = "com.jamesashley.agentjones"
         minSdk = 35
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         ndk { abiFilters.add("arm64-v8a") }
         // Chapter 1's therapist session writes Kevin live with Claude. The key is local.properties' claude.apiKey
         // (git-ignored); without it the session plays from its written bank.
