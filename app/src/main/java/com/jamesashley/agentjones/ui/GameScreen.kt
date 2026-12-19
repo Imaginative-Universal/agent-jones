@@ -36,6 +36,7 @@ import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.ui.foundation.content.SpatialView
 import com.pico.spatial.ui.foundation.gesture.TargetEntity
 import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
+import com.pico.spatial.ui.foundation.gesture.detectSpatialPointerEvent
 import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
 import com.pico.spatial.ui.platform.LengthUnit
 import com.pico.spatial.ui.platform.LocalPhysicalLengthConverter
@@ -135,6 +136,13 @@ fun GameScreen() {
     /** A letter let go over a tray, or a piece over a slot, while a line played: judged once the belt or board runs again. */
     val pendingTray = remember { arrayOfNulls<com.jamesashley.agentjones.core.Tray>(1) }
     val pendingPiece = remember { arrayOf<Pair<Int, String>?>(null) }
+    // Passages of the essay tapped to keep while a line played, in order; and the last such tap (piece, time).
+    val pendingKeeps = remember { ArrayDeque<Int>() }
+    val lastKeep = remember { longArrayOf(-1L, 0L) }
+    /** The last tap: the entity's id, whether the press watcher reported it, and when; and whether something was taken up in the press under way. */
+    val lastTap = remember { arrayOf<Any?>(null, false, 0L) }
+    val pressTaken = remember { booleanArrayOf(false) }
+    val lastDrop = remember { longArrayOf(-1L, 0L) }
     /** A letter picked up while lines played before its sort, so its lines for the hand were not read: its id. */
     val unreadInHand = remember { arrayOfNulls<String>(1) }
     fun px(dp: Pair<Int, Int>) = IntSize((dp.first * density).toInt(), (dp.second * density).toInt())
@@ -176,6 +184,17 @@ fun GameScreen() {
     fun put(i: Int, slot: String?) {
         val bd = board[0] ?: return
         val piece = Game.board?.pieces?.getOrNull(i) ?: return
+        if (slot == "keep" && Game.board?.id == "c4_cut" && !Game.oldCut) {
+            // One pinch can come in as both a tap and a short drag: the second is dropped.
+            val now = android.os.SystemClock.uptimeMillis()
+            if (lastKeep[0] == i.toLong() && now - lastKeep[1] < 500) return
+            lastKeep[0] = i.toLong(); lastKeep[1] = now
+            if (!bd.loose(i)) return
+            if (!Game.placing) {
+                if (i !in pendingKeeps) pendingKeeps.addLast(i)
+                bd.keepWaits(i); Game.tickSoft(); Log.i(Game.TAG, "place: ${piece.id} -> keep waits for the line"); return
+            }
+        }
         pendingPiece[0] = null
         if (slot == null) return
         if (!Game.placing) { pendingPiece[0] = i to slot; bd.hold(i); Log.i(Game.TAG, "place: ${piece.id} -> $slot held until the board runs"); return }
@@ -200,34 +219,71 @@ fun GameScreen() {
     fun drop(i: Int) {
         val r = room[0] ?: return
         val o = Game.pick?.options?.getOrNull(i) ?: return
+        // One pinch can come in twice (a tap, and a short drag let go): an answer is judged once.
+        val now = android.os.SystemClock.uptimeMillis()
+        if (lastDrop[0] == i.toLong() && now - lastDrop[1] < 500) return
+        lastDrop[0] = i.toLong(); lastDrop[1] = now
         if (Game.choose(o)) r.taken(i) else r.refused(i)
+    }
+
+    /**
+     * Entity [e] was tapped. The tap detector reports it, and so does the press watcher ([pressed], below), which also
+     * catches the presses the detector loses: the same pinch from both counts once.
+     */
+    fun tapped(e: Entity?, pressed: Boolean) {
+        if (e == null) return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (lastTap[0] == e.id && lastTap[1] != pressed && now - (lastTap[2] as Long) < 150) return
+        lastTap[0] = e.id; lastTap[1] = pressed; lastTap[2] = now
+        if (Game.paused) return
+        // The search in "Outside": the ping, then the viewer.
+        if (outsideScene[0]?.tap(e) == true) return
+        if (holodeckScene[0]?.owns(e) == true) { Game.holoSleepTap = true; return }
+        // Chapter 6's orrery: a tap on a world pulls it close; on the close one sends it home.
+        if (com.jamesashley.agentjones.scene.Orrery.tap(e)) return
+        // Chapter 4's tesseract: a tap on the corridor rings a thread.
+        if (com.jamesashley.agentjones.scene.Tesseract.tap(e)) return
+        holodeckScene[0]?.let { h -> h.programOf(e)?.let { p -> h.select(p); Log.i(Game.TAG, "holodeck: picked $p"); return } }
+        if (hackPuzzle[0]?.tap(e) == true) return
+        // The rumour wall: a tap opens a post, strikes a claim, or files the post in focus.
+        if (board[0]?.tap(e) == true) return
+        // The cut board: a tap on a passage puts it back into the essay (kept).
+        if (Game.board?.id == "c4_cut" && !Game.oldCut) board[0]?.pieceOf(e)?.let { p -> Log.i(Game.TAG, "tap: keep passage $p"); put(p, "keep"); return }
+        network[0]?.nodeOf(e)?.let { n ->
+            hopTo(n)
+            return
+        }
+        val i = room[0]?.orbOf(e) ?: return
+        Log.i(Game.TAG, "tap on answer $i")
+        drop(i)
     }
 
     SpatialView(
         modifier = Modifier.fillMaxSize()
             .pointerInput(Unit) {
-                detectSpatialTapGesture(context, targetedToEntity = TargetEntity.any()) { tap ->
-                    if (Game.paused) return@detectSpatialTapGesture
-                    // The search in "Outside": the ping, then the viewer.
-                    if (outsideScene[0]?.tap(tap.targetEntity) == true) return@detectSpatialTapGesture
-                    if (holodeckScene[0]?.owns(tap.targetEntity) == true) { Game.holoSleepTap = true; return@detectSpatialTapGesture }
-                    // Chapter 6's orrery: a tap on a world pulls it close; on the close one sends it home.
-                    if (com.jamesashley.agentjones.scene.Orrery.tap(tap.targetEntity)) return@detectSpatialTapGesture
-                    // Chapter 4's tesseract: a tap on the corridor rings a thread.
-                    if (com.jamesashley.agentjones.scene.Tesseract.tap(tap.targetEntity)) return@detectSpatialTapGesture
-                    holodeckScene[0]?.let { h -> h.programOf(tap.targetEntity)?.let { p -> h.select(p); Log.i(Game.TAG, "holodeck: picked $p"); return@detectSpatialTapGesture } }
-                    if (hackPuzzle[0]?.tap(tap.targetEntity) == true) return@detectSpatialTapGesture
-                    // The rumour wall: a tap opens a post, strikes a claim, or files the post in focus.
-                    if (board[0]?.tap(tap.targetEntity) == true) return@detectSpatialTapGesture
-                    // The cut board: a tap on a passage puts it back into the essay (kept).
-                    if (Game.board?.id == "c4_cut" && !Game.oldCut) board[0]?.pieceOf(tap.targetEntity)?.let { p -> Log.i(Game.TAG, "tap: keep passage $p"); put(p, "keep"); return@detectSpatialTapGesture }
-                    network[0]?.nodeOf(tap.targetEntity)?.let { n ->
-                        hopTo(n)
-                        return@detectSpatialTapGesture
+                detectSpatialTapGesture(context, targetedToEntity = TargetEntity.any()) { tap -> tapped(tap.targetEntity, pressed = false) }
+            }
+            .pointerInput(Unit) {
+                // A press that moves a little (2 to 3 cm) is neither a tap nor a drag to the two detectors here, and was
+                // lost. Any short press that hardly moved is a tap on what it began on, unless a drag or a hand took
+                // something up in it: then letting go decides (Board.dragEnd, Room.dragEnd).
+                var down: Entity? = null; var downId = 0L; var downMs = 0L; var from = Vector3(0f, 0f, 0f); var far = 0f
+                detectSpatialPointerEvent(context, targetedToEntity = TargetEntity.any()) { events ->
+                    for (e in events) {
+                        val at = toRoot(e.x, e.y, e.z)
+                        if (handBusy()) pressTaken[0] = true
+                        if (e.isDownEvent()) {
+                            down = e.targetedEntity; pressTaken[0] = handBusy()
+                            downId = e.pointerId.value; downMs = e.uptimeMillis; from = at; far = 0f
+                        } else if (down != null && e.pointerId.value == downId) {
+                            far = maxOf(far, (at - from).len())
+                            if (e.isUpEvent()) {
+                                val on = down; down = null
+                                if (!pressTaken[0] && far < com.jamesashley.agentjones.scene.Board.TAP_M && e.uptimeMillis - downMs < com.jamesashley.agentjones.scene.Board.TAP_S * 1000) tapped(on, pressed = true)
+                            }
+                        }
                     }
-                    val i = room[0]?.orbOf(tap.targetEntity) ?: return@detectSpatialTapGesture
-                    Log.i(Game.TAG, "tap on answer $i")
-                    drop(i)
+                    false
                 }
             }
             .pointerInput(Unit) {
@@ -236,12 +292,12 @@ fun GameScreen() {
                     onDragStart = { _, v ->
                         if (Game.paused || handBusy()) return@detectSpatialDragGesture
                         if (hackPuzzle[0]?.dragStart(v.targetEntity) == true) return@detectSpatialDragGesture
-                        if (desk[0]?.isEnvelope(v.targetEntity) == true) { pendingTray[0] = null; draggingLetter[0] = true; desk[0]?.dragStart(); Game.pickUp(); letterTaken(); return@detectSpatialDragGesture }
-                        board[0]?.pieceOf(v.targetEntity)?.let { p -> if (pendingPiece[0]?.first == p) pendingPiece[0] = null; draggingPiece[0] = p; board[0]?.dragStart(p); Game.pickUp(); return@detectSpatialDragGesture }
-                        network[0]?.nodeOf(v.targetEntity)?.let { n -> hopTo(n); return@detectSpatialDragGesture }
+                        if (desk[0]?.isEnvelope(v.targetEntity) == true) { pendingTray[0] = null; draggingLetter[0] = true; pressTaken[0] = true; desk[0]?.dragStart(); Game.pickUp(); letterTaken(); return@detectSpatialDragGesture }
+                        board[0]?.pieceOf(v.targetEntity)?.let { p -> if (pendingPiece[0]?.first == p) pendingPiece[0] = null; pendingKeeps.remove(p); draggingPiece[0] = p; pressTaken[0] = true; board[0]?.dragStart(p); Game.pickUp(); return@detectSpatialDragGesture }
+                        network[0]?.nodeOf(v.targetEntity)?.let { n -> pressTaken[0] = true; hopTo(n); return@detectSpatialDragGesture }
                         val i = room[0]?.orbOf(v.targetEntity) ?: -1
                         dragging[0] = i
-                        if (i >= 0) { room[0]?.dragStart(i); Game.pickUp() }
+                        if (i >= 0) { pressTaken[0] = true; room[0]?.dragStart(i); Game.pickUp() }
                     },
                     onDragEnd = { _ ->
                         if (hackPuzzle[0]?.busy == true) { hackPuzzle[0]?.dragEnd(); return@detectSpatialDragGesture }
@@ -249,7 +305,7 @@ fun GameScreen() {
                         if (draggingPiece[0] >= 0) { val p = draggingPiece[0]; draggingPiece[0] = -1; put(p, board[0]?.dragEnd(p)); return@detectSpatialDragGesture }
                         val i = dragging[0]; dragging[0] = -1
                         if (i >= 0 && room[0]?.dragEnd(i) == true) drop(i)
-                        // A drag of under 2 cm is a pinch: it picks too.
+                        // A short drag is a pinch: it picks too (Room.dragEnd).
                     },
                     onDragCancel = { _ ->
                         if (hackPuzzle[0]?.busy == true) { hackPuzzle[0]?.dragEnd(); return@detectSpatialDragGesture }
@@ -352,7 +408,7 @@ fun GameScreen() {
                 Game.filer = { t -> dk.carryTo(t); file(t) }
                 Game.scope = scope
                 Game.onReset = {
-                    dk.reset(); pendingTray[0] = null; pendingPiece[0] = null; unreadInHand[0] = null
+                    dk.reset(); pendingTray[0] = null; pendingPiece[0] = null; pendingKeeps.clear(); unreadInHand[0] = null
                     draggingLetter[0] = false; draggingPiece[0] = -1; dragging[0] = -1
                     held.forEach { it.kind = HandHold.NONE; it.last = null }
                 }
@@ -664,6 +720,8 @@ fun GameScreen() {
                     }
                     // A drop made while a line played is judged once the belt or board takes drops again.
                     pendingTray[0]?.let { t -> if (Game.sorting && !draggingLetter[0]) file(t) else if (!deskOn || Game.envelope == null) { pendingTray[0] = null; dk.refuse() } }
+                    if (Game.board == null) pendingKeeps.clear()
+                    else if (Game.placing) pendingKeeps.removeFirstOrNull()?.let { k -> lastKeep[0] = -1L; put(k, "keep") }
                     pendingPiece[0]?.let { (i, slot) -> if (Game.placing) put(i, slot) else if (Game.board == null) pendingPiece[0] = null }
                     // The tour of the room: the Harness (or a light) waits at a side until the player faces it.
                     val side = if (playing) Game.turning else null
@@ -798,17 +856,17 @@ fun GameScreen() {
                             val gestureBusy = draggingPiece[0] >= 0 || draggingLetter[0] || dragging[0] >= 0
                             if (!Game.paused && playing && !gestureBusy) {
                                 // A pinch right at a claim of the rumour in focus strikes it.
-                                if (bd.pokeClaim(pt, 0.06f)) { Log.i(Game.TAG, "hands: claim struck"); h.last = pt; continue }
+                                if (bd.pokeClaim(pt, 0.06f)) { pressTaken[0] = true; Log.i(Game.TAG, "hands: claim struck"); h.last = pt; continue }
                                 val piece = bd.pieceNear(pt, 0.08f)
                                 val orb = room[0]?.orbNear(pt, 0.07f)
                                 when {
-                                    piece != null -> { if (pendingPiece[0]?.first == piece) pendingPiece[0] = null; h.kind = HandHold.PIECE; h.index = piece; bd.dragStart(piece); Game.pickUp() }
+                                    piece != null -> { if (pendingPiece[0]?.first == piece) pendingPiece[0] = null; pendingKeeps.remove(piece); h.kind = HandHold.PIECE; h.index = piece; bd.dragStart(piece); Game.pickUp() }
                                     dk.envelopeNear(pt, 0.1f) -> { pendingTray[0] = null; h.kind = HandHold.LETTER; dk.dragStart(); Game.pickUp(); letterTaken() }
                                     orb != null -> { h.kind = HandHold.ORB; h.index = orb; room[0]?.dragStart(orb); Game.pickUp() }
                                 }
                                 if (h.kind != HandHold.SPENT) Log.i(Game.TAG, "hands: grab ${h.kind} ${h.index}")
                                 // A pinch right at the ping or on the viewer counts as a tap on it.
-                                else if (outside.poke(pt)) Log.i(Game.TAG, "hands: pinch on the search")
+                                else if (outside.poke(pt)) { pressTaken[0] = true; Log.i(Game.TAG, "hands: pinch on the search") }
                             }
                         } else if (h.kind != HandHold.SPENT) {
                             // Only a firm pinch carries: as the fingers open, the pinch point drifts, and that drift

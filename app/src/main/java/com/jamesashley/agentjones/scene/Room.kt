@@ -220,6 +220,10 @@ class Room(private val root: Entity) {
         var dragging = false
         var flash = 0f
         var taken = false
+        /** When and where it was taken up, and the furthest it has been from there. */
+        var grabNs = 0L
+        var grabFrom = PARKED
+        var far = 0f
     }
 
     fun build() {
@@ -334,21 +338,23 @@ class Room(private val root: Entity) {
         orbs.filter { !it.taken && it.pos.y > -50f && dist(it.pos, p) < reach }.minByOrNull { dist(it.pos, p) }?.index
     fun orbOf(entity: Entity?): Int? = entity?.let { e -> orbs.firstOrNull { it.entity.id == e.id }?.index }
 
-    fun dragStart(i: Int) { orbs.getOrNull(i)?.dragging = true }
+    fun dragStart(i: Int) { orbs.getOrNull(i)?.let { it.dragging = true; it.grabNs = System.nanoTime(); it.grabFrom = it.pos; it.far = 0f } }
 
     fun dragBy(i: Int, delta: Vector3) {
         val o = orbs.getOrNull(i) ?: return
         o.pos = o.pos + delta
+        o.far = maxOf(o.far, (o.pos - o.grabFrom).len())
     }
 
-    /** The drag ended. True if the orb was let go over the reply slot. */
+    /** The drag ended. True if the orb was let go over the reply slot, or was only tapped (a short pinch that hardly moved it). */
     fun dragEnd(i: Int): Boolean {
         val o = orbs.getOrNull(i) ?: return false
         o.dragging = false
         val over = Layout.overDrop(o.pos)
+        val tap = o.far < Board.TAP_M && (System.nanoTime() - o.grabNs) / 1e9f < Board.TAP_S
         val d = Layout.drop()
-        Log.i(Game.TAG, "drag: answer $i let go at (%.2f, %.2f, %.2f), slot (%.2f, %.2f, %.2f), over $over".format(o.pos.x, o.pos.y, o.pos.z, d.x, d.y, d.z))
-        return over
+        Log.i(Game.TAG, "drag: answer $i let go at (%.2f, %.2f, %.2f), slot (%.2f, %.2f, %.2f), over $over, tap $tap".format(o.pos.x, o.pos.y, o.pos.z, d.x, d.y, d.z))
+        return over || tap
     }
 
     /** The answer was taken: it flies into the slot. */

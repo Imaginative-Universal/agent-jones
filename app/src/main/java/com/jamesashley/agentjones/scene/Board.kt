@@ -60,6 +60,8 @@ class Board(private val root: Entity) {
         var dragging = false
         /** Let go over a slot while a line plays: it waits there until the board takes drops again. */
         var held = false
+        /** An essay passage tapped to keep while a line plays: green until the board takes it. */
+        var keepWaits = false
         var placing: String? = null
         var placeT = 0f
         var flash = 0f
@@ -616,12 +618,33 @@ class Board(private val root: Entity) {
         pieces.getOrNull(i)?.let { it.dragging = true; it.held = false; it.hand = it.pos; it.flyTo = null }
         touched = true; tugIdx = -1
         flickV = Vector3(0f, 0f, 0f); flickNs = System.nanoTime()
+        pieces.getOrNull(i)?.let { grabNs = flickNs; grabFrom = it.pos; grabFar = 0f; it.keepWaits = false }
+        grabFocused = i == focused
     }
+
+    /** When and where the piece in hand was taken up, and the furthest it has been from there (see [cutTap]). */
+    private var grabNs = 0L
+    private var grabFrom = Vector3(0f, 0f, 0f)
+    private var grabFar = 0f
+    /** Whether the piece in hand was already the post open when it was taken up. */
+    private var grabFocused = false
+    private var focusedNs = 0L
+    private var struckLast = -1
+    private var struckNs = 0L
+
+    /** A pinch on a card that hardly moved it is a tap, whichever gesture it came in as. */
+    private fun shortTap(): Boolean = grabFar < TAP_M && (System.nanoTime() - grabNs) / 1e9f < TAP_S
+
+    /** Passage [i] was tapped while a line plays: it lights green and waits, then goes into the page. */
+    fun keepWaits(i: Int) { pieces.getOrNull(i)?.let { it.held = true; it.keepWaits = true } }
+
+    /** True while piece [i] can still be placed (not placed already, nor on its way). */
+    fun loose(i: Int): Boolean = pieces.getOrNull(i)?.let { it.id != null && !it.gone && it.placing == null && it.kept == null } == true
 
     /** Piece [i] was let go over a slot while a line plays: it waits where it is (see [PieceView.held]). */
     fun hold(i: Int) { pieces.getOrNull(i)?.held = true }
     fun dragBy(i: Int, d: Vector3) {
-        pieces.getOrNull(i)?.let { if (it.dragging) { it.hand = it.hand + d; it.pos = clamp(it.hand) } }
+        pieces.getOrNull(i)?.let { if (it.dragging) { it.hand = it.hand + d; it.pos = clamp(it.hand); grabFar = maxOf(grabFar, (it.pos - grabFrom).len()) } }
         val now = System.nanoTime()
         val s = ((now - flickNs) / 1e9f).coerceIn(0.008f, 0.1f)
         flickV = flickV * 0.55f + d * (0.45f / s)
@@ -653,7 +676,9 @@ class Board(private val root: Entity) {
     fun dragEnd(i: Int): String? {
         val p = pieces.getOrNull(i) ?: return null
         p.dragging = false
-        if (cutBench) return cutOver(p)
+        if (cutBench) return cutOver(p) ?: if (shortTap()) "keep" else null
+        // A short pinch on the post already open files it, as a tap does.
+        if (rumourWall && i == focused && grabFocused && shortTap()) return board?.pieces?.getOrNull(i)?.verdict(struck[i])
         if (rumourWall) return rumourOver(i, p) ?: run { if (i != focused && (p.pos - p.home).len() < 0.06f) focus(i); null }
         slotAt(p.pos)?.let { return it }
         return if (paneBoard) flick(p) else null
@@ -685,7 +710,7 @@ class Board(private val root: Entity) {
 
     /** The piece was taken by [slot]: it flies in. */
     fun placed(i: Int, slot: String) {
-        pieces.getOrNull(i)?.let { it.placing = slot; it.placeT = 0f; it.held = false; it.flyTo = null }
+        pieces.getOrNull(i)?.let { it.placing = slot; it.placeT = 0f; it.held = false; it.keepWaits = false; it.flyTo = null }
         if (rumourWall) {
             val p = pieces.getOrNull(i) ?: return
             p.home = wallAt(p.place, board?.pieces?.size ?: 5)
@@ -714,7 +739,7 @@ class Board(private val root: Entity) {
     }
 
     /** The slot refused it: it flashes and goes home. */
-    fun refused(i: Int) { pieces.getOrNull(i)?.let { it.flash = 1f; it.held = false } }
+    fun refused(i: Int) { pieces.getOrNull(i)?.let { it.flash = 1f; it.held = false; it.keepWaits = false } }
 
     /** Autoplay: carries piece [i] over [slot] as a hand would. */
     fun carry(i: Int, slot: String) {
@@ -764,7 +789,7 @@ class Board(private val root: Entity) {
         if (!rumourWall || focused == i) return
         val n = board?.pieces?.size ?: 5
         pieces.getOrNull(focused)?.let { if (it.kept == null && it.placing == null) it.home = wallAt(it.place, n) }
-        focused = i
+        focused = i; focusedNs = System.nanoTime()
         pieces.getOrNull(i)?.home = focusAt()
         Game.tickSoft()
         Log.i(Game.TAG, "rumours: checking ${board?.pieces?.getOrNull(i)?.id}")
@@ -774,6 +799,10 @@ class Board(private val root: Entity) {
     private fun strike(c: Int) {
         val pc = board?.pieces?.getOrNull(focused) ?: return
         if (c >= pc.claims.size) return
+        // A pinch right at a claim can come in from the hand and as a tap: the second would restore it.
+        val now = System.nanoTime()
+        if (c == struckLast && now - struckNs < 300_000_000L) return
+        struckLast = c; struckNs = now
         val s = struck[focused]
         if (!s.remove(c)) s.add(c)
         Game.tickSoft()
@@ -786,6 +815,8 @@ class Board(private val root: Entity) {
         val c = claimGrabs.indexOfFirst { it.id == e.id }
         if (c >= 0) { if (focused >= 0) strike(c); return true }
         val i = pieceOf(e) ?: return false
+        // The pinch that opened a post can come in a second time as a tap: it must not file it.
+        if (i == focused && System.nanoTime() - focusedNs < 300_000_000L) return true
         if (i == focused) board?.pieces?.getOrNull(i)?.let { pc -> onPut?.invoke(i, pc.verdict(struck[i])) } else focus(i)
         return true
     }
@@ -1022,7 +1053,7 @@ class Board(private val root: Entity) {
                 val order = mixed(b)
                 for ((i, p) in pieces.withIndex()) {
                     val piece = b.pieces.getOrNull(i)
-                    p.id = piece?.id; p.dragging = false; p.held = false; p.placing = null; p.flash = 0f; p.kept = null; p.keptT = 0f
+                    p.id = piece?.id; p.dragging = false; p.held = false; p.keepWaits = false; p.placing = null; p.flash = 0f; p.kept = null; p.keptT = 0f
                     p.gone = piece == null || piece.id in placed
                     p.place = order.getOrElse(i) { i }
                     p.home = if (piece != null) homeOf(order[i], n) else PARKED
@@ -1434,6 +1465,9 @@ class Board(private val root: Entity) {
             p.flash > 0f -> Slabs.Look(hot = p.flash, edge = Slabs.CORAL, scale = scale)
             cutBench && (ready || p.placing == "cut") ->
                 Slabs.Look(page = 1, hot = 1f, edge = Slabs.CORAL, gain = if (p.placing == "cut") 1f - 0.7f * (p.placeT / CUT_THROW_S).coerceIn(0f, 1f) else 1f, scale = scale)
+            // Kept: bright green as it is tapped and flies home, then a steady green in the page.
+            cutBench && (p.keepWaits || p.placing == "keep") -> Slabs.Look(hot = 1f, edge = Slabs.GREEN, gain = 1.25f, scale = scale)
+            cutBench && k == "keep" -> Slabs.Look(hot = 0.6f + 0.4f * (1f - p.keptT / 0.8f).coerceIn(0f, 1f), edge = Slabs.GREEN, scale = scale)
             rumourWall && (k != null || p.placing != null || pieces.indexOf(p) == focused) -> {
                 // The stamp: where it was filed, or what the strikes make it now.
                 val v = k ?: p.placing ?: piece.verdict(struck[pieces.indexOf(p)])
@@ -1505,6 +1539,9 @@ class Board(private val root: Entity) {
         /** The cut board: how far a passage must be pulled from its place to be cut, m; how long it flies, s; the page. */
         const val CUT_PULL = 0.28f
         const val CUT_THROW_S = 1.1f
+        /** A pinch shorter than this that never took the thing further than this is a tap, anywhere in the game. */
+        const val TAP_M = 0.06f
+        const val TAP_S = 0.7f
         const val CUT_PAGE_W = 0.56f
         const val CUT_PAGE_H = 0.52f
         /** The rumour wall: its radius, m; degrees between posts; its glass's bottom and top, m from the eyes. */

@@ -804,7 +804,7 @@ object Game {
                     }
                     is Beat.Pick -> {
                         delay(50) // waits for choose()
-                        if (autoplay) autoPick(b)
+                        if (autoplay && !manualTap) autoPick(b)
                     }
                     is Beat.Sort -> {
                         delay(50) // waits for sort()
@@ -816,7 +816,7 @@ object Game {
                     }
                     is Beat.Run -> {
                         delay(50) // waits for hop()
-                        if (autoplay) autoHop(b)
+                        if (autoplay && !manualTap) autoHop(b)
                     }
                     is Beat.Hack -> {
                         delay(50) // waits for hackMove(); then the windows play, and the finding lands
@@ -1127,6 +1127,8 @@ object Game {
     private var manualAsk = false
     /** Testing a board by hand: a "manualboard" file leaves its cards to the player while the rest autoplays. */
     private var manualBoard = false
+    /** A "manualtap" file leaves the answers and the network hops to the tester while the rest autoplays. */
+    private var manualTap = false
     /** Testing the slop board's flick: a "flicktest" file throws its cards by a scripted hand (the first one wrong). */
     var flickTest = false
         private set
@@ -1250,6 +1252,7 @@ object Game {
         // Testing the permission card: a "manualask" file leaves it up for the player to press.
         manualAsk = context.getExternalFilesDir(null)?.resolve("manualask")?.exists() == true
         manualBoard = context.getExternalFilesDir(null)?.resolve("manualboard")?.exists() == true
+        manualTap = context.getExternalFilesDir(null)?.resolve("manualtap")?.exists() == true
         flickTest = context.getExternalFilesDir(null)?.resolve("flicktest")?.exists() == true
         oldCut = context.getExternalFilesDir(null)?.resolve("oldcut")?.exists() == true
         noTesseract = context.getExternalFilesDir(null)?.resolve("notesseract")?.exists() == true

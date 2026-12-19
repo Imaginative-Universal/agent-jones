@@ -23,8 +23,8 @@ All companies, agencies and products in the story are invented parodies.
 ## Install
 
 1. Enable developer mode on the PICO headset and connect it with adb (USB or `adb connect <headset-ip>:5555`).
-2. Download `AgentJones-0.2.0.apk` from this repository's latest release.
-3. `adb install -r AgentJones-0.2.0.apk`
+2. Download `AgentJones-0.2.1.apk` from this repository's latest release.
+3. `adb install -r AgentJones-0.2.1.apk`
 4. Launch **Agent Jones** from the app library.
 
 The APK is signed with the release key; uninstall a debug build first, if there is one (its saved progress goes with it). It also runs on the PICO emulator (PICO OS 6 Spatial,
