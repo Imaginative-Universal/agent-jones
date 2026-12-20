@@ -164,7 +164,7 @@ class MeshBuilder {
     }
 
     fun build(name: String): MeshResource =
-        MeshResource.createWithMeshModel(MeshModel(positions, indices, normals, emptyList(), uvs), BoundingBox(min, max), name)
+        MeshResource.createWithMeshModel(MeshModel(positions, indices, normals, emptyList(), uvs), BoundingBox(center = Vector3((min.x + max.x) / 2, (min.y + max.y) / 2, (min.z + max.z) / 2), halfExtent = Vector3((max.x - min.x) / 2 + 0.001f, (max.y - min.y) / 2 + 0.001f, (max.z - min.z) / 2 + 0.001f)), name)
 }
 
 /** An unlit see-through colour that draws over the dome and never writes depth. */

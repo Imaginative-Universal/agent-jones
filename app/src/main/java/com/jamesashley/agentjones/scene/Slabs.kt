@@ -125,7 +125,7 @@ class Slabs(private val root: Entity, private val name: String) {
             for (k in 0 until seg) idx += listOf(c, c + 2 + k, c + 1 + k)
             val model = com.pico.spatial.core.ecs.resource.MeshModel(pos, idx, nor, emptyList(), uv0, uv1)
             return com.pico.spatial.core.ecs.resource.MeshResource.createWithMeshModel(model,
-                com.pico.spatial.core.ecs.BoundingBox(Vector3(-r, -hh, -r), Vector3(r, hh, r)), name)
+                com.pico.spatial.core.ecs.BoundingBox(center = Vector3(0f, 0f, 0f), halfExtent = Vector3(r, hh, r)), name)
         }
 
         /**
@@ -170,7 +170,7 @@ class Slabs(private val root: Entity, private val name: String) {
             quad(Vector3(-ix, -hh + 0.002f, iz), Vector3(ix, -hh + 0.002f, iz), Vector3(ix, -hh + 0.002f, -iz), Vector3(-ix, -hh + 0.002f, -iz), UP)
             val model = com.pico.spatial.core.ecs.resource.MeshModel(pos, idx, nor, emptyList(), uv0, uv1)
             return com.pico.spatial.core.ecs.resource.MeshResource.createWithMeshModel(model,
-                com.pico.spatial.core.ecs.BoundingBox(Vector3(-ox, -hh, -oz), Vector3(ox, hh, oz)), name)
+                com.pico.spatial.core.ecs.BoundingBox(center = Vector3(0f, 0f, 0f), halfExtent = Vector3(ox, hh, oz)), name)
         }
 
         val AQUA = Color4(0.45f, 0.95f, 1f, 1f)

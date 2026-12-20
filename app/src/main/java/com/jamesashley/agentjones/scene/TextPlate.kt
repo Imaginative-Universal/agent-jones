@@ -228,7 +228,7 @@ class TextPlate(private val name: String) {
             quad(Vector3(-hw, hh, hd), Vector3(hw, hh, hd), Vector3(hw, hh, -hd), Vector3(-hw, hh, -hd), Vector3(0f, 1f, 0f), black, corner)
             quad(Vector3(-hw, -hh, -hd), Vector3(hw, -hh, -hd), Vector3(hw, -hh, hd), Vector3(-hw, -hh, hd), Vector3(0f, -1f, 0f), black, corner)
             val model = MeshModel(pos, idx, nor, emptyList(), uv0, uv1)
-            return MeshResource.createWithMeshModel(model, BoundingBox(Vector3(-hw, -hh, -hd), Vector3(hw, hh, hd)), name)
+            return MeshResource.createWithMeshModel(model, BoundingBox(center = Vector3(0f, 0f, 0f), halfExtent = Vector3(hw, hh, hd)), name)
         }
     }
 }
