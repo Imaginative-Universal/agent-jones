@@ -1,8 +1,9 @@
 # Development log
 
 Agent Jones was built from 9 to 20 December 2026, in 55 commits to a private working repository. This public repository
-was made for the contest on 24 December from the finished source, so its own history starts there. This log is a summary
-of the working repository's history, by the dates of its commits.
+was made for the contest on 24 December from the finished source. The working commits were added to it the same day, with
+their original dates and without internal notes, tool caches and unused sound files. This log is a summary of them, by
+date.
 
 A few building blocks (hands, walls, shaders) started in the author's earlier PICO games.
 
