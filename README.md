@@ -74,6 +74,15 @@ every chapter's rules) and its tests play every chapter to the end.
 
 No keys are needed to build or play. Without the release keystore the APK is signed with the debug key.
 
+## Where things are
+
+- `core/`: the script in both languages, the director that plays it, and every chapter's rules, in plain Kotlin with its tests.
+- `app/`: the PICO side. `scene/` holds the 3D scenes, `ui/` the SpatialUI panels and gestures, `platform/` the hands, head,
+  walls and room scan.
+- `tools/`: the scripts that made the models, voices, music, sound effects and shaders, and that drive the emulator.
+- `docs/story.md`: the story bible. `docs/devlog.md`: what was built on which day.
+- `AGENTS.md`: the coding agent's rules, a file-by-file map of the scenes, and how to make the game play itself.
+
 ## AI in the game
 
 After the credits, Kevin asks Jones to play the 1960s therapist program. Claude (`claude-sonnet-5-5`, through the
