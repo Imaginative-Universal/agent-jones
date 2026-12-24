@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="com.picovr.permission.HAND_TRACKING" />
+    <!-- The room scan: the circuits are drawn on the player's real walls. -->
+    <uses-permission android:name="com.picovr.permission.SPATIAL_DATA" />
+    <!-- Chapter 1's therapist session: Kevin's side is written live by Claude (falls back to a written bank offline). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:name=".platform.SpatialApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_spatial_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AgentJones"
+        tools:targetApi="33">
+
+        <activity
+            android:name=".platform.LaunchActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|locale|layoutDirection"
+            android:exported="true"
+            android:theme="@style/Theme.AgentJones">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- The one Stage (Main.kt's DefaultStage), Mixed: the game is drawn in the player's own room. -->
+            <meta-data
+                android:name="pico.spatial.stage.id"
+                android:value="AgentJonesStage" />
+            <meta-data
+                android:name="pico.spatial.stage.style"
+                android:value="1" />
+        </activity>
+    </application>
+
+</manifest>
