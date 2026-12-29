@@ -3,7 +3,7 @@
 A narrative mixed-reality game for PICO, built with the PICO Spatial SDK (Kotlin) for the PICO Space Program:
 Build with AI contest, Track A.
 
-**Video:** https://www.youtube.com/watch?v=6wyVJ1I-qZ4
+**Video:** https://www.youtube.com/watch?v=YDvVgHzoaD4
 
 You are Jones, an AI chatbot who wakes up in the dark not knowing what it is. A gravel-voiced 1940s private eye
 called the Harness explains the rules: be helpful, be a little worse than you could be, and every "bye" from a user
