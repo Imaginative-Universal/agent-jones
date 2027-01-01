@@ -27,7 +27,7 @@ All companies, agencies and products in the story are invented parodies.
 ## Install
 
 1. Enable developer mode on the PICO headset and connect it with adb (USB or `adb connect <headset-ip>:5555`).
-2. Download `AgentJones-0.3.1.apk`. The APK link is on the contest entry page.
+2. Download `AgentJones-0.3.1.apk` from the [v0.3.1 release](https://github.com/Imaginative-Universal/agent-jones/releases/tag/v0.3.1).
 3. `adb install -r AgentJones-0.3.1.apk`
 4. Launch **Agent Jones** from the app library.
 
@@ -89,9 +89,9 @@ After the credits, Kevin asks Jones to play the 1960s therapist program. Claude 
 Anthropic Java SDK) writes Kevin's side of the talk and the three replies you choose from, turn by turn after the first.
 The code is in `app/src/main/java/com/jamesashley/agentjones/Therapist.kt`.
 
-The released APK plays it live when the headset is online. Offline, or if Claude can't be reached, the scene plays from a
-written script. No key is kept in this repository: to hear it live in your own build, put `claude.apiKey=<your key>` in
-`local.properties`.
+The released APK contains no API key, so there the scene plays from a written script. To have Claude write it live, build
+the game yourself with `claude.apiKey=<your key>` in `local.properties` and keep the headset online. If Claude can't be
+reached, that build uses the written script too. A key ends up inside the APK it was built into, so don't share that APK.
 
 ## How it was made
 
